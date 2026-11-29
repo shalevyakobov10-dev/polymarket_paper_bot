@@ -17,7 +17,6 @@ from config import LIVE_ACK_PHRASE, BotSettings, load_settings
 from core.decision_loop import decide_and_execute
 from core.live_gateway import LiveOrderGateway
 from core.order_state_machine import FILLED, OrderStateMachine
-from core.public_stream import build_subscribe_message, decode_market_frame
 from core.risk_manager import evaluate_sized_entry, fractional_kelly_notional
 from core.trade_log import TradeJournal, _redact
 from execution_readiness import execution_readiness_payload
@@ -260,11 +259,6 @@ class DecisionLoopTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
             trader = paper_trader(directory)
-            calls = []
-
-            def factory(bot_settings):
-                calls.append(bot_settings.polymarket_private_key)
-                raise AssertionError("client factory must not run")
 
             live_settings = settings(
                 paper_mode=False,
@@ -273,7 +267,7 @@ class DecisionLoopTests(unittest.TestCase):
                 live_trading_ack=LIVE_ACK_PHRASE,
                 polymarket_private_key="0xsecret",
             )
-            gateway = LiveOrderGateway(live_settings, client_factory=factory)
+            gateway = LiveOrderGateway(live_settings)
             result = decide_and_execute(
                 market(),
                 settings=live_settings,
@@ -289,8 +283,6 @@ class DecisionLoopTests(unittest.TestCase):
             # so it must fail closed before the release latch is even consulted.
             self.assertEqual(result["order_reason"], "live_preflight_inputs_incomplete", result)
             self.assertFalse(result["submitted"])
-            self.assertEqual(calls, [])
-            self.assertEqual(gateway.factory_calls, 0)
             self.assertEqual(trader.snapshot()["metrics"]["open_positions"], 0)
             self.assertNotIn("0xsecret", (directory / "ai_decisions.jsonl").read_text(encoding="utf-8"))
 
@@ -357,19 +349,17 @@ class BridgeAndStreamTests(unittest.TestCase):
             server.shutdown()
             server.server_close()
 
-    def test_prompt_cli_and_public_stream_frames(self):
-        import websockets
-
+    def test_prompt_cli_prints_prompt(self):
         buffer = StringIO()
         with patch("sys.stdout", buffer):
             code = bridge_main(["prompt", "--markets-file", str(FIXTURE)])
         self.assertEqual(code, 0)
         self.assertIn("Observed outcome price", buffer.getvalue())
-        self.assertTrue(hasattr(websockets, "connect"))
-        message = build_subscribe_message(["a", "a", "b"])
-        self.assertEqual(message["assets_ids"], ["a", "b"])
-        self.assertEqual(decode_market_frame('[{"event_type": "book"}]'), [{"event_type": "book"}])
-        self.assertEqual(decode_market_frame("PONG"), [])
+
+    def test_ai_loop_has_no_order_posting_code(self):
+        import core.live_gateway as module
+        for name in ("build_clob_client", "post_limit_buy", "submission_allowed"):
+            self.assertFalse(hasattr(module, name), name)
 
     def test_redaction_drops_secret_fields(self):
         cleaned = _redact({"openai_api_key": "sk-secret", "token_id": "token-1", "nested": {"polymarket_private_key": "0xabc"}})

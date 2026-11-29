@@ -32,6 +32,14 @@
 3. **`core/order_state_machine.py` נשאר** לצינור ההחלטה המדומה בלבד, עם הערה מפורשת שאין להשתמש בו לביצוע חי.
 4. אחרי כל שלב: הרצת כל הבדיקות וה-CI, ועדכון הבדיקות של #52 שנוגעות בקוד שהוסר.
 
+## סטטוס ביצוע (29.11.2026)
+
+בוצע ב-PR `claude/core-cleanup`:
+- `core/live_gateway.py` נשאר כמעטפת קטנה **שאינה שולחת פקודות** (הוסרו `build_clob_client`, `post_limit_buy` וה-SDK הישן). זה במקום מחיקה מלאה, כדי לא לשבור את הממשק של `decision_loop`/`main.py`.
+- `core/public_stream.py` נמחק; התלות `websockets` הוסרה מ-`requirements.txt`; `requirements-live.txt` (`py-clob-client`, `web3`) נמחק כי אינו מוזכר בשום מקום.
+- `core/order_state_machine.py` נשאר עם הערה שאסור להשתמש בו לביצוע חי.
+- נשאר פתוח: הקלטים הקבועים ב-`decision_loop` ל-preflight (שערי השקה כולם `True`, גיל ספר 1 שנייה). כרגע בלתי מסוכן כי ה-gateway לא שולח; יש להחליף בקלטים אמיתיים או להסיר את הקריאה.
+
 ## מה לא נבדק
 
 - לא הרצתי את `main.py` מול נתוני שוק אמיתיים.

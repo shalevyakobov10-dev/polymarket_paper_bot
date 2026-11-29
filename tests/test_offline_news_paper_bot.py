@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from offline_news_paper_bot import OfflineNewsPaperBot, PaperConfig
+from news_fusion import merge_news_sources
 
 
 class FakeNewsCollector:
@@ -15,6 +16,99 @@ class FakeNewsCollector:
 
     def fetch_once(self):
         return {"feeds_configured": 0, "feeds_succeeded": 0, "feeds_failed": 0}
+
+
+class FakeArchiveRSSCollector:
+    def __init__(self, items=None):
+        self.items = list(items or [])
+        self.calls = 0
+        self.fetch_calls = 0
+        self.feeds = [{"source": "BBC", "url": "https://example.org/rss"}]
+
+    def read_archive_snapshot(self):
+        self.calls += 1
+        return {
+            "source": "shared_rss_archive",
+            "poll_status_available": False,
+            "network_requests_made": 0,
+            "feeds_configured": len(self.feeds),
+            "feeds_succeeded": 0,
+            "feeds_failed": 0,
+            "items_added": 0,
+            "items_total_recent": len(self.items),
+            "latest_items": list(self.items),
+        }
+
+    def fetch_once(self):
+        self.fetch_calls += 1
+        raise AssertionError("Paper must not poll RSS feeds independently")
+
+
+class FakeArchiveRSSCollector:
+    def __init__(self, items=None):
+        self.items = list(items or [])
+        self.calls = 0
+        self.fetch_calls = 0
+        self.feeds = [{"source": "BBC", "url": "https://example.org/rss"}]
+
+    def read_archive_snapshot(self):
+        self.calls += 1
+        return {
+            "source": "shared_rss_archive",
+            "poll_status_available": False,
+            "network_requests_made": 0,
+            "feeds_configured": len(self.feeds),
+            "feeds_succeeded": 0,
+            "feeds_failed": 0,
+            "items_added": 0,
+            "items_total_recent": len(self.items),
+            "latest_items": list(self.items),
+        }
+
+    def fetch_once(self):
+        self.fetch_calls += 1
+        raise AssertionError("Paper must not poll RSS feeds independently")
+
+
+class FakeArchiveGDELTCollector:
+    def __init__(self, items=None):
+        self.items = list(items or [])
+        self.calls = 0
+        self.fetch_calls = 0
+
+    def read_archive_snapshot(self):
+        self.calls += 1
+        return {
+            "topics_configured": 18,
+            "topics_seen_in_archive": ["geopolitics_security", "macroeconomics_finance"],
+            "network_requests_made": 0,
+            "items_added": 0,
+            "items_total_recent": len(self.items),
+            "latest_items": list(self.items),
+        }
+
+    def fetch_once(self):
+        self.fetch_calls += 1
+        raise AssertionError("Paper must not poll GDELT independently")
+
+
+class FakeGDELTCollector:
+    def __init__(self, items=None, result=None):
+        self.items = list(items or [])
+        self.result = dict(result or {
+            "topics_configured": 17,
+            "topics_succeeded": 4,
+            "topics_failed": 0,
+            "items_added": len(self.items),
+            "items_total_recent": len(self.items),
+            "topics_attempted": ["geopolitics_security", "macroeconomics_finance"],
+            "topic_errors": [],
+        })
+        self.calls = 0
+
+    def fetch_once(self):
+        self.calls += 1
+        return dict(self.result)
 
 
 class StaticProvider:
@@ -418,6 +512,326 @@ class OfflineNewsPaperBotTests(unittest.TestCase):
                     last_tuning = bot.summary()["last_tuning"]
                     self.assertEqual(last_tuning["status"], "unreadable_audit_record")
                     self.assertFalse(last_tuning["applied"])
+                finally:
+                    bot.close()
+
+    def test_paper_cycle_merges_gdelt_news_and_keeps_non_english_out_of_directional_scoring(self):
+        now = datetime.now(timezone.utc).replace(microsecond=0)
+        row = {
+            "market_id": "market-fed",
+            "question": "Will the Fed cut interest rates in December?",
+            "yes_token_id": "market-fed:YES",
+            "no_token_id": "market-fed:NO",
+            "observed_at": now.isoformat(),
+            "yes_price": 0.45, "no_price": 0.55,
+            "yes_bid": 0.44, "yes_ask": 0.46,
+            "no_bid": 0.54, "no_ask": 0.56,
+        }
+        rss = FakeNewsCollector([{
+            "id": "rss-english", "source": "BBC World", "publisher_id": "bbc",
+            "source_language": "en", "directional_analysis_supported": True,
+            "coverage_region": "global",
+            "title": "Fed holds interest rates steady",
+            "summary": "Officials made no change to interest rates.",
+            "published_at": now.isoformat(),
+        }])
+        gdelt = FakeGDELTCollector([
+            {
+                "id": "gdelt-english", "source": "example.com",
+                "publisher_id": "example.com", "source_language": "en",
+                "directional_analysis_supported": True, "coverage_region": "US",
+                "title": "Fed holds interest rates steady",
+                "summary": "", "published_at": now.isoformat(),
+            },
+            {
+                "id": "gdelt-arabic", "source": "example-ar.org",
+                "publisher_id": "example-ar.org", "source_language": "ar",
+                "directional_analysis_supported": False, "coverage_region": "MENA",
+                "title": "قرار جديد بشأن السياسة النقدية في الولايات المتحدة",
+                "summary": "", "published_at": now.isoformat(),
+            },
+        ])
+        with tempfile.TemporaryDirectory() as folder:
+            with self._make_config(folder):
+                bot = OfflineNewsPaperBot(
+                    PaperConfig(),
+                    news_collector=rss,
+                    gdelt_collector=gdelt,
+                    snapshot_provider=StaticProvider(row),
+                )
+                try:
+                    result = bot.run_once(now=now, fetch_news=True)
+                    self.assertEqual(gdelt.calls, 1)
+                    self.assertEqual(result["gdelt_topics_configured"], 17)
+                    self.assertEqual(result["gdelt_topics_succeeded"], 4)
+                    self.assertEqual(result["gdelt_items_added"], 2)
+                    self.assertEqual(result["news_items_considered"], 3)
+                    self.assertEqual(result["news_languages_seen"], ["ar", "en"])
+                    self.assertEqual(result["news_regions_seen"], ["global", "mena", "us"])
+                    self.assertEqual(result["news_non_english_items_unscored"], 1)
+
+                    signal = bot._build_signals(
+                        rss.items + gdelt.items, [row], now
+                    )["market-fed"]
+                    self.assertEqual(signal["publisher_count"], 2)
+                    self.assertEqual(signal["direction"], "NO")
+                    self.assertEqual(signal["article_count"], 2)
+                    self.assertFalse(result["live_execution_enabled"])
+                    self.assertEqual(result["execution"], "none")
+                finally:
+                    bot.close()
+
+    def test_paper_cycle_deduplicates_rss_gdelt_article_and_preserves_publisher_time(self):
+        now = datetime.now(timezone.utc).replace(microsecond=0)
+        row = {
+            "market_id": "market-fed",
+            "question": "Will the Fed cut interest rates in December?",
+            "yes_token_id": "market-fed:YES",
+            "no_token_id": "market-fed:NO",
+            "observed_at": now.isoformat(),
+            "yes_price": 0.45, "no_price": 0.55,
+            "yes_bid": 0.44, "yes_ask": 0.46,
+            "no_bid": 0.54, "no_ask": 0.56,
+        }
+        rss = FakeNewsCollector([
+            {
+                "id": "rss-bbc",
+                "source": "BBC News - World",
+                "source_type": "rss_atom",
+                "publisher_id": "bbc",
+                "url": "https://www.bbc.com/news/123?utm_source=rss",
+                "source_language": "en",
+                "directional_analysis_supported": True,
+                "coverage_region": "global",
+                "title": "Fed holds interest rates steady",
+                "summary": "Officials left rates unchanged.",
+                "published_at": now.isoformat(),
+                "fetched_at": now.isoformat(),
+            },
+            {
+                "id": "rss-reuters",
+                "source": "Reuters",
+                "source_type": "rss_atom",
+                "publisher_id": "reuters",
+                "url": "https://www.reuters.com/world/456",
+                "source_language": "en",
+                "directional_analysis_supported": True,
+                "coverage_region": "global",
+                "title": "Fed holds interest rates steady",
+                "summary": "The central bank kept rates unchanged.",
+                "published_at": now.isoformat(),
+                "fetched_at": now.isoformat(),
+            },
+        ])
+        gdelt = FakeGDELTCollector([
+            {
+                "id": "gdelt-bbc",
+                "source": "bbc.com",
+                "source_type": "gdelt_doc_api",
+                "publisher_id": "bbc",
+                "url": "https://bbc.com/news/123#top",
+                "source_language": "en",
+                "language": "English",
+                "directional_analysis_supported": True,
+                "coverage_region": "US",
+                "title": "Fed holds interest rates steady",
+                "summary": "",
+                "published_at": "",
+                "indexed_at": now.isoformat(),
+                "fetched_at": now.isoformat(),
+                "topic_categories": ["macroeconomics_finance"],
+            }
+        ])
+        with tempfile.TemporaryDirectory() as folder:
+            with self._make_config(folder):
+                bot = OfflineNewsPaperBot(
+                    PaperConfig(),
+                    news_collector=rss,
+                    gdelt_collector=gdelt,
+                    snapshot_provider=StaticProvider(row),
+                )
+                try:
+                    result = bot.run_once(now=now, fetch_news=True)
+                    self.assertEqual(gdelt.calls, 1)
+                    self.assertEqual(result["news_items_considered"], 2)
+                    self.assertEqual(result["news_source_coverage"]["unique_article_count"], 2)
+                    self.assertEqual(result["news_source_coverage"]["distinct_publisher_count"], 2)
+                    self.assertEqual(
+                        result["news_source_coverage"]["articles_with_publisher_publication_time"],
+                        2,
+                    )
+                    self.assertEqual(result["news_source_coverage"]["articles_with_index_observation_time"], 1)
+                    self.assertIn("gdelt_doc_api", result["news_sources_used"])
+                    self.assertIn("rss_atom", result["news_sources_used"])
+                    self.assertEqual(result["qualified_event_signals"], 1)
+                    self.assertFalse(result["live_execution_enabled"])
+                    self.assertEqual(result["execution"], "none")
+
+                    merged_bbc = next(
+                        item for item in merge_news_sources(rss.items, gdelt.items)
+                        if item["publisher_id"] == "bbc"
+                    )
+                    self.assertEqual(merged_bbc["published_at"], now.isoformat())
+                    self.assertEqual(merged_bbc["indexed_at"], now.isoformat())
+                    self.assertEqual(merged_bbc["source_types"], ["gdelt_doc_api", "rss_atom"])
+                    self.assertTrue(merged_bbc["directional_analysis_supported"])
+                finally:
+                    bot.close()
+
+    def test_paper_reads_shared_rss_archive_without_duplicate_network_polling(self):
+        now = datetime.now(timezone.utc).replace(microsecond=0)
+        row = {
+            "market_id": "market-fed",
+            "question": "Will the Fed cut interest rates in December?",
+            "yes_token_id": "market-fed:YES",
+            "no_token_id": "market-fed:NO",
+            "observed_at": now.isoformat(),
+            "yes_price": 0.45, "no_price": 0.55,
+            "yes_bid": 0.44, "yes_ask": 0.46,
+            "no_bid": 0.54, "no_ask": 0.56,
+        }
+        rss = FakeArchiveRSSCollector([{
+            "id": "shared-rss-article",
+            "source": "Reuters",
+            "publisher_id": "reuters.com",
+            "source_language": "en",
+            "directional_analysis_supported": True,
+            "coverage_region": "global",
+            "title": "Fed holds interest rates steady",
+            "summary": "Officials made no change.",
+            "published_at": now.isoformat(),
+        }])
+        with tempfile.TemporaryDirectory() as folder:
+            with self._make_config(folder):
+                bot = OfflineNewsPaperBot(
+                    PaperConfig(),
+                    news_collector=rss,
+                    snapshot_provider=StaticProvider(row),
+                )
+                try:
+                    result = bot.run_once(now=now, fetch_news=True)
+                    self.assertEqual(rss.calls, 1)
+                    self.assertEqual(rss.fetch_calls, 0)
+                    self.assertFalse(result["news_poll_status_available"])
+                    self.assertEqual(result["news_network_requests_made"], 0)
+                    self.assertEqual(result["news_archive_items_total_recent"], 1)
+                    self.assertEqual(result["news_items_considered"], 1)
+                finally:
+                    bot.close()
+
+    def test_paper_reads_shared_rss_archive_without_duplicate_network_polling(self):
+        now = datetime.now(timezone.utc).replace(microsecond=0)
+        row = {
+            "market_id": "market-fed",
+            "question": "Will the Fed cut interest rates in December?",
+            "yes_token_id": "market-fed:YES",
+            "no_token_id": "market-fed:NO",
+            "observed_at": now.isoformat(),
+            "yes_price": 0.45, "no_price": 0.55,
+            "yes_bid": 0.44, "yes_ask": 0.46,
+            "no_bid": 0.54, "no_ask": 0.56,
+        }
+        rss = FakeArchiveRSSCollector([{
+            "id": "shared-rss-article",
+            "source": "Reuters",
+            "publisher_id": "reuters.com",
+            "source_language": "en",
+            "directional_analysis_supported": True,
+            "coverage_region": "global",
+            "title": "Fed holds interest rates steady",
+            "summary": "Officials made no change.",
+            "published_at": now.isoformat(),
+        }])
+        with tempfile.TemporaryDirectory() as folder:
+            with self._make_config(folder):
+                bot = OfflineNewsPaperBot(
+                    PaperConfig(),
+                    news_collector=rss,
+                    snapshot_provider=StaticProvider(row),
+                )
+                try:
+                    result = bot.run_once(now=now, fetch_news=True)
+                    self.assertEqual(rss.calls, 1)
+                    self.assertEqual(rss.fetch_calls, 0)
+                    self.assertFalse(result["news_poll_status_available"])
+                    self.assertEqual(result["news_network_requests_made"], 0)
+                    self.assertEqual(result["news_archive_items_total_recent"], 1)
+                    self.assertEqual(result["news_items_considered"], 1)
+                finally:
+                    bot.close()
+
+    def test_paper_reads_shared_gdelt_archive_without_duplicate_network_polling(self):
+        now = datetime.now(timezone.utc).replace(microsecond=0)
+        row = {
+            "market_id": "market-fed",
+            "question": "Will the Fed cut interest rates in December?",
+            "yes_token_id": "market-fed:YES",
+            "no_token_id": "market-fed:NO",
+            "observed_at": now.isoformat(),
+            "yes_price": 0.45, "no_price": 0.55,
+            "yes_bid": 0.44, "yes_ask": 0.46,
+            "no_bid": 0.54, "no_ask": 0.56,
+        }
+        rss = FakeNewsCollector()
+        gdelt = FakeArchiveGDELTCollector([{
+            "id": "shared-archive-article",
+            "source": "Reuters",
+            "publisher_id": "reuters.com",
+            "source_language": "en",
+            "directional_analysis_supported": True,
+            "coverage_region": "global",
+            "title": "Fed holds interest rates steady",
+            "summary": "Officials made no change.",
+            "published_at": now.isoformat(),
+        }])
+        with tempfile.TemporaryDirectory() as folder:
+            with self._make_config(folder):
+                bot = OfflineNewsPaperBot(
+                    PaperConfig(),
+                    news_collector=rss,
+                    gdelt_collector=gdelt,
+                    snapshot_provider=StaticProvider(row),
+                )
+                try:
+                    result = bot.run_once(now=now, fetch_news=True)
+                    self.assertEqual(gdelt.calls, 1)
+                    self.assertEqual(gdelt.fetch_calls, 0)
+                    self.assertEqual(result["gdelt_items_total_recent"], 1)
+                    self.assertEqual(result["gdelt_topics_seen_in_archive_count"], 2)
+                    self.assertEqual(result["gdelt_network_requests_made"], 0)
+                finally:
+                    bot.close()
+
+    def test_injected_rss_collector_does_not_implicitly_start_network_gdelt(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with self._make_config(folder):
+                bot = OfflineNewsPaperBot(
+                    PaperConfig(),
+                    news_collector=FakeNewsCollector(),
+                    snapshot_provider=StaticProvider({}),
+                )
+                try:
+                    self.assertIsNone(bot.gdelt_collector)
+                finally:
+                    bot.close()
+
+    def test_trades_table_has_unique_admission_id_column_for_recovery(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with self._make_config(folder):
+                bot = OfflineNewsPaperBot(
+                    PaperConfig(),
+                    news_collector=FakeNewsCollector(),
+                    snapshot_provider=StaticProvider({}),
+                )
+                try:
+                    columns = {
+                        row[1] for row in bot.db.execute("PRAGMA table_info(trades)")
+                    }
+                    self.assertIn("admission_id", columns)
+                    indexes = {
+                        row[1] for row in bot.db.execute("PRAGMA index_list(trades)")
+                    }
+                    self.assertIn("idx_trades_admission_id", indexes)
                 finally:
                     bot.close()
 

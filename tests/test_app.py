@@ -272,10 +272,30 @@ class ParserTests(unittest.TestCase):
             "consecutive_failures": 0,
             "total_failures": 1,
             "heartbeat_fresh": True,
+            "news_feeds_configured_last_cycle": 28,
+            "news_feeds_succeeded_last_cycle": 25,
+            "news_feeds_failed_last_cycle": 3,
+            "news_items_considered_last_cycle": 412,
+            "news_non_english_items_unscored_last_cycle": 138,
+            "gdelt_topics_configured_last_cycle": 18,
+            "gdelt_topics_succeeded_last_cycle": 4,
+            "gdelt_topics_failed_last_cycle": 0,
+            "gdelt_items_added_last_cycle": 87,
+            "gdelt_error_type": None,
+            "news_languages_seen": ["en", "ar", "es", "hi", "ja"],
+            "news_regions_seen": ["global", "east_asia", "latin_america"],
+            "gdelt_topics_seen_in_archive_count": 9,
+            "gdelt_network_requests_made_last_cycle": 0,
         }
         healthy, payload = app.health_payload(core, now, paper_worker_snapshot=paper)
         self.assertTrue(healthy)
         self.assertEqual(payload["components"]["event_paper_worker"]["status"], "healthy")
+        self.assertEqual(payload["components"]["event_paper_worker"]["news_feeds_succeeded_last_cycle"], 25)
+        self.assertEqual(payload["components"]["event_paper_worker"]["gdelt_topics_succeeded_last_cycle"], 4)
+        self.assertEqual(payload["components"]["event_paper_worker"]["news_languages_seen"], ["en", "ar", "es", "hi", "ja"])
+        self.assertEqual(payload["components"]["event_paper_worker"]["news_non_english_items_unscored_last_cycle"], 138)
+        self.assertEqual(payload["components"]["event_paper_worker"]["gdelt_topics_seen_in_archive_count"], 9)
+        self.assertEqual(payload["components"]["event_paper_worker"]["gdelt_network_requests_made_last_cycle"], 0)
         self.assertNotIn("event_paper_worker", payload["degraded_components"])
 
         backup_degraded = {**paper, "backup_error_type": "OSError",
@@ -291,6 +311,28 @@ class ParserTests(unittest.TestCase):
         self.assertEqual(
             payload["components"]["event_paper_worker"]["backup_error_type"], "OSError"
         )
+
+        journal_not_backed_up = {
+            **paper,
+            "event_order_journal_present": True,
+            "event_order_journal_path_valid": True,
+            "event_order_journal_backed_up": False,
+        }
+        healthy, payload = app.health_payload(
+            core, now, paper_worker_snapshot=journal_not_backed_up
+        )
+        self.assertFalse(healthy)
+        self.assertEqual(
+            payload["components"]["event_paper_worker"]["event_order_journal_present"],
+            True,
+        )
+        self.assertFalse(
+            payload["components"]["event_paper_worker"]["event_order_journal_backed_up"]
+        )
+        self.assertEqual(
+            payload["components"]["event_paper_worker"]["status"], "degraded"
+        )
+        self.assertIn("event_paper_worker", payload["required_component_failures"])
 
         degraded = {**paper, "worker_state": "degraded", "consecutive_failures": 2}
         healthy, payload = app.health_payload(core, now, paper_worker_snapshot=degraded)
@@ -317,6 +359,76 @@ class ParserTests(unittest.TestCase):
         healthy, payload = app.health_payload(core, now, paper_worker_snapshot=hung)
         self.assertFalse(healthy)
         self.assertEqual(payload["components"]["event_paper_worker"]["status"], "stale")
+
+    def test_health_requires_read_only_perps_account_supervisor_when_enabled(self):
+        now = datetime(2026, 11, 22, 18, 0, tzinfo=timezone.utc)
+        core = {
+            "worker_running": True,
+            "last_success_at": (now - timedelta(seconds=30)).isoformat(),
+            "last_error": None,
+        }
+        account = {
+            "enabled": True,
+            "worker_state": "healthy",
+            "process_supervisor_state": "running",
+            "heartbeat_fresh": True,
+            "heartbeat_age_seconds": 2.0,
+            "read_only_preflight_passed": True,
+            "blocked_reasons": [],
+            "recovered_interrupted_submissions": 0,
+            "observations": {
+                "unresolved_order_count": 0,
+                "unknown_remote_open_orders": 0,
+                "missing_remote_open_orders": 0,
+            },
+            "process_restart_count": 0,
+        }
+        healthy, payload = app.health_payload(
+            core, now, perps_account_supervisor_snapshot=account
+        )
+        self.assertTrue(healthy)
+        self.assertIn("perps_account_supervisor", payload["required_components"])
+        self.assertEqual(
+            payload["components"]["perps_account_supervisor"]["status"],
+            "healthy",
+        )
+
+        blocked = {
+            **account,
+            "worker_state": "degraded",
+            "read_only_preflight_passed": False,
+            "blocked_reasons": ["unmanaged_or_mismatched_remote_open_orders"],
+            "observations": {
+                "unresolved_order_count": 0,
+                "unknown_remote_open_orders": 1,
+                "missing_remote_open_orders": 0,
+            },
+        }
+        healthy, payload = app.health_payload(
+            core, now, perps_account_supervisor_snapshot=blocked
+        )
+        self.assertFalse(healthy)
+        self.assertIn(
+            "perps_account_supervisor",
+            payload["required_component_failures"],
+        )
+        self.assertEqual(
+            payload["components"]["perps_account_supervisor"]["unknown_remote_open_orders"],
+            1,
+        )
+
+        restarting = {
+            **account,
+            "process_supervisor_state": "restarting",
+        }
+        healthy, payload = app.health_payload(
+            core, now, perps_account_supervisor_snapshot=restarting
+        )
+        self.assertFalse(healthy)
+        self.assertEqual(
+            payload["components"]["perps_account_supervisor"]["status"],
+            "restarting",
+        )
 
     def test_health_reports_model_learning_worker_freshness(self):
         now = datetime(2026, 11, 3, 12, tzinfo=timezone.utc)
@@ -373,6 +485,223 @@ class ParserTests(unittest.TestCase):
 
 
 
+    def test_execution_readiness_reports_live_kill_switch_status_read_only(self):
+        server = app.ThreadingHTTPServer(("127.0.0.1", 0), app.Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        with tempfile.TemporaryDirectory() as directory, patch(
+            "live_kill_switch.os.geteuid",
+            return_value=os.stat(directory).st_uid + 10000,
+        ), patch.dict(os.environ, {
+            "EVENT_LIVE_KILL_SWITCH_PATH": str(Path(directory) / "event-live-kill-switch.json"),
+            "EVENT_LIVE_KILL_SWITCH_OWNER_UID": str(os.stat(directory).st_uid),
+            "DATA_DIR": directory,
+        }):
+            switch_path = Path(os.environ["EVENT_LIVE_KILL_SWITCH_PATH"])
+            try:
+                thread.start()
+                address = f"http://127.0.0.1:{server.server_port}/execution-readiness"
+                with http_urlopen(address, timeout=3) as response:
+                    missing = json.loads(response.read().decode("utf-8"))
+                self.assertFalse(missing["event_live_kill_switch"]["verified"])
+                self.assertTrue(missing["event_live_kill_switch"]["engaged"])
+                self.assertFalse(missing["event_live_kill_switch"]["order_submission_allowed"])
+
+                switch_path.write_text(json.dumps({
+                    "schema_version": 1,
+                    "state": "DISARMED",
+                    "updated_at_utc": datetime.now(timezone.utc).isoformat(),
+                    "reason_code": "operator_review",
+                }), encoding="utf-8")
+                switch_path.chmod(0o444)
+                with http_urlopen(address, timeout=3) as response:
+                    disarmed = json.loads(response.read().decode("utf-8"))
+                self.assertTrue(disarmed["event_live_kill_switch"]["verified"])
+                self.assertFalse(disarmed["event_live_kill_switch"]["engaged"])
+                self.assertEqual(disarmed["event_live_kill_switch"]["state"], "disarmed")
+                self.assertFalse(disarmed["event_live_kill_switch"]["order_submission_allowed"])
+                self.assertTrue(switch_path.exists(), "readiness endpoint must never delete or rewrite switch")
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join(timeout=2)
+
+    def test_event_order_status_endpoint_shows_local_journal_only(self):
+        from order_journal import OrderJournal
+        from order_lifecycle import create_order_intent
+
+        with tempfile.TemporaryDirectory() as directory:
+            journal_path = Path(directory) / "orders.sqlite3"
+            journal = OrderJournal(journal_path)
+            journal.create_intent(create_order_intent(
+                client_order_id="ambiguous-status-1",
+                token_id="public-token",
+                side="BUY",
+                limit_price="0.4",
+                size="5",
+            ))
+            journal.begin_submission("ambiguous-status-1")
+            journal.record_submission_response(
+                "ambiguous-status-1",
+                outcome="ambiguous",
+                reason_code="transport_timeout",
+            )
+            server = app.ThreadingHTTPServer(("127.0.0.1", 0), app.Handler)
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            try:
+                thread.start()
+                with patch.dict(os.environ, {
+                    "ORDER_JOURNAL_DB": str(journal_path),
+                    "DATA_DIR": directory,
+                }):
+                    with http_urlopen(
+                        f"http://127.0.0.1:{server.server_port}/event-order-status",
+                        timeout=3,
+                    ) as response:
+                        payload = json.loads(response.read().decode("utf-8"))
+                self.assertEqual(payload["status"], "degraded")
+                self.assertEqual(payload["unresolved_order_count"], 1)
+                self.assertEqual(
+                    payload["unresolved_order_status_counts"]["submission_unknown"], 1
+                )
+                self.assertEqual(
+                    payload["unresolved_reason_counts"]["transport_timeout"], 1
+                )
+                self.assertFalse(payload["order_identifiers_exposed"])
+                self.assertNotIn("ambiguous-status-1", repr(payload))
+                self.assertFalse(payload["venue_open_orders_checked"])
+                self.assertFalse(payload["venue_status_verified"])
+                self.assertFalse(payload["order_submission_allowed"])
+                self.assertFalse(payload["order_cancellation_allowed"])
+                self.assertFalse(payload["automatic_retry_permitted"])
+                self.assertNotIn("public-token", repr(payload))
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join(timeout=2)
+
+    def test_event_order_status_endpoint_reports_missing_journal_as_unavailable(self):
+        server = app.ThreadingHTTPServer(("127.0.0.1", 0), app.Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        with tempfile.TemporaryDirectory() as directory:
+            try:
+                thread.start()
+                with patch.dict(os.environ, {
+                    "ORDER_JOURNAL_DB": str(Path(directory) / "missing.sqlite3"),
+                    "DATA_DIR": directory,
+                }):
+                    try:
+                        http_urlopen(
+                            f"http://127.0.0.1:{server.server_port}/event-order-status",
+                            timeout=3,
+                        )
+                    except Exception as exc:
+                        from urllib.error import HTTPError
+                        self.assertIsInstance(exc, HTTPError)
+                        self.assertEqual(exc.code, 503)
+                        payload = json.loads(exc.read().decode("utf-8"))
+                    else:
+                        self.fail("missing order journal must not look like an empty venue")
+                self.assertFalse(payload["available"])
+                self.assertFalse(payload["snapshot_complete"])
+                self.assertFalse(payload["venue_status_verified"])
+                self.assertFalse(payload["order_submission_allowed"])
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join(timeout=2)
+
+    def test_unified_paper_risk_endpoint_reports_read_only_snapshot_and_never_authorizes_entries(self):
+        from types import SimpleNamespace
+
+        server = app.ThreadingHTTPServer(("127.0.0.1", 0), app.Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        snapshot = {
+            "captured_at_utc": "2026-11-28T16:00:00+00:00",
+            "utc_day": "2026-11-28",
+            "polymarket_equity": "100",
+            "perps_equity": "1000",
+            "combined_equity": "1100",
+            "combined_starting_capital": None,
+            "polymarket_peak_equity": "105",
+            "perps_peak_equity": "1010",
+            "combined_peak_equity": None,
+            "combined_drawdown_pct": None,
+            "polymarket_daily_pnl": "1",
+            "perps_daily_pnl": "-2",
+            "combined_daily_pnl": "-1",
+            "polymarket_realized_today": "2",
+            "perps_realized_today": "0",
+            "polymarket_unrealized_pnl": "-1",
+            "perps_unrealized_pnl": "-2",
+            "polymarket_open_exposure": "20",
+            "perps_open_notional": "30",
+            "perps_margin_used": "15",
+            "combined_open_exposure": "50",
+            "combined_open_positions": 2,
+            "freshest_mark_age_seconds": "1",
+            "stalest_mark_age_seconds": "2",
+            "cross_venue_mark_skew_seconds": "1",
+            "perps_halted": False,
+            "marks_fresh": True,
+            "snapshot_complete": True,
+            "execution": "none",
+        }
+        try:
+            thread.start()
+            with patch.object(
+                app, "build_unified_paper_risk_snapshot",
+                return_value=SimpleNamespace(as_dict=lambda: dict(snapshot)),
+            ):
+                with http_urlopen(
+                    f"http://127.0.0.1:{server.server_port}/unified-paper-risk",
+                    timeout=3,
+                ) as response:
+                    payload = json.loads(response.read().decode("utf-8"))
+            self.assertEqual(payload["status"], "healthy")
+            self.assertTrue(payload["available"])
+            self.assertEqual(payload["combined_equity"], "1100")
+            self.assertIsNone(payload["combined_drawdown_pct"])
+            self.assertFalse(payload["shared_admission_gate_connected"])
+            self.assertFalse(payload["order_admission_allowed"])
+            self.assertFalse(payload["live_execution_enabled"])
+            self.assertEqual(payload["execution"], "none")
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=2)
+
+    def test_unified_paper_risk_endpoint_fails_closed_when_source_ledgers_unavailable(self):
+        server = app.ThreadingHTTPServer(("127.0.0.1", 0), app.Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        try:
+            thread.start()
+            with patch.object(
+                app, "build_unified_paper_risk_snapshot",
+                side_effect=RuntimeError("private path must not be exposed"),
+            ):
+                try:
+                    http_urlopen(
+                        f"http://127.0.0.1:{server.server_port}/unified-paper-risk",
+                        timeout=3,
+                    )
+                except Exception as exc:
+                    from urllib.error import HTTPError
+                    self.assertIsInstance(exc, HTTPError)
+                    self.assertEqual(exc.code, 503)
+                    payload = json.loads(exc.read().decode("utf-8"))
+                else:
+                    self.fail("unavailable combined snapshot must return HTTP 503")
+            self.assertFalse(payload["available"])
+            self.assertFalse(payload["snapshot_complete"])
+            self.assertFalse(payload["shared_admission_gate_connected"])
+            self.assertFalse(payload["order_admission_allowed"])
+            self.assertNotIn("private path", repr(payload))
+            self.assertEqual(payload["reason_code"], "RuntimeError")
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=2)
+
     def test_event_paper_endpoint_reports_disabled_state_without_enabling_execution(self):
         server = app.ThreadingHTTPServer(("127.0.0.1", 0), app.Handler)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -406,6 +735,86 @@ class ParserTests(unittest.TestCase):
                 thread.join(timeout=2)
                 app.SUPERVISOR_STATUS_FILE = old_supervisor
                 app.EVENT_PAPER_WORKER_STATUS_FILE = old_worker
+
+    def test_perps_account_supervisor_endpoint_is_sanitized_and_never_authorizes_orders(self):
+        server = app.ThreadingHTTPServer(("127.0.0.1", 0), app.Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        old_path = app.PERPS_ACCOUNT_SUPERVISOR_STATUS_FILE
+        old_supervisor_path = app.SUPERVISOR_STATUS_FILE
+        with tempfile.TemporaryDirectory() as directory:
+            try:
+                app.SUPERVISOR_STATUS_FILE = Path(directory) / "supervisor.json"
+                write_supervisor_status(
+                    app.SUPERVISOR_STATUS_FILE,
+                    build_supervisor_status(
+                        service_state="running",
+                        monitor_enabled=False,
+                        monitor_state="disabled",
+                        perps_account_supervisor_enabled=True,
+                        perps_account_supervisor_state="running",
+                    ),
+                )
+                status_path = Path(directory) / "perps-account-supervisor.json"
+                status_path.write_text(json.dumps({
+                    "schema_version": 1,
+                    "mode": "PERPS_ACCOUNT_READ_ONLY_SUPERVISOR",
+                    "enabled": True,
+                    "worker_state": "degraded",
+                    "last_heartbeat_at": datetime.now(timezone.utc).isoformat(),
+                    "last_preflight_at": datetime.now(timezone.utc).isoformat(),
+                    "last_error_code": None,
+                    "consecutive_failures": 0,
+                    "recovery_completed": True,
+                    "recovered_interrupted_submissions": 1,
+                    "read_only_preflight_passed": False,
+                    "blocked_reasons": ["unmanaged_or_mismatched_remote_open_orders"],
+                    "observations": {
+                        "unknown_remote_open_orders": 1,
+                        "private_key": "must-not-leak",
+                    },
+                    "poll_interval_seconds": 30,
+                    "cycle_timeout_seconds": 60,
+                    "private_key": "must-not-leak",
+                }), encoding="utf-8")
+                app.PERPS_ACCOUNT_SUPERVISOR_STATUS_FILE = status_path
+                thread.start()
+                address = f"http://127.0.0.1:{server.server_port}/perps-account-supervisor"
+                with http_urlopen(address, timeout=3) as response:
+                    payload = json.loads(response.read().decode("utf-8"))
+
+                self.assertEqual(payload["mode"], "PERPS_ACCOUNT_READ_ONLY_SUPERVISOR")
+                self.assertEqual(payload["worker_state"], "degraded")
+                self.assertTrue(payload["process_supervisor_enabled"])
+                self.assertEqual(payload["process_supervisor_state"], "running")
+                self.assertTrue(payload["heartbeat_fresh"])
+                self.assertLessEqual(payload["heartbeat_age_seconds"], 2)
+                self.assertEqual(payload["recovered_interrupted_submissions"], 1)
+                self.assertEqual(
+                    payload["blocked_reasons"],
+                    ["unmanaged_or_mismatched_remote_open_orders"],
+                )
+                self.assertEqual(payload["observations"]["unknown_remote_open_orders"], 1)
+                self.assertNotIn("private_key", payload)
+                self.assertNotIn("private_key", payload["observations"])
+                self.assertEqual(payload["read_only_enforcement"], "application_allowlist_only")
+                self.assertEqual(
+                    payload["credential_write_capability"],
+                    "delegated_session_may_sign_write_operations",
+                )
+                self.assertFalse(payload["credential_scope_enforced_by_venue"])
+                self.assertFalse(payload["same_uid_process_isolation_verified"])
+                self.assertTrue(payload["read_only"])
+                self.assertFalse(payload["order_submission_allowed"])
+                self.assertFalse(payload["order_signing_allowed"])
+                self.assertFalse(payload["new_order_permission"])
+                self.assertEqual(payload["execution"], "none")
+                self.assertNotIn("must-not-leak", json.dumps(payload))
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join(timeout=2)
+                app.PERPS_ACCOUNT_SUPERVISOR_STATUS_FILE = old_path
+                app.SUPERVISOR_STATUS_FILE = old_supervisor_path
 
     def test_perps_live_release_gate_endpoint_stays_closed_even_with_runtime_flags_set(self):
         server = app.ThreadingHTTPServer(("127.0.0.1", 0), app.Handler)
@@ -653,6 +1062,69 @@ class ParserTests(unittest.TestCase):
                 if thread.is_alive():
                     thread.join(timeout=2)
                 app.SUPERVISOR_STATUS_FILE = old_path
+
+    def test_service_supervisor_nested_account_status_applies_heartbeat_freshness(self):
+        server = app.ThreadingHTTPServer(("127.0.0.1", 0), app.Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        old_supervisor = app.SUPERVISOR_STATUS_FILE
+        old_account = app.PERPS_ACCOUNT_SUPERVISOR_STATUS_FILE
+        with tempfile.TemporaryDirectory() as directory:
+            try:
+                app.SUPERVISOR_STATUS_FILE = Path(directory) / "supervisor.json"
+                write_supervisor_status(
+                    app.SUPERVISOR_STATUS_FILE,
+                    build_supervisor_status(
+                        service_state="running",
+                        monitor_enabled=False,
+                        monitor_state="disabled",
+                        perps_account_supervisor_enabled=True,
+                        perps_account_supervisor_state="running",
+                    ),
+                )
+                account_path = Path(directory) / "account-supervisor.json"
+                old_stamp = (datetime.now(timezone.utc) - timedelta(seconds=120)).isoformat()
+                account_path.write_text(json.dumps({
+                    "schema_version": 1,
+                    "mode": "PERPS_ACCOUNT_READ_ONLY_SUPERVISOR",
+                    "enabled": True,
+                    "worker_state": "healthy",
+                    "last_heartbeat_at": old_stamp,
+                    "last_preflight_at": old_stamp,
+                    "last_error_code": None,
+                    "consecutive_failures": 0,
+                    "recovery_completed": True,
+                    "recovered_interrupted_submissions": 0,
+                    "read_only_preflight_passed": True,
+                    "blocked_reasons": [],
+                    "observations": {
+                        "portfolio_fresh": True,
+                        "auto_cancel_armed": True,
+                        "fee_schedule_fresh": True,
+                        "account_fee_tier": 0,
+                        "margin_available": "100",
+                    },
+                    "poll_interval_seconds": 30,
+                    "cycle_timeout_seconds": 60,
+                }), encoding="utf-8")
+                app.PERPS_ACCOUNT_SUPERVISOR_STATUS_FILE = account_path
+                thread.start()
+                address = f"http://127.0.0.1:{server.server_port}/service-supervisor"
+                with http_urlopen(address, timeout=3) as response:
+                    payload = json.loads(response.read().decode("utf-8"))
+
+                nested = payload["perps_account_supervisor"]
+                self.assertEqual(nested["worker_state"], "stale")
+                self.assertFalse(nested["heartbeat_fresh"])
+                self.assertGreater(nested["heartbeat_age_seconds"], 90)
+                self.assertFalse(nested["order_submission_allowed"])
+                self.assertFalse(nested["live_execution_enabled"])
+            finally:
+                server.shutdown()
+                server.server_close()
+                if thread.is_alive():
+                    thread.join(timeout=2)
+                app.SUPERVISOR_STATUS_FILE = old_supervisor
+                app.PERPS_ACCOUNT_SUPERVISOR_STATUS_FILE = old_account
 
     def test_service_supervisor_endpoint_is_explicit_when_not_supervised(self):
         server = app.ThreadingHTTPServer(("127.0.0.1", 0), app.Handler)
@@ -963,6 +1435,28 @@ class ParserTests(unittest.TestCase):
         self.assertFalse(payload["live_execution_enabled"])
         forecast.assert_called_once()
 
+    def test_event_live_gate_endpoint_is_fail_closed_and_read_only(self):
+        server = app.ThreadingHTTPServer(("127.0.0.1", 0), app.Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        try:
+            thread.start()
+            address = f"http://127.0.0.1:{server.server_port}/event-live-gate"
+            with http_urlopen(address, timeout=3) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+            self.assertEqual(response.status, 200)
+            self.assertEqual(payload["mode"], "EVENT_MARKET_LIVE_RELEASE_GATE_ONLY")
+            self.assertFalse(payload["all_release_gates_passed"])
+            self.assertFalse(payload["eligible_for_separate_gateway_review"])
+            self.assertFalse(payload["order_submission_allowed"])
+            self.assertFalse(payload["order_signing_allowed"])
+            self.assertTrue(payload["read_only"])
+            self.assertFalse(payload["private_credentials_loaded"])
+        finally:
+            server.shutdown()
+            server.server_close()
+            if thread.is_alive():
+                thread.join(timeout=2)
+
     def test_control_center_serves_read_only_dashboard_with_security_headers(self):
         server = app.ThreadingHTTPServer(("127.0.0.1", 0), app.Handler)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -981,8 +1475,38 @@ class ParserTests(unittest.TestCase):
                 self.assertIn("frame-ancestors 'none'", policy)
             self.assertIn("Polymarket Bot Control Center", html)
             self.assertIn("Read-only monitoring", html)
+            self.assertIn("/news", html)
+            self.assertIn("Global news intelligence", html)
+            self.assertIn("Languages succeeded", html)
+            self.assertIn("GDELT source countries seen", html)
+            self.assertIn("Directional analysis languages", html)
             self.assertIn("/perps-paper", html)
             self.assertIn("/perps-live-gate", html)
+            self.assertIn("/event-live-gate", html)
+            self.assertIn("Event-market live release gates", html)
+            self.assertIn("/perps-account-supervisor", html)
+            self.assertIn("Perps account supervision", html)
+            self.assertIn("RSS data path", html)
+            self.assertIn("RSS live poll succeeded / configured", html)
+            self.assertIn("RSS requests made by Paper worker", html)
+            self.assertIn("RSS articles available in shared archive", html)
+            self.assertIn("GDELT archive lanes represented / configured", html)
+            self.assertIn("GDELT API requests made by Paper worker", html)
+            self.assertIn("Non-English articles kept unscored", html)
+            self.assertIn("Coverage tags (regions / countries)", html)
+            self.assertIn("Gamma candidates discovered", html)
+            self.assertIn("Gamma pages attempted / succeeded", html)
+            self.assertIn("Gamma pages failed", html)
+            self.assertIn("Gamma discovery complete", html)
+            self.assertIn("Category quota", html)
+            self.assertIn("Markets selected for book checks", html)
+            self.assertIn("Fresh two-sided market snapshots", html)
+            self.assertIn("CLOB outcome-token book requests", html)
+            self.assertIn("Market categories represented", html)
+            self.assertIn("d.read_only_enforcement", html)
+            self.assertIn("d.credential_scope_enforced_by_venue", html)
+            self.assertIn("d.credential_write_capability", html)
+            self.assertIn("d.same_uid_process_isolation_verified", html)
             self.assertIn("perps_order_journal_present", html)
             self.assertIn("perps_order_journal_backed_up", html)
             self.assertIn("backup_files_expected_last_run", html)

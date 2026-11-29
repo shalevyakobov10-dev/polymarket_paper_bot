@@ -351,6 +351,64 @@ class PaperDataBackupTests(unittest.TestCase):
             )
             self.assertTrue(verify_paper_data_backup(first_manifest)["complete"])
 
+    def test_event_order_journal_backup_can_be_reopened_and_reconciled(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            paper = root / "paper.sqlite3"
+            history = root / "history.sqlite3"
+            event_path = root / "order_journal.sqlite3"
+            self._database(paper, "paper")
+            self._database(history, "market")
+            from order_journal import OrderJournal
+            from order_lifecycle import create_order_intent
+            journal = OrderJournal(event_path)
+            journal.create_intent(create_order_intent(
+                client_order_id="event-backup-order",
+                token_id="token-public",
+                side="BUY",
+                limit_price="0.41",
+                size="4",
+            ))
+            journal.begin_submission("event-backup-order")
+            journal.record_submission_response(
+                "event-backup-order", outcome="ambiguous",
+                reason_code="transport_timeout",
+            )
+            result = create_paper_data_backups(
+                [paper, history, event_path],
+                root / "backups",
+                now=datetime(2026, 11, 28, 10, 0, tzinfo=timezone.utc),
+            )
+            event_item = next(
+                item for item in result["files"]
+                if item["source_name"] == event_path.name
+            )
+            restored = OrderJournal(root / "backups" / event_item["backup_name"])
+            state = restored.get_intent("event-backup-order")
+            self.assertEqual(state["status"], "submission_unknown")
+            self.assertFalse(state["automatic_retry_permitted"])
+            self.assertEqual(
+                [event["event_type"] for event in restored.list_events("event-backup-order")],
+                ["intent_created", "submission_started", "submission_response_ambiguous"],
+            )
+            self.assertEqual(event_item["integrity_check"], "ok")
+            self.assertEqual(len(event_item["sha256"]), 64)
+
+    def test_symlink_database_source_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "real.sqlite3"
+            alias = root / "alias.sqlite3"
+            self._database(source, "paper")
+            try:
+                alias.symlink_to(source)
+            except (NotImplementedError, OSError):
+                self.skipTest("symlinks are unavailable on this filesystem")
+            with self.assertRaisesRegex(ValueError, "must not be a symlink"):
+                create_paper_data_backups([alias], root / "backups")
+            self.assertTrue((root / "backups").is_dir())
+            self.assertEqual(list((root / "backups").iterdir()), [])
+
     def test_corrupt_database_is_not_published_as_backup(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

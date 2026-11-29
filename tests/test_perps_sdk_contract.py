@@ -6,19 +6,45 @@ from perps_sdk_contract import EXPECTED_VERSION, evaluate_sdk_contract
 
 
 class CompatibleSecureClient:
-    def open_perps_session(self, *, credentials=None, expires_in=None):
+    @classmethod
+    async def _create(
+        cls, *, private_key, wallet, credentials, validate_credentials=True
+    ):
+        raise AssertionError("contract inspection must not call SDK methods")
+
+    async def open_perps_session(self, *, credentials=None, expires_in=None):
         raise AssertionError("contract inspection must not call SDK methods")
 
 
+class CompatibleApiKeyCreds:
+    model_fields = {"key": object(), "secret": object(), "passphrase": object()}
+
+    @classmethod
+    def model_validate(cls, value):
+        raise AssertionError("contract inspection must not validate model instances")
+
+
+class CompatiblePerpsCredentials:
+    model_fields = {
+        "proxy": object(), "private_key": object(), "secret": object(),
+        "expires_at": object(),
+    }
+
+    @classmethod
+    def model_validate(cls, value):
+        raise AssertionError("contract inspection must not validate model instances")
+
+
 class CompatiblePerpsSession:
-    def fetch_balances(self): pass
-    def fetch_portfolio(self): pass
-    def fetch_auto_cancel_status(self): pass
-    def fetch_account_config(self, *, instrument_id=None): pass
-    def fetch_open_orders(self, *, instrument_id=None): pass
-    def fetch_orders(self, *, client_order_id=None): pass
+    async def fetch_balances(self): pass
+    async def fetch_portfolio(self): pass
+    async def fetch_auto_cancel_status(self): pass
+    async def fetch_account_config(self, *, instrument_id=None): pass
+    async def fetch_open_orders(self, *, instrument_id=None): pass
+    async def fetch_orders(self, *, client_order_id=None): pass
     def list_fills(self, *, instrument_id=None, start=None, end=None, sort=None): pass
     def list_funding_payments(self, *, instrument_id=None, start=None, end=None): pass
+    async def close(self): pass
     def place_order(
         self, *, instrument_id, side, quantity, time_in_force, reduce_only=False,
         client_order_id=None,
@@ -35,7 +61,7 @@ class CompatiblePerpsSession:
 
 
 class IncompatiblePerpsSession:
-    def fetch_balances(self): pass
+    async def fetch_balances(self): pass
 
 
 class PerpsSdkContractTests(unittest.TestCase):
@@ -44,6 +70,8 @@ class PerpsSdkContractTests(unittest.TestCase):
             installed_version=EXPECTED_VERSION,
             async_secure_client=CompatibleSecureClient,
             perps_session=CompatiblePerpsSession,
+            api_key_credentials=CompatibleApiKeyCreds,
+            perps_credentials=CompatiblePerpsCredentials,
         )
         self.assertTrue(report["compatible"])
         self.assertTrue(report["perps_api_experimental"])
@@ -59,6 +87,8 @@ class PerpsSdkContractTests(unittest.TestCase):
             installed_version="0.20.0",
             async_secure_client=CompatibleSecureClient,
             perps_session=CompatiblePerpsSession,
+            api_key_credentials=CompatibleApiKeyCreds,
+            perps_credentials=CompatiblePerpsCredentials,
         )
         self.assertFalse(report["compatible"])
         self.assertFalse(report["version_matches"])
@@ -68,20 +98,117 @@ class PerpsSdkContractTests(unittest.TestCase):
             installed_version=EXPECTED_VERSION,
             async_secure_client=CompatibleSecureClient,
             perps_session=IncompatiblePerpsSession,
+            api_key_credentials=CompatibleApiKeyCreds,
+            perps_credentials=CompatiblePerpsCredentials,
         )
         self.assertFalse(report["compatible"])
         self.assertIn("fetch_portfolio", report["perps_session_method_failures"])
         self.assertIn("place_order", report["perps_session_method_failures"])
+        self.assertIn("close", report["perps_session_method_failures"])
+
+    def test_missing_private_client_construction_hook_fails_closed(self):
+        class SecureClientWithoutExistingCredentialConstruction:
+            async def open_perps_session(self, *, credentials=None, expires_in=None):
+                pass
+
+        report = evaluate_sdk_contract(
+            installed_version=EXPECTED_VERSION,
+            async_secure_client=SecureClientWithoutExistingCredentialConstruction,
+            perps_session=CompatiblePerpsSession,
+            api_key_credentials=CompatibleApiKeyCreds,
+            perps_credentials=CompatiblePerpsCredentials,
+        )
+        self.assertFalse(report["compatible"])
+        self.assertIn(
+            "_create",
+            report["async_secure_method_failures"],
+        )
+
+    def test_changed_credential_model_schema_fails_closed(self):
+        class IncompatiblePerpsCredentials:
+            model_fields = {"proxy": object(), "secret": object()}
+            @classmethod
+            def model_validate(cls, value):
+                raise AssertionError("contract inspection must not validate credentials")
+
+        report = evaluate_sdk_contract(
+            installed_version=EXPECTED_VERSION,
+            async_secure_client=CompatibleSecureClient,
+            perps_session=CompatiblePerpsSession,
+            api_key_credentials=CompatibleApiKeyCreds,
+            perps_credentials=IncompatiblePerpsCredentials,
+        )
+        self.assertFalse(report["compatible"])
+        self.assertEqual(
+            report["credential_model_failures"]["PerpsCredentials"],
+            ["expires_at", "private_key"],
+        )
+
+    def test_sync_client_session_opener_is_rejected(self):
+        class SynchronousSecureClient(CompatibleSecureClient):
+            def open_perps_session(self, *, credentials=None, expires_in=None):
+                pass
+
+        report = evaluate_sdk_contract(
+            installed_version=EXPECTED_VERSION,
+            async_secure_client=SynchronousSecureClient,
+            perps_session=CompatiblePerpsSession,
+            api_key_credentials=CompatibleApiKeyCreds,
+            perps_credentials=CompatiblePerpsCredentials,
+        )
+        self.assertFalse(report["compatible"])
+        self.assertIn(
+            "method_must_be_async",
+            report["async_secure_method_failures"]["open_perps_session"],
+        )
+
+    def test_async_funding_paginator_is_rejected(self):
+        class AsyncFundingPaginatorSession(CompatiblePerpsSession):
+            async def list_funding_payments(self, *, instrument_id=None, start=None, end=None):
+                return ()
+
+        report = evaluate_sdk_contract(
+            installed_version=EXPECTED_VERSION,
+            async_secure_client=CompatibleSecureClient,
+            perps_session=AsyncFundingPaginatorSession,
+            api_key_credentials=CompatibleApiKeyCreds,
+            perps_credentials=CompatiblePerpsCredentials,
+        )
+        self.assertFalse(report["compatible"])
+        self.assertEqual(
+            report["perps_session_method_failures"]["list_funding_payments"],
+            ["method_must_be_sync"],
+        )
+
+    def test_sync_and_async_fill_paginator_contracts_are_distinguished(self):
+        class AsyncFillPaginatorSession(CompatiblePerpsSession):
+            async def list_fills(self, *, instrument_id=None, start=None, end=None, sort=None):
+                return ()
+
+        report = evaluate_sdk_contract(
+            installed_version=EXPECTED_VERSION,
+            async_secure_client=CompatibleSecureClient,
+            perps_session=AsyncFillPaginatorSession,
+            api_key_credentials=CompatibleApiKeyCreds,
+            perps_credentials=CompatiblePerpsCredentials,
+        )
+        self.assertFalse(report["compatible"])
+        self.assertEqual(
+            report["perps_session_method_failures"]["list_fills"],
+            ["method_must_be_sync"],
+        )
 
     def test_changed_parameter_surface_fails_closed(self):
         class IncompatibleSecureClient:
-            def open_perps_session(self, *, label=None):
+            async def open_perps_session(self, *, label=None):
                 pass
 
         report = evaluate_sdk_contract(
             installed_version=EXPECTED_VERSION,
             async_secure_client=IncompatibleSecureClient,
             perps_session=CompatiblePerpsSession,
+            api_key_credentials=CompatibleApiKeyCreds,
+            perps_credentials=CompatiblePerpsCredentials,
         )
         self.assertFalse(report["compatible"])
         self.assertEqual(

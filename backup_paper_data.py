@@ -135,6 +135,8 @@ def create_paper_data_backups(
         seen_prefixes: set[str] = set()
         for raw in database_paths:
             source = Path(raw).expanduser()
+            if source.is_symlink():
+                raise ValueError("database source must not be a symlink")
             try:
                 resolved = source.resolve(strict=True)
             except FileNotFoundError:
@@ -399,6 +401,11 @@ def main(argv: list[str] | None = None) -> int:
         default=os.environ.get("MARKET_HISTORY_DATABASE_PATH", str(data_dir / "market_history.sqlite3")),
     )
     parser.add_argument(
+        "--order-journal",
+        default=os.environ.get("ORDER_JOURNAL_DB", str(data_dir / "order_journal.sqlite3")),
+        help="optional durable Event-market order journal path",
+    )
+    parser.add_argument(
         "--perps-order-journal",
         default=os.environ.get("PERPS_ORDER_JOURNAL_DB", str(data_dir / "perps_order_journal.sqlite3")),
         help="optional durable Perps order journal path",
@@ -440,7 +447,12 @@ def main(argv: list[str] | None = None) -> int:
             result = verify_paper_data_backup(args.verify_manifest)
         else:
             result = create_paper_data_backups(
-                [args.paper_database, args.market_history_database, args.perps_order_journal],
+                [
+                    args.paper_database,
+                    args.market_history_database,
+                    args.order_journal,
+                    args.perps_order_journal,
+                ],
                 args.backup_directory,
                 retain=args.retain,
             )

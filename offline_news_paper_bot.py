@@ -29,6 +29,8 @@ from market_history_store import MarketHistoryStore
 from paper_orderbook_execution import simulate_buy, simulate_sell
 from event_outcome import aggregate_event_outcome_evidence, classify_event_outcome
 from news_monitor import DEFAULT_FEEDS, NewsCollector, match_news_to_markets
+from global_news import GDELTCollector
+from news_fusion import merge_news_sources, summarize_news_source_coverage
 from news_sentiment import aggregate_market_news_sentiment, analyze_news_sentiment
 from paper_parameter_tuner import tune_sentiment_threshold
 from risk_manager import evaluate_paper_entry
@@ -141,8 +143,15 @@ class PaperConfig:
         self.market_history_database_path = Path(
             os.getenv("MARKET_HISTORY_DATABASE_PATH", "./data/market_history.sqlite3")
         )
-        self.news_log_path = Path(os.getenv("NEWS_LOG_PATH", "./data/offline_news_events.jsonl"))
-        self.poll_seconds = _int_env("PAPER_POLL_SECONDS", 300, 30, 86_400)
+        self.news_log_path = Path(os.getenv(
+            "NEWS_LOG_PATH",
+            str(Path(os.getenv("DATA_DIR", "data")) / "news_events.jsonl"),
+        ))
+        self.gdelt_log_path = Path(os.getenv(
+            "GDELT_LOG_PATH",
+            str(self.news_log_path.with_name("gdelt_news.jsonl")),
+        ))
+        self.poll_seconds = _int_env("PAPER_POLL_SECONDS", 60, 30, 86_400)
 
 
 class OfflineNewsPaperBot:
@@ -151,11 +160,13 @@ class OfflineNewsPaperBot:
         config: PaperConfig | None = None,
         *,
         news_collector: NewsCollector | None = None,
+        gdelt_collector: GDELTCollector | None = None,
         snapshot_provider: JsonMarketSnapshotProvider | None = None,
     ) -> None:
         self.config = config or PaperConfig()
         self.config.database_path.parent.mkdir(parents=True, exist_ok=True)
         self.config.news_log_path.parent.mkdir(parents=True, exist_ok=True)
+        self.config.gdelt_log_path.parent.mkdir(parents=True, exist_ok=True)
         self.config.market_history_database_path.parent.mkdir(parents=True, exist_ok=True)
         self.market_history_store = MarketHistoryStore(self.config.market_history_database_path)
         self.db = sqlite3.connect(self.config.database_path, timeout=20)
@@ -164,6 +175,13 @@ class OfflineNewsPaperBot:
         self.db.execute("PRAGMA foreign_keys=ON")
         self._create_schema()
         self.news_collector = news_collector or NewsCollector(self.config.news_log_path, DEFAULT_FEEDS)
+        # Keep injected test/replay collectors deterministic. Production default
+        # combines attributed RSS with the rotating multilingual GDELT index.
+        self.gdelt_collector = (
+            gdelt_collector
+            if gdelt_collector is not None
+            else (GDELTCollector(self.config.gdelt_log_path) if news_collector is None else None)
+        )
         if snapshot_provider is not None:
             self.snapshot_provider = snapshot_provider
         elif self.config.market_data_source == "live_clob":
@@ -253,6 +271,15 @@ class OfflineNewsPaperBot:
                 result_json TEXT NOT NULL
             );
         """)
+        trade_columns = {
+            row[1] for row in self.db.execute("PRAGMA table_info(trades)").fetchall()
+        }
+        if "admission_id" not in trade_columns:
+            self.db.execute("ALTER TABLE trades ADD COLUMN admission_id TEXT")
+        self.db.execute(
+            "CREATE UNIQUE INDEX IF NOT EXISTS idx_trades_admission_id "
+            "ON trades(admission_id) WHERE admission_id IS NOT NULL"
+        )
         self.db.commit()
 
     def _ensure_account(self, now: datetime | None = None) -> None:
@@ -617,6 +644,23 @@ class OfflineNewsPaperBot:
         ]
         by_market: dict[str, list[dict[str, Any]]] = {}
         for news in news_items:
+            # The event-cue classifier and VADER model are English-only. Preserve
+            # other languages for research/coverage telemetry, but never infer a
+            # YES/NO direction from untranslated text or accidental Latin overlap.
+            languages = news.get("source_languages")
+            if isinstance(languages, (list, tuple, set)):
+                normalized_languages = {
+                    str(value).strip().lower() for value in languages if str(value).strip()
+                }
+            else:
+                single_language = str(
+                    news.get("source_language") or news.get("language") or ""
+                ).strip().lower()
+                normalized_languages = {single_language} if single_language else set()
+            if news.get("directional_analysis_supported") is False:
+                continue
+            if normalized_languages and not normalized_languages.issubset({"en", "eng", "english"}):
+                continue
             title = str(news.get("title") or "")
             candidates = match_news_to_markets(news, markets, max_matches=3)
             sentiment = analyze_news_sentiment(
@@ -713,14 +757,105 @@ class OfflineNewsPaperBot:
             current = current.replace(tzinfo=timezone.utc)
         current = current.astimezone(timezone.utc)
         snapshots = self.snapshot_provider.load(now=current)
+        market_universe_discovered = max(
+            0,
+            int(getattr(self.snapshot_provider, "last_discovered_market_count", len(snapshots)) or 0),
+        )
+        markets_selected_for_orderbooks = max(
+            0,
+            int(getattr(self.snapshot_provider, "last_selected_market_count", len(snapshots)) or 0),
+        )
+        market_orderbook_token_requests = max(
+            0,
+            int(getattr(self.snapshot_provider, "last_orderbook_token_requests", len(snapshots) * 2) or 0),
+        )
         # Persist the observation set before any paper decision is evaluated. A
         # storage error aborts this cycle rather than silently losing its audit trail.
         market_history = self.market_history_store.append_snapshots(snapshots, captured_at=current)
-        news_result = (
-            self.news_collector.fetch_once()
-            if fetch_news else {"feeds_configured": 0, "feeds_succeeded": 0, "feeds_failed": 0}
+        news_result: dict[str, Any] = {
+            "source": "shared_rss_archive",
+            "poll_status_available": False,
+            "network_requests_made": 0,
+            "feeds_configured": len(getattr(self.news_collector, "feeds", ()) or ()),
+            "feeds_succeeded": 0,
+            "feeds_failed": 0,
+            "items_added": 0,
+            "items_total_recent": len(getattr(self.news_collector, "items", []) or []),
+        }
+        if fetch_news:
+            archive_reader = getattr(self.news_collector, "read_archive_snapshot", None)
+            fetcher = getattr(self.news_collector, "fetch_once", None)
+            if callable(archive_reader):
+                # Production Paper consumes the API-owned shared RSS archive.
+                # It must never issue a second set of requests for the same feeds.
+                news_result = archive_reader()
+            elif callable(fetcher):
+                # Injected one-shot collectors are retained for deterministic
+                # tests/research; report their poll path explicitly.
+                news_result = fetcher()
+                news_result.setdefault("poll_status_available", True)
+                news_result.setdefault(
+                    "network_requests_made",
+                    int(news_result.get("feeds_configured") or 0),
+                )
+            else:
+                # Minimal injected collectors can still contribute their current
+                # in-memory archive without any implicit network side effects.
+                news_result["items_total_recent"] = len(
+                    getattr(self.news_collector, "items", []) or []
+                )
+        gdelt_result: dict[str, Any] = {
+            "topics_configured": 0,
+            "topics_succeeded": 0,
+            "topics_failed": 0,
+            "items_added": 0,
+            "items_total_recent": 0,
+            "topics_attempted": [],
+            "topic_errors": [],
+            "topics_seen_in_archive": [],
+            "network_requests_made": 0,
+            "poll_status_available": False,
+        }
+        gdelt_error_type: str | None = None
+        if fetch_news and self.gdelt_collector is not None:
+            try:
+                archive_reader = getattr(self.gdelt_collector, "read_archive_snapshot", None)
+                if callable(archive_reader):
+                    # Production Paper consumes the app-owned shared archive; it
+                    # must not open a second GDELT request stream of its own.
+                    gdelt_result = archive_reader()
+                else:
+                    # Deterministic injected test/research collectors may provide
+                    # their own one-shot source without the shared archive API.
+                    gdelt_result = self.gdelt_collector.fetch_once()
+            except Exception as exc:
+                # A GDELT archive outage must not discard working RSS sources or
+                # stop the Paper cycle. Record only the exception type.
+                gdelt_error_type = type(exc).__name__[:80]
+
+        rss_items = list(self.news_collector.items[-500:])
+        gdelt_items = (
+            list(self.gdelt_collector.items[-500:])
+            if self.gdelt_collector is not None else []
         )
-        news_items = list(self.news_collector.items[-500:])
+        # URL canonicalization merges the same article across RSS/GDELT lanes,
+        # removes tracking-only URL variants and keeps GDELT index time separate
+        # from verified publisher publication time.
+        news_items = merge_news_sources(rss_items, gdelt_items, max_items=500)
+        news_items.sort(
+            key=lambda item: _parse_published_epoch(item.get("published_at"))
+            or _parse_published_epoch(item.get("indexed_at"))
+            or _parse_published_epoch(item.get("fetched_at"))
+            or 0.0,
+            reverse=True,
+        )
+        news_source_coverage = summarize_news_source_coverage(news_items)
+        news_languages = list(news_source_coverage["source_languages_observed"])
+        news_regions = list(news_source_coverage["coverage_regions_observed"])
+        news_non_english = sum(
+            1 for item in news_items
+            if item.get("directional_analysis_supported") is not True
+        )
         signals = self._build_signals(news_items, snapshots, current)
         by_market = {row["market_id"]: row for row in snapshots}
 
@@ -780,14 +915,69 @@ class OfflineNewsPaperBot:
             self.db.commit()
 
         summary = self.summary()
+        discovery_pages_attempted = getattr(
+            self.snapshot_provider, "last_discovery_pages_attempted", None
+        )
+        discovery_pages_succeeded = getattr(
+            self.snapshot_provider, "last_discovery_pages_succeeded", None
+        )
+        discovery_pages_failed = getattr(
+            self.snapshot_provider, "last_discovery_pages_failed", None
+        )
         return {
             "mode": ENGINE_MODE, "dry_run": DRY_RUN, "live_execution_enabled": LIVE_EXECUTION_ENABLED,
             "markets_loaded": len(snapshots),
+            "market_universe_discovered": market_universe_discovered,
+            "markets_selected_for_orderbooks": markets_selected_for_orderbooks,
+            "market_orderbook_token_requests": market_orderbook_token_requests,
+            "market_snapshots_usable": len(snapshots),
+            "market_selected_categories": list(
+                getattr(self.snapshot_provider, "last_selected_categories", []) or []
+            ),
+            "market_discovery_pages_attempted": discovery_pages_attempted,
+            "market_discovery_pages_succeeded": discovery_pages_succeeded,
+            "market_discovery_pages_failed": discovery_pages_failed,
+            "market_discovery_scan_complete": (
+                discovery_pages_succeeded is not None
+                and discovery_pages_succeeded > 0
+                and discovery_pages_failed == 0
+            ),
+            "market_category_quota": getattr(self.snapshot_provider, "max_markets_per_category", None),
+            "market_sampling_policy": "top_24h_volume_bounded_multi_page_gamma_sample_with_category_diversity",
             "market_data_source": self.config.market_data_source,
             "market_history": market_history,
             "news_feeds_configured": int(news_result.get("feeds_configured") or 0),
             "news_feeds_succeeded": int(news_result.get("feeds_succeeded") or 0),
             "news_feeds_failed": int(news_result.get("feeds_failed") or 0),
+            "news_poll_status_available": news_result.get("poll_status_available") is True,
+            "news_network_requests_made": int(news_result.get("network_requests_made") or 0),
+            "news_archive_items_total_recent": int(news_result.get("items_total_recent") or len(news_items)),
+            "news_languages_seen": news_languages,
+            "news_regions_seen": news_regions,
+            "news_non_english_items_unscored": news_non_english,
+            "news_items_considered": len(news_items),
+            "news_source_coverage": news_source_coverage,
+            "news_sources_used": news_source_coverage["source_types"],
+            "news_distinct_publishers": news_source_coverage["distinct_publisher_count"],
+            "gdelt_enabled": self.gdelt_collector is not None,
+            "gdelt_topics_configured": int(gdelt_result.get("topics_configured") or 0),
+            "gdelt_topics_succeeded": int(gdelt_result.get("topics_succeeded") or 0),
+            "gdelt_topics_failed": int(gdelt_result.get("topics_failed") or 0),
+            "gdelt_topics_seen_in_archive": list(
+                gdelt_result.get("topics_seen_in_archive")
+                or gdelt_result.get("topic_categories_seen")
+                or []
+            ),
+            "gdelt_topics_seen_in_archive_count": len(
+                gdelt_result.get("topics_seen_in_archive")
+                or gdelt_result.get("topic_categories_seen")
+                or []
+            ),
+            "gdelt_network_requests_made": int(gdelt_result.get("network_requests_made", 0) or 0),
+            "gdelt_poll_status_available": gdelt_result.get("poll_status_available", True) is True,
+            "gdelt_items_added": int(gdelt_result.get("items_added") or 0),
+            "gdelt_items_total_recent": int(gdelt_result.get("items_total_recent") or 0),
+            "gdelt_error_type": gdelt_error_type,
             "market_signals": len(signals),
             "qualified_event_signals": sum(1 for signal in signals.values() if signal.get("qualified") is True),
             "event_signal_method": "explicit_event_cue_publisher_consensus_v1",

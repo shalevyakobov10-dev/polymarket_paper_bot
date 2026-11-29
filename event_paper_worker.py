@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import signal
 import tempfile
 import threading
@@ -27,7 +28,7 @@ def _utc_now() -> str:
 
 
 def _poll_seconds(value: Any = None) -> int:
-    raw = value if value is not None else os.getenv("PAPER_POLL_SECONDS", "300")
+    raw = value if value is not None else os.getenv("PAPER_POLL_SECONDS", "60")
     try:
         parsed = int(raw)
     except (TypeError, ValueError, OverflowError):
@@ -343,6 +344,34 @@ def _safe_portfolio_summary(raw: Any) -> dict[str, Any] | None:
     return result
 
 
+_SAFE_COVERAGE_LABEL = re.compile(r"^[a-z0-9_-]{1,48}$")
+
+
+def _safe_coverage_labels(value: Any) -> list[str]:
+    if not isinstance(value, list):
+        return []
+    labels = set()
+    for item in value[:40]:
+        if not isinstance(item, str):
+            continue
+        normalized = item.strip().lower()
+        if _SAFE_COVERAGE_LABEL.fullmatch(normalized):
+            labels.add(normalized)
+    return sorted(labels)
+
+
+def _safe_nonnegative_int_or_none(value: Any) -> int | None:
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        return None
+    return value
+
+
+def _safe_nonnegative_count(value: Any, *, maximum: int = 1_000_000) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= maximum:
+        return 0
+    return value
+
+
 def read_event_paper_worker_status(
     path: str | Path,
     *,
@@ -377,17 +406,62 @@ def read_event_paper_worker_status(
             "total_failures": max(0, int(raw.get("total_failures", 0))),
             "retry_delay_seconds": max(0.0, float(raw.get("retry_delay_seconds", 0.0))),
             "markets_loaded_last_cycle": max(0, int(raw.get("markets_loaded_last_cycle", 0))),
+            "market_universe_discovered_last_cycle": _safe_nonnegative_count(raw.get("market_universe_discovered_last_cycle", 0)),
+            "markets_selected_for_orderbooks_last_cycle": _safe_nonnegative_count(raw.get("markets_selected_for_orderbooks_last_cycle", 0)),
+            "market_orderbook_token_requests_last_cycle": _safe_nonnegative_count(raw.get("market_orderbook_token_requests_last_cycle", 0)),
+            "market_snapshots_usable_last_cycle": _safe_nonnegative_count(raw.get("market_snapshots_usable_last_cycle", raw.get("markets_loaded_last_cycle", 0))),
+            "market_selected_categories_last_cycle": _safe_coverage_labels(raw.get("market_selected_categories_last_cycle")),
+            "market_discovery_pages_attempted_last_cycle": _safe_nonnegative_count(raw.get("market_discovery_pages_attempted_last_cycle", 0)),
+            "market_discovery_pages_succeeded_last_cycle": _safe_nonnegative_count(raw.get("market_discovery_pages_succeeded_last_cycle", 0)),
+            "market_discovery_pages_failed_last_cycle": _safe_nonnegative_count(raw.get("market_discovery_pages_failed_last_cycle", 0)),
+            "market_discovery_scan_complete_last_cycle": raw.get("market_discovery_scan_complete_last_cycle") is True,
+            "market_category_quota": _safe_nonnegative_count(raw.get("market_category_quota", 0)),
             "opened_last_cycle": max(0, int(raw.get("opened_last_cycle", 0))),
             "closed_last_cycle": max(0, int(raw.get("closed_last_cycle", 0))),
             "close_blocked_last_cycle": max(0, int(raw.get("close_blocked_last_cycle", 0))),
             "last_error_type": str(raw.get("last_error_type") or "")[:80] or None,
             "last_cycle_warning": str(raw.get("last_cycle_warning") or "")[:120] or None,
+            "news_feeds_configured_last_cycle": _safe_nonnegative_count(raw.get("news_feeds_configured_last_cycle", 0)),
+            "news_feeds_succeeded_last_cycle": _safe_nonnegative_count(raw.get("news_feeds_succeeded_last_cycle", 0)),
+            "news_feeds_failed_last_cycle": _safe_nonnegative_count(raw.get("news_feeds_failed_last_cycle", 0)),
+            "news_poll_status_available_last_cycle": raw.get("news_poll_status_available_last_cycle") is True,
+            "news_network_requests_made_last_cycle": _safe_nonnegative_count(raw.get("news_network_requests_made_last_cycle", 0)),
+            "news_archive_items_total_recent_last_cycle": _safe_nonnegative_count(raw.get("news_archive_items_total_recent_last_cycle", 0)),
+            "news_items_considered_last_cycle": _safe_nonnegative_count(raw.get("news_items_considered_last_cycle", 0)),
+            "news_unique_articles_last_cycle": _safe_nonnegative_count(raw.get("news_unique_articles_last_cycle", 0)),
+            "news_distinct_publishers_last_cycle": _safe_nonnegative_count(raw.get("news_distinct_publishers_last_cycle", 0)),
+            "news_source_types_seen": _safe_coverage_labels(raw.get("news_source_types_seen")),
+            "news_articles_with_publisher_time_last_cycle": _safe_nonnegative_count(raw.get("news_articles_with_publisher_time_last_cycle", 0)),
+            "news_articles_with_index_time_only_last_cycle": _safe_nonnegative_count(raw.get("news_articles_with_index_time_only_last_cycle", 0)),
+            "news_non_english_items_unscored_last_cycle": _safe_nonnegative_count(raw.get("news_non_english_items_unscored_last_cycle", 0)),
+            "gdelt_topics_configured_last_cycle": _safe_nonnegative_count(raw.get("gdelt_topics_configured_last_cycle", 0)),
+            "gdelt_topics_succeeded_last_cycle": _safe_nonnegative_count(raw.get("gdelt_topics_succeeded_last_cycle", 0)),
+            "gdelt_topics_failed_last_cycle": _safe_nonnegative_count(raw.get("gdelt_topics_failed_last_cycle", 0)),
+            "gdelt_items_added_last_cycle": _safe_nonnegative_count(raw.get("gdelt_items_added_last_cycle", 0)),
+            "gdelt_items_total_recent_last_cycle": _safe_nonnegative_count(raw.get("gdelt_items_total_recent_last_cycle", 0)),
+            "gdelt_topics_seen_in_archive_count": _safe_nonnegative_count(raw.get("gdelt_topics_seen_in_archive_count", 0)),
+            "gdelt_network_requests_made_last_cycle": _safe_nonnegative_count(raw.get("gdelt_network_requests_made_last_cycle", 0)),
+            "gdelt_poll_status_available_last_cycle": raw.get("gdelt_poll_status_available_last_cycle") is True,
+            "gdelt_error_type": (
+                str(raw.get("gdelt_error_type"))[:80]
+                if isinstance(raw.get("gdelt_error_type"), str)
+                and re.fullmatch(r"[A-Za-z0-9_]{1,80}", raw["gdelt_error_type"])
+                else None
+            ),
+            "news_languages_seen": _safe_coverage_labels(raw.get("news_languages_seen")),
+            "news_regions_seen": _safe_coverage_labels(raw.get("news_regions_seen")),
             "portfolio": _safe_portfolio_summary(raw.get("portfolio")),
             "last_backup_at": raw.get("last_backup_at"),
             "last_backup_attempt_at": raw.get("last_backup_attempt_at"),
             "backup_manifest_name": str(raw.get("backup_manifest_name") or "")[:200] or None,
             "backup_files_last_run": max(0, int(raw.get("backup_files_last_run", 0))),
             "backup_error_type": str(raw.get("backup_error_type") or "")[:80] or None,
+            "event_order_journal_present": raw.get("event_order_journal_present") is True,
+            "event_order_journal_path_valid": raw.get("event_order_journal_path_valid") is True,
+            "event_order_journal_backup_mtime_ns": _safe_nonnegative_int_or_none(
+                raw.get("event_order_journal_backup_mtime_ns")
+            ),
+            "event_order_journal_backed_up": raw.get("event_order_journal_backed_up") is True,
             "backup_consecutive_failures": max(0, int(raw.get("backup_consecutive_failures", 0))),
             "backup_retry_delay_seconds": max(0.0, float(raw.get("backup_retry_delay_seconds", 0.0))),
             "mode": "OFFLINE_NEWS_PAPER_ONLY",
@@ -457,6 +531,26 @@ def run_worker(
     target = Path(status_path or os.getenv(
         "EVENT_PAPER_WORKER_STATUS_FILE", "./data/event_paper_worker_status.json"
     )).expanduser()
+    data_dir = Path(os.getenv("DATA_DIR", str(target.parent))).expanduser()
+    event_order_journal_database = Path(os.getenv(
+        "ORDER_JOURNAL_DB", str(data_dir / "order_journal.sqlite3")
+    )).expanduser()
+    event_order_journal_present = (
+        event_order_journal_database.exists()
+        or event_order_journal_database.is_symlink()
+    )
+    event_order_journal_path_valid = (
+        event_order_journal_database.is_file()
+        and not event_order_journal_database.is_symlink()
+    )
+    try:
+        event_order_journal_current_mtime_ns = (
+            event_order_journal_database.stat().st_mtime_ns
+            if event_order_journal_path_valid else None
+        )
+    except OSError:
+        event_order_journal_path_valid = False
+        event_order_journal_current_mtime_ns = None
     started = _utc_now()
     previous: dict[str, Any] = {}
     try:
@@ -469,6 +563,14 @@ def run_worker(
     last_backup_attempt_at = _parse_utc(previous.get("last_backup_attempt_at"))
     backup_failures = max(0, int(previous.get("backup_consecutive_failures", 0) or 0))
     backup_retry_delay = max(0.0, float(previous.get("backup_retry_delay_seconds", 0.0) or 0.0))
+    previous_event_journal_backup_mtime_ns = _safe_nonnegative_int_or_none(
+        previous.get("event_order_journal_backup_mtime_ns")
+    )
+    previous_event_journal_backup_is_current = (
+        event_order_journal_path_valid
+        and previous.get("event_order_journal_backed_up") is True
+        and previous_event_journal_backup_mtime_ns == event_order_journal_current_mtime_ns
+    )
     status: dict[str, Any] = {
         "schema_version": STATUS_SCHEMA_VERSION,
         "worker_state": "starting",
@@ -481,17 +583,61 @@ def run_worker(
         "total_failures": 0,
         "retry_delay_seconds": 0.0,
         "markets_loaded_last_cycle": 0,
+        "market_universe_discovered_last_cycle": 0,
+        "markets_selected_for_orderbooks_last_cycle": 0,
+        "market_orderbook_token_requests_last_cycle": 0,
+        "market_snapshots_usable_last_cycle": 0,
+        "market_selected_categories_last_cycle": [],
+        "market_discovery_pages_attempted_last_cycle": 0,
+        "market_discovery_pages_succeeded_last_cycle": 0,
+        "market_discovery_pages_failed_last_cycle": 0,
+        "market_discovery_scan_complete_last_cycle": False,
+        "market_category_quota": 0,
         "opened_last_cycle": 0,
         "closed_last_cycle": 0,
         "close_blocked_last_cycle": 0,
         "last_error_type": None,
         "last_cycle_warning": None,
+        "news_feeds_configured_last_cycle": 0,
+        "news_feeds_succeeded_last_cycle": 0,
+        "news_feeds_failed_last_cycle": 0,
+        "news_poll_status_available_last_cycle": False,
+        "news_network_requests_made_last_cycle": 0,
+        "news_archive_items_total_recent_last_cycle": 0,
+        "news_items_considered_last_cycle": 0,
+        "news_unique_articles_last_cycle": 0,
+        "news_distinct_publishers_last_cycle": 0,
+        "news_source_types_seen": [],
+        "news_articles_with_publisher_time_last_cycle": 0,
+        "news_articles_with_index_time_only_last_cycle": 0,
+        "news_non_english_items_unscored_last_cycle": 0,
+        "gdelt_topics_configured_last_cycle": 0,
+        "gdelt_topics_succeeded_last_cycle": 0,
+        "gdelt_topics_failed_last_cycle": 0,
+        "gdelt_items_added_last_cycle": 0,
+        "gdelt_items_total_recent_last_cycle": 0,
+        "gdelt_topics_seen_in_archive_count": 0,
+        "gdelt_network_requests_made_last_cycle": 0,
+        "gdelt_poll_status_available_last_cycle": False,
+        "gdelt_error_type": None,
+        "news_languages_seen": [],
+        "news_regions_seen": [],
         "portfolio": None,
         "last_backup_at": last_backup_at.isoformat() if last_backup_at else None,
         "last_backup_attempt_at": last_backup_attempt_at.isoformat() if last_backup_attempt_at else None,
         "backup_manifest_name": previous.get("backup_manifest_name"),
         "backup_files_last_run": max(0, int(previous.get("backup_files_last_run", 0) or 0)),
         "backup_error_type": previous.get("backup_error_type"),
+        "event_order_journal_present": event_order_journal_present,
+        "event_order_journal_path_valid": event_order_journal_path_valid,
+        "event_order_journal_backup_mtime_ns": (
+            previous_event_journal_backup_mtime_ns
+            if previous_event_journal_backup_is_current else None
+        ),
+        "event_order_journal_backed_up": (
+            event_order_journal_present
+            and previous_event_journal_backup_is_current
+        ),
         "backup_consecutive_failures": backup_failures,
         "backup_retry_delay_seconds": backup_retry_delay,
         "mode": "OFFLINE_NEWS_PAPER_ONLY",
@@ -517,11 +663,50 @@ def run_worker(
                     "consecutive_failures": 0,
                     "retry_delay_seconds": 0.0,
                     "markets_loaded_last_cycle": markets_loaded,
+                    "market_universe_discovered_last_cycle": _safe_nonnegative_count(result.get("market_universe_discovered", markets_loaded)),
+                    "markets_selected_for_orderbooks_last_cycle": _safe_nonnegative_count(result.get("markets_selected_for_orderbooks", markets_loaded)),
+                    "market_orderbook_token_requests_last_cycle": _safe_nonnegative_count(result.get("market_orderbook_token_requests", markets_loaded * 2)),
+                    "market_snapshots_usable_last_cycle": _safe_nonnegative_count(result.get("market_snapshots_usable", markets_loaded)),
+                    "market_selected_categories_last_cycle": _safe_coverage_labels(result.get("market_selected_categories")),
+                    "market_discovery_pages_attempted_last_cycle": _safe_nonnegative_count(result.get("market_discovery_pages_attempted", 0)),
+                    "market_discovery_pages_succeeded_last_cycle": _safe_nonnegative_count(result.get("market_discovery_pages_succeeded", 0)),
+                    "market_discovery_pages_failed_last_cycle": _safe_nonnegative_count(result.get("market_discovery_pages_failed", 0)),
+                    "market_discovery_scan_complete_last_cycle": result.get("market_discovery_scan_complete") is True,
+                    "market_category_quota": _safe_nonnegative_count(result.get("market_category_quota", 0)),
                     "last_cycle_warning": cycle_warning,
                     "opened_last_cycle": len(result.get("opened") or []),
                     "closed_last_cycle": len(result.get("closed") or []),
                     "close_blocked_last_cycle": len(result.get("close_blocked") or []),
                     "last_error_type": None,
+                    "news_feeds_configured_last_cycle": _safe_nonnegative_count(result.get("news_feeds_configured", 0)),
+                    "news_feeds_succeeded_last_cycle": _safe_nonnegative_count(result.get("news_feeds_succeeded", 0)),
+                    "news_feeds_failed_last_cycle": _safe_nonnegative_count(result.get("news_feeds_failed", 0)),
+                    "news_poll_status_available_last_cycle": result.get("news_poll_status_available") is True,
+                    "news_network_requests_made_last_cycle": _safe_nonnegative_count(result.get("news_network_requests_made", 0)),
+                    "news_archive_items_total_recent_last_cycle": _safe_nonnegative_count(result.get("news_archive_items_total_recent", 0)),
+                    "news_items_considered_last_cycle": _safe_nonnegative_count(result.get("news_items_considered", 0)),
+                    "news_unique_articles_last_cycle": _safe_nonnegative_count((result.get("news_source_coverage") or {}).get("unique_article_count", result.get("news_items_considered", 0))),
+                    "news_distinct_publishers_last_cycle": _safe_nonnegative_count(result.get("news_distinct_publishers", 0)),
+                    "news_source_types_seen": _safe_coverage_labels(result.get("news_sources_used")),
+                    "news_articles_with_publisher_time_last_cycle": _safe_nonnegative_count((result.get("news_source_coverage") or {}).get("articles_with_publisher_publication_time", 0)),
+                    "news_articles_with_index_time_only_last_cycle": _safe_nonnegative_count((result.get("news_source_coverage") or {}).get("articles_with_index_time_only_or_unknown_publication_time", 0)),
+                    "news_non_english_items_unscored_last_cycle": _safe_nonnegative_count(result.get("news_non_english_items_unscored", 0)),
+                    "gdelt_topics_configured_last_cycle": _safe_nonnegative_count(result.get("gdelt_topics_configured", 0)),
+                    "gdelt_topics_succeeded_last_cycle": _safe_nonnegative_count(result.get("gdelt_topics_succeeded", 0)),
+                    "gdelt_topics_failed_last_cycle": _safe_nonnegative_count(result.get("gdelt_topics_failed", 0)),
+                    "gdelt_items_added_last_cycle": _safe_nonnegative_count(result.get("gdelt_items_added", 0)),
+                    "gdelt_items_total_recent_last_cycle": _safe_nonnegative_count(result.get("gdelt_items_total_recent", 0)),
+                    "gdelt_topics_seen_in_archive_count": _safe_nonnegative_count(result.get("gdelt_topics_seen_in_archive_count", 0)),
+                    "gdelt_network_requests_made_last_cycle": _safe_nonnegative_count(result.get("gdelt_network_requests_made", 0)),
+                    "gdelt_poll_status_available_last_cycle": result.get("gdelt_poll_status_available") is True,
+                    "gdelt_error_type": (
+                        str(result.get("gdelt_error_type"))[:80]
+                        if isinstance(result.get("gdelt_error_type"), str)
+                        and re.fullmatch(r"[A-Za-z0-9_]{1,80}", result["gdelt_error_type"])
+                        else None
+                    ),
+                    "news_languages_seen": _safe_coverage_labels(result.get("news_languages_seen")),
+                    "news_regions_seen": _safe_coverage_labels(result.get("news_regions_seen")),
                     "portfolio": _safe_portfolio_summary(result.get("portfolio")),
                 })
 
@@ -536,9 +721,46 @@ def run_worker(
                     and Path(history_database).is_file()
                 )
                 current_backup_check = datetime.now(timezone.utc)
+                event_order_journal_present = (
+                    event_order_journal_database.exists()
+                    or event_order_journal_database.is_symlink()
+                )
+                event_order_journal_path_valid = (
+                    event_order_journal_database.is_file()
+                    and not event_order_journal_database.is_symlink()
+                )
+                try:
+                    event_order_journal_current_mtime_ns = (
+                        event_order_journal_database.stat().st_mtime_ns
+                        if event_order_journal_path_valid else None
+                    )
+                except OSError:
+                    event_order_journal_path_valid = False
+                    event_order_journal_current_mtime_ns = None
+                status["event_order_journal_present"] = event_order_journal_present
+                status["event_order_journal_path_valid"] = event_order_journal_path_valid
+                event_journal_backup_current = (
+                    event_order_journal_present
+                    and event_order_journal_path_valid
+                    and status.get("event_order_journal_backed_up") is True
+                    and status.get("event_order_journal_backup_mtime_ns")
+                    == event_order_journal_current_mtime_ns
+                )
+                if not event_order_journal_present or not event_order_journal_path_valid:
+                    status["event_order_journal_backed_up"] = False
+                    status["event_order_journal_backup_mtime_ns"] = None
+                elif not event_journal_backup_current:
+                    status["event_order_journal_backed_up"] = False
                 backup_due = (
                     last_backup_at is None
                     or (current_backup_check - last_backup_at).total_seconds() >= backup_interval
+                    or (
+                        event_order_journal_present
+                        and (
+                            not event_order_journal_path_valid
+                            or status.get("event_order_journal_backed_up") is not True
+                        )
+                    )
                 )
                 retry_ready = (
                     last_backup_attempt_at is None
@@ -555,13 +777,42 @@ def run_worker(
                                 str(Path(paper_database).expanduser().parent / "backups"),
                             )
                         ).expanduser()
+                        backup_paths: list[str | Path] = [
+                            paper_database,
+                            history_database,
+                        ]
+                        if event_order_journal_present:
+                            if not event_order_journal_path_valid:
+                                raise RuntimeError("Event order journal path is unsafe")
+                            journal_mtime_before_backup = event_order_journal_database.stat().st_mtime_ns
+                            backup_paths.append(event_order_journal_database)
+                        else:
+                            journal_mtime_before_backup = None
+                        expected_source_names = {Path(path).name for path in backup_paths}
+                        status["event_order_journal_backed_up"] = False
+                        status["event_order_journal_backup_mtime_ns"] = None
                         backup_result = backup_function(
-                            [paper_database, history_database],
+                            backup_paths,
                             chosen_directory,
                             retain=retain_backups,
                         )
-                        if backup_result.get("skipped_missing_sources") or len(backup_result.get("files") or []) != 2:
-                            raise RuntimeError("both paper databases must be present in each backup")
+                        backup_files = backup_result.get("files") or []
+                        backed_up_source_names = {
+                            str(item.get("source_name") or "")
+                            for item in backup_files if isinstance(item, dict)
+                        }
+                        if (
+                            backup_result.get("skipped_missing_sources")
+                            or backed_up_source_names != expected_source_names
+                            or len(backup_files) != len(expected_source_names)
+                        ):
+                            raise RuntimeError("every expected Event Paper database and journal must be included in the verified backup")
+                        if event_order_journal_present:
+                            journal_mtime_after_backup = event_order_journal_database.stat().st_mtime_ns
+                            if journal_mtime_after_backup != journal_mtime_before_backup:
+                                raise RuntimeError("Event order journal changed while backup was running")
+                        else:
+                            journal_mtime_after_backup = None
                         last_backup_at = _parse_utc(str(backup_result.get("created_at") or ""))
                         if last_backup_at is None:
                             raise RuntimeError("backup result did not contain a valid timestamp")
@@ -570,7 +821,14 @@ def run_worker(
                         status.update({
                             "last_backup_at": last_backup_at.isoformat(),
                             "backup_manifest_name": str(backup_result.get("manifest_name") or "")[:200],
-                            "backup_files_last_run": len(backup_result.get("files") or []),
+                            "backup_files_last_run": len(backup_files),
+                            "event_order_journal_present": event_order_journal_present,
+                            "event_order_journal_backup_mtime_ns": journal_mtime_after_backup,
+                            "event_order_journal_backed_up": (
+                                event_order_journal_present
+                                and event_order_journal_path_valid
+                                and event_order_journal_database.name in backed_up_source_names
+                            ),
                             "backup_error_type": None,
                             "backup_consecutive_failures": 0,
                             "backup_retry_delay_seconds": 0.0,
@@ -581,10 +839,21 @@ def run_worker(
                         backup_retry_delay = min(3600.0, 60.0 * (2 ** min(backup_failures - 1, 6)))
                         status.update({
                             "worker_state": "degraded",
+                            "event_order_journal_present": event_order_journal_present,
+                            "event_order_journal_backup_mtime_ns": None,
+                            "event_order_journal_backed_up": False,
                             "backup_error_type": type(backup_exc).__name__[:80],
                             "backup_consecutive_failures": backup_failures,
                             "backup_retry_delay_seconds": backup_retry_delay,
                         })
+                if (
+                    status.get("event_order_journal_present") is True
+                    and (
+                        status.get("event_order_journal_path_valid") is not True
+                        or status.get("event_order_journal_backed_up") is not True
+                    )
+                ):
+                    status["worker_state"] = "degraded"
                 _write_status(target, {**status, "updated_at": _utc_now()})
                 status["updated_at"] = _utc_now()
                 if _wait_with_heartbeat(stopping, interval, path=target, status=status):

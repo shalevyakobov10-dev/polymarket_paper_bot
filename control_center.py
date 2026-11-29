@@ -40,9 +40,15 @@ footer{margin-top:24px;color:var(--muted);font-size:12px}
 <section class="grid" aria-live="polite">
 <article class="card" id="card-system"><h2>System health</h2><div class="empty">Loading status…</div></article>
 <article class="card" id="card-perps-market"><h2>Perps market data</h2><div class="empty">Loading status…</div></article>
+<article class="card" id="card-news-intelligence"><h2>Global news intelligence</h2><div class="empty">Loading status…</div></article>
+<article class="card" id="card-perps-account-supervisor"><h2>Perps account supervision</h2><div class="empty">Loading status…</div></article>
 <article class="card" id="card-perps-paper"><h2>Perps Paper engine</h2><div class="empty">Loading status…</div></article>
 <article class="card" id="card-event-paper"><h2>Event Paper engine</h2><div class="empty">Loading status…</div></article>
-<article class="card" id="card-release"><h2>Live release gates</h2><div class="empty">Loading status…</div></article>
+<article class="card" id="card-unified-paper-risk"><h2>Unified Paper risk</h2><div class="empty">Loading status…</div></article>
+<article class="card" id="card-event-order-status"><h2>Event order journal</h2><div class="empty">Loading status…</div></article>
+<article class="card" id="card-execution-readiness"><h2>Live execution readiness</h2><div class="empty">Loading status…</div></article>
+<article class="card" id="card-event-release"><h2>Event-market live release gates</h2><div class="empty">Loading status…</div></article>
+<article class="card" id="card-release"><h2>Perps live release gates</h2><div class="empty">Loading status…</div></article>
 <article class="card" id="card-supervisor"><h2>Service supervisor</h2><div class="empty">Loading status…</div></article>
 </section>
 <div class="updated" id="updated">Waiting for first refresh.</div>
@@ -53,16 +59,22 @@ footer{margin-top:24px;color:var(--muted);font-size:12px}
 const sources=[
  {id:"system",url:"/health",title:"System health"},
  {id:"perps-market",url:"/perps-market",title:"Perps market data"},
+ {id:"news-intelligence",url:"/news",title:"Global news intelligence"},
+ {id:"perps-account-supervisor",url:"/perps-account-supervisor",title:"Perps account supervision"},
  {id:"perps-paper",url:"/perps-paper",title:"Perps Paper engine"},
  {id:"event-paper",url:"/event-paper",title:"Event Paper engine"},
- {id:"release",url:"/perps-live-gate",title:"Live release gates"},
+ {id:"unified-paper-risk",url:"/unified-paper-risk",title:"Unified Paper risk"},
+ {id:"event-order-status",url:"/event-order-status",title:"Event order journal"},
+ {id:"execution-readiness",url:"/execution-readiness",title:"Live execution readiness"},
+ {id:"event-release",url:"/event-live-gate",title:"Event-market live release gates"},
+ {id:"release",url:"/perps-live-gate",title:"Perps live release gates"},
  {id:"supervisor",url:"/service-supervisor",title:"Service supervisor"}
 ];
 const byId=id=>document.getElementById("card-"+id);
 function text(value){if(value===null||value===undefined||value==="")return "—";if(typeof value==="boolean")return value?"Yes":"No";if(Array.isArray(value))return value.length?value.join(", "):"None";if(typeof value==="object")return JSON.stringify(value);return String(value);}
 function row(label,value){const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=label;dd.textContent=text(value);return [dt,dd];}
 function addRows(container,items){const dl=document.createElement("dl");dl.className="rows";for(const item of items){const pair=row(item[0],item[1]);dl.append(pair[0],pair[1]);}container.append(dl);}
-function statusClass(value){const s=String(value||"unknown").toLowerCase();if(["healthy","running","open","success"].includes(s))return "healthy";if(["degraded","starting","restarting","unknown","disabled","stale"].includes(s))return "degraded";if(["unhealthy","halted","error","stopped","failed"].includes(s))return "unhealthy";return "degraded";}
+function statusClass(value){const s=String(value||"unknown").toLowerCase();if(["healthy","running","open","success"].includes(s))return "healthy";if(["degraded","starting","restarting","unknown","disabled","stale","blocked"].includes(s))return "degraded";if(["unhealthy","halted","error","stopped","failed"].includes(s))return "unhealthy";return "degraded";}
 function addStatus(container,value){const node=document.createElement("div");node.className="status "+statusClass(value);const dot=document.createElement("span");dot.className="dot";const label=document.createElement("span");label.textContent=text(value||"unknown");node.append(dot,label);container.append(node);}
 function metricEntries(id,d){
  if(id==="system"){
@@ -72,6 +84,9 @@ function metricEntries(id,d){
    ["Overall",d.status],
    ["Required failures",failures.length?failures:"None"],
    ["Last success",d.last_success_at],
+  ["Event order journal present",d.event_order_journal_present],
+  ["Event order journal path valid",d.event_order_journal_path_valid],
+  ["Event order journal included in verified backup",d.event_order_journal_backed_up],
    ["Perps journal present",backup.perps_order_journal_present],
    ["Perps journal included in backup",backup.perps_order_journal_backed_up],
    ["Perps backup files",String(backup.backup_files_last_run??"—")+"/"+String(backup.backup_files_expected_last_run??"—")],
@@ -80,16 +95,195 @@ function metricEntries(id,d){
   return {status:d.status||"unknown",rows,extra:Object.entries(components).map(([name,c])=>[name,c&&c.status||"unknown"])};
  }
  if(id==="perps-market")return {status:d.worker_state,rows:[["Enabled",d.enabled],["Markets observed",d.markets_in_last_snapshot],["Fee schedule verified",d.markets_with_verified_fee_schedule],["Fee coverage",d.fee_coverage_status],["Last success",d.last_success_at],["Last error",d.last_error]]};
+ if(id==="news-intelligence"){
+  const g=d.gdelt||{};
+  const rssHealthy=(d.feeds_succeeded||0)>0;
+  const gdeltHealthy=(g.topics_succeeded||0)>0;
+  const status=rssHealthy&&gdeltHealthy?"healthy":(rssHealthy||gdeltHealthy?"degraded":"stale");
+  return {status,rows:[
+   ["RSS last poll",d.last_poll_at],
+   ["RSS last success",d.last_success_at],
+   ["RSS feeds succeeded / configured",String(d.feeds_succeeded??0)+"/"+String(d.feeds_configured??0)],
+   ["RSS feed failures",d.feeds_failed],
+   ["Languages succeeded",d.languages_succeeded],
+   ["Languages configured",d.languages_configured],
+   ["Regions succeeded",d.regions_succeeded],
+   ["Non-English headlines archived",d.non_english_items_added],
+   ["Directional analysis languages",d.directional_analysis_languages],
+   ["GDELT last success",g.last_success_at],
+   ["GDELT topics succeeded / configured",String(g.topics_succeeded??0)+"/"+String(g.topics_configured??0)],
+   ["GDELT topic failures",g.topics_failed],
+   ["GDELT articles added / recent",String(g.items_added_last_poll??0)+"/"+String(g.items_total_recent??0)],
+   ["GDELT languages seen",g.languages_seen],
+   ["GDELT source countries seen",g.countries_seen],
+   ["GDELT topic lanes represented",g.topic_categories_seen],
+   ["Non-English GDELT articles archived",g.non_english_items_total_recent],
+   ["GDELT last error",g.last_error]
+  ]};
+ }
+ if(id==="event-order-status"){
+  const status=d.available===true&&d.snapshot_complete===true?(d.unresolved_order_count>0?"degraded":"healthy"):"stale";
+  return {status,rows:[
+   ["Journal available",d.available],
+   ["Snapshot complete",d.snapshot_complete],
+   ["Source",d.source],
+   ["Total local intents",d.total_intent_count],
+   ["Active local orders",d.active_order_count],
+   ["Unresolved / ambiguous",d.unresolved_order_count],
+   ["Prepared but not submitted",d.prepared_intent_count],
+   ["Filled / cancelled / rejected",String(d.filled_order_count??"—")+" / "+String(d.cancelled_order_count??"—")+" / "+String(d.rejected_order_count??"—")],
+   ["Venue open orders checked",d.venue_open_orders_checked],
+   ["Venue status independently verified",d.venue_status_verified],
+   ["Active orders by local status",d.active_order_status_counts],
+   ["Unresolved orders by local status",d.unresolved_order_status_counts],
+   ["Unresolved reason codes",d.unresolved_reason_counts],
+   ["Order identifiers exposed by status API",d.order_identifiers_exposed],
+   ["Order submission allowed",d.order_submission_allowed],
+   ["Order cancellation allowed",d.order_cancellation_allowed],
+   ["Automatic retry permitted",d.automatic_retry_permitted],
+   ["Reason / unavailable code",d.reason_code]
+  ]};
+ }
+ if(id==="unified-paper-risk"){
+  const status=d.available===true&&d.snapshot_complete===true&&d.marks_fresh===true?"healthy":"degraded";
+  return {status,rows:[
+   ["Snapshot available",d.available],
+   ["Complete and fresh",String(!!d.snapshot_complete)+" / "+String(!!d.marks_fresh)],
+   ["Captured at (UTC)",d.captured_at_utc],
+   ["UTC day",d.utc_day],
+   ["Combined equity (USD)",d.combined_equity],
+   ["Polymarket equity (USD)",d.polymarket_equity],
+   ["Perps equity (USD)",d.perps_equity],
+   ["Combined daily PnL (USD)",d.combined_daily_pnl],
+   ["Realized daily PnL — Event / Perps",String(d.polymarket_realized_today??"—")+" / "+String(d.perps_realized_today??"—")],
+   ["Unrealized PnL — Event / Perps",String(d.polymarket_unrealized_pnl??"—")+" / "+String(d.perps_unrealized_pnl??"—")],
+   ["Combined open exposure (USD)",d.combined_open_exposure],
+   ["Open positions",d.combined_open_positions],
+   ["Perps isolated margin used (USD)",d.perps_margin_used],
+   ["Freshest / stalest mark age (s)",String(d.freshest_mark_age_seconds??"—")+" / "+String(d.stalest_mark_age_seconds??"—")],
+   ["Cross-venue mark skew (s)",d.cross_venue_mark_skew_seconds],
+   ["Perps account halted",d.perps_halted],
+   ["Combined starting capital",d.combined_starting_capital],
+   ["Combined peak / drawdown",String(d.combined_peak_equity??"Unavailable")+" / "+String(d.combined_drawdown_pct??"Unavailable")],
+   ["Shared admission gate connected",d.shared_admission_gate_connected],
+   ["Order admission allowed",d.order_admission_allowed],
+   ["Reason / unavailable code",d.reason_code]
+  ]};
+ }
  if(id==="perps-paper"){
   const p=d.portfolio||{};
   const rows=[["Enabled",d.enabled],["Worker state",d.worker_state],["Fee coverage",d.fee_coverage_status],["New Paper entries ready",d.fee_verified_entry_path_available],["Open positions",p.open_positions],["Closed positions",p.closed_positions],["Open notional (USD)",p.open_notional_usd],["Effective leverage",p.effective_leverage],["Peak drawdown (%)",p.peak_drawdown_pct],["UTC-day PnL (%)",p.daily_pnl_pct],["Halt reason",p.halt_reason||d.degraded_reason]];
   return {status:d.worker_state,rows};
  }
- if(id==="event-paper")return {status:d.worker_state,rows:[["Worker state",d.worker_state],["Heartbeat fresh",d.heartbeat_fresh],["Last success",d.last_success_at],["Consecutive failures",d.consecutive_failures],["Open positions",d.paper_portfolio&&d.paper_portfolio.open_positions],["Last error",d.last_error]]};
- if(id==="release"){
-  const gates=d.release_gates||{};return {status:d.all_release_gates_passed?"healthy":"blocked",rows:[["All source gates passed",d.all_release_gates_passed],["Runtime flags passed",d.runtime_flags_passed],["Eligible for separate review",d.eligible_for_separate_gateway_review],["Order submission allowed",d.order_submission_allowed]],extra:Object.entries(gates).map(([name,value])=>[name,value&&value.passed===true])};
+ if(id==="perps-account-supervisor"){
+  const o=d.observations||{};
+  return {status:d.worker_state,rows:[
+   ["Enabled",d.enabled],
+   ["PID-1 worker state",d.process_supervisor_state],
+   ["PID-1 restart count",d.process_restart_count],
+   ["Read-only preflight passed",d.read_only_preflight_passed],
+   ["Read-only enforcement",d.read_only_enforcement],
+   ["Venue enforces read-only credential scope",d.credential_scope_enforced_by_venue],
+   ["Credential may sign write operations",d.credential_write_capability],
+   ["OS process isolation verified",d.same_uid_process_isolation_verified],
+   ["Heartbeat fresh",d.heartbeat_fresh],
+   ["Heartbeat age (seconds)",d.heartbeat_age_seconds],
+   ["Startup recovery complete",d.recovery_completed],
+   ["Interrupted submissions recovered",d.recovered_interrupted_submissions],
+   ["Unresolved local orders",o.unresolved_order_count],
+   ["Unknown venue orders",o.unknown_remote_open_orders],
+   ["Missing venue open orders",o.missing_remote_open_orders],
+   ["Auto-Cancel deadline verified",o.auto_cancel_armed],
+   ["Last preflight",d.last_preflight_at],
+   ["Blocked reasons",d.blocked_reasons],
+   ["Last error code",d.last_error_code],
+   ["Order submission allowed",d.order_submission_allowed]
+  ]};
  }
- if(id==="supervisor")return {status:d.service_state,rows:[["Supervised",d.supervised],["Status fresh",d.status_fresh],["Service state",d.service_state],["Monitor state",d.monitor_state],["Event Paper worker",d.event_paper_worker_state],["Perps worker",d.perps_market_worker_state],["Restart count",d.restart_count],["Execution",d.execution]]};
+ if(id==="event-paper")return {status:(d.worker_state==="running"&&d.event_order_journal_present&&(!d.event_order_journal_path_valid||!d.event_order_journal_backed_up))?"degraded":d.worker_state,rows:[
+  ["Worker state",d.worker_state],
+  ["Heartbeat fresh",d.heartbeat_fresh],
+  ["Last success",d.last_success_at],
+  ["Open positions",d.portfolio&&d.portfolio.open_positions],
+  ["Gamma candidates discovered",d.market_universe_discovered_last_cycle],
+  ["Gamma pages attempted / succeeded",String(d.market_discovery_pages_attempted_last_cycle??0)+"/"+String(d.market_discovery_pages_succeeded_last_cycle??0)],
+  ["Gamma pages failed",d.market_discovery_pages_failed_last_cycle],
+  ["Gamma discovery complete",d.market_discovery_scan_complete_last_cycle],
+  ["Markets selected for book checks",d.markets_selected_for_orderbooks_last_cycle],
+  ["Fresh two-sided market snapshots",d.market_snapshots_usable_last_cycle],
+  ["CLOB outcome-token book requests",d.market_orderbook_token_requests_last_cycle],
+  ["Category quota",d.market_category_quota],
+  ["Market categories represented",d.market_selected_categories_last_cycle],
+  ["RSS data path",d.news_poll_status_available_last_cycle?"Direct poll":"Shared read-only archive"],
+  ["RSS live poll succeeded / configured",d.news_poll_status_available_last_cycle?String(d.news_feeds_succeeded_last_cycle??0)+"/"+String(d.news_feeds_configured_last_cycle??0):"Not polled by this process"],
+  ["RSS live poll failures",d.news_poll_status_available_last_cycle?d.news_feeds_failed_last_cycle:"Not polled"],
+  ["RSS requests made by Paper worker",d.news_network_requests_made_last_cycle],
+  ["RSS articles available in shared archive",d.news_archive_items_total_recent_last_cycle],
+  ["GDELT data path",d.gdelt_poll_status_available_last_cycle?"Direct poll":"Shared read-only archive"],
+  ["GDELT live poll succeeded / configured",d.gdelt_poll_status_available_last_cycle?String(d.gdelt_topics_succeeded_last_cycle??0)+"/"+String(d.gdelt_topics_configured_last_cycle??0):"Not polled by this process"],
+  ["GDELT live poll failures",d.gdelt_poll_status_available_last_cycle?d.gdelt_topics_failed_last_cycle:"Not polled"],
+  ["GDELT archive lanes represented / configured",String(d.gdelt_topics_seen_in_archive_count??0)+"/"+String(d.gdelt_topics_configured_last_cycle??0)],
+  ["GDELT API requests made by Paper worker",d.gdelt_network_requests_made_last_cycle],
+  ["GDELT articles available in shared archive",d.gdelt_items_total_recent_last_cycle],
+  ["GDELT new records seen by Paper",d.gdelt_items_added_last_cycle],
+  ["Articles considered / unique after URL fusion",String(d.news_items_considered_last_cycle??0)+"/"+String(d.news_unique_articles_last_cycle??0)],
+  ["Distinct publishers in fused articles",d.news_distinct_publishers_last_cycle],
+  ["News source types observed",d.news_source_types_seen],
+  ["Articles with publisher publication time",d.news_articles_with_publisher_time_last_cycle],
+  ["Index-only / unknown publication time",d.news_articles_with_index_time_only_last_cycle],
+  ["Non-English articles kept unscored",d.news_non_english_items_unscored_last_cycle],
+  ["Languages observed",d.news_languages_seen],
+  ["Coverage tags (regions / countries)",d.news_regions_seen],
+  ["GDELT error type",d.gdelt_error_type],
+  ["Consecutive worker failures",d.consecutive_failures],
+  ["Last error",d.last_error_type]
+ ]};
+ if(id==="execution-readiness"){
+  const event=d.gateway_inventory&&d.gateway_inventory.event_contracts||{};
+  const perps=d.gateway_inventory&&d.gateway_inventory.perps||{};
+  const risk=d.shared_paper_risk||{};
+  const policy=d.platform_eligibility_policy||{};
+  const kill=d.event_live_kill_switch||{};
+  const rows=[
+   ["Overall readiness",d.status],
+   ["Execution mode",d.mode],
+   ["Event gateway present / integrated",String(!!event.adapter_code_present)+" / "+String(!!event.integrated_into_paper_worker)],
+   ["Event order scope",String(event.supported_side||"—")+" "+String(event.supported_order_type||"—")],
+   ["Event geoblock checked per order",event.per_order_geoblock_check],
+   ["Event local kill switch required",event.local_kill_switch_check],
+   ["Kill switch fails closed when missing/stale",kill.missing_or_invalid_means_engaged],
+   ["Event kill switch current state",kill.state],
+   ["Event kill switch status verified",kill.verified],
+   ["Event kill switch reason",kill.reason_code],
+   ["Event kill switch status age (seconds)",kill.age_seconds],
+   ["Kill switch checked twice before send",String(!!kill.checked_on_gateway_entry)+" / "+String(!!kill.checked_immediately_before_submission)],
+   ["Kill switch UI disarm available",kill.operator_ui_disarm_available],
+   ["Event cancel-only adapter present / integrated",String(!!((d.event_order_management||{}).adapter_code_present))+" / "+String(!!((d.event_order_management||{}).integrated_into_operator_service))],
+   ["Single order cancel / cancel all",String(!!((d.event_order_management||{}).supports_cancel_one))+" / "+String(!!((d.event_order_management||{}).supports_cancel_all))],
+   ["Cancellation read-back verified",((d.event_order_management||{}).readback_verification)],
+   ["Shared BUY/cancel lock",((d.event_order_management||{}).shared_submission_cancel_lock)],
+   ["Cancellation runtime enabled",((d.event_order_management||{}).runtime_enabled)],
+   ["Perps gateway present / integrated",String(!!perps.adapter_code_present)+" / "+String(!!perps.integrated_into_strategy_worker)],
+   ["Perps order scope",String(perps.supported_order_type||"—")+" "+String((perps.supported_time_in_force||[]).join("/"))],
+   ["Perps geoblock checked per order",perps.per_order_geoblock_check],
+   ["Shared admission wired to both engines",String(!!risk.wired_into_event_engine)+" / "+String(!!risk.wired_into_perps_engine)],
+   ["Combined daily loss enforced",risk.combined_daily_loss_enforced],
+   ["Combined drawdown enforced",risk.combined_drawdown_enforced],
+   ["Runtime geoblock checked by this endpoint",policy.runtime_geoblock_checked_by_this_endpoint],
+   ["Minimum platform age",policy.minimum_user_age_years],
+   ["Live execution enabled",d.live_execution_enabled],
+   ["Order submission allowed",d.order_submission_allowed]
+  ];
+  const blockers=(d.blockers||[]).map(item=>[item.code,item.detail]);
+  return {status:d.status||"blocked",rows,extra:blockers};
+ }
+ if(id==="event-release"||id==="release"){
+  const gates=d.release_gates||{};
+  const rows=[["All source gates passed",d.all_release_gates_passed],["Eligible for separate review",d.eligible_for_separate_gateway_review],["Order submission allowed",d.order_submission_allowed]];
+  if(id==="release")rows.splice(1,0,["Runtime flags passed",d.runtime_flags_passed]);
+  return {status:d.all_release_gates_passed?"healthy":"blocked",rows,extra:Object.entries(gates).map(([name,value])=>[name,value&&value.passed===true])};
+ }
+ if(id==="supervisor")return {status:d.service_state,rows:[["Supervised",d.supervised],["Status fresh",d.status_fresh],["Service state",d.service_state],["Monitor state",d.monitor_state],["Event Paper worker",d.event_paper_worker_state],["Perps worker",d.perps_market_worker_state],["Perps account worker",d.perps_account_supervisor_state],["Perps account restarts",d.perps_account_supervisor_restart_count],["Restart count",d.restart_count],["Execution",d.execution]]};
  return {status:"unknown",rows:[]};
 }
 function draw(id,d){

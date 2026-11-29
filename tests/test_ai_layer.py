@@ -285,7 +285,9 @@ class DecisionLoopTests(unittest.TestCase):
                 gateway=gateway,
                 idempotency_key="live-1",
             )
-            self.assertEqual(result["order_reason"], "live_order_adapter_not_implemented", result)
+            # The merged preflight needs account-derived inputs this loop does not have,
+            # so it must fail closed before the release latch is even consulted.
+            self.assertEqual(result["order_reason"], "live_preflight_inputs_incomplete", result)
             self.assertFalse(result["submitted"])
             self.assertEqual(calls, [])
             self.assertEqual(gateway.factory_calls, 0)

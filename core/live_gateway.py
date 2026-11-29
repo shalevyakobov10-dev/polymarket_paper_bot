@@ -45,7 +45,12 @@ class LiveOrderGateway:
         size: float,
         preflight_args: dict[str, Any],
     ) -> dict[str, Any]:
-        preflight = evaluate_live_order_preflight(**preflight_args)
+        try:
+            preflight = evaluate_live_order_preflight(**preflight_args)
+        except (TypeError, ValueError):
+            # The preflight needs account-derived inputs (collateral, fees, open
+            # positions) that this loop cannot know. Never invent them: fail closed.
+            return _blocked("live_preflight_inputs_incomplete")
         if not preflight.get("preflight_passed"):
             return _blocked("live_preflight_blocked", preflight)
         if not submission_allowed():

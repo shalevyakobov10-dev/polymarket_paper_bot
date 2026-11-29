@@ -24,7 +24,8 @@ def _attempt_admission_lock_from_process(root: str, queue) -> None:
         perps_db_path=root_path / "perps.sqlite3",
         perps_history_db_path=root_path / "history.sqlite3",
         coordinator_db_path=root_path / "admission.sqlite3",
-        admission_lock_path=root_path / "admission.lock",
+        # No explicit lock path: derive it from the coordinator path exactly as the
+        # parent runtime does, so both processes contend on the same lock file.
         admission_lock_timeout_seconds=0.3,
     )
     try:
@@ -349,30 +350,6 @@ class PaperAdmissionRuntimeTests(unittest.TestCase):
                 self.fail("lock under symlinked parent must be rejected")
 
     def test_symlinked_admission_lock_is_rejected(self):
-        runtime = self.runtime()
-        alias = Path(self.temp.name) / "admission-lock-alias"
-        alias.symlink_to(runtime.admission_lock_path)
-        runtime.admission_lock_path = alias
-        with self.assertRaisesRegex(PaperAdmissionRuntimeError, "admission_lock_path_unsafe"):
-            with runtime._exclusive_admission_lock():
-                self.fail("symlinked lock must never be opened")
-
-    def test_env_configuration_requires_distinct_database_paths_and_positive_limits(self):
-        with patch.dict(os.environ, {
-            "PAPER_COMBINED_DAILY_LOSS_LIMIT_USD": "0",
-        }):
-            with self.assertRaisesRegex(
-                PaperAdmissionRuntimeError, "PAPER_COMBINED_DAILY_LOSS_LIMIT_USD"
-            ):
-                PaperAdmissionRuntime.from_env(
-                    polymarket_db_path=self.poly,
-                    perps_db_path=self.perps,
-                    perps_history_db_path=self.history,
-                )
-
-
-if __name__ == "__main__":
-    unittest.main()
         runtime = self.runtime()
         alias = Path(self.temp.name) / "admission-lock-alias"
         alias.symlink_to(runtime.admission_lock_path)

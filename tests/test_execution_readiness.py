@@ -29,7 +29,7 @@ class ExecutionReadinessTests(unittest.TestCase):
         self.assertFalse(report["order_submission_allowed"])
         eligibility = next(
             item for item in report["blockers"]
-            if item["code"] == "account_eligibility_not_verified"
+            if item["code"] == "platform_account_eligibility_not_verified"
         )
         self.assertIn("18 or older", eligibility["detail"])
         self.assertTrue(any(
@@ -63,7 +63,7 @@ class ExecutionReadinessTests(unittest.TestCase):
             if item["code"] == "resting_order_execution_not_supported"
         )
         self.assertIn("FAK", resting_blocker["detail"])
-        self.assertIn("account_eligibility_not_verified", codes)
+        self.assertIn("platform_account_eligibility_not_verified", codes)
         self.assertIn("jurisdiction_and_legal_review_not_verified", codes)
         self.assertIn("strategy_edge_not_established", codes)
         self.assertIn("production_operations_not_verified", codes)

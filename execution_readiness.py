@@ -35,8 +35,8 @@ def execution_readiness_payload() -> dict[str, Any]:
             "detail": "The adapter exposes only immediate FAK orders and deliberately does not support GTC/resting orders, batch submission, or automated cancel workflows. Ambiguous post outcomes remain blocked for reconciliation and are never retried.",
         },
         {
-            "code": "account_eligibility_not_verified",
-            "detail": "Polymarket Terms of Use effective 2026-08-11 state that users must be 18 or older. The operator has self-reported age 41, but account-level identity and eligibility still require verification.",
+            "code": "platform_account_eligibility_not_verified",
+            "detail": "Polymarket Terms of Use effective 2026-08-11 require users to be 18 or older, and the account's current identity and platform eligibility have not been independently verified. Self-reported operator details are not accepted as evidence.",
         },
         {
             "code": "jurisdiction_and_legal_review_not_verified",

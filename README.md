@@ -190,6 +190,25 @@ Automated tests should be run before deployment. The repository is not considere
 
 Railway IaC is defined in `.railway/railway.ts`; the current config pins one worker service and a 1GB volume in `europe-west4`. See [the Hebrew Railway deployment guide](DEPLOY_RAILWAY_HE.md) for the authenticated `railway config plan` / `railway config apply` process and cost check. The config is type-checked in CI, but it has **not** been applied to a Railway account and there is no running cloud service yet. See [the latest backtest research summary](research/2026-10-24-backtest-summary-he.md) before changing any thresholds.
 
+### Perps backup verification and staged restore
+
+The Perps worker writes verified SQLite backup sets and a SHA-256 manifest under `PERPS_BACKUP_DIRECTORY` (default: `data/perps_backups`). Verify every file in a manifest before using it:
+
+```bash
+python backup_paper_data.py --verify-manifest data/perps_backups/paper-backup-manifest-<timestamp>.json
+```
+
+To restore one database to a new staging path without overwriting an existing file:
+
+```bash
+python backup_paper_data.py \
+  --verify-manifest data/perps_backups/paper-backup-manifest-<timestamp>.json \
+  --restore-source perps_paper.sqlite3 \
+  --restore-to data/restore-staging/perps_paper.sqlite3
+```
+
+Use `perps_market_history.sqlite3` or `perps_order_journal.sqlite3` as the source name for those databases. The command validates manifest entries, SHA-256, SQLite integrity and foreign keys; incomplete or tampered backup sets are rejected. It only writes a new file and never replaces an active database. Stop all writers, verify the restored copy and plan an explicit cutover before changing any live database path. Same-volume backups are not off-site protection.
+
 ## Continuous integration
 
 GitHub Actions is configured in `.github/workflows/tests.yml` to compile the application and run the unit tests on pushes and pull requests.
@@ -612,3 +631,8 @@ The gate status is also exposed through the read-only `/perps-live-gate` endpoin
 `perps_live_release_gate.py` is an additional source-controlled safety barrier. Its release requirements cannot be overridden by environment variables: out-of-sample strategy validation, stress/failure tests, a verified auto-cancel supervisor, verified account fee tier/current fee schedule, real account integration, geoblock and jurisdiction review, managed secrets/deployment review, and an independent risk/recovery review must all be signed off. Runtime flags and a confirmation phrase are necessary but cannot override any source gate. The current result is deliberately `eligible_for_separate_gateway_review=false`; the module does not create an SDK session or submit orders.
 \nThe Perps SDK contract workflow runs on pushes and pull requests. It installs the exact runtime lock and checks the SDK surface offline; it does not make API calls or exercise metered integration tests. Official Perps APIs remain experimental and this check is compatibility evidence only, not live-execution approval.\n
 
+## Market-cluster uncertainty diagnostics
+
+The directional forward-return event study reports a deterministic 95% percentile-bootstrap interval for the market-equal-weighted mean return when at least 10 distinct market IDs are available. The bootstrap resamples market-level means as clusters rather than treating repeated events in one market as independent observations. Below that minimum, the interval is explicitly marked unavailable. This remains a descriptive research diagnostic: different markets may still share news, time, or macro drivers, and an interval does not establish predictive edge or profitability.
+
+The live order preflight also rejects non-positive minimum order sizes (`invalid_minimum_order_size`), and the readiness blocker `platform_account_eligibility_not_verified` (renamed from `account_eligibility_not_verified`) no longer contains any operator-specific personal data.

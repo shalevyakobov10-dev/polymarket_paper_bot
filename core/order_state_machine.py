@@ -1,4 +1,8 @@
-"""Idempotent order lifecycle. It records intent; it does not place orders."""
+"""Idempotent order lifecycle for the paper decision pipeline. It records intent; it does not place orders.
+
+Not for live execution: it cannot represent a submission whose outcome is unknown. Live orders use
+``order_lifecycle.py`` / ``order_journal.py`` (durable journal with reconciliation).
+"""
 from __future__ import annotations
 
 import json

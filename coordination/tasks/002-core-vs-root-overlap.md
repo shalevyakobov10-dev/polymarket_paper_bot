@@ -1,11 +1,11 @@
-# 002 — כפילות בין `core/` למודולי השורש (ChatGPT)
+# 002 — כפילות בין `core/` למודולי השורש (ChatGPT: סקירה ותיקון)
 
-**רקע:** `main` כולל `core/order_state_machine.py`, `core/risk_manager.py`, `core/live_gateway.py`; ב-#35/#50 יש `order_lifecycle.py`, `order_journal.py`, `account_risk_policy.py`, `live_execution_gateway.py`.
+**עדכון 29.11:** Claude כבר כתב את הניתוח הראשוני ב-`coordination/overlap-core-vs-root.md`.
 
-**מטרה:** טבלת חפיפה והמלצה מנומקת מי הקנוני, ומה אובד אם מאחדים.
+**מטרה למשימה:** לבדוק אותו מול ההקשר שיש לך (למה נבנו שני המסלולים, מי תלוי ב-`core/` מחוץ למאגר) ולהצביע על טעויות או על מקרי קצה ש-`core/` מכסה ושהשורש לא.
 
-**פלט:** `coordination/overlap-core-vs-root.md`, בלבד. לכל זוג: תפקיד, מי מכסה יותר מקרי קצה, מי נבדק יותר, מי נקרא משאר המערכת (לפי import), והמלצה.
+**פלט:** הערות ב-PR של המסמך, או קובץ `coordination/overlap-review-chatgpt.md`. לא לערוך קוד.
 
-**כללים:** מסמך בלבד, ללא שינוי קוד. ענף `chatgpt/core-overlap`, PR טיוטה אל `main`, claim לפני תחילה.
+**כללים:** claim לפני תחילה; ענף `chatgpt/core-overlap-review` מבסיס `main`; PR טיוטה.
 
-**קריטריון קבלה:** כל קובץ ב-`core/` ממופה, וכל טענה מצביעה על שורה או שם פונקציה.
+**קריטריון קבלה:** כל טענה בטבלה סומנה "מאושר" או "שגוי + תיקון + ראיה (שורה/שם פונקציה)".

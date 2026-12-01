@@ -286,6 +286,46 @@ class DecisionLoopTests(unittest.TestCase):
             self.assertEqual(trader.snapshot()["metrics"]["open_positions"], 0)
             self.assertNotIn("0xsecret", (directory / "ai_decisions.jsonl").read_text(encoding="utf-8"))
 
+    def test_live_path_does_not_invent_freshness_market_state_or_release_gates(self):
+        recorded = {}
+
+        class RecordingGateway(LiveOrderGateway):
+            def execute(self, **kwargs):
+                recorded.update(kwargs["preflight_args"])
+                return super().execute(**kwargs)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            live_settings = settings(
+                paper_mode=False,
+                live_mode=True,
+                ai_offline=True,
+                live_trading_ack=LIVE_ACK_PHRASE,
+                polymarket_private_key="0xsecret",
+            )
+            result = decide_and_execute(
+                market(),
+                settings=live_settings,
+                trader=paper_trader(directory),
+                machine=OrderStateMachine(directory / "orders.json"),
+                analyst=ChatGPTAnalyst(live_settings),
+                arena=ArenaRouter(live_settings),
+                journal=TradeJournal(directory),
+                gateway=RecordingGateway(live_settings),
+                idempotency_key="live-honest",
+            )
+        self.assertEqual(result["order_reason"], "live_preflight_inputs_incomplete", result)
+        self.assertTrue(recorded, "the loop must hand its preflight inputs to the gateway")
+        for invented in (
+            "release_gates", "market_active", "book_age_seconds", "max_book_age_seconds",
+            "available_collateral_usd", "estimated_fees_usd", "current_open_positions",
+            "max_open_positions", "opposing_market_outcome_open",
+        ):
+            self.assertNotIn(invented, recorded, invented)
+        # values that ARE derived from real state stay
+        self.assertIs(recorded["kill_switch_engaged"], False)
+        self.assertEqual(recorded["side"], "BUY")
+
     def test_main_offline_cycle_writes_csv_and_json_logs(self):
         with tempfile.TemporaryDirectory() as tmp:
             with patch.dict(os.environ, {"AI_OFFLINE": "1", "PAPER_MODE": "true", "LIVE_MODE": "false"}):

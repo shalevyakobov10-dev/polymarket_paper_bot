@@ -24,7 +24,6 @@ from core.order_state_machine import (
 )
 from core.risk_manager import evaluate_sized_entry
 from core.trade_log import TradeJournal
-from live_order_preflight import REQUIRED_RELEASE_GATES
 from paper_trading import PaperTrader
 
 
@@ -205,8 +204,6 @@ def decide_and_execute(
             "best_ask": limit_price,
             "tick_size": float(book.get("tick_size") or 0.01),
             "minimum_order_size": float(book.get("min_order_size") or 0.01),
-            "book_age_seconds": 1.0,
-            "max_book_age_seconds": 30.0,
             "max_price_impact_bps": 100.0,
             "max_order_notional_usd": settings.max_position_usdc,
             "current_open_exposure_usd": float(metrics["open_exposure"]),
@@ -216,10 +213,14 @@ def decide_and_execute(
             "daily_loss_limit_usd": settings.max_daily_drawdown_usdc,
             "current_drawdown_pct": float(metrics["current_drawdown_pct"]),
             "max_drawdown_pct": trader.config.max_portfolio_drawdown_pct,
-            "market_active": True,
             "kill_switch_engaged": kill_switch,
-            "release_gates": {gate: True for gate in REQUIRED_RELEASE_GATES},
         }
+        # Deliberately NOT supplied, because this loop does not know them and must never invent them:
+        # book_age_seconds / max_book_age_seconds (the book is stamped here, so its age is not evidence),
+        # market_active, release_gates (the source-controlled gates are closed), available_collateral_usd,
+        # estimated_fees_usd, current_open_positions, max_open_positions, opposing_market_outcome_open.
+        # The preflight therefore cannot be evaluated here and the gateway fails closed
+        # ("live_preflight_inputs_incomplete"). Wiring a real live path means supplying all of them from the account.
         live_result = live.execute(
             token_id=token_id,
             limit_price=limit_price,

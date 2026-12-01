@@ -1,0 +1,19 @@
+# ריצת paper ב-GitHub Actions (בלי פריסה)
+
+השירות של הריפו עדיין **לא פרוס בענן** (ראו `DEPLOY_RAILWAY_HE.md`). כדי שיצטבר ניסיון paper בינתיים, ה-workflow
+`.github/workflows/paper-session.yml` מריץ את אותו שירות (`service_supervisor.py`) עם אותן הגדרות של `.railway/railway.ts`,
+בחלונות של כ-5.5 שעות כל 6 שעות, ומעביר את מסדי ה-SQLite מחלון לחלון כ-artifact (`paper-data`, נשמר 30 יום).
+
+**paper בלבד.** אין סודות. לפני שהשירות עולה `paper_session_tools.py` בודק ש-`DRY_RUN=true`, כל `LIVE_*=false`,
+`ENABLE_USER_ORDER_MONITOR=false` ושאין מפתח פרטי בסביבה; אחרת ה-job נכשל.
+
+## איפה רואים תוצאות
+- ענף `paper-data` בריפו: `latest/latest.md` (תקציר אחרון), `latest/endpoints/*.json`, ו-`history/*.json` (קובץ קטן לכל חלון).
+- דף ה-job ב-Actions (Summary).
+- הרצה ידנית: Actions → "Paper session (GitHub-hosted)" → Run workflow (אפשר לבחור דקות).
+
+## מגבלות (בכוונה, בגלל שזה לא שרת)
+- פערים של עד כמה דקות בין חלונות, ותזמון ה-cron של GitHub הוא best-effort.
+- הריפו ציבורי, ולכן ענף `paper-data` ציבורי: הוא מכיל רק נתוני paper ציבוריים, בלי חשבון ובלי סודות.
+- זה לא מחליף פריסה אמיתית ב-Railway ולא נותן ראיות על ביצוע חי (השהיה, מילויים, עמלות אמיתיות).
+- אם ה-artifact הקודם פג או חסר, הסשן מתחיל ממצב ריק (ונאמר זאת בלוג).

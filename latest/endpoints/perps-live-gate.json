@@ -1,0 +1,65 @@
+{
+  "error": null,
+  "payload": {
+    "all_release_gates_passed": false,
+    "blocked_reasons": [
+      "release_gate:strategy_out_of_sample_validation",
+      "release_gate:historical_stress_and_failure_testing",
+      "release_gate:perps_auto_cancel_supervisor_verified",
+      "release_gate:account_fee_tier_and_current_fee_schedule_verified",
+      "release_gate:live_account_integration_verified",
+      "release_gate:geoblock_and_jurisdiction_review",
+      "release_gate:managed_secrets_and_deployment_review",
+      "release_gate:independent_risk_review_and_recovery_drill",
+      "dry_run_must_be_explicitly_disabled",
+      "perps_live_execution_disabled",
+      "perps_live_trading_not_armed",
+      "perps_live_confirmation_missing_or_invalid"
+    ],
+    "eligible_for_separate_gateway_review": false,
+    "execution": "none",
+    "live_execution_enabled": false,
+    "mode": "PERPS_LIVE_RELEASE_GATE_ONLY",
+    "order_signing_allowed": false,
+    "order_submission_allowed": false,
+    "private_credentials_loaded": false,
+    "read_only": true,
+    "release_gates": {
+      "account_fee_tier_and_current_fee_schedule_verified": {
+        "passed": false,
+        "source_controlled": true
+      },
+      "geoblock_and_jurisdiction_review": {
+        "passed": false,
+        "source_controlled": true
+      },
+      "historical_stress_and_failure_testing": {
+        "passed": false,
+        "source_controlled": true
+      },
+      "independent_risk_review_and_recovery_drill": {
+        "passed": false,
+        "source_controlled": true
+      },
+      "live_account_integration_verified": {
+        "passed": false,
+        "source_controlled": true
+      },
+      "managed_secrets_and_deployment_review": {
+        "passed": false,
+        "source_controlled": true
+      },
+      "perps_auto_cancel_supervisor_verified": {
+        "passed": false,
+        "source_controlled": true
+      },
+      "strategy_out_of_sample_validation": {
+        "passed": false,
+        "source_controlled": true
+      }
+    },
+    "runtime_flags_passed": false,
+    "schema_version": 1
+  },
+  "status": 200
+}

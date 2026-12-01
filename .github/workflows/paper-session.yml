@@ -1,0 +1,160 @@
+name: Paper session (GitHub-hosted)
+
+# Runs the real service (service_supervisor.py: research server, event paper worker, perps market-data
+# worker, perps paper engine) with the exact settings of .railway/railway.ts, in fixed-length sessions on a
+# GitHub runner, and carries the SQLite paper state from one session to the next as an artifact.
+#
+# PAPER ONLY. No secrets are used or needed; every live/account switch is verified OFF by
+# paper_session_tools.py before the service starts, and the job fails if one is not.
+# This is a stop-gap so paper evidence accumulates before a Railway deployment exists; it is not a
+# production host (sessions are ~5.5h with short gaps, and the schedule is best-effort).
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "Session length in minutes (1-340)"
+        required: false
+        default: "330"
+  pull_request:
+    paths:
+      - ".github/workflows/paper-session.yml"
+      - "paper_session_tools.py"
+
+permissions:
+  contents: write   # publish the small summary branch `paper-data`
+  actions: read     # download the previous session's artifact
+
+concurrency:
+  group: paper-session-${{ github.event_name == 'pull_request' && 'smoke' || 'main' }}
+  cancel-in-progress: false
+
+jobs:
+  session:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install runtime dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Plan session length
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_MINUTES: ${{ inputs.minutes }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = "pull_request" ]; then M=3
+          elif [ -n "${INPUT_MINUTES:-}" ]; then M="$INPUT_MINUTES"
+          else M=330; fi
+          case "$M" in ''|*[!0-9]*) echo "minutes must be a whole number"; exit 1;; esac
+          if [ "$M" -lt 1 ] || [ "$M" -gt 340 ]; then echo "minutes must be 1-340"; exit 1; fi
+          echo "SESSION_MINUTES=$M" >> "$GITHUB_ENV"
+
+      - name: Build the paper-only environment from .railway/railway.ts
+        run: |
+          set -euo pipefail
+          mkdir -p data summary logs
+          python paper_session_tools.py env --railway .railway/railway.ts \
+            --data-dir "$GITHUB_WORKSPACE/data" --github-env "$GITHUB_ENV"
+
+      - name: Restore previous paper state
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          RUN_ID=$(gh run list --workflow paper-session.yml --branch main --status success --limit 1 \
+            --json databaseId --jq '.[0].databaseId // empty' 2>/dev/null || true)
+          if [ -n "$RUN_ID" ]; then
+            gh run download "$RUN_ID" --name paper-data --dir data \
+              && echo "restored paper state from run $RUN_ID" \
+              || echo "previous artifact unavailable; starting from an empty state"
+          else
+            echo "no previous successful session; starting from an empty state"
+          fi
+
+      - name: Run the paper service
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -uo pipefail
+          STARTED=$(date -u +%Y-%m-%dT%H:%M:%S+00:00)
+          python service_supervisor.py > logs/session.log 2>&1 &
+          PID=$!
+          for _ in $(seq 1 60); do
+            curl -fsS http://127.0.0.1:8080/health > /dev/null 2>&1 && break
+            kill -0 "$PID" 2>/dev/null || break
+            sleep 2
+          done
+          END=$((SECONDS + SESSION_MINUTES * 60))
+          EARLY_EXIT=0
+          while [ "$SECONDS" -lt "$END" ]; do
+            if ! kill -0 "$PID" 2>/dev/null; then EARLY_EXIT=1; echo "::error::service exited before the session ended"; break; fi
+            sleep 20
+          done
+          SUMMARY_RC=0
+          python paper_session_tools.py summary --started "$STARTED" --minutes "$SESSION_MINUTES" \
+            --run-url "$RUN_URL" --out summary || SUMMARY_RC=$?
+          # graceful stop so SQLite is checkpointed before the state is saved
+          kill -TERM "$PID" 2>/dev/null || true
+          for _ in $(seq 1 60); do kill -0 "$PID" 2>/dev/null || break; sleep 1; done
+          kill -KILL "$PID" 2>/dev/null || true
+          tail -n 200 logs/session.log || true
+          if [ "$EARLY_EXIT" -ne 0 ] || [ "$SUMMARY_RC" -ne 0 ]; then exit 1; fi
+
+      - name: Add summary to the job page
+        if: always()
+        run: |
+          if [ -f summary/latest.md ]; then cat summary/latest.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Save paper state for the next session
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ github.event_name == 'pull_request' && 'paper-data-smoke' || 'paper-data' }}
+          path: data
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Save service log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ github.event_name == 'pull_request' && 'paper-log-smoke' || 'paper-log' }}
+          path: logs
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: Publish summary to branch paper-data
+        if: always() && github.event_name != 'pull_request' && hashFiles('summary/latest.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          URL="https://github.com/${GITHUB_REPOSITORY}.git"
+          AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          WORK="$RUNNER_TEMP/paper-data-branch"
+          rm -rf "$WORK"
+          if git -c http.extraheader="$AUTH" ls-remote --exit-code --heads "$URL" paper-data > /dev/null 2>&1; then
+            git -c http.extraheader="$AUTH" clone --depth 1 --branch paper-data "$URL" "$WORK"
+          else
+            mkdir -p "$WORK"; git -C "$WORK" init -q -b paper-data; git -C "$WORK" remote add origin "$URL"
+            printf '%s\n' "# paper-data" "" "Machine-written summaries of GitHub-hosted paper sessions (paper only, no orders)." \
+              "Newest: latest/latest.md. History: history/*.json." > "$WORK/README.md"
+          fi
+          rm -rf "$WORK/latest"; mkdir -p "$WORK/latest" "$WORK/history"
+          cp -r summary/. "$WORK/latest/"
+          cp summary/latest.json "$WORK/history/$(date -u +%Y%m%dT%H%M%SZ).json"
+          cd "$WORK"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Paper session summary ${GITHUB_RUN_ID}" || { echo "nothing to commit"; exit 0; }
+          git -c http.extraheader="$AUTH" push origin paper-data

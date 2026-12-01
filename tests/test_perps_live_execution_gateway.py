@@ -459,6 +459,102 @@ class PerpsLiveExecutionGatewayTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.session.place_calls[0]["side"], "SELL")
         self.assertTrue(self.session.place_calls[0]["reduce_only"])
 
+    # --- COORDINATION.md D1: reduce-only closes are not trapped by entry-only gates -------------
+
+    def close_args(self, **risk_overrides):
+        risk = self.risk_decision(side="sell", position_intent="close_long", **risk_overrides)
+        return {
+            "position_intent": "close_long",
+            "risk_decision": risk,
+            "client_order_id": "c" * 32,
+        }
+
+    async def test_kill_switch_blocks_entries_but_not_reduce_only_closes(self):
+        self.kill_file.write_text("{}", encoding="utf-8")
+        entry = await self.submit()
+        self.assertEqual(entry["reason_code"], "local_perps_kill_switch_present")
+        self.assertEqual(self.session.place_calls, [])
+        close = await self.submit(**self.close_args())
+        self.assertEqual(close["state"], "open")
+        self.assertEqual(len(self.session.place_calls), 1)
+        self.assertTrue(self.session.place_calls[0]["reduce_only"])
+        self.assertEqual(self.session.place_calls[0]["side"], "SELL")
+
+    async def test_close_never_arms_the_auto_cancel_guard(self):
+        # arming it can strip protective stops, so a close must neither need nor trigger it
+        self.guard.report = dict(self.guard.report, state="not_armed")
+        result = await self.submit(**self.close_args())
+        self.assertEqual(result["state"], "open")
+        self.assertEqual(self.guard.calls, 0)
+
+    async def test_entry_still_requires_a_verified_auto_cancel_guard(self):
+        self.guard.report = dict(self.guard.report, state="not_armed")
+        result = await self.submit()
+        self.assertEqual(result["reason_code"], "server_auto_cancel_guard_not_verified")
+        self.assertEqual(self.session.place_calls, [])
+
+    async def test_failed_account_preflight_does_not_trap_a_close(self):
+        self.preflight.report = dict(self.preflight.report, read_only_preflight_passed=False)
+        result = await self.submit(**self.close_args())
+        self.assertEqual(result["state"], "open")
+        self.assertEqual(self.preflight.calls, 0)
+
+    async def test_close_is_allowed_for_cross_or_high_leverage_instrument_config(self):
+        self.session.config = SimpleNamespace(instrument_id=17, leverage=10, cross=True)
+        result = await self.submit(**self.close_args())
+        self.assertEqual(result["state"], "open")
+        entry = await self.submit()
+        self.assertEqual(entry["reason_code"], "target_instrument_not_confirmed_isolated")
+
+    async def test_close_needs_no_initial_margin_but_entry_does(self):
+        close = await self.submit(**self.close_args(required_initial_margin_usd="0"))
+        self.assertEqual(close["state"], "open")
+        entry = await self.submit(
+            risk_decision=self.risk_decision(required_initial_margin_usd="0"),
+            client_order_id="d" * 32,
+        )
+        self.assertEqual(entry["reason_code"], "risk_snapshot_missing_or_invalid")
+
+    async def test_negative_margin_is_rejected_even_for_a_close(self):
+        result = await self.submit(**self.close_args(required_initial_margin_usd="-1"))
+        self.assertEqual(result["reason_code"], "risk_snapshot_missing_or_invalid")
+        self.assertEqual(self.session.place_calls, [])
+
+    async def test_close_still_requires_the_safety_gates_that_apply_to_every_order(self):
+        # not enabled
+        result = await self.submit(self.gateway(enabled=False), **self.close_args())
+        self.assertEqual(result["reason_code"], "live_execution_not_explicitly_enabled_and_armed")
+        # source-controlled release gate closed
+        self.release_gate_patch.stop()
+        try:
+            with patch(
+                "perps_live_execution_gateway.evaluate_perps_live_release_gate",
+                return_value={"eligible_for_separate_gateway_review": False},
+            ):
+                result = await self.submit(**self.close_args())
+            self.assertEqual(result["reason_code"], "source_controlled_perps_release_gate_closed")
+        finally:
+            self.release_gate_patch.start()
+        # unapproved / mismatched / oversize risk decision
+        result = await self.submit(**self.close_args(approved=False))
+        self.assertEqual(result["reason_code"], "independent_risk_decision_not_approved")
+        mismatch = self.close_args()
+        mismatch["risk_decision"]["instrument_id"] = 18
+        result = await self.submit(**mismatch)
+        self.assertEqual(result["reason_code"], "risk_approval_instrument_mismatch")
+        result = await self.submit(quantity="1", **self.close_args())
+        self.assertEqual(result["reason_code"], "hard_max_order_notional_exceeded")
+        self.assertEqual(self.session.place_calls, [])
+
+    async def test_close_is_still_blocked_by_geoblock_and_by_a_held_submission_lock(self):
+        denied = self.gateway(geoblock_checker=lambda: {**self.geoblock_check(), "blocked": True})
+        result = await self.submit(denied, **self.close_args())
+        self.assertNotEqual(result["state"], "open")
+        self.lock_file.write_text('{"token":"other"}', encoding="utf-8")
+        result = await self.submit(**self.close_args())
+        self.assertEqual(result["reason_code"], "another_perps_submission_or_stale_lock_exists")
+        self.assertEqual(self.session.place_calls, [])
+
     async def test_transport_timeout_is_ambiguous_and_is_never_retried(self):
         self.session.raise_on_place = True
         first = await self.submit()

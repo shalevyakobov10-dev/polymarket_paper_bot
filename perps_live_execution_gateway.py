@@ -27,6 +27,7 @@ from polymarket_geo import check_polymarket_geoblock
 
 LIVE_ACKNOWLEDGEMENT = "I_ACKNOWLEDGE_PERPS_LIVE_TRADING_RISK"
 ALLOWED_TIME_IN_FORCE = frozenset({"ioc", "fok"})
+CLOSE_INTENTS = frozenset({"close_long", "close_short"})
 POSITION_SIDES = {
     "open_long": "BUY",
     "open_short": "SELL",
@@ -314,7 +315,10 @@ class PerpsLiveExecutionGateway:
         release_report = evaluate_perps_live_release_gate()
         if release_report.get("eligible_for_separate_gateway_review") is not True:
             return self._blocked("source_controlled_perps_release_gate_closed")
-        if self.kill_switch_path.exists():
+        raw_intent = position_intent.strip().lower() if isinstance(position_intent, str) else ""
+        is_close = raw_intent in CLOSE_INTENTS
+        if not is_close and self.kill_switch_path.exists():
+            # the kill-switch stops new risk; it must not stop reduce-only closes (COORDINATION.md D1)
             return self._blocked("local_perps_kill_switch_present")
         geoblock_error = _geoblock_error(self.geoblock_checker, now=current)
         if geoblock_error is not None:
@@ -369,10 +373,11 @@ class PerpsLiveExecutionGateway:
             return self._blocked("risk_decision_stale_or_future_dated")
         try:
             risk_cap = _decimal(risk_decision.get("max_notional_usd"), "risk_max_notional", positive=True)
+            # entries must reserve positive initial margin; a reduce-only close consumes none, so zero is allowed
             required_margin = _decimal(
                 risk_decision.get("required_initial_margin_usd"),
                 "required_initial_margin_usd",
-                positive=True,
+                positive=not is_close,
             )
         except ValueError:
             return self._blocked("risk_snapshot_missing_or_invalid")
@@ -392,79 +397,83 @@ class PerpsLiveExecutionGateway:
         if not lock.acquire():
             return self._blocked("another_perps_submission_or_stale_lock_exists", client_order_id=identifier)
         try:
-            if self.kill_switch_path.exists():
+            if not is_close and self.kill_switch_path.exists():
                 return self._blocked("local_perps_kill_switch_present", client_order_id=identifier)
 
-            guard_report = await self.auto_cancel_guard.arm_once(now=current)
-            if not isinstance(guard_report, dict) or guard_report.get("state") != "armed":
-                return self._blocked("server_auto_cancel_guard_not_verified", client_order_id=identifier)
+            if not is_close:
+                # Entry-only gates. A reduce-only close must never be trapped by them (COORDINATION.md D1):
+                # arming the server auto-cancel guard can strip protective stops, and the entry kill-switch,
+                # margin/fee budget and isolated-leverage checks describe risk-ADDING orders only.
+                guard_report = await self.auto_cancel_guard.arm_once(now=current)
+                if not isinstance(guard_report, dict) or guard_report.get("state") != "armed":
+                    return self._blocked("server_auto_cancel_guard_not_verified", client_order_id=identifier)
 
-            preflight_report = await self.account_preflight.run(now=current)
-            if not isinstance(preflight_report, dict) or preflight_report.get("read_only_preflight_passed") is not True:
-                return self._blocked("account_preflight_failed", client_order_id=identifier)
-            observations = preflight_report.get("observations")
-            if not isinstance(observations, dict):
-                return self._blocked("account_preflight_observations_missing", client_order_id=identifier)
-            if observations.get("fee_schedule_fresh") is not True:
-                return self._blocked("account_fee_schedule_not_fresh_or_verified", client_order_id=identifier)
-            fee_tier = observations.get("account_fee_tier")
-            if isinstance(fee_tier, bool) or not isinstance(fee_tier, int) or fee_tier < 0:
-                return self._blocked("account_fee_tier_not_verified", client_order_id=identifier)
-            try:
-                margin_available = _decimal(observations.get("margin_available"), "available_order_margin")
-                account_taker_fee_rate = _decimal(
-                    observations.get("effective_taker_fee_rate"),
-                    "account_effective_taker_fee_rate",
-                )
-                max_round_trip_fee_budget = _decimal(
-                    risk_decision.get("max_round_trip_fee_usd"),
-                    "max_round_trip_fee_usd",
-                )
-            except ValueError:
-                return self._blocked("account_fee_or_margin_observation_invalid", client_order_id=identifier)
-            if account_taker_fee_rate >= Decimal("1"):
-                return self._blocked("account_taker_fee_rate_out_of_bounds", client_order_id=identifier)
-            estimated_entry_fee = order_notional * account_taker_fee_rate
-            estimated_round_trip_fee = estimated_entry_fee * Decimal("2")
-            if max_round_trip_fee_budget < estimated_round_trip_fee:
-                return self._blocked("risk_fee_budget_below_current_taker_fee_estimate", client_order_id=identifier)
-            # Reserve the estimated close fee as well as the entry fee so
-            # the account has room for the planned round trip, not only entry.
-            if required_margin + estimated_round_trip_fee > margin_available:
-                return self._blocked(
-                    "insufficient_available_initial_margin_and_round_trip_fees",
-                    client_order_id=identifier,
-                )
+                preflight_report = await self.account_preflight.run(now=current)
+                if not isinstance(preflight_report, dict) or preflight_report.get("read_only_preflight_passed") is not True:
+                    return self._blocked("account_preflight_failed", client_order_id=identifier)
+                observations = preflight_report.get("observations")
+                if not isinstance(observations, dict):
+                    return self._blocked("account_preflight_observations_missing", client_order_id=identifier)
+                if observations.get("fee_schedule_fresh") is not True:
+                    return self._blocked("account_fee_schedule_not_fresh_or_verified", client_order_id=identifier)
+                fee_tier = observations.get("account_fee_tier")
+                if isinstance(fee_tier, bool) or not isinstance(fee_tier, int) or fee_tier < 0:
+                    return self._blocked("account_fee_tier_not_verified", client_order_id=identifier)
+                try:
+                    margin_available = _decimal(observations.get("margin_available"), "available_order_margin")
+                    account_taker_fee_rate = _decimal(
+                        observations.get("effective_taker_fee_rate"),
+                        "account_effective_taker_fee_rate",
+                    )
+                    max_round_trip_fee_budget = _decimal(
+                        risk_decision.get("max_round_trip_fee_usd"),
+                        "max_round_trip_fee_usd",
+                    )
+                except ValueError:
+                    return self._blocked("account_fee_or_margin_observation_invalid", client_order_id=identifier)
+                if account_taker_fee_rate >= Decimal("1"):
+                    return self._blocked("account_taker_fee_rate_out_of_bounds", client_order_id=identifier)
+                estimated_entry_fee = order_notional * account_taker_fee_rate
+                estimated_round_trip_fee = estimated_entry_fee * Decimal("2")
+                if max_round_trip_fee_budget < estimated_round_trip_fee:
+                    return self._blocked("risk_fee_budget_below_current_taker_fee_estimate", client_order_id=identifier)
+                # Reserve the estimated close fee as well as the entry fee so
+                # the account has room for the planned round trip, not only entry.
+                if required_margin + estimated_round_trip_fee > margin_available:
+                    return self._blocked(
+                        "insufficient_available_initial_margin_and_round_trip_fees",
+                        client_order_id=identifier,
+                    )
 
-            # Confirm the target instrument's own margin mode and leverage.
-            try:
-                configs = await asyncio.wait_for(
-                    self.session.fetch_account_config(instrument_id=instrument_id),
-                    timeout=self.account_read_timeout_seconds,
-                )
-            except Exception:
-                return self._blocked("target_instrument_config_unavailable", client_order_id=identifier)
-            if not isinstance(configs, (tuple, list)) or len(configs) != 1:
-                return self._blocked("target_instrument_config_missing_or_ambiguous", client_order_id=identifier)
-            config = configs[0]
-            if config is None:
-                return self._blocked("target_instrument_config_missing_or_ambiguous", client_order_id=identifier)
-            configured_instrument_id = _field(config, "instrument_id")
-            if (
-                isinstance(configured_instrument_id, bool)
-                or not isinstance(configured_instrument_id, int)
-                or configured_instrument_id != instrument_id
-            ):
-                return self._blocked("target_instrument_config_instrument_mismatch", client_order_id=identifier)
-            leverage = _field(config, "leverage")
-            cross_margin = _field(config, "cross")
-            if cross_margin is not False:
-                return self._blocked("target_instrument_not_confirmed_isolated", client_order_id=identifier)
-            if isinstance(leverage, bool) or not isinstance(leverage, int) or not 1 <= leverage <= self.max_leverage:
-                return self._blocked("target_instrument_leverage_exceeds_policy", client_order_id=identifier)
+                # Confirm the target instrument's own margin mode and leverage.
+                try:
+                    configs = await asyncio.wait_for(
+                        self.session.fetch_account_config(instrument_id=instrument_id),
+                        timeout=self.account_read_timeout_seconds,
+                    )
+                except Exception:
+                    return self._blocked("target_instrument_config_unavailable", client_order_id=identifier)
+                if not isinstance(configs, (tuple, list)) or len(configs) != 1:
+                    return self._blocked("target_instrument_config_missing_or_ambiguous", client_order_id=identifier)
+                config = configs[0]
+                if config is None:
+                    return self._blocked("target_instrument_config_missing_or_ambiguous", client_order_id=identifier)
+                configured_instrument_id = _field(config, "instrument_id")
+                if (
+                    isinstance(configured_instrument_id, bool)
+                    or not isinstance(configured_instrument_id, int)
+                    or configured_instrument_id != instrument_id
+                ):
+                    return self._blocked("target_instrument_config_instrument_mismatch", client_order_id=identifier)
+                leverage = _field(config, "leverage")
+                cross_margin = _field(config, "cross")
+                if cross_margin is not False:
+                    return self._blocked("target_instrument_not_confirmed_isolated", client_order_id=identifier)
+                if isinstance(leverage, bool) or not isinstance(leverage, int) or not 1 <= leverage <= self.max_leverage:
+                    return self._blocked("target_instrument_leverage_exceeds_policy", client_order_id=identifier)
 
-            if self.kill_switch_path.exists():
-                return self._blocked("local_perps_kill_switch_present", client_order_id=identifier)
+                if self.kill_switch_path.exists():
+                    return self._blocked("local_perps_kill_switch_present", client_order_id=identifier)
 
             # Account, fee, and instrument reads above are sequential network
             # operations. Re-check the independent risk decision after they

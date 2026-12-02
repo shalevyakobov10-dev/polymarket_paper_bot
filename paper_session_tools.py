@@ -155,6 +155,9 @@ def extract_highlights(results: Mapping[str, Mapping[str, Any]]) -> dict[str, An
         counts = _dig(portfolio, "event_counts")
         if isinstance(counts, dict):
             highlights["perps_paper"]["event_counts"] = counts
+        reasons = _dig(portfolio, "entry_blocked_reasons")
+        if isinstance(reasons, dict) and reasons:
+            highlights["perps_paper"]["entry_blocked_reasons"] = reasons
     paper = payload("/paper")
     if isinstance(paper, dict):
         highlights["event_paper_portfolio"] = _pick(

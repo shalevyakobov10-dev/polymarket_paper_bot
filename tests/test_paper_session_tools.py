@@ -123,7 +123,8 @@ class SummaryTests(unittest.TestCase):
                 "performance": {"closed_trades": 8, "winning_trades": 1, "losing_trades": 7,
                                 "win_rate_pct": "12.50", "profit_factor": "0.0543",
                                 "total_fees_paid": "0.197", "out_of_sample_validated": False},
-                "event_counts": {"CLOSED": 8, "ENTRY_BLOCKED": 5620}}}},
+                "event_counts": {"CLOSED": 8, "ENTRY_BLOCKED": 5620},
+                "entry_blocked_reasons": {"max_open_positions": 5000, "spread_too_wide": 620}}}},
             "/paper": {"status": 200, "error": None, "payload": {"metrics": {
                 "equity": 100.0, "closed_trades": 0, "realized_pnl": 0.0, "secret_looking": "no"}}},
             "/event-paper": {"status": 200, "error": None, "payload": {
@@ -137,6 +138,7 @@ class SummaryTests(unittest.TestCase):
         self.assertEqual(highlights["perps_paper"]["perf_winning_trades"], 1)
         self.assertEqual(highlights["perps_paper"]["perf_closed_trades"], 8)
         self.assertEqual(highlights["perps_paper"]["event_counts"]["ENTRY_BLOCKED"], 5620)
+        self.assertEqual(highlights["perps_paper"]["entry_blocked_reasons"]["max_open_positions"], 5000)
         self.assertNotIn("internal_blob", highlights["perps_paper"])
         self.assertEqual(highlights["event_paper_portfolio"], {"equity": 100.0, "closed_trades": 0, "realized_pnl": 0.0})
         self.assertEqual(highlights["event_worker"]["evaluation_status"], "insufficient_sample")

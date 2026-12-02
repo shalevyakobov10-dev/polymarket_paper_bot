@@ -1,10 +1,72 @@
 # Paper session (paper only, no orders)
 
-- started: 2026-12-01T08:06:49+00:00
-- finished: 2026-12-01T13:36:56.949557+00:00
+- started: 2026-12-02T07:44:10+00:00
+- finished: 2026-12-02T13:14:30.273448+00:00
 - planned minutes: 330
 - endpoints ok: 8/8
-- run: https://github.com/shalevyakobov10-dev/polymarket_paper_bot/actions/runs/46603964807
+- run: https://github.com/shalevyakobov10-dev/polymarket_paper_bot/actions/runs/46835040109
+
+## Recent reconciliations (operator actions on halted paper accounts)
+- 2026-12-02T07:46:13.805571+00:00: archived_halted_perps_paper_account (funding_history_gap) -> perps_paper.archived-20261202T074613Z-funding_history_gap.sqlite3
+
+## Highlights (cumulative: paper state carries over between sessions)
+
+### perps_paper
+- equity: 998.93688887942059
+- cash: 961.57736716365907
+- open_positions: 3
+- closed_positions: 4
+- closed_net_pnl: -0.93632798034093
+- halted: False
+- halt_reason: None
+- peak_drawdown_pct: 0.1143
+- perf_closed_trades: 4
+- perf_winning_trades: 0
+- perf_losing_trades: 4
+- perf_win_rate_pct: 0.00
+- perf_profit_factor: 0.0000
+- perf_net_expectancy_per_closed_trade: -0.234082
+- perf_net_closed_pnl_after_fees_and_funding: -0.93632798034093
+- perf_total_fees_paid: 0.0997506155
+- perf_funding_paid: -0.00077763515907
+- perf_out_of_sample_validated: False
+- event_counts: CLOSED=4, ENTRY_BLOCKED=5564, FUNDING_SETTLED=17, NO_SIGNAL=459, PAPER_POSITION_OPENED=7
+
+### event_paper_portfolio
+- equity: 100.0
+- cash: 100.0
+- open_positions: 0
+- closed_trades: 0
+- realized_pnl: 0.0
+- unrealized_pnl: 0.0
+- total_fees: 0.0
+- win_rate_pct: 0.0
+- max_drawdown_pct: 0.0
+- new_entries_halted: False
+- circuit_breaker_tripped: False
+
+### event_worker
+- worker_state: running
+- cycles: 66
+- consecutive_failures: 0
+- total_failures: 0
+- markets_loaded_last_cycle: 9
+- opened_last_cycle: 0
+- closed_last_cycle: 0
+- event_order_journal_present: False
+- evaluation_status: insufficient_sample
+
+### perps_market_data
+- worker_state: healthy
+- markets_in_last_snapshot: 13
+- markets_with_fee_schedule: 4
+- snapshots_inserted_total: 7806
+- history_rows: 15163
+- consecutive_failures: 0
+
+### health
+- status: degraded
+- components: market_data=healthy, news=healthy, resolutions=healthy, gdelt=starting, model_learning=healthy, event_paper_worker=healthy, market_stream=healthy, perps_market_data=healthy, perps_paper_engine=healthy, perps_paper_backup=healthy
 
 ## /event-live-gate — 200
 - schema_version: 1
@@ -21,10 +83,10 @@
 ## /event-paper — 200
 - schema_version: 1
 - worker_state: running
-- updated_at: 2026-12-01T13:36:42.647157+00:00
-- started_at: 2026-12-01T08:06:50.622452+00:00
-- last_cycle_at: 2026-12-01T13:33:11.105921+00:00
-- last_success_at: 2026-12-01T13:33:12.638253+00:00
+- updated_at: 2026-12-02T13:14:28.536764+00:00
+- started_at: 2026-12-02T07:46:14.523473+00:00
+- last_cycle_at: 2026-12-02T13:12:27.591045+00:00
+- last_success_at: 2026-12-02T13:12:28.531873+00:00
 - cycles: 66
 - consecutive_failures: 0
 - total_failures: 0
@@ -50,8 +112,8 @@
 - status: degraded
 - mode: paper_only
 - worker_running: True
-- last_success_at: 2026-12-01T13:36:13.151701+00:00
-- seconds_since_success: 43.8
+- last_success_at: 2026-12-02T13:14:12.659011+00:00
+- seconds_since_success: 17.6
 - stale_after_seconds: 180
 - last_error: None
 - consecutive_failures: 0
@@ -63,7 +125,7 @@
 - schema_version: 1
 - mode: PAPER_ONLY
 - created_at: 2026-12-01T08:06:51.523890+00:00
-- updated_at: 2026-12-01T13:36:13.149205+00:00
+- updated_at: 2026-12-02T13:14:12.655780+00:00
 - starting_cash: 100.0
 - cash: 100.0
 - equity_peak: 100.0
@@ -90,14 +152,14 @@
 - schema_version: 1
 - enabled: True
 - worker_state: healthy
-- last_heartbeat_at: 2026-12-01T13:36:39.165493+00:00
-- last_success_at: 2026-12-01T13:36:39.165468+00:00
+- last_heartbeat_at: 2026-12-02T13:14:19.130732+00:00
+- last_success_at: 2026-12-02T13:14:19.130694+00:00
 - last_error: None
 - consecutive_failures: 0
 - markets_in_last_snapshot: 13
 - markets_with_fee_schedule: 4
-- snapshots_inserted_total: 7311
-- history_rows: 7311
+- snapshots_inserted_total: 7806
+- history_rows: 15163
 - poll_interval_seconds: 30
 
 ## /perps-paper — 200

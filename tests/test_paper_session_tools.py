@@ -252,6 +252,21 @@ class ReconcileTests(unittest.TestCase):
         self.assertTrue(result["reason"].startswith("unreadable_database"))
         self.assertTrue(self.db.exists())
 
+    def test_halt_check_detects_only_funding_family_halts_on_the_running_service(self):
+        from unittest.mock import patch
+        halted = {"portfolio": {"halted": True, "halt_reason": "funding_history_gap"}}
+        self.assertEqual(tools.funding_gap_halt_from_payload(halted), "funding_history_gap")
+        for payload in (None, {}, {"portfolio": None}, {"portfolio": {"halted": False, "halt_reason": "funding_history_gap"}},
+                        {"portfolio": {"halted": True, "halt_reason": "daily_drawdown_limit"}},
+                        {"portfolio": {"halted": True}}, {"portfolio": {"halted": "yes", "halt_reason": "funding_x"}}):
+            self.assertIsNone(tools.funding_gap_halt_from_payload(payload), payload)
+        with patch.object(tools, "_get_json", return_value=halted):
+            self.assertEqual(tools.main(["halt-check"]), 3)
+        with patch.object(tools, "_get_json", return_value={"portfolio": {"halted": False}}):
+            self.assertEqual(tools.main(["halt-check"]), 0)
+        with patch.object(tools, "_get_json", side_effect=OSError("down")):
+            self.assertEqual(tools.main(["halt-check"]), 0)
+
     def test_cli_reconcile_and_summary_alive_semantics_and_reconciliation_section(self):
         from unittest.mock import patch
         self.make_db(halted=True, reason="funding_mark_observation_missing", positions=0)

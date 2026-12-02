@@ -264,6 +264,21 @@ def reconcile_halted_perps_paper(db_path: str | Path, log_path: str | Path, *, n
     return record
 
 
+def funding_gap_halt_from_payload(payload: Any) -> str | None:
+    """The halt reason if /perps-paper reports an account halted by the funding-observation family."""
+    portfolio = _dig(payload, "portfolio")
+    if isinstance(portfolio, dict) and portfolio.get("halted") is True:
+        reason = portfolio.get("halt_reason")
+        if is_funding_gap_halt(reason):
+            return str(reason)
+    return None
+
+
+def _get_json(url: str, timeout: float = 10.0) -> Any:
+    with urllib.request.urlopen(url, timeout=timeout) as response:
+        return json.loads(response.read().decode("utf-8"))
+
+
 def read_reconciliations(log_path: str | Path, limit: int = 5) -> list[dict[str, Any]]:
     try:
         lines = Path(log_path).read_text(encoding="utf-8").splitlines()
@@ -355,6 +370,18 @@ def _cmd_env(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_halt_check(args: argparse.Namespace) -> int:
+    """Exit 3 (and print the reason) when the running service's paper account needs a funding-gap reconciliation."""
+    try:
+        reason = funding_gap_halt_from_payload(_get_json(args.base_url.rstrip("/") + "/perps-paper"))
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+        return 0  # unknown is not a reason to restart anything
+    if reason:
+        print(reason)
+        return 3
+    return 0
+
+
 def _cmd_reconcile(args: argparse.Namespace) -> int:
     print(json.dumps(reconcile_halted_perps_paper(args.db, args.log), sort_keys=True))
     return 0
@@ -402,6 +429,9 @@ def main(argv: list[str] | None = None) -> int:
     summary.add_argument("--out", required=True)
     summary.add_argument("--reconciliation-log", default="")
     summary.set_defaults(func=_cmd_summary)
+    halt = sub.add_parser("halt-check")
+    halt.add_argument("--base-url", default="http://127.0.0.1:8080")
+    halt.set_defaults(func=_cmd_halt_check)
     reconcile = sub.add_parser("reconcile")
     reconcile.add_argument("--db", required=True)
     reconcile.add_argument("--log", required=True)

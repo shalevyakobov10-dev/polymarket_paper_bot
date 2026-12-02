@@ -99,27 +99,49 @@ jobs:
           set -uo pipefail
           STARTED=$(date -u +%Y-%m-%dT%H:%M:%S+00:00)
           BEGAN=$SECONDS
-          python service_supervisor.py > logs/session.log 2>&1 &
-          PID=$!
-          for _ in $(seq 1 60); do
-            curl -fsS http://127.0.0.1:8080/health > /dev/null 2>&1 && break
-            kill -0 "$PID" 2>/dev/null || break
-            sleep 2
-          done
+          PID=""
+
+          start_service() {
+            python service_supervisor.py >> logs/session.log 2>&1 &
+            PID=$!
+            for _ in $(seq 1 60); do
+              curl -s -o /dev/null http://127.0.0.1:8080/health && break   # any HTTP answer means it is up
+              kill -0 "$PID" 2>/dev/null || break
+              sleep 2
+            done
+          }
+          stop_service() {  # graceful, so SQLite is checkpointed before state is saved or archived
+            kill -TERM "$PID" 2>/dev/null || true
+            for _ in $(seq 1 60); do kill -0 "$PID" 2>/dev/null || break; sleep 1; done
+            kill -KILL "$PID" 2>/dev/null || true
+          }
+
+          start_service
           END=$((SECONDS + SESSION_MINUTES * 60))
           EARLY_EXIT=0
+          RESTARTS=0
+          TICK=0
           while [ "$SECONDS" -lt "$END" ]; do
             if ! kill -0 "$PID" 2>/dev/null; then EARLY_EXIT=1; echo "::error::service exited before the session ended"; break; fi
             sleep 20
+            TICK=$((TICK + 1))
+            # every ~2 minutes: has the paper account been halted by a funding-observation gap?
+            if [ $((TICK % 6)) -eq 0 ] && [ "$RESTARTS" -lt 3 ]; then
+              HALT=$(python paper_session_tools.py halt-check) && RC=0 || RC=$?
+              if [ "$RC" -eq 3 ]; then
+                echo "paper account halted ($HALT); reconciling and restarting the service (restart $((RESTARTS + 1)) of 3)"
+                stop_service
+                python paper_session_tools.py reconcile --db "$PERPS_PAPER_DB" --log "$DATA_DIR/reconciliations.jsonl" || true
+                RESTARTS=$((RESTARTS + 1))
+                start_service
+              fi
+            fi
           done
           SUMMARY_RC=0
           python paper_session_tools.py summary --started "$STARTED" --minutes "$SESSION_MINUTES" \
             --run-url "$RUN_URL" --out summary \
             --reconciliation-log "$DATA_DIR/reconciliations.jsonl" || SUMMARY_RC=$?
-          # graceful stop so SQLite is checkpointed before the state is saved
-          kill -TERM "$PID" 2>/dev/null || true
-          for _ in $(seq 1 60); do kill -0 "$PID" 2>/dev/null || break; sleep 1; done
-          kill -KILL "$PID" 2>/dev/null || true
+          stop_service
           tail -n 200 logs/session.log || true
           echo "ELAPSED_MIN=$(( (SECONDS - BEGAN) / 60 ))" >> "$GITHUB_ENV"
           if [ "$EARLY_EXIT" -ne 0 ] || [ "$SUMMARY_RC" -ne 0 ]; then exit 1; fi

@@ -178,5 +178,98 @@ class SummaryTests(unittest.TestCase):
                 tools.main(["summary", "--started", "2026-12-01T06:00:00+00:00", "--minutes", "3", "--out", tmp]), 1)
 
 
+class ReconcileTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.dir = Path(self._tmp.name)
+        self.db = self.dir / "perps_paper.sqlite3"
+        self.log = self.dir / "reconciliations.jsonl"
+        self.now = datetime(2026, 12, 2, 7, 30, tzinfo=timezone.utc)
+
+    def make_db(self, *, halted, reason, positions=1):
+        import sqlite3
+        conn = sqlite3.connect(self.db)
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.executescript(
+            "CREATE TABLE perps_paper_account (account_id INTEGER PRIMARY KEY, cash TEXT, peak_equity TEXT,"
+            " utc_day TEXT, day_start_equity TEXT, halted INTEGER, halt_reason TEXT, updated_at TEXT);"
+            "CREATE TABLE perps_paper_positions (position_id INTEGER PRIMARY KEY, symbol TEXT);")
+        conn.execute("INSERT INTO perps_paper_account VALUES (1,'981.8','1000.3','2026-12-01','1000',?,?,'t')",
+                     (int(halted), reason))
+        for i in range(positions):
+            conn.execute("INSERT INTO perps_paper_positions (symbol) VALUES ('BTC')")
+        conn.commit()
+        conn.close()
+
+    def test_funding_gap_halt_is_archived_and_logged(self):
+        import sqlite3
+        self.make_db(halted=True, reason="funding_history_gap")
+        result = tools.reconcile_halted_perps_paper(self.db, self.log, now=self.now)
+        self.assertEqual(result["action"], "archived_halted_perps_paper_account")
+        self.assertFalse(self.db.exists())
+        archive = self.dir / result["archive"]
+        self.assertTrue(archive.exists())
+        self.assertIn("funding_history_gap", archive.name)
+        conn = sqlite3.connect(archive)
+        self.assertEqual(conn.execute("SELECT halted, halt_reason FROM perps_paper_account").fetchone(),
+                         (1, "funding_history_gap"))
+        self.assertEqual(conn.execute("SELECT COUNT(*) FROM perps_paper_positions").fetchone()[0], 1)
+        conn.close()
+        record = json.loads(self.log.read_text().splitlines()[-1])
+        self.assertEqual((record["halt_reason"], record["positions_open_at_halt"], record["cash_at_halt"]),
+                         ("funding_history_gap", 1, "981.8"))
+        self.assertEqual(tools.read_reconciliations(self.log)[-1]["archive"], archive.name)
+
+    def test_every_funding_observation_halt_is_in_the_family_and_nothing_else_is(self):
+        for reason in ("funding_history_gap", "funding_mark_observation_missing", "funding_schedule_not_advanced",
+                       "published_funding_settlement_missing", "published_funding_settlement_conflict"):
+            self.assertTrue(tools.is_funding_gap_halt(reason), reason)
+        for reason in (None, "", "daily_drawdown_limit", "maximum_drawdown_limit", "account_halted", "manual"):
+            self.assertFalse(tools.is_funding_gap_halt(reason), reason)
+
+    def test_risk_limit_halts_are_never_bypassed(self):
+        for reason in ("daily_drawdown_limit", "maximum_drawdown_limit"):
+            self.make_db(halted=True, reason=reason)
+            result = tools.reconcile_halted_perps_paper(self.db, self.log, now=self.now)
+            self.assertEqual(result["action"], "none", reason)
+            self.assertTrue(self.db.exists())
+            self.assertFalse(self.log.exists())
+            self.db.unlink()
+            for suffix in ("-wal", "-shm"):
+                Path(str(self.db) + suffix).unlink(missing_ok=True)
+
+    def test_not_halted_missing_and_unreadable_databases_are_left_alone(self):
+        self.assertEqual(tools.reconcile_halted_perps_paper(self.db, self.log)["reason"], "no_database")
+        self.make_db(halted=False, reason=None)
+        self.assertEqual(tools.reconcile_halted_perps_paper(self.db, self.log)["reason"], "not_halted")
+        self.assertTrue(self.db.exists())
+        for suffix in ("", "-wal", "-shm"):
+            Path(str(self.db) + suffix).unlink(missing_ok=True)
+        self.db.write_bytes(b"this is not a sqlite database at all" * 20)
+        result = tools.reconcile_halted_perps_paper(self.db, self.log)
+        self.assertEqual(result["action"], "none")
+        self.assertTrue(result["reason"].startswith("unreadable_database"))
+        self.assertTrue(self.db.exists())
+
+    def test_cli_reconcile_and_summary_alive_semantics_and_reconciliation_section(self):
+        from unittest.mock import patch
+        self.make_db(halted=True, reason="funding_mark_observation_missing", positions=0)
+        self.assertEqual(tools.main(["reconcile", "--db", str(self.db), "--log", str(self.log)]), 0)
+        self.assertFalse(self.db.exists())
+        out = self.dir / "summary"
+        # 503 from /health is an answer: the session is alive and the result is recorded, not discarded
+        with patch.object(tools, "fetch_endpoints", return_value={
+            "/health": {"status": 503, "payload": {"status": "unhealthy"}, "error": "http_503"},
+        }):
+            code = tools.main(["summary", "--started", "2026-12-02T07:00:00+00:00", "--minutes", "3",
+                               "--out", str(out), "--reconciliation-log", str(self.log)])
+        self.assertEqual(code, 0)
+        text = (out / "latest.md").read_text()
+        self.assertIn("Recent reconciliations", text)
+        self.assertIn("funding_mark_observation_missing", text)
+        self.assertEqual(len(json.loads((out / "latest.json").read_text())["recent_reconciliations"]), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

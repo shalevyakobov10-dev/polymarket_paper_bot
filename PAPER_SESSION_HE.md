@@ -13,6 +13,14 @@
 (כדי שלולאת קריסות תיעצר); בהרצה ידנית אפשר לבחור `chain=false`. **לעצירה מלאה:** Actions → "Paper session" → ⋯ → Disable workflow.
 כל המצב נשמר ב-artifact, וסשן שנכשל בלי artifact מתחיל ממצב ריק (נרשם בלוג).
 
+## מנוע הפרפס עוצר על פער ב-funding (ופיוס)
+מנוע ה-paper של הפרפס (של ChatGPT) **עוצר את עצמו בכוונה** כשהשירות היה למטה בזמן שהיה funding settlement ופוזיציה פתוחה
+(`funding_history_gap` ודומיו): הוא מסרב להעריך funding שלא נצפה ודורש "פיוס ידני". בלי טיפול, כל פער כזה עוצר את
+צבירת הראיות לתמיד. לכן לפני שהשירות עולה, `paper_session_tools.py reconcile` בודק את חשבון ה-paper: **רק** אם הוא עצור
+בגלל משפחת `funding_*` / `published_funding_*`, הוא מארכב אותו לקובץ `perps_paper.archived-<זמן>-<סיבה>.sqlite3` (עם מצב הסגירה
+ביומן `reconciliations.jsonl`) והמנוע פותח אפוק חדש. עצירות על מגבלות סיכון (drawdown) **אף פעם** לא עוקפים.
+מספרי הביצועים לכן הם לפי אפוק, והם תיאוריים בלבד (`out_of_sample_validated: False`).
+
 ## איפה רואים תוצאות
 - ענף `paper-data` בריפו: `latest/latest.md` (תקציר אחרון, עם פרק Highlights: ביצועי paper מצטברים, עסקאות, עמלות, בריאות רכיבים), `latest/endpoints/*.json`, ו-`history/*.json` (קובץ קטן לכל חלון).
 - דף ה-job ב-Actions (Summary).

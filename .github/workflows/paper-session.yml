@@ -72,15 +72,24 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -uo pipefail
-          RUN_ID=$(gh run list --workflow paper-session.yml --branch main --status success --limit 1 \
-            --json databaseId --jq '.[0].databaseId // empty' 2>/dev/null || true)
-          if [ -n "$RUN_ID" ]; then
-            gh run download "$RUN_ID" --name paper-data --dir data \
-              && echo "restored paper state from run $RUN_ID" \
-              || echo "previous artifact unavailable; starting from an empty state"
-          else
-            echo "no previous successful session; starting from an empty state"
-          fi
+          # Newest completed session on main that left a state artifact. A session that failed (for example
+          # because /health was unhealthy) still holds the newest state, so conclusion is not filtered.
+          RESTORED=""
+          for RUN_ID in $(gh run list --workflow paper-session.yml --branch main --status completed --limit 10 \
+              --json databaseId --jq '.[].databaseId' 2>/dev/null); do
+            if gh run download "$RUN_ID" --name paper-data --dir data > /dev/null 2>&1; then
+              RESTORED="$RUN_ID"; break
+            fi
+          done
+          if [ -n "$RESTORED" ]; then echo "restored paper state from run $RESTORED"
+          else echo "no previous state artifact found; starting from an empty state"; fi
+
+      - name: Reconcile a paper account halted by a funding-observation gap
+        run: |
+          set -euo pipefail
+          # The Perps paper engine halts (by design) when the service was down across a funding settlement
+          # while a position was open. Archive that account and start a new epoch; risk-limit halts are left alone.
+          python paper_session_tools.py reconcile --db "$PERPS_PAPER_DB" --log "$DATA_DIR/reconciliations.jsonl"
 
       - name: Run the paper service
         id: run
@@ -105,7 +114,8 @@ jobs:
           done
           SUMMARY_RC=0
           python paper_session_tools.py summary --started "$STARTED" --minutes "$SESSION_MINUTES" \
-            --run-url "$RUN_URL" --out summary || SUMMARY_RC=$?
+            --run-url "$RUN_URL" --out summary \
+            --reconciliation-log "$DATA_DIR/reconciliations.jsonl" || SUMMARY_RC=$?
           # graceful stop so SQLite is checkpointed before the state is saved
           kill -TERM "$PID" 2>/dev/null || true
           for _ in $(seq 1 60); do kill -0 "$PID" 2>/dev/null || break; sleep 1; done

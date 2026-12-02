@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sqlite3
 import sys
 import urllib.error
 import urllib.request
@@ -113,6 +114,193 @@ def _scalars(payload: Any, limit: int = 12) -> dict[str, Any]:
     return out
 
 
+def _dig(payload: Any, *path: str) -> Any:
+    for key in path:
+        if not isinstance(payload, dict) or key not in payload:
+            return None
+        payload = payload[key]
+    return payload
+
+
+def _pick(source: Any, names: tuple[str, ...]) -> dict[str, Any]:
+    """Scalar (or null) values for the named keys that are present; nested data is never copied."""
+    if not isinstance(source, dict):
+        return {}
+    return {
+        name: source[name]
+        for name in names
+        if name in source and (source[name] is None or isinstance(source[name], (str, int, float, bool)))
+    }
+
+
+def extract_highlights(results: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
+    """The few numbers a human wants from a session. Missing fields are simply left out."""
+    def payload(path: str) -> Any:
+        entry = results.get(path) or {}
+        return entry.get("payload") if entry.get("status") == 200 else None
+
+    highlights: dict[str, Any] = {}
+    perps = payload("/perps-paper")
+    if isinstance(perps, dict):
+        portfolio = perps.get("portfolio")
+        highlights["perps_paper"] = {
+            **_pick(portfolio, ("equity", "cash", "open_positions", "closed_positions", "closed_net_pnl",
+                                "halted", "halt_reason", "peak_drawdown_pct")),
+            **{f"perf_{k}": v for k, v in _pick(
+                _dig(portfolio, "performance"),
+                ("closed_trades", "winning_trades", "losing_trades", "win_rate_pct", "profit_factor",
+                 "net_expectancy_per_closed_trade", "net_closed_pnl_after_fees_and_funding",
+                 "total_fees_paid", "funding_paid", "out_of_sample_validated")).items()},
+        }
+        counts = _dig(portfolio, "event_counts")
+        if isinstance(counts, dict):
+            highlights["perps_paper"]["event_counts"] = counts
+    paper = payload("/paper")
+    if isinstance(paper, dict):
+        highlights["event_paper_portfolio"] = _pick(
+            paper.get("metrics") if isinstance(paper.get("metrics"), dict) else paper,
+            ("equity", "cash", "open_positions", "closed_trades", "realized_pnl", "unrealized_pnl",
+             "total_fees", "win_rate_pct", "max_drawdown_pct", "new_entries_halted", "circuit_breaker_tripped"))
+    event = payload("/event-paper")
+    if isinstance(event, dict):
+        highlights["event_worker"] = {
+            **_pick(event, ("worker_state", "cycles", "consecutive_failures", "total_failures",
+                            "markets_loaded_last_cycle", "opened_last_cycle", "closed_last_cycle",
+                            "event_order_journal_present")),
+            "evaluation_status": _dig(event, "portfolio", "performance", "evaluation_status"),
+        }
+    market = payload("/perps-market")
+    if isinstance(market, dict):
+        highlights["perps_market_data"] = _pick(
+            market, ("worker_state", "markets_in_last_snapshot", "markets_with_fee_schedule",
+                     "snapshots_inserted_total", "history_rows", "consecutive_failures"))
+    health = payload("/health")
+    if isinstance(health, dict):
+        components = health.get("components")
+        highlights["health"] = {
+            "status": health.get("status"),
+            "components": {
+                name: comp.get("status") for name, comp in components.items() if isinstance(comp, dict)
+            } if isinstance(components, dict) else {},
+        }
+    return {key: value for key, value in highlights.items() if value}
+
+
+def _render_highlights(highlights: Mapping[str, Any]) -> list[str]:
+    lines: list[str] = []
+    for section, values in highlights.items():
+        lines += ["", f"### {section}"]
+        for key, value in values.items():
+            if isinstance(value, dict):
+                value = ", ".join(f"{k}={v}" for k, v in value.items())
+            lines.append(f"- {key}: {value}")
+    return lines
+
+
+# Halts of the Perps paper engine that mean "observations were missing" (typically: the service was down
+# across a funding settlement while a paper position was open). The engine refuses to estimate funding and
+# halts for manual reconciliation. Risk-limit halts (drawdown) are NOT in this family and are never bypassed.
+def is_funding_gap_halt(reason: str | None) -> bool:
+    return isinstance(reason, str) and reason.startswith(("funding_", "published_funding_"))
+
+
+def reconcile_halted_perps_paper(db_path: str | Path, log_path: str | Path, *, now: datetime | None = None) -> dict[str, Any]:
+    """Archive a Perps paper account halted by a funding-observation gap and let the engine start a new epoch.
+
+    Operator action for the GitHub-hosted paper session only. The engine's own halt logic is untouched; this
+    just performs the "manual reconciliation" it asks for, by keeping the old account as a read-only archive
+    file (with its closing state recorded in the log) so evidence can continue to accumulate.
+    """
+    path = Path(db_path)
+    when = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    if not path.exists():
+        return {"action": "none", "reason": "no_database"}
+    try:
+        conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+        try:
+            row = conn.execute(
+                "SELECT cash, peak_equity, halted, halt_reason, updated_at FROM perps_paper_account WHERE account_id=1"
+            ).fetchone()
+            open_positions = conn.execute(
+                "SELECT COUNT(*) FROM perps_paper_positions WHERE status='OPEN'").fetchone()[0]
+            closed_count, closed_net = conn.execute(
+                "SELECT COUNT(*), COALESCE(SUM(CAST(net_pnl AS REAL)), 0) "
+                "FROM perps_paper_positions WHERE status != 'OPEN'").fetchone()
+        finally:
+            conn.close()
+    except sqlite3.Error as exc:
+        return {"action": "none", "reason": f"unreadable_database:{type(exc).__name__}"}
+    if row is None or not row[2]:
+        return {"action": "none", "reason": "not_halted"}
+    halt_reason = row[3]
+    if not is_funding_gap_halt(halt_reason):
+        return {"action": "none", "reason": "halted_for_a_risk_limit_not_reconciled", "halt_reason": halt_reason}
+    stamp = when.strftime("%Y%m%dT%H%M%SZ")
+    archive = path.with_name(f"{path.stem}.archived-{stamp}-{re.sub(r'[^a-z0-9_]+', '_', halt_reason.lower())[:40]}{path.suffix}")
+    src = sqlite3.connect(str(path))
+    try:
+        dst = sqlite3.connect(str(archive))
+        try:
+            src.backup(dst)  # consistent copy including any WAL content
+        finally:
+            dst.close()
+    finally:
+        src.close()
+    for suffix in ("", "-wal", "-shm"):
+        try:
+            Path(str(path) + suffix).unlink()
+        except FileNotFoundError:
+            pass
+    record = {
+        "at": when.isoformat(),
+        "action": "archived_halted_perps_paper_account",
+        "halt_reason": halt_reason,
+        "archive": archive.name,
+        "cash_at_halt": row[0],
+        "peak_equity_at_halt": row[1],
+        "positions_open_at_halt": open_positions,
+        "closed_trades_in_archived_epoch": closed_count,
+        "net_pnl_closed_trades_in_archived_epoch_approx": round(float(closed_net), 6),
+        "note": "funding observations were missing; engine refuses to estimate; new paper epoch started",
+    }
+    log = Path(log_path)
+    log.parent.mkdir(parents=True, exist_ok=True)
+    with log.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(record, sort_keys=True) + "\n")
+    return record
+
+
+def funding_gap_halt_from_payload(payload: Any) -> str | None:
+    """The halt reason if /perps-paper reports an account halted by the funding-observation family."""
+    portfolio = _dig(payload, "portfolio")
+    if isinstance(portfolio, dict) and portfolio.get("halted") is True:
+        reason = portfolio.get("halt_reason")
+        if is_funding_gap_halt(reason):
+            return str(reason)
+    return None
+
+
+def _get_json(url: str, timeout: float = 10.0) -> Any:
+    with urllib.request.urlopen(url, timeout=timeout) as response:
+        return json.loads(response.read().decode("utf-8"))
+
+
+def read_reconciliations(log_path: str | Path, limit: int = 5) -> list[dict[str, Any]]:
+    try:
+        lines = Path(log_path).read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return []
+    records: list[dict[str, Any]] = []
+    for line in lines[-limit:]:
+        try:
+            item = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(item, dict):
+            records.append(item)
+    return records
+
+
 def fetch_endpoints(base_url: str, *, timeout: float = 10.0) -> dict[str, dict[str, Any]]:
     results: dict[str, dict[str, Any]] = {}
     for path in ENDPOINTS:
@@ -137,6 +325,7 @@ def build_summary(
     started_at: datetime,
     finished_at: datetime,
     run_url: str = "",
+    reconciliations: list[dict[str, Any]] | None = None,
 ) -> tuple[str, dict[str, Any]]:
     ok = sorted(path for path, entry in results.items() if entry.get("status") == 200)
     failed = sorted(path for path in results if path not in ok)
@@ -149,6 +338,8 @@ def build_summary(
         "run_url": run_url,
         "endpoints_ok": ok,
         "endpoints_failed": failed,
+        "highlights": extract_highlights(results),
+        "recent_reconciliations": list(reconciliations or []),
         "endpoints": {path: _scalars(entry.get("payload")) for path, entry in results.items()},
     }
     lines = [
@@ -161,6 +352,15 @@ def build_summary(
     ]
     if run_url:
         lines.append(f"- run: {run_url}")
+    if document["recent_reconciliations"]:
+        lines += ["", "## Recent reconciliations (operator actions on halted paper accounts)"]
+        lines += [
+            f"- {item.get('at')}: {item.get('action')} ({item.get('halt_reason')}) -> {item.get('archive')}"
+            for item in document["recent_reconciliations"]
+        ]
+    if document["highlights"]:
+        lines += ["", "## Highlights (cumulative: paper state carries over between sessions)"]
+        lines += _render_highlights(document["highlights"])
     for path in sorted(results):
         scalars = document["endpoints"][path]
         lines += ["", f"## {path} — {results[path].get('status') or results[path].get('error')}"]
@@ -176,6 +376,23 @@ def _cmd_env(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_halt_check(args: argparse.Namespace) -> int:
+    """Exit 3 (and print the reason) when the running service's paper account needs a funding-gap reconciliation."""
+    try:
+        reason = funding_gap_halt_from_payload(_get_json(args.base_url.rstrip("/") + "/perps-paper"))
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+        return 0  # unknown is not a reason to restart anything
+    if reason:
+        print(reason)
+        return 3
+    return 0
+
+
+def _cmd_reconcile(args: argparse.Namespace) -> int:
+    print(json.dumps(reconcile_halted_perps_paper(args.db, args.log), sort_keys=True))
+    return 0
+
+
 def _cmd_summary(args: argparse.Namespace) -> int:
     started = datetime.fromisoformat(args.started)
     results = fetch_endpoints(args.base_url)
@@ -185,6 +402,7 @@ def _cmd_summary(args: argparse.Namespace) -> int:
         started_at=started,
         finished_at=datetime.now(timezone.utc),
         run_url=args.run_url,
+        reconciliations=read_reconciliations(args.reconciliation_log) if args.reconciliation_log else None,
     )
     out = Path(args.out)
     (out / "endpoints").mkdir(parents=True, exist_ok=True)
@@ -196,8 +414,9 @@ def _cmd_summary(args: argparse.Namespace) -> int:
             json.dumps(entry, indent=2, sort_keys=True), encoding="utf-8"
         )
     print(markdown)
-    # the session is useful even if a few endpoints are down; require only the health endpoint
-    return 0 if results.get("/health", {}).get("status") == 200 else 1
+    # A 503 is an answer: /health reports 503 when a required component (e.g. a halted paper engine) is unhealthy,
+    # and that is information to record, not a reason to discard the session. Fail only if nothing answered.
+    return 0 if any(entry.get("status") is not None for entry in results.values()) else 1
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -214,7 +433,15 @@ def main(argv: list[str] | None = None) -> int:
     summary.add_argument("--minutes", required=True)
     summary.add_argument("--run-url", default="")
     summary.add_argument("--out", required=True)
+    summary.add_argument("--reconciliation-log", default="")
     summary.set_defaults(func=_cmd_summary)
+    halt = sub.add_parser("halt-check")
+    halt.add_argument("--base-url", default="http://127.0.0.1:8080")
+    halt.set_defaults(func=_cmd_halt_check)
+    reconcile = sub.add_parser("reconcile")
+    reconcile.add_argument("--db", required=True)
+    reconcile.add_argument("--log", required=True)
+    reconcile.set_defaults(func=_cmd_reconcile)
     args = parser.parse_args(argv)
     return int(args.func(args))
 

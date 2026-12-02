@@ -115,6 +115,52 @@ class SummaryTests(unittest.TestCase):
         self.assertIn("1/2", markdown)
         self.assertIn("paper only", markdown)
 
+    def test_highlights_pick_the_numbers_a_human_wants_and_ignore_missing_fields(self):
+        results = {
+            "/perps-paper": {"status": 200, "error": None, "payload": {"portfolio": {
+                "equity": "993.88", "cash": "956.4", "open_positions": 3, "closed_positions": 8,
+                "closed_net_pnl": "-6.07", "halted": False, "internal_blob": {"x": 1},
+                "performance": {"closed_trades": 8, "winning_trades": 1, "losing_trades": 7,
+                                "win_rate_pct": "12.50", "profit_factor": "0.0543",
+                                "total_fees_paid": "0.197", "out_of_sample_validated": False},
+                "event_counts": {"CLOSED": 8, "ENTRY_BLOCKED": 5620}}}},
+            "/paper": {"status": 200, "error": None, "payload": {"metrics": {
+                "equity": 100.0, "closed_trades": 0, "realized_pnl": 0.0, "secret_looking": "no"}}},
+            "/event-paper": {"status": 200, "error": None, "payload": {
+                "cycles": 66, "total_failures": 0, "portfolio": {"performance": {"evaluation_status": "insufficient_sample"}}}},
+            "/perps-market": {"status": 200, "error": None, "payload": {"snapshots_inserted_total": 7311}},
+            "/health": {"status": 200, "error": None, "payload": {"status": "degraded", "components": {
+                "gdelt": {"status": "stale", "last_error": "boom"}, "market_data": {"status": "healthy"}}}},
+            "/execution-readiness": {"status": 500, "error": "http_500", "payload": None},
+        }
+        highlights = tools.extract_highlights(results)
+        self.assertEqual(highlights["perps_paper"]["perf_winning_trades"], 1)
+        self.assertEqual(highlights["perps_paper"]["perf_closed_trades"], 8)
+        self.assertEqual(highlights["perps_paper"]["event_counts"]["ENTRY_BLOCKED"], 5620)
+        self.assertNotIn("internal_blob", highlights["perps_paper"])
+        self.assertEqual(highlights["event_paper_portfolio"], {"equity": 100.0, "closed_trades": 0, "realized_pnl": 0.0})
+        self.assertEqual(highlights["event_worker"]["evaluation_status"], "insufficient_sample")
+        self.assertEqual(highlights["health"]["components"], {"gdelt": "stale", "market_data": "healthy"})
+        self.assertNotIn("boom", json.dumps(highlights))
+        start = datetime(2026, 12, 1, tzinfo=timezone.utc)
+        markdown, document = tools.build_summary(results, minutes=330, started_at=start, finished_at=start)
+        self.assertIn("## Highlights", markdown)
+        self.assertIn("perf_win_rate_pct: 12.50", markdown)
+        self.assertEqual(document["highlights"], highlights)
+
+    def test_highlights_survive_empty_and_failed_endpoints(self):
+        self.assertEqual(tools.extract_highlights({}), {})
+        self.assertEqual(tools.extract_highlights({"/perps-paper": {"status": None, "payload": None, "error": "x"}}), {})
+        self.assertEqual(tools.extract_highlights({"/perps-paper": {"status": 200, "payload": {"portfolio": None}}}), {})
+
+    def test_highlights_never_copy_nested_values_or_trust_non_200_payloads(self):
+        nested = {"/perps-paper": {"status": 200, "error": None, "payload": {"portfolio": {
+            "equity": {"leak": "x"}, "cash": "1", "performance": {"win_rate_pct": ["a"]}}}}}
+        found = tools.extract_highlights(nested)["perps_paper"]
+        self.assertEqual(found, {"cash": "1"})
+        broken = {"/perps-paper": {"status": 500, "error": "http_500", "payload": {"portfolio": {"equity": "1"}}}}
+        self.assertEqual(tools.extract_highlights(broken), {})
+
     def test_cli_summary_needs_health_to_succeed(self):
         from unittest.mock import patch
         with tempfile.TemporaryDirectory() as tmp, patch.object(
@@ -130,6 +176,118 @@ class SummaryTests(unittest.TestCase):
         ):
             self.assertEqual(
                 tools.main(["summary", "--started", "2026-12-01T06:00:00+00:00", "--minutes", "3", "--out", tmp]), 1)
+
+
+class ReconcileTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.dir = Path(self._tmp.name)
+        self.db = self.dir / "perps_paper.sqlite3"
+        self.log = self.dir / "reconciliations.jsonl"
+        self.now = datetime(2026, 12, 2, 7, 30, tzinfo=timezone.utc)
+
+    def make_db(self, *, halted, reason, positions=1):
+        import sqlite3
+        conn = sqlite3.connect(self.db)
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.executescript(
+            "CREATE TABLE perps_paper_account (account_id INTEGER PRIMARY KEY, cash TEXT, peak_equity TEXT,"
+            " utc_day TEXT, day_start_equity TEXT, halted INTEGER, halt_reason TEXT, updated_at TEXT);"
+            "CREATE TABLE perps_paper_positions (position_id INTEGER PRIMARY KEY, symbol TEXT, status TEXT, net_pnl TEXT);")
+        conn.execute("INSERT INTO perps_paper_account VALUES (1,'981.8','1000.3','2026-12-01','1000',?,?,'t')",
+                     (int(halted), reason))
+        for i in range(positions):
+            conn.execute("INSERT INTO perps_paper_positions (symbol, status, net_pnl) VALUES ('BTC','OPEN','0')")
+        conn.execute("INSERT INTO perps_paper_positions (symbol, status, net_pnl) VALUES ('ETH','CLOSED','-1.5')")
+        conn.execute("INSERT INTO perps_paper_positions (symbol, status, net_pnl) VALUES ('ETH','LIQUIDATED','-2.0')")
+        conn.commit()
+        conn.close()
+
+    def test_funding_gap_halt_is_archived_and_logged(self):
+        import sqlite3
+        self.make_db(halted=True, reason="funding_history_gap")
+        result = tools.reconcile_halted_perps_paper(self.db, self.log, now=self.now)
+        self.assertEqual(result["action"], "archived_halted_perps_paper_account")
+        self.assertFalse(self.db.exists())
+        archive = self.dir / result["archive"]
+        self.assertTrue(archive.exists())
+        self.assertIn("funding_history_gap", archive.name)
+        conn = sqlite3.connect(archive)
+        self.assertEqual(conn.execute("SELECT halted, halt_reason FROM perps_paper_account").fetchone(),
+                         (1, "funding_history_gap"))
+        self.assertEqual(conn.execute("SELECT COUNT(*) FROM perps_paper_positions").fetchone()[0], 3)
+        conn.close()
+        record = json.loads(self.log.read_text().splitlines()[-1])
+        self.assertEqual((record["halt_reason"], record["positions_open_at_halt"], record["cash_at_halt"]),
+                         ("funding_history_gap", 1, "981.8"))  # one OPEN row; CLOSED/LIQUIDATED rows are not "open"
+        self.assertEqual(record["closed_trades_in_archived_epoch"], 2)
+        self.assertEqual(record["net_pnl_closed_trades_in_archived_epoch_approx"], -3.5)
+        self.assertEqual(tools.read_reconciliations(self.log)[-1]["archive"], archive.name)
+
+    def test_every_funding_observation_halt_is_in_the_family_and_nothing_else_is(self):
+        for reason in ("funding_history_gap", "funding_mark_observation_missing", "funding_schedule_not_advanced",
+                       "published_funding_settlement_missing", "published_funding_settlement_conflict"):
+            self.assertTrue(tools.is_funding_gap_halt(reason), reason)
+        for reason in (None, "", "daily_drawdown_limit", "maximum_drawdown_limit", "account_halted", "manual"):
+            self.assertFalse(tools.is_funding_gap_halt(reason), reason)
+
+    def test_risk_limit_halts_are_never_bypassed(self):
+        for reason in ("daily_drawdown_limit", "maximum_drawdown_limit"):
+            self.make_db(halted=True, reason=reason)
+            result = tools.reconcile_halted_perps_paper(self.db, self.log, now=self.now)
+            self.assertEqual(result["action"], "none", reason)
+            self.assertTrue(self.db.exists())
+            self.assertFalse(self.log.exists())
+            self.db.unlink()
+            for suffix in ("-wal", "-shm"):
+                Path(str(self.db) + suffix).unlink(missing_ok=True)
+
+    def test_not_halted_missing_and_unreadable_databases_are_left_alone(self):
+        self.assertEqual(tools.reconcile_halted_perps_paper(self.db, self.log)["reason"], "no_database")
+        self.make_db(halted=False, reason=None)
+        self.assertEqual(tools.reconcile_halted_perps_paper(self.db, self.log)["reason"], "not_halted")
+        self.assertTrue(self.db.exists())
+        for suffix in ("", "-wal", "-shm"):
+            Path(str(self.db) + suffix).unlink(missing_ok=True)
+        self.db.write_bytes(b"this is not a sqlite database at all" * 20)
+        result = tools.reconcile_halted_perps_paper(self.db, self.log)
+        self.assertEqual(result["action"], "none")
+        self.assertTrue(result["reason"].startswith("unreadable_database"))
+        self.assertTrue(self.db.exists())
+
+    def test_halt_check_detects_only_funding_family_halts_on_the_running_service(self):
+        from unittest.mock import patch
+        halted = {"portfolio": {"halted": True, "halt_reason": "funding_history_gap"}}
+        self.assertEqual(tools.funding_gap_halt_from_payload(halted), "funding_history_gap")
+        for payload in (None, {}, {"portfolio": None}, {"portfolio": {"halted": False, "halt_reason": "funding_history_gap"}},
+                        {"portfolio": {"halted": True, "halt_reason": "daily_drawdown_limit"}},
+                        {"portfolio": {"halted": True}}, {"portfolio": {"halted": "yes", "halt_reason": "funding_x"}}):
+            self.assertIsNone(tools.funding_gap_halt_from_payload(payload), payload)
+        with patch.object(tools, "_get_json", return_value=halted):
+            self.assertEqual(tools.main(["halt-check"]), 3)
+        with patch.object(tools, "_get_json", return_value={"portfolio": {"halted": False}}):
+            self.assertEqual(tools.main(["halt-check"]), 0)
+        with patch.object(tools, "_get_json", side_effect=OSError("down")):
+            self.assertEqual(tools.main(["halt-check"]), 0)
+
+    def test_cli_reconcile_and_summary_alive_semantics_and_reconciliation_section(self):
+        from unittest.mock import patch
+        self.make_db(halted=True, reason="funding_mark_observation_missing", positions=0)
+        self.assertEqual(tools.main(["reconcile", "--db", str(self.db), "--log", str(self.log)]), 0)
+        self.assertFalse(self.db.exists())
+        out = self.dir / "summary"
+        # 503 from /health is an answer: the session is alive and the result is recorded, not discarded
+        with patch.object(tools, "fetch_endpoints", return_value={
+            "/health": {"status": 503, "payload": {"status": "unhealthy"}, "error": "http_503"},
+        }):
+            code = tools.main(["summary", "--started", "2026-12-02T07:00:00+00:00", "--minutes", "3",
+                               "--out", str(out), "--reconciliation-log", str(self.log)])
+        self.assertEqual(code, 0)
+        text = (out / "latest.md").read_text()
+        self.assertIn("Recent reconciliations", text)
+        self.assertIn("funding_mark_observation_missing", text)
+        self.assertEqual(len(json.loads((out / "latest.json").read_text())["recent_reconciliations"]), 1)
 
 
 if __name__ == "__main__":

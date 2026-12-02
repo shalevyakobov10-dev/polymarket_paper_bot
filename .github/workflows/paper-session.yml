@@ -18,6 +18,10 @@ on:
         description: "Session length in minutes (1-340)"
         required: false
         default: "330"
+      chain:
+        description: "Start the next session when this one ends (true/false)"
+        required: false
+        default: "true"
   pull_request:
     paths:
       - ".github/workflows/paper-session.yml"
@@ -25,7 +29,7 @@ on:
 
 permissions:
   contents: write   # publish the small summary branch `paper-data`
-  actions: read     # download the previous session's artifact
+  actions: write    # download the previous session's artifact and start the next session
 
 concurrency:
   group: paper-session-${{ github.event_name == 'pull_request' && 'smoke' || 'main' }}
@@ -64,48 +68,82 @@ jobs:
             --data-dir "$GITHUB_WORKSPACE/data" --github-env "$GITHUB_ENV"
 
       - name: Restore previous paper state
-        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -uo pipefail
-          RUN_ID=$(gh run list --workflow paper-session.yml --branch main --status success --limit 1 \
-            --json databaseId --jq '.[0].databaseId // empty' 2>/dev/null || true)
-          if [ -n "$RUN_ID" ]; then
-            gh run download "$RUN_ID" --name paper-data --dir data \
-              && echo "restored paper state from run $RUN_ID" \
-              || echo "previous artifact unavailable; starting from an empty state"
-          else
-            echo "no previous successful session; starting from an empty state"
-          fi
+          # Newest completed session on main that left a state artifact. A session that failed (for example
+          # because /health was unhealthy) still holds the newest state, so conclusion is not filtered.
+          RESTORED=""
+          for RUN_ID in $(gh run list --workflow paper-session.yml --branch main --status completed --limit 10 \
+              --json databaseId --jq '.[].databaseId' 2>/dev/null); do
+            if gh run download "$RUN_ID" --name paper-data --dir data > /dev/null 2>&1; then
+              RESTORED="$RUN_ID"; break
+            fi
+          done
+          if [ -n "$RESTORED" ]; then echo "restored paper state from run $RESTORED"
+          else echo "no previous state artifact found; starting from an empty state"; fi
+
+      - name: Reconcile a paper account halted by a funding-observation gap
+        run: |
+          set -euo pipefail
+          # The Perps paper engine halts (by design) when the service was down across a funding settlement
+          # while a position was open. Archive that account and start a new epoch; risk-limit halts are left alone.
+          python paper_session_tools.py reconcile --db "$PERPS_PAPER_DB" --log "$DATA_DIR/reconciliations.jsonl"
 
       - name: Run the paper service
+        id: run
         env:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -uo pipefail
           STARTED=$(date -u +%Y-%m-%dT%H:%M:%S+00:00)
-          python service_supervisor.py > logs/session.log 2>&1 &
-          PID=$!
-          for _ in $(seq 1 60); do
-            curl -fsS http://127.0.0.1:8080/health > /dev/null 2>&1 && break
-            kill -0 "$PID" 2>/dev/null || break
-            sleep 2
-          done
+          BEGAN=$SECONDS
+          PID=""
+
+          start_service() {
+            python service_supervisor.py >> logs/session.log 2>&1 &
+            PID=$!
+            for _ in $(seq 1 60); do
+              curl -s -o /dev/null http://127.0.0.1:8080/health && break   # any HTTP answer means it is up
+              kill -0 "$PID" 2>/dev/null || break
+              sleep 2
+            done
+          }
+          stop_service() {  # graceful, so SQLite is checkpointed before state is saved or archived
+            kill -TERM "$PID" 2>/dev/null || true
+            for _ in $(seq 1 60); do kill -0 "$PID" 2>/dev/null || break; sleep 1; done
+            kill -KILL "$PID" 2>/dev/null || true
+          }
+
+          start_service
           END=$((SECONDS + SESSION_MINUTES * 60))
           EARLY_EXIT=0
+          RESTARTS=0
+          TICK=0
           while [ "$SECONDS" -lt "$END" ]; do
             if ! kill -0 "$PID" 2>/dev/null; then EARLY_EXIT=1; echo "::error::service exited before the session ended"; break; fi
             sleep 20
+            TICK=$((TICK + 1))
+            # every ~2 minutes: has the paper account been halted by a funding-observation gap?
+            if [ $((TICK % 6)) -eq 0 ] && [ "$RESTARTS" -lt 3 ]; then
+              HALT=$(python paper_session_tools.py halt-check) && RC=0 || RC=$?
+              if [ "$RC" -eq 3 ]; then
+                echo "paper account halted ($HALT); reconciling and restarting the service (restart $((RESTARTS + 1)) of 3)"
+                stop_service
+                python paper_session_tools.py reconcile --db "$PERPS_PAPER_DB" --log "$DATA_DIR/reconciliations.jsonl" || true
+                RESTARTS=$((RESTARTS + 1))
+                start_service
+              fi
+            fi
           done
           SUMMARY_RC=0
           python paper_session_tools.py summary --started "$STARTED" --minutes "$SESSION_MINUTES" \
-            --run-url "$RUN_URL" --out summary || SUMMARY_RC=$?
-          # graceful stop so SQLite is checkpointed before the state is saved
-          kill -TERM "$PID" 2>/dev/null || true
-          for _ in $(seq 1 60); do kill -0 "$PID" 2>/dev/null || break; sleep 1; done
-          kill -KILL "$PID" 2>/dev/null || true
+            --run-url "$RUN_URL" --out summary \
+            --reconciliation-log "$DATA_DIR/reconciliations.jsonl" || SUMMARY_RC=$?
+          stop_service
           tail -n 200 logs/session.log || true
+          echo "ELAPSED_MIN=$(( (SECONDS - BEGAN) / 60 ))" >> "$GITHUB_ENV"
           if [ "$EARLY_EXIT" -ne 0 ] || [ "$SUMMARY_RC" -ne 0 ]; then exit 1; fi
 
       - name: Add summary to the job page
@@ -158,3 +196,15 @@ jobs:
           git add -A
           git commit -q -m "Paper session summary ${GITHUB_RUN_ID}" || { echo "nothing to commit"; exit 0; }
           git -c http.extraheader="$AUTH" push origin paper-data
+
+      # GitHub's cron is best-effort and did not fire for this workflow, so each session starts the next one.
+      # Guards: never from a PR; never when chain=false; never when the session died early (a crash loop must
+      # stop here). Disabling the workflow (Actions -> ... -> Disable workflow) stops the chain and the cron.
+      - name: Start the next session
+        if: always() && github.event_name != 'pull_request' && inputs.chain != 'false' && env.ELAPSED_MIN != '' && fromJSON(env.ELAPSED_MIN || '0') >= 30
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh workflow run paper-session.yml --ref main -f minutes=330 -f chain=true
+          echo "next session requested"

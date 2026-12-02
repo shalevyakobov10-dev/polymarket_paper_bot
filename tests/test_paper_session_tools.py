@@ -194,11 +194,13 @@ class ReconcileTests(unittest.TestCase):
         conn.executescript(
             "CREATE TABLE perps_paper_account (account_id INTEGER PRIMARY KEY, cash TEXT, peak_equity TEXT,"
             " utc_day TEXT, day_start_equity TEXT, halted INTEGER, halt_reason TEXT, updated_at TEXT);"
-            "CREATE TABLE perps_paper_positions (position_id INTEGER PRIMARY KEY, symbol TEXT);")
+            "CREATE TABLE perps_paper_positions (position_id INTEGER PRIMARY KEY, symbol TEXT, status TEXT, net_pnl TEXT);")
         conn.execute("INSERT INTO perps_paper_account VALUES (1,'981.8','1000.3','2026-12-01','1000',?,?,'t')",
                      (int(halted), reason))
         for i in range(positions):
-            conn.execute("INSERT INTO perps_paper_positions (symbol) VALUES ('BTC')")
+            conn.execute("INSERT INTO perps_paper_positions (symbol, status, net_pnl) VALUES ('BTC','OPEN','0')")
+        conn.execute("INSERT INTO perps_paper_positions (symbol, status, net_pnl) VALUES ('ETH','CLOSED','-1.5')")
+        conn.execute("INSERT INTO perps_paper_positions (symbol, status, net_pnl) VALUES ('ETH','LIQUIDATED','-2.0')")
         conn.commit()
         conn.close()
 
@@ -214,11 +216,13 @@ class ReconcileTests(unittest.TestCase):
         conn = sqlite3.connect(archive)
         self.assertEqual(conn.execute("SELECT halted, halt_reason FROM perps_paper_account").fetchone(),
                          (1, "funding_history_gap"))
-        self.assertEqual(conn.execute("SELECT COUNT(*) FROM perps_paper_positions").fetchone()[0], 1)
+        self.assertEqual(conn.execute("SELECT COUNT(*) FROM perps_paper_positions").fetchone()[0], 3)
         conn.close()
         record = json.loads(self.log.read_text().splitlines()[-1])
         self.assertEqual((record["halt_reason"], record["positions_open_at_halt"], record["cash_at_halt"]),
-                         ("funding_history_gap", 1, "981.8"))
+                         ("funding_history_gap", 1, "981.8"))  # one OPEN row; CLOSED/LIQUIDATED rows are not "open"
+        self.assertEqual(record["closed_trades_in_archived_epoch"], 2)
+        self.assertEqual(record["net_pnl_closed_trades_in_archived_epoch_approx"], -3.5)
         self.assertEqual(tools.read_reconciliations(self.log)[-1]["archive"], archive.name)
 
     def test_every_funding_observation_halt_is_in_the_family_and_nothing_else_is(self):

@@ -221,7 +221,11 @@ def reconcile_halted_perps_paper(db_path: str | Path, log_path: str | Path, *, n
             row = conn.execute(
                 "SELECT cash, peak_equity, halted, halt_reason, updated_at FROM perps_paper_account WHERE account_id=1"
             ).fetchone()
-            open_positions = conn.execute("SELECT COUNT(*) FROM perps_paper_positions").fetchone()[0]
+            open_positions = conn.execute(
+                "SELECT COUNT(*) FROM perps_paper_positions WHERE status='OPEN'").fetchone()[0]
+            closed_count, closed_net = conn.execute(
+                "SELECT COUNT(*), COALESCE(SUM(CAST(net_pnl AS REAL)), 0) "
+                "FROM perps_paper_positions WHERE status != 'OPEN'").fetchone()
         finally:
             conn.close()
     except sqlite3.Error as exc:
@@ -255,6 +259,8 @@ def reconcile_halted_perps_paper(db_path: str | Path, log_path: str | Path, *, n
         "cash_at_halt": row[0],
         "peak_equity_at_halt": row[1],
         "positions_open_at_halt": open_positions,
+        "closed_trades_in_archived_epoch": closed_count,
+        "net_pnl_closed_trades_in_archived_epoch_approx": round(float(closed_net), 6),
         "note": "funding observations were missing; engine refuses to estimate; new paper epoch started",
     }
     log = Path(log_path)

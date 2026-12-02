@@ -115,6 +115,52 @@ class SummaryTests(unittest.TestCase):
         self.assertIn("1/2", markdown)
         self.assertIn("paper only", markdown)
 
+    def test_highlights_pick_the_numbers_a_human_wants_and_ignore_missing_fields(self):
+        results = {
+            "/perps-paper": {"status": 200, "error": None, "payload": {"portfolio": {
+                "equity": "993.88", "cash": "956.4", "open_positions": 3, "closed_positions": 8,
+                "closed_net_pnl": "-6.07", "halted": False, "internal_blob": {"x": 1},
+                "performance": {"closed_trades": 8, "winning_trades": 1, "losing_trades": 7,
+                                "win_rate_pct": "12.50", "profit_factor": "0.0543",
+                                "total_fees_paid": "0.197", "out_of_sample_validated": False},
+                "event_counts": {"CLOSED": 8, "ENTRY_BLOCKED": 5620}}}},
+            "/paper": {"status": 200, "error": None, "payload": {"metrics": {
+                "equity": 100.0, "closed_trades": 0, "realized_pnl": 0.0, "secret_looking": "no"}}},
+            "/event-paper": {"status": 200, "error": None, "payload": {
+                "cycles": 66, "total_failures": 0, "portfolio": {"performance": {"evaluation_status": "insufficient_sample"}}}},
+            "/perps-market": {"status": 200, "error": None, "payload": {"snapshots_inserted_total": 7311}},
+            "/health": {"status": 200, "error": None, "payload": {"status": "degraded", "components": {
+                "gdelt": {"status": "stale", "last_error": "boom"}, "market_data": {"status": "healthy"}}}},
+            "/execution-readiness": {"status": 500, "error": "http_500", "payload": None},
+        }
+        highlights = tools.extract_highlights(results)
+        self.assertEqual(highlights["perps_paper"]["perf_winning_trades"], 1)
+        self.assertEqual(highlights["perps_paper"]["perf_closed_trades"], 8)
+        self.assertEqual(highlights["perps_paper"]["event_counts"]["ENTRY_BLOCKED"], 5620)
+        self.assertNotIn("internal_blob", highlights["perps_paper"])
+        self.assertEqual(highlights["event_paper_portfolio"], {"equity": 100.0, "closed_trades": 0, "realized_pnl": 0.0})
+        self.assertEqual(highlights["event_worker"]["evaluation_status"], "insufficient_sample")
+        self.assertEqual(highlights["health"]["components"], {"gdelt": "stale", "market_data": "healthy"})
+        self.assertNotIn("boom", json.dumps(highlights))
+        start = datetime(2026, 12, 1, tzinfo=timezone.utc)
+        markdown, document = tools.build_summary(results, minutes=330, started_at=start, finished_at=start)
+        self.assertIn("## Highlights", markdown)
+        self.assertIn("perf_win_rate_pct: 12.50", markdown)
+        self.assertEqual(document["highlights"], highlights)
+
+    def test_highlights_survive_empty_and_failed_endpoints(self):
+        self.assertEqual(tools.extract_highlights({}), {})
+        self.assertEqual(tools.extract_highlights({"/perps-paper": {"status": None, "payload": None, "error": "x"}}), {})
+        self.assertEqual(tools.extract_highlights({"/perps-paper": {"status": 200, "payload": {"portfolio": None}}}), {})
+
+    def test_highlights_never_copy_nested_values_or_trust_non_200_payloads(self):
+        nested = {"/perps-paper": {"status": 200, "error": None, "payload": {"portfolio": {
+            "equity": {"leak": "x"}, "cash": "1", "performance": {"win_rate_pct": ["a"]}}}}}
+        found = tools.extract_highlights(nested)["perps_paper"]
+        self.assertEqual(found, {"cash": "1"})
+        broken = {"/perps-paper": {"status": 500, "error": "http_500", "payload": {"portfolio": {"equity": "1"}}}}
+        self.assertEqual(tools.extract_highlights(broken), {})
+
     def test_cli_summary_needs_health_to_succeed(self):
         from unittest.mock import patch
         with tempfile.TemporaryDirectory() as tmp, patch.object(

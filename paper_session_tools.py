@@ -113,6 +113,89 @@ def _scalars(payload: Any, limit: int = 12) -> dict[str, Any]:
     return out
 
 
+def _dig(payload: Any, *path: str) -> Any:
+    for key in path:
+        if not isinstance(payload, dict) or key not in payload:
+            return None
+        payload = payload[key]
+    return payload
+
+
+def _pick(source: Any, names: tuple[str, ...]) -> dict[str, Any]:
+    """Scalar (or null) values for the named keys that are present; nested data is never copied."""
+    if not isinstance(source, dict):
+        return {}
+    return {
+        name: source[name]
+        for name in names
+        if name in source and (source[name] is None or isinstance(source[name], (str, int, float, bool)))
+    }
+
+
+def extract_highlights(results: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
+    """The few numbers a human wants from a session. Missing fields are simply left out."""
+    def payload(path: str) -> Any:
+        entry = results.get(path) or {}
+        return entry.get("payload") if entry.get("status") == 200 else None
+
+    highlights: dict[str, Any] = {}
+    perps = payload("/perps-paper")
+    if isinstance(perps, dict):
+        portfolio = perps.get("portfolio")
+        highlights["perps_paper"] = {
+            **_pick(portfolio, ("equity", "cash", "open_positions", "closed_positions", "closed_net_pnl",
+                                "halted", "halt_reason", "peak_drawdown_pct")),
+            **{f"perf_{k}": v for k, v in _pick(
+                _dig(portfolio, "performance"),
+                ("closed_trades", "winning_trades", "losing_trades", "win_rate_pct", "profit_factor",
+                 "net_expectancy_per_closed_trade", "net_closed_pnl_after_fees_and_funding",
+                 "total_fees_paid", "funding_paid", "out_of_sample_validated")).items()},
+        }
+        counts = _dig(portfolio, "event_counts")
+        if isinstance(counts, dict):
+            highlights["perps_paper"]["event_counts"] = counts
+    paper = payload("/paper")
+    if isinstance(paper, dict):
+        highlights["event_paper_portfolio"] = _pick(
+            paper.get("metrics") if isinstance(paper.get("metrics"), dict) else paper,
+            ("equity", "cash", "open_positions", "closed_trades", "realized_pnl", "unrealized_pnl",
+             "total_fees", "win_rate_pct", "max_drawdown_pct", "new_entries_halted", "circuit_breaker_tripped"))
+    event = payload("/event-paper")
+    if isinstance(event, dict):
+        highlights["event_worker"] = {
+            **_pick(event, ("worker_state", "cycles", "consecutive_failures", "total_failures",
+                            "markets_loaded_last_cycle", "opened_last_cycle", "closed_last_cycle",
+                            "event_order_journal_present")),
+            "evaluation_status": _dig(event, "portfolio", "performance", "evaluation_status"),
+        }
+    market = payload("/perps-market")
+    if isinstance(market, dict):
+        highlights["perps_market_data"] = _pick(
+            market, ("worker_state", "markets_in_last_snapshot", "markets_with_fee_schedule",
+                     "snapshots_inserted_total", "history_rows", "consecutive_failures"))
+    health = payload("/health")
+    if isinstance(health, dict):
+        components = health.get("components")
+        highlights["health"] = {
+            "status": health.get("status"),
+            "components": {
+                name: comp.get("status") for name, comp in components.items() if isinstance(comp, dict)
+            } if isinstance(components, dict) else {},
+        }
+    return {key: value for key, value in highlights.items() if value}
+
+
+def _render_highlights(highlights: Mapping[str, Any]) -> list[str]:
+    lines: list[str] = []
+    for section, values in highlights.items():
+        lines += ["", f"### {section}"]
+        for key, value in values.items():
+            if isinstance(value, dict):
+                value = ", ".join(f"{k}={v}" for k, v in value.items())
+            lines.append(f"- {key}: {value}")
+    return lines
+
+
 def fetch_endpoints(base_url: str, *, timeout: float = 10.0) -> dict[str, dict[str, Any]]:
     results: dict[str, dict[str, Any]] = {}
     for path in ENDPOINTS:
@@ -149,6 +232,7 @@ def build_summary(
         "run_url": run_url,
         "endpoints_ok": ok,
         "endpoints_failed": failed,
+        "highlights": extract_highlights(results),
         "endpoints": {path: _scalars(entry.get("payload")) for path, entry in results.items()},
     }
     lines = [
@@ -161,6 +245,9 @@ def build_summary(
     ]
     if run_url:
         lines.append(f"- run: {run_url}")
+    if document["highlights"]:
+        lines += ["", "## Highlights (cumulative: paper state carries over between sessions)"]
+        lines += _render_highlights(document["highlights"])
     for path in sorted(results):
         scalars = document["endpoints"][path]
         lines += ["", f"## {path} — {results[path].get('status') or results[path].get('error')}"]

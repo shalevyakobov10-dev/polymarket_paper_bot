@@ -18,6 +18,10 @@ on:
         description: "Session length in minutes (1-340)"
         required: false
         default: "330"
+      chain:
+        description: "Start the next session when this one ends (true/false)"
+        required: false
+        default: "true"
   pull_request:
     paths:
       - ".github/workflows/paper-session.yml"
@@ -25,7 +29,7 @@ on:
 
 permissions:
   contents: write   # publish the small summary branch `paper-data`
-  actions: read     # download the previous session's artifact
+  actions: write    # download the previous session's artifact and start the next session
 
 concurrency:
   group: paper-session-${{ github.event_name == 'pull_request' && 'smoke' || 'main' }}
@@ -64,7 +68,6 @@ jobs:
             --data-dir "$GITHUB_WORKSPACE/data" --github-env "$GITHUB_ENV"
 
       - name: Restore previous paper state
-        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -80,11 +83,13 @@ jobs:
           fi
 
       - name: Run the paper service
+        id: run
         env:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -uo pipefail
           STARTED=$(date -u +%Y-%m-%dT%H:%M:%S+00:00)
+          BEGAN=$SECONDS
           python service_supervisor.py > logs/session.log 2>&1 &
           PID=$!
           for _ in $(seq 1 60); do
@@ -106,6 +111,7 @@ jobs:
           for _ in $(seq 1 60); do kill -0 "$PID" 2>/dev/null || break; sleep 1; done
           kill -KILL "$PID" 2>/dev/null || true
           tail -n 200 logs/session.log || true
+          echo "ELAPSED_MIN=$(( (SECONDS - BEGAN) / 60 ))" >> "$GITHUB_ENV"
           if [ "$EARLY_EXIT" -ne 0 ] || [ "$SUMMARY_RC" -ne 0 ]; then exit 1; fi
 
       - name: Add summary to the job page
@@ -158,3 +164,15 @@ jobs:
           git add -A
           git commit -q -m "Paper session summary ${GITHUB_RUN_ID}" || { echo "nothing to commit"; exit 0; }
           git -c http.extraheader="$AUTH" push origin paper-data
+
+      # GitHub's cron is best-effort and did not fire for this workflow, so each session starts the next one.
+      # Guards: never from a PR; never when chain=false; never when the session died early (a crash loop must
+      # stop here). Disabling the workflow (Actions -> ... -> Disable workflow) stops the chain and the cron.
+      - name: Start the next session
+        if: always() && github.event_name != 'pull_request' && inputs.chain != 'false' && env.ELAPSED_MIN != '' && fromJSON(env.ELAPSED_MIN || '0') >= 30
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh workflow run paper-session.yml --ref main -f minutes=330 -f chain=true
+          echo "next session requested"

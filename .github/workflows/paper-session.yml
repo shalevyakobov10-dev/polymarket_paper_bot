@@ -146,6 +146,14 @@ jobs:
           echo "ELAPSED_MIN=$(( (SECONDS - BEGAN) / 60 ))" >> "$GITHUB_ENV"
           if [ "$EARLY_EXIT" -ne 0 ] || [ "$SUMMARY_RC" -ne 0 ]; then exit 1; fi
 
+      # Chronological walk-forward of the frozen paper policy over ALL archived market history so far.
+      # Descriptive only (never validation, never approval); it cannot fail the session and is bounded in time.
+      - name: Walk-forward diagnostic on the archived market history
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 8
+        run: python paper_session_tools.py walk-forward --db "$PERPS_MARKET_HISTORY_DB" --out summary
+
       - name: Add summary to the job page
         if: always()
         run: |

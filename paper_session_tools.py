@@ -371,6 +371,79 @@ def build_summary(
     return "\n".join(lines) + "\n", document
 
 
+def walk_forward_digest(report: Mapping[str, Any]) -> dict[str, Any]:
+    """The few fields of a frozen-policy walk-forward report a human needs. Never claims validation."""
+    aggregate = report.get("aggregate") if isinstance(report.get("aggregate"), dict) else {}
+    folds = []
+    for fold in report.get("fold_reports") or []:
+        if isinstance(fold, dict):
+            row = _pick(fold, (
+                "fold", "test_start", "test_end", "closed_trades", "paper_entry_events",
+                "net_closed_pnl_after_fees_and_funding", "profit_factor", "peak_drawdown_pct",
+                "open_positions_at_test_end", "fold_consistency_passed"))
+            reasons = fold.get("blocked_reasons")
+            row["blocked_reasons"] = [str(r)[:80] for r in reasons[:8]] if isinstance(reasons, list) else []
+            folds.append(row)
+    return {
+        "status": "ok",
+        **_pick(report, ("validation_state", "first_capture_at", "last_capture_at", "distinct_capture_timestamps",
+                         "snapshots_in_requested_window", "fold_count", "walk_forward_consistency_passed",
+                         "out_of_sample_validated")),
+        "aggregate": _pick(aggregate, (
+            "paper_entry_events", "closed_trades", "net_closed_pnl_after_fees_and_funding", "profit_factor",
+            "minimum_sample_passed", "all_folds_consistent")),
+        "folds": folds,
+        "interpretation": "exploratory consistency diagnostic of a frozen policy; not validation, not approval",
+    }
+
+
+def render_walk_forward(digest: Mapping[str, Any]) -> list[str]:
+    lines = ["", "## Walk-forward diagnostic (frozen policy, exploratory; paper only)"]
+    if digest.get("status") != "ok":
+        return lines + [f"- not available yet: {digest.get('reason')}"]
+    for key in ("validation_state", "first_capture_at", "last_capture_at", "distinct_capture_timestamps"):
+        lines.append(f"- {key}: {digest.get(key)}")
+    lines.append("- aggregate: " + ", ".join(f"{k}={v}" for k, v in (digest.get("aggregate") or {}).items()))
+    for fold in digest.get("folds") or []:
+        lines.append(
+            f"- fold {fold.get('fold')}: closed={fold.get('closed_trades')} net={fold.get('net_closed_pnl_after_fees_and_funding')} "
+            f"pf={fold.get('profit_factor')} dd%={fold.get('peak_drawdown_pct')} "
+            f"blocked={','.join(fold.get('blocked_reasons') or []) or '-'}")
+    lines.append(f"- note: {digest.get('interpretation')}")
+    return lines
+
+
+def _cmd_walk_forward(args: argparse.Namespace) -> int:
+    """Run the existing frozen-policy walk-forward diagnostic over the archived market history.
+
+    Never fails the session: if there is not enough history yet (or anything goes wrong) the reason is recorded.
+    """
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    try:
+        from perps_walk_forward_evaluation import evaluate_perps_walk_forward
+
+        report = evaluate_perps_walk_forward(args.db, max_snapshots=args.max_snapshots)
+        digest = walk_forward_digest(report)
+        (out / "walk_forward_full.json").write_text(json.dumps(report, indent=2, sort_keys=True), encoding="utf-8")
+    except Exception as exc:  # noqa: BLE001 - a diagnostic must never fail the paper session
+        digest = {"status": "not_available", "reason": f"{type(exc).__name__}: {str(exc)[:200]}"}
+    (out / "walk_forward.json").write_text(json.dumps(digest, indent=2, sort_keys=True), encoding="utf-8")
+    section = "\n".join(render_walk_forward(digest)) + "\n"
+    latest_md, latest_json = out / "latest.md", out / "latest.json"
+    if latest_md.exists():
+        latest_md.write_text(latest_md.read_text(encoding="utf-8") + section, encoding="utf-8")
+    if latest_json.exists():
+        try:
+            document = json.loads(latest_json.read_text(encoding="utf-8"))
+            document["walk_forward"] = digest
+            latest_json.write_text(json.dumps(document, indent=2, sort_keys=True), encoding="utf-8")
+        except ValueError:
+            pass
+    print(section)
+    return 0
+
+
 def _cmd_env(args: argparse.Namespace) -> int:
     railway_env = parse_railway_env(Path(args.railway).read_text(encoding="utf-8"))
     session = to_session_env(railway_env, args.data_dir)
@@ -438,6 +511,11 @@ def main(argv: list[str] | None = None) -> int:
     summary.add_argument("--out", required=True)
     summary.add_argument("--reconciliation-log", default="")
     summary.set_defaults(func=_cmd_summary)
+    wf = sub.add_parser("walk-forward")
+    wf.add_argument("--db", required=True)
+    wf.add_argument("--out", required=True)
+    wf.add_argument("--max-snapshots", type=int, default=100_000)
+    wf.set_defaults(func=_cmd_walk_forward)
     halt = sub.add_parser("halt-check")
     halt.add_argument("--base-url", default="http://127.0.0.1:8080")
     halt.set_defaults(func=_cmd_halt_check)

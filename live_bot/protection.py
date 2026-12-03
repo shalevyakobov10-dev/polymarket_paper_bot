@@ -127,6 +127,36 @@ def _default_trigger_factory(price: str) -> Any:
     return PerpsPositionTpSlTrigger(trigger_price=price)
 
 
+async def read_open_positions(session: Any, timeout: float = 10.0) -> list[OpenPosition]:
+    """Open positions from the account portfolio. Unknown is never reported as flat: any failure or
+    unrecognised shape raises ``ProtectionError``."""
+    try:
+        portfolio = await asyncio.wait_for(session.fetch_portfolio(), timeout=timeout)
+    except Exception as exc:  # noqa: BLE001 - any failure means "unknown", never "flat"
+        raise ProtectionError(f"portfolio_unavailable:{type(exc).__name__}") from None
+    margin, raw_positions = _g(portfolio, "margin"), _g(portfolio, "positions")
+    if margin is None or raw_positions is None or _g(margin, "total_account_value") is None:
+        raise ProtectionError("portfolio_shape_unrecognized")
+    positions: list[OpenPosition] = []
+    for raw in raw_positions:
+        size = _dec(_g(raw, "size", default=0), "position_size")
+        if size == 0:
+            continue
+        liq_raw = _g(raw, "liquidation_price")
+        liq = None
+        if liq_raw not in (None, "", "0", 0):
+            liq = _dec(liq_raw, "liquidation_price")
+        positions.append(OpenPosition(
+            instrument_id=int(_g(raw, "instrument_id")),
+            symbol=str(_g(raw, "symbol", default=_g(raw, "instrument_id"))),
+            size=size,
+            entry_price=_dec(_g(raw, "entry_price", default=0), "entry_price"),
+            leverage=_dec(_g(raw, "leverage", default=1), "leverage"),
+            liquidation_price=liq,
+        ))
+    return positions
+
+
 class PerpsPositionProtector:
     def __init__(
         self,
@@ -193,31 +223,7 @@ class PerpsPositionProtector:
         return await asyncio.wait_for(coro, timeout=self.timeout)
 
     async def _read_positions(self) -> list[OpenPosition]:
-        try:
-            portfolio = await self._call(self.session.fetch_portfolio())
-        except Exception as exc:  # noqa: BLE001 - any failure means "unknown", never "flat"
-            raise ProtectionError(f"portfolio_unavailable:{type(exc).__name__}") from None
-        margin, raw_positions = _g(portfolio, "margin"), _g(portfolio, "positions")
-        if margin is None or raw_positions is None or _g(margin, "total_account_value") is None:
-            raise ProtectionError("portfolio_shape_unrecognized")
-        positions: list[OpenPosition] = []
-        for raw in raw_positions:
-            size = _dec(_g(raw, "size", default=0), "position_size")
-            if size == 0:
-                continue
-            liq_raw = _g(raw, "liquidation_price")
-            liq = None
-            if liq_raw not in (None, "", "0", 0):
-                liq = _dec(liq_raw, "liquidation_price")
-            positions.append(OpenPosition(
-                instrument_id=int(_g(raw, "instrument_id")),
-                symbol=str(_g(raw, "symbol", default=_g(raw, "instrument_id"))),
-                size=size,
-                entry_price=_dec(_g(raw, "entry_price", default=0), "entry_price"),
-                leverage=_dec(_g(raw, "leverage", default=1), "leverage"),
-                liquidation_price=liq,
-            ))
-        return positions
+        return await read_open_positions(self.session, self.timeout)
 
     async def _listed_orders(self, instrument_id: int) -> list[Any] | None:
         try:

@@ -15,15 +15,15 @@
     "/event-paper": {
       "consecutive_failures": 0,
       "cycles": 66,
-      "last_cycle_at": "2026-12-03T00:14:51.480159+00:00",
-      "last_success_at": "2026-12-03T00:14:53.641741+00:00",
-      "market_universe_discovered_last_cycle": 300,
+      "last_cycle_at": "2026-12-03T05:43:35.926319+00:00",
+      "last_success_at": "2026-12-03T05:43:37.117835+00:00",
+      "market_universe_discovered_last_cycle": 299,
       "markets_loaded_last_cycle": 8,
       "retry_delay_seconds": 0.0,
       "schema_version": 1,
-      "started_at": "2026-12-02T18:48:09.199707+00:00",
+      "started_at": "2026-12-03T00:17:03.548509+00:00",
       "total_failures": 0,
-      "updated_at": "2026-12-03T00:16:23.647448+00:00",
+      "updated_at": "2026-12-03T05:47:07.126654+00:00",
       "worker_state": "running"
     },
     "/execution-readiness": {
@@ -43,14 +43,14 @@
       "consecutive_failures": 0,
       "health_policy": "market_data_is_required; event_paper_worker_is_required_when_enabled; perps_account_supervisor_is_required_when_enabled; news_gdelt_resolution_stream_and_model_learning_are_optional; perps_market_data_is_required_when_enabled; perps_paper_engine_is_required_when_enabled; recent_verified_perps_paper_and_market_history_backups_are_required_when_enabled",
       "last_error": null,
-      "last_success_at": "2026-12-03T00:15:48.785404+00:00",
+      "last_success_at": "2026-12-03T05:47:08.090169+00:00",
       "mode": "paper_only",
       "next_retry_at": null,
       "ok": true,
       "retry_delay_seconds": 0.0,
-      "seconds_since_success": 37.7,
+      "seconds_since_success": 10.9,
       "stale_after_seconds": 180,
-      "status": "healthy",
+      "status": "degraded",
       "worker_running": true
     },
     "/paper": {
@@ -65,7 +65,7 @@
       "mode": "PAPER_ONLY",
       "schema_version": 1,
       "starting_cash": 100.0,
-      "updated_at": "2026-12-03T00:15:48.782229+00:00"
+      "updated_at": "2026-12-03T05:47:08.086875+00:00"
     },
     "/perps-live-gate": {
       "all_release_gates_passed": false,
@@ -83,15 +83,15 @@
     "/perps-market": {
       "consecutive_failures": 0,
       "enabled": true,
-      "history_rows": 22911,
+      "history_rows": 30775,
       "last_error": null,
-      "last_heartbeat_at": "2026-12-03T00:16:20.470276+00:00",
-      "last_success_at": "2026-12-03T00:16:20.470222+00:00",
+      "last_heartbeat_at": "2026-12-03T05:47:12.033778+00:00",
+      "last_success_at": "2026-12-03T05:47:12.033708+00:00",
       "markets_in_last_snapshot": 13,
       "markets_with_fee_schedule": 4,
       "poll_interval_seconds": 30,
       "schema_version": 1,
-      "snapshots_inserted_total": 7702,
+      "snapshots_inserted_total": 7864,
       "worker_state": "healthy"
     },
     "/perps-paper": {
@@ -120,7 +120,7 @@
     "/perps-market",
     "/perps-paper"
   ],
-  "finished_at": "2026-12-03T00:16:26.493105+00:00",
+  "finished_at": "2026-12-03T05:47:18.974120+00:00",
   "highlights": {
     "event_paper_portfolio": {
       "cash": 100.0,
@@ -149,7 +149,7 @@
     "health": {
       "components": {
         "event_paper_worker": "healthy",
-        "gdelt": "healthy",
+        "gdelt": "stale",
         "market_data": "healthy",
         "market_stream": "healthy",
         "model_learning": "healthy",
@@ -159,42 +159,42 @@
         "perps_paper_engine": "healthy",
         "resolutions": "healthy"
       },
-      "status": "healthy"
+      "status": "degraded"
     },
     "perps_market_data": {
       "consecutive_failures": 0,
-      "history_rows": 22911,
+      "history_rows": 30775,
       "markets_in_last_snapshot": 13,
       "markets_with_fee_schedule": 4,
-      "snapshots_inserted_total": 7702,
+      "snapshots_inserted_total": 7864,
       "worker_state": "healthy"
     },
     "perps_paper": {
-      "cash": "962.34047926593759",
-      "closed_net_pnl": "-0.16054421906241",
-      "closed_positions": 3,
-      "equity": "999.63715186672825",
+      "cash": "963.04882959569267",
+      "closed_net_pnl": "0.52054737919267",
+      "closed_positions": 13,
+      "equity": "1000.57632609381767",
       "event_counts": {
-        "CLOSED": 3,
-        "ENTRY_BLOCKED": 5452,
-        "FUNDING_SETTLED": 18,
-        "NO_SIGNAL": 502,
-        "PAPER_POSITION_OPENED": 6
+        "CLOSED": 13,
+        "ENTRY_BLOCKED": 11210,
+        "FUNDING_SETTLED": 33,
+        "NO_SIGNAL": 784,
+        "PAPER_POSITION_OPENED": 16
       },
       "halt_reason": null,
       "halted": false,
       "open_positions": 3,
-      "peak_drawdown_pct": "0.0714",
-      "perf_closed_trades": 3,
-      "perf_funding_paid": "-0.00035397793759",
-      "perf_losing_trades": 2,
-      "perf_net_closed_pnl_after_fees_and_funding": "-0.16054421906241",
-      "perf_net_expectancy_per_closed_trade": "-0.053515",
+      "peak_drawdown_pct": "0.0907",
+      "perf_closed_trades": 13,
+      "perf_funding_paid": "0.00897476830733",
+      "perf_losing_trades": 7,
+      "perf_net_closed_pnl_after_fees_and_funding": "0.52054737919267",
+      "perf_net_expectancy_per_closed_trade": "0.040042",
       "perf_out_of_sample_validated": false,
-      "perf_profit_factor": "0.6838",
-      "perf_total_fees_paid": "0.0744921970",
-      "perf_win_rate_pct": "33.33",
-      "perf_winning_trades": 1
+      "perf_profit_factor": "1.3166",
+      "perf_total_fees_paid": "0.3236228525",
+      "perf_win_rate_pct": "46.15",
+      "perf_winning_trades": 6
     }
   },
   "kind": "paper_session_summary",
@@ -226,6 +226,6 @@
       "positions_open_at_halt": 1
     }
   ],
-  "run_url": "https://github.com/shalevyakobov10-dev/polymarket_paper_bot/actions/runs/46943698167",
-  "started_at": "2026-12-02T18:46:05+00:00"
+  "run_url": "https://github.com/shalevyakobov10-dev/polymarket_paper_bot/actions/runs/47001919675",
+  "started_at": "2026-12-03T00:17:02+00:00"
 }

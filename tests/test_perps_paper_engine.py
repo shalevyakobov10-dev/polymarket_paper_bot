@@ -261,6 +261,37 @@ class PerpsPaperEngineTests(unittest.TestCase):
                 ).fetchone()
                 self.assertIn("instrument_close_only", event["details_json"])
 
+    def test_summary_reports_why_entries_were_blocked(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with self.make_engine(directory) as engine:
+                process_snapshot_at_capture(engine, make_snapshot(close_only=True), FakeHistory())
+                self.assertEqual(engine.summary()["entry_blocked_reasons"], {"instrument_close_only": 1})
+                # Variable detail after a colon is grouped; reasons are ranked by count, then name.
+                now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+                for index, reason in enumerate(
+                    ["spread_too_wide", "spread_too_wide", "invalid_instrument_or_ticker:a", "invalid_instrument_or_ticker:b",
+                     "invalid_instrument_or_ticker:c"]
+                ):
+                    engine._event(f"k{index}", 1, "ENTRY_BLOCKED", now, {"reason": reason})
+                engine._event("k9", 1, "ENTRY_BLOCKED", now, {})
+                engine._event("k10", 1, "NO_SIGNAL", now, {"reason": "not_counted"})
+                engine.db.commit()
+                reasons = engine.summary()["entry_blocked_reasons"]
+                self.assertEqual(
+                    list(reasons.items()),
+                    [("invalid_instrument_or_ticker", 3), ("spread_too_wide", 2),
+                     ("instrument_close_only", 1), ("unspecified", 1)],
+                )
+
+    def test_blocked_reasons_are_capped_and_never_break_the_summary(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with self.make_engine(directory) as engine:
+                now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+                for index in range(20):
+                    engine._event(f"k{index}", 1, "ENTRY_BLOCKED", now, {"reason": f"reason_{index:02d}"})
+                engine.db.commit()
+                self.assertEqual(len(engine.summary()["entry_blocked_reasons"]), 12)
+
     def test_snapshot_idempotency_prevents_duplicate_position_or_event(self):
         with tempfile.TemporaryDirectory() as directory:
             with self.make_engine(directory) as engine:

@@ -1129,6 +1129,7 @@ class PerpsPaperEngine:
                 "SELECT COUNT(*) FROM perps_paper_positions "
                 "WHERE status='OPEN' AND pending_exit_reason IS NOT NULL"
             ).fetchone()[0]
+            blocked_reasons = self._entry_blocked_reasons()
             return {
                 "mode": "POLYMARKET_PERPS_ISOLATED_MARGIN_PAPER",
                 "enabled": True,
@@ -1163,11 +1164,32 @@ class PerpsPaperEngine:
                 "fee_rate_source": "public_perps_fee_schedule_highest_published_category_rate",
                 "liquidation_fee_source": "instrument_liquidation_fee_rate",
                 "event_counts": {row["event_type"]: int(row["count"]) for row in events},
+                "entry_blocked_reasons": blocked_reasons,
                 "research_only": True,
                 "live_execution_enabled": False,
                 "order_submission_allowed": False,
                 "execution": "none",
             }
+
+    def _entry_blocked_reasons(self, limit: int = 12) -> dict[str, int]:
+        """Why entries were blocked, as counts per reason (descriptive only; never influences trading).
+
+        Reasons that carry a variable detail after a colon ("invalid_instrument_or_ticker:...") are grouped
+        by the part before the colon. If this SQLite build has no JSON support the answer is empty.
+        """
+        try:
+            rows = self.db.execute(
+                "SELECT json_extract(details_json, '$.reason') AS reason, COUNT(*) AS count "
+                "FROM perps_paper_events WHERE event_type='ENTRY_BLOCKED' GROUP BY reason"
+            ).fetchall()
+        except sqlite3.OperationalError:
+            return {}
+        grouped: dict[str, int] = {}
+        for row in rows:
+            reason = str(row["reason"] if row["reason"] is not None else "unspecified").split(":", 1)[0][:80]
+            grouped[reason] = grouped.get(reason, 0) + int(row["count"])
+        ranked = sorted(grouped.items(), key=lambda item: (-item[1], item[0]))
+        return dict(ranked[:limit])
 
     def close(self) -> None:
         with self._lock:

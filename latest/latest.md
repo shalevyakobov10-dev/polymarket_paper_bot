@@ -1,10 +1,10 @@
 # Paper session (paper only, no orders)
 
-- started: 2026-12-03T22:21:05+00:00
-- finished: 2026-12-04T03:51:20.249962+00:00
+- started: 2026-12-04T03:52:08+00:00
+- finished: 2026-12-04T09:22:27.648359+00:00
 - planned minutes: 330
 - endpoints ok: 8/8
-- run: https://github.com/shalevyakobov10-dev/polymarket_paper_bot/actions/runs/47216339829
+- run: https://github.com/shalevyakobov10-dev/polymarket_paper_bot/actions/runs/47262284907
 
 ## Recent reconciliations (operator actions on halted paper accounts)
 - 2026-12-02T07:46:13.805571+00:00: archived_halted_perps_paper_account (funding_history_gap) -> perps_paper.archived-20261202T074613Z-funding_history_gap.sqlite3
@@ -13,25 +13,25 @@
 ## Highlights (cumulative: paper state carries over between sessions)
 
 ### perps_paper
-- equity: 1002.308574208084050000000000
-- cash: 977.1285953473715500000000000
-- open_positions: 2
-- closed_positions: 64
-- closed_net_pnl: 2.145826586371550000000000000
+- equity: 1002.647896307911890000000000
+- cash: 964.9354892812869300000000000
+- open_positions: 3
+- closed_positions: 73
+- closed_net_pnl: 2.443671993286930000000000000
 - halted: False
 - halt_reason: None
-- peak_drawdown_pct: 0.0384
-- perf_closed_trades: 64
-- perf_winning_trades: 29
-- perf_losing_trades: 35
-- perf_win_rate_pct: 45.31
-- perf_profit_factor: 1.2548
-- perf_net_expectancy_per_closed_trade: 0.033529
-- perf_net_closed_pnl_after_fees_and_funding: 2.145826586371550000000000000
-- perf_total_fees_paid: 1.5960655245
-- perf_funding_paid: 0.04240688912845
+- peak_drawdown_pct: 0.1339
+- perf_closed_trades: 73
+- perf_winning_trades: 33
+- perf_losing_trades: 40
+- perf_win_rate_pct: 45.21
+- perf_profit_factor: 1.2555
+- perf_net_expectancy_per_closed_trade: 0.033475
+- perf_net_closed_pnl_after_fees_and_funding: 2.443671993286930000000000000
+- perf_total_fees_paid: 1.8198492775
+- perf_funding_paid: 0.03941372921307
 - perf_out_of_sample_validated: False
-- event_counts: CLOSED=64, ENTRY_BLOCKED=33982, FUNDING_SETTLED=98, NO_SIGNAL=2032, PAPER_POSITION_OPENED=66
+- event_counts: CLOSED=73, ENTRY_BLOCKED=39657, FUNDING_SETTLED=116, NO_SIGNAL=2357, PAPER_POSITION_OPENED=76
 
 ### event_paper_portfolio
 - equity: 100.0
@@ -51,7 +51,7 @@
 - cycles: 66
 - consecutive_failures: 0
 - total_failures: 0
-- markets_loaded_last_cycle: 8
+- markets_loaded_last_cycle: 9
 - opened_last_cycle: 0
 - closed_last_cycle: 0
 - event_order_journal_present: False
@@ -61,8 +61,8 @@
 - worker_state: healthy
 - markets_in_last_snapshot: 13
 - markets_with_fee_schedule: 4
-- snapshots_inserted_total: 7720
-- history_rows: 62045
+- snapshots_inserted_total: 7802
+- history_rows: 69847
 - consecutive_failures: 0
 
 ### health
@@ -84,15 +84,15 @@
 ## /event-paper — 200
 - schema_version: 1
 - worker_state: running
-- updated_at: 2026-12-04T03:51:18.190761+00:00
-- started_at: 2026-12-03T22:21:06.770283+00:00
-- last_cycle_at: 2026-12-04T03:47:46.527992+00:00
-- last_success_at: 2026-12-04T03:47:48.180147+00:00
+- updated_at: 2026-12-04T09:22:15.560039+00:00
+- started_at: 2026-12-04T03:52:10.239499+00:00
+- last_cycle_at: 2026-12-04T09:18:44.139336+00:00
+- last_success_at: 2026-12-04T09:18:45.550446+00:00
 - cycles: 66
 - consecutive_failures: 0
 - total_failures: 0
 - retry_delay_seconds: 0.0
-- markets_loaded_last_cycle: 8
+- markets_loaded_last_cycle: 9
 - market_universe_discovered_last_cycle: 300
 
 ## /execution-readiness — 200
@@ -113,8 +113,8 @@
 - status: degraded
 - mode: paper_only
 - worker_running: True
-- last_success_at: 2026-12-04T03:50:47.504677+00:00
-- seconds_since_success: 32.7
+- last_success_at: 2026-12-04T09:22:11.419625+00:00
+- seconds_since_success: 16.2
 - stale_after_seconds: 180
 - last_error: None
 - consecutive_failures: 0
@@ -126,7 +126,7 @@
 - schema_version: 1
 - mode: PAPER_ONLY
 - created_at: 2026-12-01T08:06:51.523890+00:00
-- updated_at: 2026-12-04T03:50:47.502352+00:00
+- updated_at: 2026-12-04T09:22:11.415039+00:00
 - starting_cash: 100.0
 - cash: 100.0
 - equity_peak: 100.0
@@ -153,14 +153,14 @@
 - schema_version: 1
 - enabled: True
 - worker_state: healthy
-- last_heartbeat_at: 2026-12-04T03:50:51.746914+00:00
-- last_success_at: 2026-12-04T03:50:51.746825+00:00
+- last_heartbeat_at: 2026-12-04T09:21:59.220388+00:00
+- last_success_at: 2026-12-04T09:21:59.220300+00:00
 - last_error: None
 - consecutive_failures: 0
 - markets_in_last_snapshot: 13
 - markets_with_fee_schedule: 4
-- snapshots_inserted_total: 7720
-- history_rows: 62045
+- snapshots_inserted_total: 7802
+- history_rows: 69847
 - poll_interval_seconds: 30
 
 ## /perps-paper — 200

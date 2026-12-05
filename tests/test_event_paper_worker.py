@@ -4,9 +4,8 @@ import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
-from unittest.mock import patch
 from types import SimpleNamespace
-from pathlib import Path
+from unittest.mock import patch
 
 from event_paper_worker import read_event_paper_worker_status, run_worker
 

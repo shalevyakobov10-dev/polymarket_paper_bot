@@ -50,8 +50,8 @@ def read_paper_admission_status(
     admission_lock_path: str | Path,
 ) -> dict[str, Any]:
     """Read coordinator counts without creating files or mutating SQLite state."""
-    database = Path(coordinator_database_path).expanduser()
-    lock = Path(admission_lock_path).expanduser()
+    database = Path(coordinator_database_path).expanduser().absolute()
+    lock = Path(admission_lock_path).expanduser().absolute()
 
     if database.is_symlink() or not database.is_file():
         return _unavailable("coordinator_database_missing_or_unsafe")

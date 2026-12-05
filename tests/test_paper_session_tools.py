@@ -347,6 +347,31 @@ class WalkForwardSectionTests(unittest.TestCase):
             self.assertEqual(json.loads((out / "latest.json").read_text())["walk_forward"]["status"], "ok")
             self.assertTrue((out / "walk_forward_full.json").exists())
 
+    def test_the_evaluation_window_is_the_most_recent_rows(self):
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from perps_market_history_store import PerpsMarketHistoryStore
+        from test_perps_walk_forward_evaluation import market_snapshot
+
+        with tempfile.TemporaryDirectory() as directory:
+            db = Path(directory) / "history.sqlite3"
+            snapshots = [market_snapshot(i + 1, i * 30, f"{100 + i * 0.1:.2f}") for i in range(24)]
+            with PerpsMarketHistoryStore(db) as store:
+                store.record_snapshots(snapshots)
+            self.assertIsNone(tools.recent_window_start(db, 100))  # archive smaller than the window
+            tenth_newest = tools.recent_window_start(db, 10)
+            self.assertEqual(tenth_newest, snapshots[-10]["received_at"])
+            self.assertEqual(tools.recent_window_start(db, 1), snapshots[-1]["received_at"])
+            out = Path(directory) / "summary"
+            self.assertEqual(tools.main(["walk-forward", "--db", str(db), "--out", str(out), "--max-rows", "12"]), 0)
+            digest = json.loads((out / "walk_forward.json").read_text())
+            self.assertEqual(digest["status"], "ok")
+            self.assertEqual(digest["window"], "most recent 12 archived rows")
+            self.assertEqual(digest["first_capture_at"], snapshots[-12]["received_at"])
+            self.assertEqual(digest["distinct_capture_timestamps"], 12)
+            self.assertEqual(tools.main(["walk-forward", "--db", str(db), "--out", str(out)]), 0)
+            self.assertEqual(json.loads((out / "walk_forward.json").read_text())["window"], "all archived rows")
+
     def test_cli_never_fails_the_session_when_there_is_no_usable_history(self):
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory) / "summary"

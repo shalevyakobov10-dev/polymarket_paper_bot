@@ -151,8 +151,10 @@ jobs:
       - name: Walk-forward diagnostic on the archived market history
         if: always()
         continue-on-error: true
-        timeout-minutes: 8
-        run: python paper_session_tools.py walk-forward --db "$PERPS_MARKET_HISTORY_DB" --out summary
+        timeout-minutes: 9
+        env:
+          TMPDIR: /dev/shm   # the replay writes a throw-away SQLite ledger per fold; RAM disk roughly halves its run time
+        run: python paper_session_tools.py walk-forward --db "$PERPS_MARKET_HISTORY_DB" --out summary --max-rows 50000
 
       - name: Add summary to the job page
         if: always()

@@ -23,6 +23,7 @@
 
 ## איפה רואים תוצאות
 - ענף `paper-data` בריפו: `latest/latest.md` (תקציר אחרון, עם פרק Highlights: ביצועי paper מצטברים, עסקאות, עמלות, בריאות רכיבים), `latest/endpoints/*.json`, ו-`history/*.json` (קובץ קטן לכל חלון).
+  בסוף כל חלון נוסף גם פרק **"Perps paper trade statistics"**: ממוצע/סטיית תקן/t-stat ורווח-סמך משוער לעסקה, פירוק לפי כיוון/סיבת סגירה/מכשיר, ו-drawdown של רצף העסקאות, מאוחד על חשבון ה-paper הנוכחי וכל האפוקים שהועברו לארכיון. בלי טענה ליתרון: אם רווח-הסמך כולל אפס, אין עדות ליתרון.
   בסוף כל חלון רץ גם **walk-forward** של המדיניות הקפואה על כל היסטוריית השוק שנצברה עד כה (`latest/walk_forward.json`, ופרק "Walk-forward diagnostic" בתקציר). זה אבחון תיאורי בלבד: עד שיש מספיק עסקאות הוא יציג `insufficient_sample`, וגם "עבר" אינו אימות או אישור למסחר חי.
 - דף ה-job ב-Actions (Summary).
 - הרצה ידנית: Actions → "Paper session (GitHub-hosted)" → Run workflow (אפשר לבחור דקות).

@@ -28,6 +28,7 @@ import signal
 import sys
 import tempfile
 import time
+import traceback
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -318,8 +319,15 @@ def new_state() -> dict[str, Any]:
     return {
         "version": STATE_VERSION, "rounds": 0, "rounds_failed": 0, "first_sample_at": None, "last_sample_at": None,
         "interval_seconds": None, "observations": {}, "best": [], "streaks": {}, "spread": {}, "skipped": {},
-        "events_scanned_last_round": 0, "books_fetched_last_round": 0,
+        "events_scanned_last_round": 0, "books_fetched_last_round": 0, "last_error": None,
     }
+
+
+def describe_error(exc: BaseException) -> str:
+    """One line naming the exception, its message and the innermost frame (diagnostics for unattended runs)."""
+    frames = traceback.extract_tb(exc.__traceback__)
+    where = f" @ {frames[-1].name}:{frames[-1].lineno}" if frames else ""
+    return f"{type(exc).__name__}: {str(exc)[:200]}{where}"
 
 
 def _bin_label(value: float, bins: Sequence[float]) -> str:
@@ -427,7 +435,8 @@ def summarize(state: Mapping[str, Any], *, interval_seconds: float | None = None
     """Compact, JSON-able digest for the session summary."""
     rounds = int(state.get("rounds") or 0)
     if rounds == 0:
-        return {"status": "no_samples", "rounds": 0, "rounds_failed": int(state.get("rounds_failed") or 0)}
+        return {"status": "no_samples", "rounds": 0, "rounds_failed": int(state.get("rounds_failed") or 0),
+                "last_error": state.get("last_error")}
     interval = interval_seconds if interval_seconds is not None else state.get("interval_seconds")
     kinds: dict[str, Any] = {}
     for kind in KINDS:
@@ -451,7 +460,7 @@ def summarize(state: Mapping[str, Any], *, interval_seconds: float | None = None
     return {
         "status": "ok", "rounds": rounds, "rounds_failed": int(state.get("rounds_failed") or 0),
         "first_sample_at": state.get("first_sample_at"), "last_sample_at": state.get("last_sample_at"),
-        "interval_seconds": interval, "events_scanned_last_round": state.get("events_scanned_last_round"),
+        "last_error": state.get("last_error"), "interval_seconds": interval, "events_scanned_last_round": state.get("events_scanned_last_round"),
         "books_fetched_last_round": state.get("books_fetched_last_round"),
         "kinds": kinds, "spread_by_fee_type": spread, "closest_to_edge": list(state.get("best") or [])[:5],
         "skipped": dict(state.get("skipped") or {}),
@@ -466,10 +475,15 @@ def summarize(state: Mapping[str, Any], *, interval_seconds: float | None = None
 def render_report(digest: Mapping[str, Any]) -> list[str]:
     lines = ["", "## CLOB market structure, fee-aware (read-only snapshots; descriptive only)"]
     if digest.get("status") != "ok":
-        return lines + [f"- {digest.get('status')}: rounds={digest.get('rounds', 0)} failed={digest.get('rounds_failed', 0)}"]
+        lines.append(f"- {digest.get('status')}: rounds={digest.get('rounds', 0)} failed={digest.get('rounds_failed', 0)}")
+        if digest.get("last_error"):
+            lines.append(f"- last_error: {digest['last_error']}")
+        return lines
     lines.append(f"- rounds: {digest['rounds']} (failed {digest['rounds_failed']}), every {digest.get('interval_seconds')}s, "
                  f"{digest.get('events_scanned_last_round')} events / {digest.get('books_fetched_last_round')} books in the last round")
     lines.append(f"- window: {digest.get('first_sample_at')} .. {digest.get('last_sample_at')}")
+    if digest.get("last_error"):
+        lines.append(f"- last_error (most recent failed round): {digest['last_error']}")
     for kind, entry in digest["kinds"].items():
         lines.append(
             f"- {kind}: observations={entry['n']} gross>0={entry['gross_positive']} net>0={entry['net_positive']} "
@@ -492,7 +506,7 @@ def _fmt(value: Any) -> str:
 
 
 # ------------------------------------------------------------------------------------------------ network
-def fetch_events(*, limit: int = 100, timeout: float = 20.0) -> list[dict[str, Any]]:
+def fetch_events(*, limit: int = 40, timeout: float = 60.0) -> list[dict[str, Any]]:
     """One public Gamma page of active events with their markets, highest 24h volume first."""
     query = urlencode({"active": "true", "closed": "false", "limit": int(limit), "order": "volume24hr", "ascending": "false"})
     request = Request(f"{GAMMA_EVENTS_URL}?{query}", headers={"User-Agent": USER_AGENT})
@@ -571,7 +585,8 @@ def _cmd_sample(args: argparse.Namespace) -> int:
         except Exception as exc:  # noqa: BLE001
             state["rounds_failed"] += 1
             state["streaks"] = {}  # persistence cannot be confirmed across a missed round
-            print(f"round failed: {type(exc).__name__}: {str(exc)[:200]}", file=sys.stderr, flush=True)
+            state["last_error"] = describe_error(exc)
+            print(f"round failed: {state['last_error']}", file=sys.stderr, flush=True)
         try:
             save_state(args.state, state)
         except OSError as exc:
@@ -592,7 +607,7 @@ def main(argv: list[str] | None = None) -> int:
     sample.add_argument("--rounds", type=int, default=0, help="0 = until SIGTERM")
     sample.add_argument("--max-tokens", type=int, default=100)
     sample.add_argument("--max-events", type=int, default=40)
-    sample.add_argument("--events-page", type=int, default=100)
+    sample.add_argument("--events-page", type=int, default=40)
     sample.set_defaults(func=_cmd_sample)
     args = parser.parse_args(argv)
     if args.interval < 5 or not 2 <= args.max_tokens <= 200 or not 1 <= args.max_events <= 100:

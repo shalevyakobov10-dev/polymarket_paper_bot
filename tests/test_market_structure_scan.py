@@ -520,6 +520,10 @@ class CliTests(unittest.TestCase):
             self.assertEqual(saved["rounds_failed"], 1)
             self.assertEqual(saved["streaks"], {})
             self.assertEqual(saved["rounds"], 0)
+            self.assertTrue(saved["last_error"].startswith("OSError: network down @ down:"))
+            digest = scan.summarize(saved)
+            self.assertEqual(digest["status"], "no_samples")
+            self.assertIn("last_error: OSError: network down", "\n".join(scan.render_report(digest)))
 
     def test_cumulative_state_is_continued_across_invocations(self):
         with tempfile.TemporaryDirectory() as directory:

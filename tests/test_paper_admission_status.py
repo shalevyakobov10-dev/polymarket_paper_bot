@@ -70,9 +70,12 @@ class PaperAdmissionStatusTests(unittest.TestCase):
         self.assertFalse(result["live_execution_enabled"])
         self.assertEqual(result["execution"], "none")
 
-    def test_healthy_requires_empty_unresolved_queue_and_safe_lock_file(self):
+    def test_coordinator_health_is_separate_from_engine_integration_status(self):
         result = read_paper_admission_status(self.database, self.lock)
-        self.assertEqual(result["status"], "healthy")
+        self.assertEqual(result["status"], "degraded")
+        self.assertEqual(result["coordinator_status"], "healthy")
+        self.assertEqual(result["integration_status"], "not_integrated")
+        self.assertEqual(result["reason_code"], "runtime_not_integrated_into_engines")
         self.assertTrue(result["admission_lock_file_safe"])
         self.assertEqual(result["unresolved_count"], 0)
 

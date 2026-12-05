@@ -283,6 +283,38 @@ class PerpsPaperEngineTests(unittest.TestCase):
                      ("instrument_close_only", 1), ("unspecified", 1)],
                 )
 
+    def test_blocked_reason_counts_are_incremental_and_never_count_rolled_back_events(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with self.make_engine(directory) as engine:
+                now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+                engine._event("a", 1, "ENTRY_BLOCKED", now, {"reason": "spread_too_wide"})
+                engine.db.commit()
+                self.assertEqual(engine.summary()["entry_blocked_reasons"], {"spread_too_wide": 1})
+                watermark = engine._blocked_watermark
+                self.assertGreater(watermark, 0)
+                # inside a transaction nothing is read: an event that is later rolled back leaves no phantom count
+                engine._event("b", 1, "ENTRY_BLOCKED", now, {"reason": "spread_too_wide"})
+                self.assertTrue(engine.db.in_transaction)
+                self.assertEqual(engine.summary()["entry_blocked_reasons"], {"spread_too_wide": 1})  # last committed view
+                self.assertEqual(engine._blocked_watermark, watermark)
+                engine.db.rollback()
+                self.assertEqual(engine.summary()["entry_blocked_reasons"], {"spread_too_wide": 1})
+                # committed events are added exactly once, however often summary() runs
+                engine._event("c", 1, "ENTRY_BLOCKED", now, {"reason": "stale_book"})
+                engine.db.commit()
+                for _ in range(3):
+                    self.assertEqual(engine.summary()["entry_blocked_reasons"], {"spread_too_wide": 1, "stale_book": 1})
+
+    def test_blocked_reason_query_reads_only_events_after_the_watermark(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with self.make_engine(directory) as engine:
+                plan = " ".join(str(row[3]) for row in engine.db.execute(
+                    "EXPLAIN QUERY PLAN SELECT json_extract(details_json, '$.reason') AS reason, COUNT(*) AS count, "
+                    "MAX(event_id) AS last_id FROM perps_paper_events "
+                    "WHERE event_id > ? AND event_type='ENTRY_BLOCKED' GROUP BY reason", (0,)).fetchall())
+                # an index range on (event_type, event_id) bounded by the watermark, never a scan of the whole log
+                self.assertIn("idx_perps_paper_events_type (event_type=? AND event_id>?)", plan)
+
     def test_blocked_reasons_are_capped_and_never_break_the_summary(self):
         with tempfile.TemporaryDirectory() as directory:
             with self.make_engine(directory) as engine:

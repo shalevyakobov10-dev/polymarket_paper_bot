@@ -292,5 +292,96 @@ class ReconcileTests(unittest.TestCase):
         self.assertEqual(len(json.loads((out / "latest.json").read_text())["recent_reconciliations"]), 1)
 
 
+
+class WalkForwardSectionTests(unittest.TestCase):
+    REPORT = {
+        "validation_state": "insufficient_sample", "first_capture_at": "a", "last_capture_at": "b",
+        "distinct_capture_timestamps": 10, "snapshots_in_requested_window": 20, "fold_count": 2,
+        "walk_forward_consistency_passed": False, "out_of_sample_validated": False,
+        "secret_internal_field": "x",
+        "aggregate": {"paper_entry_events": 3, "closed_trades": 2, "net_closed_pnl_after_fees_and_funding": "-1.5",
+                      "profit_factor": None, "minimum_sample_passed": False, "all_folds_consistent": False},
+        "fold_reports": [{"fold": 1, "closed_trades": 1, "net_closed_pnl_after_fees_and_funding": "-1",
+                          "profit_factor": "0.5", "peak_drawdown_pct": "0.1", "fold_consistency_passed": False,
+                          "blocked_reasons": ["insufficient_closed_trades", "profit_factor_not_above_one"],
+                          "ignored": 1}],
+    }
+
+    def test_digest_keeps_only_the_useful_fields_and_never_claims_validation(self):
+        digest = tools.walk_forward_digest(self.REPORT)
+        self.assertEqual(digest["status"], "ok")
+        self.assertIs(digest["out_of_sample_validated"], False)
+        self.assertNotIn("secret_internal_field", digest)
+        self.assertNotIn("ignored", digest["folds"][0])
+        self.assertEqual(digest["aggregate"]["closed_trades"], 2)
+        self.assertIn("not validation", digest["interpretation"])
+
+    def test_render_shows_state_folds_and_blockers(self):
+        text = "\n".join(tools.render_walk_forward(tools.walk_forward_digest(self.REPORT)))
+        self.assertIn("validation_state: insufficient_sample", text)
+        self.assertIn("fold 1: closed=1", text)
+        self.assertIn("insufficient_closed_trades,profit_factor_not_above_one", text)
+        unavailable = "\n".join(tools.render_walk_forward({"status": "not_available", "reason": "too little data"}))
+        self.assertIn("not available yet: too little data", unavailable)
+
+    def test_cli_runs_the_real_evaluation_and_appends_to_the_summary(self):
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from perps_market_history_store import PerpsMarketHistoryStore
+        from test_perps_walk_forward_evaluation import market_snapshot
+
+        with tempfile.TemporaryDirectory() as directory:
+            db = Path(directory) / "history.sqlite3"
+            with PerpsMarketHistoryStore(db) as store:
+                store.record_snapshots([market_snapshot(i + 1, i * 30, f"{100 + i * 0.1:.2f}") for i in range(24)])
+            out = Path(directory) / "summary"
+            out.mkdir()
+            (out / "latest.md").write_text("# Paper session\n", encoding="utf-8")
+            (out / "latest.json").write_text(json.dumps({"kind": "paper_session_summary"}), encoding="utf-8")
+            self.assertEqual(tools.main(["walk-forward", "--db", str(db), "--out", str(out)]), 0)
+            digest = json.loads((out / "walk_forward.json").read_text())
+            self.assertEqual(digest["status"], "ok")
+            self.assertEqual(digest["validation_state"], "insufficient_sample")
+            self.assertIs(digest["out_of_sample_validated"], False)
+            self.assertIn("## Walk-forward diagnostic", (out / "latest.md").read_text())
+            self.assertEqual(json.loads((out / "latest.json").read_text())["walk_forward"]["status"], "ok")
+            self.assertTrue((out / "walk_forward_full.json").exists())
+
+    def test_the_evaluation_window_is_the_most_recent_rows(self):
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from perps_market_history_store import PerpsMarketHistoryStore
+        from test_perps_walk_forward_evaluation import market_snapshot
+
+        with tempfile.TemporaryDirectory() as directory:
+            db = Path(directory) / "history.sqlite3"
+            snapshots = [market_snapshot(i + 1, i * 30, f"{100 + i * 0.1:.2f}") for i in range(24)]
+            with PerpsMarketHistoryStore(db) as store:
+                store.record_snapshots(snapshots)
+            self.assertIsNone(tools.recent_window_start(db, 100))  # archive smaller than the window
+            tenth_newest = tools.recent_window_start(db, 10)
+            self.assertEqual(tenth_newest, snapshots[-10]["received_at"])
+            self.assertEqual(tools.recent_window_start(db, 1), snapshots[-1]["received_at"])
+            out = Path(directory) / "summary"
+            self.assertEqual(tools.main(["walk-forward", "--db", str(db), "--out", str(out), "--max-rows", "12"]), 0)
+            digest = json.loads((out / "walk_forward.json").read_text())
+            self.assertEqual(digest["status"], "ok")
+            self.assertEqual(digest["window"], "most recent 12 archived rows")
+            self.assertEqual(digest["first_capture_at"], snapshots[-12]["received_at"])
+            self.assertEqual(digest["distinct_capture_timestamps"], 12)
+            self.assertEqual(tools.main(["walk-forward", "--db", str(db), "--out", str(out)]), 0)
+            self.assertEqual(json.loads((out / "walk_forward.json").read_text())["window"], "all archived rows")
+
+    def test_cli_never_fails_the_session_when_there_is_no_usable_history(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "summary"
+            for db in (Path(directory) / "missing.sqlite3",):
+                self.assertEqual(tools.main(["walk-forward", "--db", str(db), "--out", str(out)]), 0)
+            digest = json.loads((out / "walk_forward.json").read_text())
+            self.assertEqual(digest["status"], "not_available")
+            self.assertTrue(digest["reason"])
+            self.assertFalse((out / "latest.md").exists())  # nothing to append to: no summary was written
+
+
 if __name__ == "__main__":
     unittest.main()

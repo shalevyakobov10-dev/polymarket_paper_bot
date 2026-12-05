@@ -1,4 +1,5 @@
 import json
+import sqlite3
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -381,6 +382,98 @@ class WalkForwardSectionTests(unittest.TestCase):
             self.assertEqual(digest["status"], "not_available")
             self.assertTrue(digest["reason"])
             self.assertFalse((out / "latest.md").exists())  # nothing to append to: no summary was written
+
+
+
+class TradeStatsTests(unittest.TestCase):
+    COLUMNS = ("symbol", "side", "status", "close_reason", "opened_at", "closed_at",
+               "net_pnl", "gross_pnl", "entry_fee", "funding_paid")
+
+    def make_db(self, directory, name, rows):
+        """A database with the REAL positions table (created by the engine), then closed rows inserted by SQL."""
+        from perps_paper_engine import PerpsPaperEngine
+
+        path = Path(directory) / name
+        PerpsPaperEngine(path).close()
+        conn = sqlite3.connect(path)
+        for index, (symbol, side, reason, net, gross) in enumerate(rows):
+            conn.execute(
+                "INSERT INTO perps_paper_positions (instrument_id, symbol, side, quantity, entry_price, margin_balance, "
+                "entry_fee, stop_price, take_profit_price, last_mark, last_funding_rate, next_funding_ms, "
+                "funding_interval_ms, maintenance_leverage, opened_at, status, close_reason, exit_price, gross_pnl, "
+                "net_pnl, closed_at, funding_paid) VALUES (1,?,?,'1','100','10','0.1','99','101','100','0',0,1,'1',"
+                "?, 'CLOSED', ?, '100', ?, ?, ?, '0.01')",
+                (symbol, side, f"2026-12-0{1 + index // 5}T00:{index % 5:02d}:00+00:00", reason, str(gross), str(net),
+                 f"2026-12-0{1 + index // 5}T01:{index % 5:02d}:00+00:00"),
+            )
+        conn.execute(
+            "INSERT INTO perps_paper_positions (instrument_id, symbol, side, quantity, entry_price, margin_balance, "
+            "entry_fee, stop_price, take_profit_price, last_mark, last_funding_rate, next_funding_ms, "
+            "funding_interval_ms, maintenance_leverage, opened_at, status) VALUES "
+            "(1,'OPEN-PERP','LONG','1','100','10','0.1','99','101','100','0',0,1,'1','2026-12-01T00:00:00+00:00','OPEN')")
+        conn.commit()
+        conn.close()
+        return path
+
+    def test_stats_are_computed_from_the_real_engine_schema_and_ignore_open_positions(self):
+        rows = [("BTC-PERP", "LONG", "take_profit", 2.0, 2.2), ("BTC-PERP", "LONG", "stop_loss", -1.0, -0.8),
+                ("ETH-PERP", "SHORT", "stop_loss", -1.0, -0.8), ("ETH-PERP", "SHORT", "take_profit", 3.0, 3.2)]
+        with tempfile.TemporaryDirectory() as directory:
+            stats = tools.trade_stats([self.make_db(directory, "a.sqlite3", rows)])
+        self.assertEqual(stats["status"], "ok")
+        self.assertEqual(stats["closed_trades"], 4)  # the OPEN row is not a trade
+        self.assertEqual(stats["net_pnl_total"], 3.0)
+        self.assertEqual(stats["win_rate_pct"], 50.0)
+        self.assertEqual(stats["avg_win"], 2.5)
+        self.assertEqual(stats["avg_loss"], -1.0)
+        self.assertEqual(stats["payoff_ratio"], 2.5)
+        self.assertEqual(stats["mean_net_per_trade"], 0.75)
+        self.assertEqual(stats["median_hold_minutes"], 60.0)
+        self.assertEqual(stats["by_side"]["LONG"], {"trades": 2, "net": 1.0, "win_rate_pct": 50.0})
+        self.assertEqual(stats["by_close_reason"]["stop_loss"]["trades"], 2)
+        self.assertEqual(stats["max_drawdown_of_closed_sequence"], 2.0)  # +2, -1, -1 => peak 2, trough 0
+        self.assertIs(stats["ci95_lower_above_zero"], False)  # 4 trades: the interval includes zero
+        self.assertIn("not evidence of an edge", stats["interpretation"])
+
+    def test_a_clear_edge_is_flagged_only_when_the_interval_excludes_zero(self):
+        rows = [("BTC-PERP", "LONG", "take_profit", 1.0 + (i % 3) * 0.1, 1.2) for i in range(40)]
+        with tempfile.TemporaryDirectory() as directory:
+            stats = tools.trade_stats([self.make_db(directory, "a.sqlite3", rows)])
+        self.assertIs(stats["ci95_lower_above_zero"], True)
+        self.assertGreater(stats["t_stat_mean_net"], 10)
+
+    def test_archived_epochs_are_pooled_and_missing_files_are_skipped(self):
+        with tempfile.TemporaryDirectory() as directory:
+            a = self.make_db(directory, "a.sqlite3", [("BTC-PERP", "LONG", "x", 1.0, 1.0)])
+            b = self.make_db(directory, "b.sqlite3", [("BTC-PERP", "LONG", "x", -2.0, -2.0)])
+            stats = tools.trade_stats([a, b, Path(directory) / "missing.sqlite3"])
+        self.assertEqual((stats["closed_trades"], stats["databases_read"], stats["net_pnl_total"]), (2, 2, -1.0))
+
+    def test_no_trades_and_corrupt_files_are_reported_not_raised(self):
+        with tempfile.TemporaryDirectory() as directory:
+            empty = self.make_db(directory, "e.sqlite3", [])
+            self.assertEqual(tools.trade_stats([empty])["status"], "no_closed_trades")
+            bad = Path(directory) / "bad.sqlite3"
+            bad.write_bytes(b"not a database")
+            self.assertEqual(tools.trade_stats([bad])["status"], "no_closed_trades")
+
+    def test_cli_appends_a_section_and_never_fails(self):
+        with tempfile.TemporaryDirectory() as directory:
+            db = self.make_db(directory, "perps_paper.sqlite3", [("BTC-PERP", "LONG", "x", 1.0, 1.0)])
+            self.make_db(directory, "perps_paper.archived-20261202T000000Z-funding_history_gap.sqlite3",
+                         [("BTC-PERP", "SHORT", "y", -0.5, -0.5)])
+            out = Path(directory) / "summary"
+            out.mkdir()
+            (out / "latest.md").write_text("# s\n", encoding="utf-8")
+            (out / "latest.json").write_text("{}", encoding="utf-8")
+            self.assertEqual(tools.main(["trade-stats", "--db", str(db), "--archived-glob-dir", directory,
+                                         "--out", str(out)]), 0)
+            self.assertIn("## Perps paper trade statistics", (out / "latest.md").read_text())
+            self.assertEqual(json.loads((out / "latest.json").read_text())["trade_stats"]["closed_trades"], 2)
+            self.assertEqual(tools.main(["trade-stats", "--db", str(Path(directory) / "none.sqlite3"),
+                                         "--out", str(Path(directory) / "o2")]), 0)
+            self.assertEqual(json.loads((Path(directory) / "o2" / "trade_stats.json").read_text())["status"],
+                             "no_closed_trades")
 
 
 if __name__ == "__main__":

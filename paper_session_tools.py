@@ -14,14 +14,16 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import sqlite3
+import statistics
 import sys
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Iterable, Mapping
 
 RAILWAY_DATA_PREFIX = "/app/data"
 SAFETY_FLAGS = {
@@ -430,6 +432,143 @@ def recent_window_start(db_path: str | Path, rows: int) -> str | None:
     return row[0] if row else None
 
 
+def _append_section(out: Path, key: str, digest: Mapping[str, Any], lines: list[str]) -> str:
+    """Append a rendered section to summary/latest.md and the digest to summary/latest.json (if they exist)."""
+    section = "\n".join(lines) + "\n"
+    latest_md, latest_json = out / "latest.md", out / "latest.json"
+    if latest_md.exists():
+        latest_md.write_text(latest_md.read_text(encoding="utf-8") + section, encoding="utf-8")
+    if latest_json.exists():
+        try:
+            document = json.loads(latest_json.read_text(encoding="utf-8"))
+            document[key] = dict(digest)
+            latest_json.write_text(json.dumps(document, indent=2, sort_keys=True), encoding="utf-8")
+        except ValueError:
+            pass
+    return section
+
+
+def trade_stats(db_paths: Iterable[str | Path]) -> dict[str, Any]:
+    """Per-trade statistics of closed Perps paper positions (descriptive; no claim of edge or validation).
+
+    Opens each database read-only. Pools the current account and any archived epochs it is given.
+    """
+    rows: list[dict[str, Any]] = []
+    databases = 0
+    for path in db_paths:
+        path = Path(path)
+        if not path.is_file():
+            continue
+        conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+        conn.row_factory = sqlite3.Row
+        try:
+            fetched = conn.execute(
+                "SELECT symbol, side, status, close_reason, opened_at, closed_at, net_pnl, gross_pnl, "
+                "entry_fee, funding_paid FROM perps_paper_positions WHERE status IN ('CLOSED','LIQUIDATED') "
+                "ORDER BY closed_at, position_id"
+            ).fetchall()
+        except sqlite3.DatabaseError:
+            continue
+        finally:
+            conn.close()
+        databases += 1
+        rows.extend(dict(row) for row in fetched)
+    rows.sort(key=lambda row: (str(row["closed_at"]), str(row["opened_at"])))
+    if not rows:
+        return {"status": "no_closed_trades", "databases_read": databases, "closed_trades": 0}
+    nets = [float(row["net_pnl"]) for row in rows]
+    gross = [float(row["gross_pnl"]) for row in rows]
+    n = len(nets)
+    wins = [x for x in nets if x > 0]
+    losses = [x for x in nets if x < 0]
+    mean = sum(nets) / n
+    result: dict[str, Any] = {
+        "status": "ok", "databases_read": databases, "closed_trades": n,
+        "net_pnl_total": round(sum(nets), 4), "gross_pnl_total": round(sum(gross), 4),
+        "entry_fees_total": round(sum(float(r["entry_fee"]) for r in rows), 4),
+        "funding_total": round(sum(float(r["funding_paid"]) for r in rows), 4),
+        "mean_net_per_trade": round(mean, 5),
+        "win_rate_pct": round(100 * len(wins) / n, 2),
+        "avg_win": round(sum(wins) / len(wins), 4) if wins else None,
+        "avg_loss": round(sum(losses) / len(losses), 4) if losses else None,
+        "payoff_ratio": round((sum(wins) / len(wins)) / abs(sum(losses) / len(losses)), 3) if wins and losses else None,
+    }
+    if n >= 2:
+        sd = statistics.stdev(nets)
+        result["stdev_net_per_trade"] = round(sd, 5)
+        if sd > 0:
+            sem = sd / math.sqrt(n)
+            result["t_stat_mean_net"] = round(mean / sem, 3)
+            result["mean_net_ci95_approx"] = [round(mean - 1.96 * sem, 5), round(mean + 1.96 * sem, 5)]
+            result["ci95_lower_above_zero"] = mean - 1.96 * sem > 0
+    peak = cumulative = 0.0
+    drawdown = 0.0
+    for value in nets:
+        cumulative += value
+        peak = max(peak, cumulative)
+        drawdown = max(drawdown, peak - cumulative)
+    result["max_drawdown_of_closed_sequence"] = round(drawdown, 4)
+    holds = []
+    for row in rows:
+        try:
+            holds.append((datetime.fromisoformat(row["closed_at"]) - datetime.fromisoformat(row["opened_at"])).total_seconds() / 60)
+        except (TypeError, ValueError):
+            continue
+    if holds:
+        result["median_hold_minutes"] = round(statistics.median(holds), 1)
+
+    def breakdown(key: str) -> dict[str, Any]:
+        groups: dict[str, list[float]] = {}
+        for row, net in zip(rows, nets):
+            groups.setdefault(str(row[key]), []).append(net)
+        ordered = sorted(groups.items(), key=lambda item: (-len(item[1]), item[0]))[:15]
+        return {name: {"trades": len(v), "net": round(sum(v), 4), "win_rate_pct": round(100 * sum(1 for x in v if x > 0) / len(v), 1)}
+                for name, v in ordered}
+
+    result["by_side"] = breakdown("side")
+    result["by_close_reason"] = breakdown("close_reason")
+    result["by_symbol"] = breakdown("symbol")
+    result["interpretation"] = (
+        "descriptive, in-sample; a mean whose 95% interval includes zero is not evidence of an edge, and "
+        "slicing by symbol/reason multiplies false positives"
+    )
+    return result
+
+
+def render_trade_stats(stats: Mapping[str, Any]) -> list[str]:
+    lines = ["", "## Perps paper trade statistics (all epochs; descriptive only)"]
+    if stats.get("status") != "ok":
+        return lines + [f"- {stats.get('status')}: closed_trades={stats.get('closed_trades', 0)}"]
+    for key in ("closed_trades", "net_pnl_total", "gross_pnl_total", "entry_fees_total", "funding_total",
+                "mean_net_per_trade", "stdev_net_per_trade", "t_stat_mean_net", "mean_net_ci95_approx",
+                "ci95_lower_above_zero", "win_rate_pct", "avg_win", "avg_loss", "payoff_ratio",
+                "max_drawdown_of_closed_sequence", "median_hold_minutes"):
+        if key in stats:
+            lines.append(f"- {key}: {stats[key]}")
+    for title in ("by_side", "by_close_reason", "by_symbol"):
+        group = stats.get(title) or {}
+        lines.append(f"- {title}: " + "; ".join(
+            f"{name}: n={v['trades']} net={v['net']} win%={v['win_rate_pct']}" for name, v in group.items()))
+    lines.append(f"- note: {stats.get('interpretation')}")
+    return lines
+
+
+def _cmd_trade_stats(args: argparse.Namespace) -> int:
+    """Never fails the session: any problem is recorded as an unavailable section."""
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    try:
+        paths = [Path(args.db)]
+        if args.archived_glob_dir:
+            paths += sorted(Path(args.archived_glob_dir).glob("perps_paper.archived-*.sqlite3"))
+        stats = trade_stats(paths)
+    except Exception as exc:  # noqa: BLE001
+        stats = {"status": "not_available", "reason": f"{type(exc).__name__}: {str(exc)[:200]}"}
+    (out / "trade_stats.json").write_text(json.dumps(stats, indent=2, sort_keys=True), encoding="utf-8")
+    print(_append_section(out, "trade_stats", stats, render_trade_stats(stats)))
+    return 0
+
+
 def _cmd_walk_forward(args: argparse.Namespace) -> int:
     """Run the existing frozen-policy walk-forward diagnostic over the archived market history.
 
@@ -449,17 +588,7 @@ def _cmd_walk_forward(args: argparse.Namespace) -> int:
     except Exception as exc:  # noqa: BLE001 - a diagnostic must never fail the paper session
         digest = {"status": "not_available", "reason": f"{type(exc).__name__}: {str(exc)[:200]}"}
     (out / "walk_forward.json").write_text(json.dumps(digest, indent=2, sort_keys=True), encoding="utf-8")
-    section = "\n".join(render_walk_forward(digest)) + "\n"
-    latest_md, latest_json = out / "latest.md", out / "latest.json"
-    if latest_md.exists():
-        latest_md.write_text(latest_md.read_text(encoding="utf-8") + section, encoding="utf-8")
-    if latest_json.exists():
-        try:
-            document = json.loads(latest_json.read_text(encoding="utf-8"))
-            document["walk_forward"] = digest
-            latest_json.write_text(json.dumps(document, indent=2, sort_keys=True), encoding="utf-8")
-        except ValueError:
-            pass
+    section = _append_section(out, "walk_forward", digest, render_walk_forward(digest))
     print(section)
     return 0
 
@@ -531,6 +660,11 @@ def main(argv: list[str] | None = None) -> int:
     summary.add_argument("--out", required=True)
     summary.add_argument("--reconciliation-log", default="")
     summary.set_defaults(func=_cmd_summary)
+    ts = sub.add_parser("trade-stats")
+    ts.add_argument("--db", required=True)
+    ts.add_argument("--archived-glob-dir", default=None, help="also pool perps_paper.archived-*.sqlite3 from this directory")
+    ts.add_argument("--out", required=True)
+    ts.set_defaults(func=_cmd_trade_stats)
     wf = sub.add_parser("walk-forward")
     wf.add_argument("--db", required=True)
     wf.add_argument("--out", required=True)

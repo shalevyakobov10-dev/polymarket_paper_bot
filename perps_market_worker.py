@@ -155,6 +155,13 @@ def _sanitize_paper_summary(value: Any) -> dict[str, Any] | None:
             if isinstance(key, str) and isinstance(count, int) and not isinstance(count, bool) and count >= 0:
                 counts[key[:80]] = count
         summary["event_counts"] = counts
+    reasons = value.get("entry_blocked_reasons")
+    if isinstance(reasons, dict):
+        safe_reasons: dict[str, int] = {}
+        for key, count in list(reasons.items())[:12]:
+            if isinstance(key, str) and isinstance(count, int) and not isinstance(count, bool) and count >= 0:
+                safe_reasons[key[:80]] = count
+        summary["entry_blocked_reasons"] = safe_reasons
     return summary
 
 

@@ -100,6 +100,7 @@ class FakePaperEngine:
             "taker_fee_rate_assumption": "0.0005",
             "liquidation_fee_rate_assumption": "0.01",
             "event_counts": {"PAPER_POSITION_OPENED": 1},
+            "entry_blocked_reasons": {"spread_too_wide": 7, "max_open_positions": 3},
             "research_only": True,
             "live_execution_enabled": False,
             "order_submission_allowed": False,
@@ -166,6 +167,29 @@ class PerpsMarketWorkerTests(unittest.TestCase):
             self.assertEqual(sanitized["paper_engine"]["equity"], "1000")
             self.assertFalse(sanitized["paper_engine"]["order_submission_allowed"])
             self.assertNotIn("POLYMARKET_PRIVATE_KEY", sanitized["paper_engine"])
+            # The /perps-paper endpoint serves this sanitized view, so the reasons must survive it end to end.
+            self.assertEqual(
+                sanitized["paper_engine"]["entry_blocked_reasons"],
+                {"spread_too_wide": 7, "max_open_positions": 3},
+            )
+
+    def test_sanitizer_keeps_only_well_formed_entry_blocked_reasons(self):
+        from perps_market_worker import _sanitize_paper_summary
+
+        many = {f"reason_{index:02d}": index for index in range(20)}
+        cleaned = _sanitize_paper_summary({
+            "entry_blocked_reasons": {
+                **many, "negative": -1, "boolean": True, "text": "5", ("tuple",): 3, "x" * 200: 4,
+            },
+        })
+        reasons = cleaned["entry_blocked_reasons"]
+        self.assertLessEqual(len(reasons), 12)
+        self.assertTrue(all(isinstance(k, str) and len(k) <= 80 for k in reasons))
+        self.assertTrue(all(isinstance(v, int) and not isinstance(v, bool) and v >= 0 for v in reasons.values()))
+        self.assertNotIn("negative", reasons)
+        self.assertNotIn("boolean", reasons)
+        self.assertNotIn("text", reasons)
+        self.assertNotIn("entry_blocked_reasons", _sanitize_paper_summary({"entry_blocked_reasons": ["a"]}))
 
     def test_worker_prioritizes_open_positions_and_blocks_all_new_entries_if_one_is_missing(self):
         with tempfile.TemporaryDirectory() as directory:

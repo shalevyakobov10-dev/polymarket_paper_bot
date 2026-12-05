@@ -244,7 +244,10 @@ function metricEntries(id,d){
   const rows=[
    ["Coordinator database verified",d.coordinator_database_verified],
    ["Coordinator schema verified",d.coordinator_schema_verified],
+   ["Coordinator internal health",d.coordinator_status],
+   ["Engine integration status",d.integration_status],
    ["Admission lock file present / safe",String(!!d.admission_lock_file_present)+" / "+String(!!d.admission_lock_file_safe)],
+   ["Admission lock parent directory safe",d.admission_lock_parent_safe],
    ["Pending reservations",d.pending_count],
    ["Awaiting reconciliation",d.awaiting_reconciliation_count],
    ["Total unresolved reservations",d.unresolved_count],

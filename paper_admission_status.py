@@ -8,7 +8,6 @@ from __future__ import annotations
 import os
 import sqlite3
 import stat
-from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote
 from typing import Any
@@ -32,6 +31,7 @@ def _unavailable(reason: str) -> dict[str, Any]:
         "coordinator_schema_verified": False,
         "admission_lock_file_present": False,
         "admission_lock_file_safe": False,
+        "admission_lock_parent_safe": False,
         "pending_count": None,
         "awaiting_reconciliation_count": None,
         "unresolved_count": None,
@@ -87,7 +87,20 @@ def read_paper_admission_status(
 
     lock_present = lock.exists() or lock.is_symlink()
     lock_safe = False
-    if lock_present and not lock.is_symlink():
+    lock_parent_safe = False
+    try:
+        parent = lock.parent
+        parent_metadata = parent.stat(follow_symlinks=False)
+        lock_parent_safe = (
+            not parent.is_symlink()
+            and parent.resolve(strict=True) == parent
+            and stat.S_ISDIR(parent_metadata.st_mode)
+            and parent_metadata.st_uid == os.geteuid()
+            and stat.S_IMODE(parent_metadata.st_mode) & 0o022 == 0
+        )
+    except (OSError, AttributeError):
+        lock_parent_safe = False
+    if lock_present and not lock.is_symlink() and lock_parent_safe:
         try:
             metadata = lock.stat(follow_symlinks=False)
             lock_safe = (
@@ -111,6 +124,7 @@ def read_paper_admission_status(
         "coordinator_schema_verified": True,
         "admission_lock_file_present": lock_present,
         "admission_lock_file_safe": lock_safe,
+        "admission_lock_parent_safe": lock_parent_safe,
         "pending_count": pending,
         "awaiting_reconciliation_count": awaiting,
         "unresolved_count": unresolved,

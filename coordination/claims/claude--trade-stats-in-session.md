@@ -5,5 +5,5 @@
 - קבצים: `paper_session_tools.py` (`trade-stats`, `_append_section`), `tests/test_paper_session_tools.py`, `.github/workflows/paper-session.yml`, `PAPER_SESSION_HE.md`.
 - ענף: `claude/trade-stats-in-session`
 - בטיחות: קריאה בלבד (sqlite mode=ro); לא משנה החלטות מסחר; אינו טוען לאימות.
-- סטטוס: in_progress
+- סטטוס: done (#69)
 - עודכן לאחרונה: 2026-12-05

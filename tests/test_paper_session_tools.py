@@ -476,5 +476,51 @@ class TradeStatsTests(unittest.TestCase):
                              "no_closed_trades")
 
 
+class MarketStructureSectionTests(unittest.TestCase):
+    def state_file(self, directory):
+        import market_structure_scan as scan
+
+        state = scan.new_state()
+        scan.update_state(
+            state,
+            [{"kind": "complement_buy", "key": "m", "label": "Q m", "fee_type": "t", "legs": 2, "touch_gross": -0.02,
+              "touch_net": -0.03, "touch_sets": 5.0, "sets": 0.0, "edge_usd": 0.0, "fee_sources": ["gamma_schedule"]}],
+            [], {"token_budget": 1}, now=datetime(2026, 12, 5, tzinfo=timezone.utc), interval_seconds=300,
+            events_scanned=2, books_fetched=4)
+        path = Path(directory) / "market_structure.json"
+        scan.save_state(path, state)
+        return path
+
+    def test_cli_appends_the_section_and_the_digest(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "summary"
+            out.mkdir()
+            (out / "latest.md").write_text("# s\n", encoding="utf-8")
+            (out / "latest.json").write_text("{}", encoding="utf-8")
+            self.assertEqual(tools.main(["market-structure", "--state", str(self.state_file(directory)), "--out", str(out)]), 0)
+            self.assertIn("## CLOB market structure", (out / "latest.md").read_text())
+            self.assertIn("complement_buy", (out / "latest.md").read_text())
+            document = json.loads((out / "latest.json").read_text())
+            self.assertEqual(document["market_structure"]["status"], "ok")
+            self.assertFalse(document["market_structure"]["net_positive_seen"])
+            self.assertEqual(json.loads((out / "market_structure.json").read_text())["rounds"], 1)
+
+    def test_missing_state_is_reported_not_raised(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "summary"
+            self.assertEqual(tools.main(["market-structure", "--state", str(Path(directory) / "none.json"), "--out", str(out)]), 0)
+            self.assertEqual(json.loads((out / "market_structure.json").read_text())["status"], "no_samples")
+
+    def test_an_unexpected_failure_never_fails_the_session(self):
+        import sys
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "summary"
+            with mock.patch.dict(sys.modules, {"market_structure_scan": None}):  # import raises ImportError
+                self.assertEqual(tools.main(["market-structure", "--state", "x", "--out", str(out)]), 0)
+            self.assertEqual(json.loads((out / "market_structure.json").read_text())["status"], "not_available")
+
+
 if __name__ == "__main__":
     unittest.main()

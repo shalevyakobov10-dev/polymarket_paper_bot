@@ -569,6 +569,24 @@ def _cmd_trade_stats(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_market_structure(args: argparse.Namespace) -> int:
+    """Append the cumulative CLOB market-structure study to the summary. Never fails the session."""
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    try:
+        import market_structure_scan as scan
+
+        digest = scan.summarize(scan.load_state(args.state))
+        lines = scan.render_report(digest)
+    except Exception as exc:  # noqa: BLE001 - a diagnostic must never fail the paper session
+        digest = {"status": "not_available", "reason": f"{type(exc).__name__}: {str(exc)[:200]}"}
+        lines = ["", "## CLOB market structure, fee-aware (read-only snapshots; descriptive only)",
+                 f"- not_available: {digest['reason']}"]
+    (out / "market_structure.json").write_text(json.dumps(digest, indent=2, sort_keys=True), encoding="utf-8")
+    print(_append_section(out, "market_structure", digest, lines))
+    return 0
+
+
 def _cmd_walk_forward(args: argparse.Namespace) -> int:
     """Run the existing frozen-policy walk-forward diagnostic over the archived market history.
 
@@ -665,6 +683,10 @@ def main(argv: list[str] | None = None) -> int:
     ts.add_argument("--archived-glob-dir", default=None, help="also pool perps_paper.archived-*.sqlite3 from this directory")
     ts.add_argument("--out", required=True)
     ts.set_defaults(func=_cmd_trade_stats)
+    ms = sub.add_parser("market-structure")
+    ms.add_argument("--state", required=True, help="cumulative state written by market_structure_scan.py sample")
+    ms.add_argument("--out", required=True)
+    ms.set_defaults(func=_cmd_market_structure)
     wf = sub.add_parser("walk-forward")
     wf.add_argument("--db", required=True)
     wf.add_argument("--out", required=True)

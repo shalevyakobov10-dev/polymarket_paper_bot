@@ -1676,6 +1676,7 @@ class PaperAdmissionStatusEndpointTests(unittest.TestCase):
             connection.close()
             lock.write_text("", encoding="utf-8")
             lock.chmod(0o600)
+            database_mtime_before = database.stat().st_mtime_ns
 
             server = app.ThreadingHTTPServer(("127.0.0.1", 0), app.Handler)
             thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -1700,9 +1701,7 @@ class PaperAdmissionStatusEndpointTests(unittest.TestCase):
                 self.assertFalse(payload["live_execution_enabled"])
                 self.assertNotIn("opaque-id", repr(payload))
                 self.assertNotIn(directory, repr(payload))
-                self.assertEqual(
-                    connection_is_read_only(database), 1
-                )
+                self.assertEqual(database.stat().st_mtime_ns, database_mtime_before)
             finally:
                 server.shutdown()
                 server.server_close()
@@ -1740,13 +1739,6 @@ class PaperAdmissionStatusEndpointTests(unittest.TestCase):
                 server.server_close()
                 thread.join(timeout=2)
 
-
-def connection_is_read_only(path: Path) -> int:
-    connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
-    try:
-        return int(connection.execute("PRAGMA query_only").fetchone()[0])
-    finally:
-        connection.close()
 
 
 if __name__ == "__main__":

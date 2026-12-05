@@ -45,6 +45,7 @@ footer{margin-top:24px;color:var(--muted);font-size:12px}
 <article class="card" id="card-perps-paper"><h2>Perps Paper engine</h2><div class="empty">Loading status…</div></article>
 <article class="card" id="card-event-paper"><h2>Event Paper engine</h2><div class="empty">Loading status…</div></article>
 <article class="card" id="card-unified-paper-risk"><h2>Unified Paper risk</h2><div class="empty">Loading status…</div></article>
+<article class="card" id="card-paper-admission"><h2>Shared Paper admission</h2><div class="empty">Loading status…</div></article>
 <article class="card" id="card-event-order-status"><h2>Event order journal</h2><div class="empty">Loading status…</div></article>
 <article class="card" id="card-execution-readiness"><h2>Live execution readiness</h2><div class="empty">Loading status…</div></article>
 <article class="card" id="card-event-release"><h2>Event-market live release gates</h2><div class="empty">Loading status…</div></article>
@@ -64,6 +65,7 @@ const sources=[
  {id:"perps-paper",url:"/perps-paper",title:"Perps Paper engine"},
  {id:"event-paper",url:"/event-paper",title:"Event Paper engine"},
  {id:"unified-paper-risk",url:"/unified-paper-risk",title:"Unified Paper risk"},
+ {id:"paper-admission",url:"/paper-admission",title:"Shared Paper admission"},
  {id:"event-order-status",url:"/event-order-status",title:"Event order journal"},
  {id:"execution-readiness",url:"/execution-readiness",title:"Live execution readiness"},
  {id:"event-release",url:"/event-live-gate",title:"Event-market live release gates"},
@@ -238,6 +240,28 @@ function metricEntries(id,d){
   ["Consecutive worker failures",d.consecutive_failures],
   ["Last error",d.last_error_type]
  ]};
+ if(id==="paper-admission"){
+  const rows=[
+   ["Coordinator database verified",d.coordinator_database_verified],
+   ["Coordinator schema verified",d.coordinator_schema_verified],
+   ["Coordinator internal health",d.coordinator_status],
+   ["Engine integration status",d.integration_status],
+   ["Admission lock file present / safe",String(!!d.admission_lock_file_present)+" / "+String(!!d.admission_lock_file_safe)],
+   ["Admission lock parent directory safe",d.admission_lock_parent_safe],
+   ["Pending reservations",d.pending_count],
+   ["Awaiting reconciliation",d.awaiting_reconciliation_count],
+   ["Total unresolved reservations",d.unresolved_count],
+   ["Reconciled reservations",d.reconciled_count],
+   ["Released reservations",d.released_count],
+   ["Integrated into Event engine",d.runtime_integrated_into_event_engine],
+   ["Integrated into Perps engine",d.runtime_integrated_into_perps_engine],
+   ["Order admission allowed",d.order_admission_allowed],
+   ["Live execution enabled",d.live_execution_enabled],
+   ["Reason",d.reason_code]
+  ];
+  const status=d.available===true&&d.status==="healthy"?"healthy":d.available===true?"degraded":"unhealthy";
+  return {status,rows};
+ }
  if(id==="execution-readiness"){
   const event=d.gateway_inventory&&d.gateway_inventory.event_contracts||{};
   const perps=d.gateway_inventory&&d.gateway_inventory.perps||{};

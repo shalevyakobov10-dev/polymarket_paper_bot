@@ -1,5 +1,6 @@
 import json
 import os
+import sqlite3
 import tempfile
 import threading
 import unittest
@@ -1648,6 +1649,96 @@ class PerpsPaperBackupHealthTests(unittest.TestCase):
             "backup_files_last_run": 2,
         }, now)
         self.assertEqual(result["status"], "invalid")
+
+
+class PaperAdmissionStatusEndpointTests(unittest.TestCase):
+    def test_paper_admission_endpoint_is_read_only_and_reports_unresolved_counts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            database = root / "admission.sqlite3"
+            lock = root / "admission.lock"
+            connection = sqlite3.connect(database)
+            connection.execute("""
+                CREATE TABLE portfolio_admissions (
+                    admission_id TEXT PRIMARY KEY, venue TEXT NOT NULL,
+                    exposure_usd TEXT NOT NULL, positions INTEGER NOT NULL,
+                    status TEXT NOT NULL, created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL, reconciled_at TEXT,
+                    ledger_entry_id TEXT
+                )
+            """)
+            connection.execute(
+                "INSERT INTO portfolio_admissions VALUES "
+                "('opaque-id','POLYMARKET','10',1,'AWAITING_RECONCILIATION',"
+                "'2026-12-05T00:00:00+00:00','2026-12-05T00:00:00+00:00',NULL,NULL)"
+            )
+            connection.commit()
+            connection.close()
+            lock.write_text("", encoding="utf-8")
+            lock.chmod(0o600)
+            database_mtime_before = database.stat().st_mtime_ns
+
+            server = app.ThreadingHTTPServer(("127.0.0.1", 0), app.Handler)
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            try:
+                thread.start()
+                with patch.dict(os.environ, {
+                    "DATA_DIR": directory,
+                    "PAPER_ADMISSION_DB": str(database),
+                    "PAPER_ADMISSION_LOCK_PATH": str(lock),
+                }):
+                    with http_urlopen(
+                        f"http://127.0.0.1:{server.server_port}/paper-admission",
+                        timeout=3,
+                    ) as response:
+                        payload = json.loads(response.read().decode("utf-8"))
+                self.assertEqual(payload["status"], "degraded")
+                self.assertEqual(payload["awaiting_reconciliation_count"], 1)
+                self.assertEqual(payload["unresolved_count"], 1)
+                self.assertFalse(payload["runtime_integrated_into_event_engine"])
+                self.assertFalse(payload["runtime_integrated_into_perps_engine"])
+                self.assertFalse(payload["order_admission_allowed"])
+                self.assertFalse(payload["live_execution_enabled"])
+                self.assertNotIn("opaque-id", repr(payload))
+                self.assertNotIn(directory, repr(payload))
+                self.assertEqual(database.stat().st_mtime_ns, database_mtime_before)
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join(timeout=2)
+
+    def test_paper_admission_endpoint_returns_503_when_coordinator_database_is_missing(self):
+        server = app.ThreadingHTTPServer(("127.0.0.1", 0), app.Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        with tempfile.TemporaryDirectory() as directory:
+            missing = Path(directory) / "missing.sqlite3"
+            try:
+                thread.start()
+                with patch.dict(os.environ, {
+                    "DATA_DIR": directory,
+                    "PAPER_ADMISSION_DB": str(missing),
+                    "PAPER_ADMISSION_LOCK_PATH": str(Path(directory) / "missing.lock"),
+                }):
+                    try:
+                        http_urlopen(
+                            f"http://127.0.0.1:{server.server_port}/paper-admission",
+                            timeout=3,
+                        )
+                    except Exception as exc:
+                        from urllib.error import HTTPError
+                        self.assertIsInstance(exc, HTTPError)
+                        self.assertEqual(exc.code, 503)
+                        payload = json.loads(exc.read().decode("utf-8"))
+                    else:
+                        self.fail("missing coordinator database must return HTTP 503")
+                self.assertFalse(payload["available"])
+                self.assertFalse(missing.exists())
+                self.assertFalse(payload["order_admission_allowed"])
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join(timeout=2)
+
 
 
 if __name__ == "__main__":

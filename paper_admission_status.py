@@ -25,6 +25,8 @@ def _unavailable(reason: str) -> dict[str, Any]:
     return {
         "mode": "PAPER_ADMISSION_STATUS",
         "status": "unavailable",
+        "coordinator_status": "unavailable",
+        "integration_status": "not_integrated",
         "available": False,
         "reason_code": reason,
         "coordinator_database_verified": False,
@@ -117,9 +119,17 @@ def read_paper_admission_status(
     unresolved = pending + awaiting
     return {
         "mode": "PAPER_ADMISSION_STATUS",
-        "status": "healthy" if lock_safe and unresolved == 0 else "degraded",
+        # The coordinator can be locally healthy while the full admission
+        # runtime is still not connected to either engine. Never collapse
+        # those two distinct facts into a green overall status.
+        "status": "degraded",
+        "coordinator_status": "healthy" if lock_safe and unresolved == 0 else "degraded",
+        "integration_status": "not_integrated",
         "available": True,
-        "reason_code": None if lock_safe else "admission_lock_missing_or_unsafe",
+        "reason_code": (
+            "admission_lock_missing_or_unsafe" if not lock_safe
+            else "runtime_not_integrated_into_engines"
+        ),
         "coordinator_database_verified": True,
         "coordinator_schema_verified": True,
         "admission_lock_file_present": lock_present,

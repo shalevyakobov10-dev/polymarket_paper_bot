@@ -149,6 +149,8 @@ class PerpsPaperEngine:
         self.db.execute("PRAGMA synchronous=FULL")
         self.db.execute("PRAGMA busy_timeout=20000")
         self._lock = threading.RLock()
+        self._blocked_counts: dict[str, int] = {}
+        self._blocked_watermark = 0
         self._migrate()
 
     def _migrate(self) -> None:
@@ -209,6 +211,8 @@ class PerpsPaperEngine:
             );
             CREATE INDEX IF NOT EXISTS idx_perps_paper_events_time
                 ON perps_paper_events(event_at, event_id);
+            CREATE INDEX IF NOT EXISTS idx_perps_paper_events_type
+                ON perps_paper_events(event_type, event_id);
             """
         )
         position_columns = {
@@ -1174,21 +1178,30 @@ class PerpsPaperEngine:
     def _entry_blocked_reasons(self, limit: int = 12) -> dict[str, int]:
         """Why entries were blocked, as counts per reason (descriptive only; never influences trading).
 
-        Reasons that carry a variable detail after a colon ("invalid_instrument_or_ticker:...") are grouped
-        by the part before the colon. If this SQLite build has no JSON support the answer is empty.
+        summary() runs several times per cycle, so this never rescans the whole event log: committed events are
+        counted once (a watermark on the monotonic event_id) and only newer rows are read on each call. Inside an
+        open transaction (process_snapshot's own summary) nothing is read: the counts as of the last committed
+        read are returned, so neither cost nor a rollback can leave phantom counts behind. Reasons with a variable
+        detail after a colon ("invalid_instrument_or_ticker:...") are grouped by the part before it. Without
+        SQLite JSON support the answer is empty.
         """
+        if self.db.in_transaction:
+            ranked = sorted(self._blocked_counts.items(), key=lambda item: (-item[1], item[0]))
+            return dict(ranked[:limit])
         try:
             rows = self.db.execute(
-                "SELECT json_extract(details_json, '$.reason') AS reason, COUNT(*) AS count "
-                "FROM perps_paper_events WHERE event_type='ENTRY_BLOCKED' GROUP BY reason"
+                "SELECT json_extract(details_json, '$.reason') AS reason, COUNT(*) AS count, "
+                "MAX(event_id) AS last_id FROM perps_paper_events "
+                "WHERE event_id > ? AND event_type='ENTRY_BLOCKED' GROUP BY reason",
+                (self._blocked_watermark,),
             ).fetchall()
         except sqlite3.OperationalError:
             return {}
-        grouped: dict[str, int] = {}
         for row in rows:
             reason = str(row["reason"] if row["reason"] is not None else "unspecified").split(":", 1)[0][:80]
-            grouped[reason] = grouped.get(reason, 0) + int(row["count"])
-        ranked = sorted(grouped.items(), key=lambda item: (-item[1], item[0]))
+            self._blocked_counts[reason] = self._blocked_counts.get(reason, 0) + int(row["count"])
+            self._blocked_watermark = max(self._blocked_watermark, int(row["last_id"]))
+        ranked = sorted(self._blocked_counts.items(), key=lambda item: (-item[1], item[0]))
         return dict(ranked[:limit])
 
     def close(self) -> None:

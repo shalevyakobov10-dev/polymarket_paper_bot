@@ -158,6 +158,60 @@ class PerpsMarketHistoryStoreTests(unittest.TestCase):
                 self.assertEqual(len(rows), 1)
                 self.assertEqual(rows[0]["book_sequence"], 2)
 
+    def _long_history(self, store, count=60):
+        base = datetime(2026, 11, 22, 8, 0, 0, tzinfo=timezone.utc)
+        snapshots = []
+        for index in range(count):
+            for instrument_id in (11, 12):
+                timestamp = base + timedelta(seconds=30 * index)
+                snapshot = sample_snapshot(instrument_id, received_at=timestamp.isoformat())
+                timestamp_ms = int(timestamp.timestamp() * 1000)
+                snapshot["ticker"]["timestamp_ms"] = timestamp_ms
+                snapshot["book"]["timestamp_ms"] = timestamp_ms
+                snapshot["book"]["sequence"] = index + 1
+                snapshots.append(snapshot)
+        store.record_snapshots(snapshots)
+        return base
+
+    def test_point_in_time_history_matches_the_reference_ordering_for_every_cutoff(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with PerpsMarketHistoryStore(Path(directory) / "perps.sqlite3") as store:
+                base = self._long_history(store)
+                for instrument_id in (11, 12):
+                    for offset in (-1, 0, 7, 59, 200):
+                        for limit in (1, 5, 500):
+                            as_of = base + timedelta(seconds=30 * offset)
+                            reference = [
+                                row["snapshot_id"] for row in reversed(store.db.execute(
+                                    "SELECT snapshot_id FROM perps_market_snapshots WHERE instrument_id = ? "
+                                    "AND received_at <= ? ORDER BY book_timestamp_ms DESC, snapshot_id DESC LIMIT ?",
+                                    (instrument_id, as_of.isoformat(), limit)).fetchall())
+                            ]
+                            got = [row["snapshot_id"] for row in store.history(
+                                instrument_id, limit=limit, as_of_received_at=as_of)]
+                            self.assertEqual(got, reference, (instrument_id, offset, limit))
+
+    def test_point_in_time_history_never_returns_rows_after_the_cutoff(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with PerpsMarketHistoryStore(Path(directory) / "perps.sqlite3") as store:
+                base = self._long_history(store)
+                cutoff = base + timedelta(seconds=30 * 10)
+                rows = store.history(11, limit=500, as_of_received_at=cutoff)
+                self.assertEqual(len(rows), 11)
+                self.assertLessEqual(max(row["received_at"] for row in rows), cutoff.isoformat())
+                self.assertEqual([r["book_sequence"] for r in rows], sorted(r["book_sequence"] for r in rows))
+
+    def test_point_in_time_history_is_served_by_the_capture_time_index(self):
+        # Replay cost must not grow with the amount of history that lies AFTER the cutoff.
+        with tempfile.TemporaryDirectory() as directory:
+            with PerpsMarketHistoryStore(Path(directory) / "perps.sqlite3") as store:
+                plan = " ".join(str(row[3]) for row in store.db.execute(
+                    "EXPLAIN QUERY PLAN SELECT * FROM (SELECT * FROM perps_market_snapshots "
+                    "WHERE instrument_id = ? AND received_at <= ? ORDER BY received_at DESC, snapshot_id DESC LIMIT ?) "
+                    "ORDER BY book_timestamp_ms ASC, snapshot_id ASC",
+                    (11, "2026-11-22T08:00:00+00:00", 10)).fetchall())
+                self.assertIn("idx_perps_history_instrument_received", plan)
+
     def test_snapshots_returns_bounded_chronological_replay_window(self):
         with tempfile.TemporaryDirectory() as directory:
             with PerpsMarketHistoryStore(Path(directory) / "perps.sqlite3") as store:

@@ -81,6 +81,8 @@ class PerpsMarketHistoryStore:
                 ON perps_market_snapshots(symbol, received_at);
             CREATE INDEX IF NOT EXISTS idx_perps_history_instrument_time
                 ON perps_market_snapshots(instrument_id, book_timestamp_ms);
+            CREATE INDEX IF NOT EXISTS idx_perps_history_instrument_received
+                ON perps_market_snapshots(instrument_id, received_at);
             """
         )
         columns = {row[1] for row in self.db.execute("PRAGMA table_info(perps_market_snapshots)").fetchall()}
@@ -342,15 +344,21 @@ class PerpsMarketHistoryStore:
                 (instrument_id, bounded),
             ).fetchall()
         else:
+            # Point-in-time read used by historical replay. The newest eligible rows are chosen by capture time
+            # (received_at, which the (instrument_id, received_at) index serves directly, so the cost does not grow
+            # with how much history lies *after* as_of) and then returned in chronological book order.
             rows = self.db.execute(
                 """
-                SELECT * FROM perps_market_snapshots
-                WHERE instrument_id = ? AND received_at <= ?
-                ORDER BY book_timestamp_ms DESC, snapshot_id DESC
-                LIMIT ?
+                SELECT * FROM (
+                    SELECT * FROM perps_market_snapshots
+                    WHERE instrument_id = ? AND received_at <= ?
+                    ORDER BY received_at DESC, snapshot_id DESC
+                    LIMIT ?
+                ) ORDER BY book_timestamp_ms ASC, snapshot_id ASC
                 """,
                 (instrument_id, as_of, bounded),
             ).fetchall()
+            return self._decode_snapshot_rows(rows)
         rows.reverse()
         return self._decode_snapshot_rows(rows)
 

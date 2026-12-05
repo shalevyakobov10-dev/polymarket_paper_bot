@@ -446,6 +446,7 @@ class RoundTests(unittest.TestCase):
         scan.run_round(state, events_fetcher=self.events, book_fetcher=self.fetcher, max_tokens=100, max_events=10,
                        interval_seconds=300, now=NOW)
         self.assertEqual(state["rounds"], 1)
+        self.assertGreaterEqual(state["last_round_seconds"], 0.0)
         self.assertEqual(state["events_scanned_last_round"], 2)
         self.assertEqual(state["books_fetched_last_round"], 6)
         obs_state = state["observations"]

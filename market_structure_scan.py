@@ -320,6 +320,7 @@ def new_state() -> dict[str, Any]:
         "version": STATE_VERSION, "rounds": 0, "rounds_failed": 0, "first_sample_at": None, "last_sample_at": None,
         "interval_seconds": None, "observations": {}, "best": [], "streaks": {}, "spread": {}, "skipped": {},
         "events_scanned_last_round": 0, "books_fetched_last_round": 0, "last_error": None,
+        "last_round_seconds": None,
     }
 
 
@@ -460,7 +461,8 @@ def summarize(state: Mapping[str, Any], *, interval_seconds: float | None = None
     return {
         "status": "ok", "rounds": rounds, "rounds_failed": int(state.get("rounds_failed") or 0),
         "first_sample_at": state.get("first_sample_at"), "last_sample_at": state.get("last_sample_at"),
-        "last_error": state.get("last_error"), "interval_seconds": interval, "events_scanned_last_round": state.get("events_scanned_last_round"),
+        "last_error": state.get("last_error"), "last_round_seconds": state.get("last_round_seconds"),
+        "interval_seconds": interval, "events_scanned_last_round": state.get("events_scanned_last_round"),
         "books_fetched_last_round": state.get("books_fetched_last_round"),
         "kinds": kinds, "spread_by_fee_type": spread, "closest_to_edge": list(state.get("best") or [])[:5],
         "skipped": dict(state.get("skipped") or {}),
@@ -480,7 +482,8 @@ def render_report(digest: Mapping[str, Any]) -> list[str]:
             lines.append(f"- last_error: {digest['last_error']}")
         return lines
     lines.append(f"- rounds: {digest['rounds']} (failed {digest['rounds_failed']}), every {digest.get('interval_seconds')}s, "
-                 f"{digest.get('events_scanned_last_round')} events / {digest.get('books_fetched_last_round')} books in the last round")
+                 f"{digest.get('events_scanned_last_round')} events / {digest.get('books_fetched_last_round')} books in the last round "
+                 f"({digest.get('last_round_seconds')}s)")
     lines.append(f"- window: {digest.get('first_sample_at')} .. {digest.get('last_sample_at')}")
     if digest.get("last_error"):
         lines.append(f"- last_error (most recent failed round): {digest['last_error']}")
@@ -506,7 +509,7 @@ def _fmt(value: Any) -> str:
 
 
 # ------------------------------------------------------------------------------------------------ network
-def fetch_events(*, limit: int = 40, timeout: float = 60.0) -> list[dict[str, Any]]:
+def fetch_events(*, limit: int = 60, timeout: float = 60.0) -> list[dict[str, Any]]:
     """One public Gamma page of active events with their markets, highest 24h volume first."""
     query = urlencode({"active": "true", "closed": "false", "limit": int(limit), "order": "volume24hr", "ascending": "false"})
     request = Request(f"{GAMMA_EVENTS_URL}?{query}", headers={"User-Agent": USER_AGENT})
@@ -547,6 +550,7 @@ def run_round(state: dict[str, Any], *, events_fetcher: Callable[[], list[dict[s
               now: datetime | None = None, workers: int = 4) -> dict[str, Any]:
     """One snapshot round. Raises only if the events request itself fails."""
     moment = now or datetime.now(timezone.utc)
+    began = time.monotonic()
     events = events_fetcher()
     targets, skipped = select_targets(events, max_tokens=max_tokens, max_events=max_events)
     tokens = [token for target in targets for token in target_tokens(target)]
@@ -560,6 +564,7 @@ def run_round(state: dict[str, Any], *, events_fetcher: Callable[[], list[dict[s
         skipped.update(skp)
     update_state(state, observations, spreads, skipped, now=moment, interval_seconds=interval_seconds,
                  events_scanned=len(targets), books_fetched=len(books))
+    state["last_round_seconds"] = round(time.monotonic() - began, 1)
     return state
 
 
@@ -605,9 +610,9 @@ def main(argv: list[str] | None = None) -> int:
     sample.add_argument("--state", required=True)
     sample.add_argument("--interval", type=float, default=300.0)
     sample.add_argument("--rounds", type=int, default=0, help="0 = until SIGTERM")
-    sample.add_argument("--max-tokens", type=int, default=100)
-    sample.add_argument("--max-events", type=int, default=40)
-    sample.add_argument("--events-page", type=int, default=40)
+    sample.add_argument("--max-tokens", type=int, default=160)
+    sample.add_argument("--max-events", type=int, default=60)
+    sample.add_argument("--events-page", type=int, default=60)
     sample.set_defaults(func=_cmd_sample)
     args = parser.parse_args(argv)
     if args.interval < 5 or not 2 <= args.max_tokens <= 200 or not 1 <= args.max_events <= 100:

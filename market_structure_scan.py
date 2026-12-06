@@ -509,17 +509,32 @@ def _fmt(value: Any) -> str:
 
 
 # ------------------------------------------------------------------------------------------------ network
-def fetch_events(*, limit: int = 60, timeout: float = 60.0) -> list[dict[str, Any]]:
-    """One public Gamma page of active events with their markets, highest 24h volume first."""
-    query = urlencode({"active": "true", "closed": "false", "limit": int(limit), "order": "volume24hr", "ascending": "false"})
-    request = Request(f"{GAMMA_EVENTS_URL}?{query}", headers={"User-Agent": USER_AGENT})
-    with urlopen(request, timeout=timeout) as response:  # noqa: S310 - fixed https endpoint
-        if getattr(response, "status", 200) != 200:
-            raise RuntimeError("Gamma events API returned a non-200 response")
-        payload = json.loads(response.read().decode("utf-8"))
-    if not isinstance(payload, list):
-        raise ValueError("Gamma events response must be a list")
-    return [row for row in payload if isinstance(row, dict)]
+def fetch_events(*, limit: int = 40, timeout: float = 60.0, attempts: int = 3, pause: float = 3.0) -> list[dict[str, Any]]:
+    """One public Gamma page of active events with their markets, highest 24h volume first.
+
+    Gamma answered page sizes of 60 and 100 with HTTP 406 (repeatedly, even with an Accept header) while 40 worked,
+    so every retry also shrinks the page (40 -> 25 -> 15); transient network errors are retried the same way.
+    """
+    last: Exception | None = None
+    sizes = [int(limit)] + [size for size in (40, 25, 15) if size < int(limit)]
+    for attempt in range(max(1, attempts)):
+        if attempt:
+            time.sleep(pause * attempt)
+        size = sizes[min(attempt, len(sizes) - 1)]
+        query = urlencode({"active": "true", "closed": "false", "limit": size, "order": "volume24hr", "ascending": "false"})
+        request = Request(f"{GAMMA_EVENTS_URL}?{query}", headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
+        try:
+            with urlopen(request, timeout=timeout) as response:  # noqa: S310 - fixed https endpoint
+                if getattr(response, "status", 200) != 200:
+                    raise RuntimeError("Gamma events API returned a non-200 response")
+                payload = json.loads(response.read().decode("utf-8"))
+            if not isinstance(payload, list):
+                raise ValueError("Gamma events response must be a list")
+            return [row for row in payload if isinstance(row, dict)]
+        except (OSError, RuntimeError, ValueError) as exc:  # HTTPError/URLError/timeouts are OSError subclasses
+            last = exc
+    assert last is not None
+    raise last
 
 
 def default_book_fetcher(token: str) -> dict[str, Any]:
@@ -611,8 +626,8 @@ def main(argv: list[str] | None = None) -> int:
     sample.add_argument("--interval", type=float, default=300.0)
     sample.add_argument("--rounds", type=int, default=0, help="0 = until SIGTERM")
     sample.add_argument("--max-tokens", type=int, default=160)
-    sample.add_argument("--max-events", type=int, default=60)
-    sample.add_argument("--events-page", type=int, default=60)
+    sample.add_argument("--max-events", type=int, default=40)
+    sample.add_argument("--events-page", type=int, default=40)
     sample.set_defaults(func=_cmd_sample)
     args = parser.parse_args(argv)
     if args.interval < 5 or not 2 <= args.max_tokens <= 200 or not 1 <= args.max_events <= 100:

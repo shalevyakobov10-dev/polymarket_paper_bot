@@ -484,6 +484,56 @@ class RoundTests(unittest.TestCase):
         self.assertEqual(scan.fetch_books([], fetcher), {})
 
 
+class FetchEventsRetryTests(unittest.TestCase):
+    class Response:
+        status = 200
+
+        def __init__(self, body):
+            self.body = body
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def read(self):
+            return self.body
+
+    def test_transient_errors_are_retried_then_succeed(self):
+        from urllib.error import HTTPError
+
+        outcomes = [HTTPError("u", 406, "Not Acceptable", {}, None), OSError("reset"), self.Response(b'[{"id": 1}, 5]')]
+        calls = []
+        limits = []
+
+        def fake_urlopen(request, timeout):
+            calls.append(request.get_header("Accept"))
+            limits.append(int(request.full_url.split("limit=")[1].split("&")[0]))
+            outcome = outcomes.pop(0)
+            if isinstance(outcome, Exception):
+                raise outcome
+            return outcome
+
+        with mock.patch.object(scan, "urlopen", fake_urlopen):
+            self.assertEqual(scan.fetch_events(limit=100, pause=0), [{"id": 1}])
+        self.assertEqual(calls, ["application/json"] * 3)
+        self.assertEqual(limits, [100, 40, 25])  # a refused large page is retried smaller
+
+    def test_gives_up_after_the_attempts_and_raises_the_last_error(self):
+        def always_down(request, timeout):
+            raise OSError("down")
+
+        with mock.patch.object(scan, "urlopen", always_down):
+            with self.assertRaises(OSError):
+                scan.fetch_events(pause=0, attempts=2)
+
+    def test_non_list_payload_is_an_error(self):
+        with mock.patch.object(scan, "urlopen", lambda request, timeout: self.Response(b'{"a": 1}')):
+            with self.assertRaises(ValueError):
+                scan.fetch_events(pause=0, attempts=1)
+
+
 class CliTests(unittest.TestCase):
     def run_main(self, argv, **patches):
         saved = {sig: signal.getsignal(sig) for sig in (signal.SIGTERM, signal.SIGINT)}

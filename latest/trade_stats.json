@@ -1,10 +1,10 @@
 {
-  "avg_loss": -0.31,
+  "avg_loss": -0.3076,
   "avg_win": 0.3733,
   "by_close_reason": {
     "stop_loss": {
-      "net": -20.6732,
-      "trades": 82,
+      "net": -21.4006,
+      "trades": 85,
       "win_rate_pct": 0.0
     },
     "take_profit": {
@@ -15,14 +15,14 @@
   },
   "by_side": {
     "LONG": {
-      "net": -5.7149,
-      "trades": 68,
-      "win_rate_pct": 38.2
+      "net": -6.1835,
+      "trades": 70,
+      "win_rate_pct": 37.1
     },
     "SHORT": {
-      "net": -0.9749,
-      "trades": 66,
-      "win_rate_pct": 37.9
+      "net": -1.2337,
+      "trades": 67,
+      "win_rate_pct": 37.3
     }
   },
   "by_symbol": {
@@ -32,14 +32,14 @@
       "win_rate_pct": 37.3
     },
     "SKHY-USD": {
-      "net": 1.1411,
-      "trades": 38,
-      "win_rate_pct": 44.7
+      "net": 0.6499,
+      "trades": 40,
+      "win_rate_pct": 42.5
     },
     "SKHYNIX-USD": {
-      "net": -2.3892,
-      "trades": 27,
-      "win_rate_pct": 29.6
+      "net": -2.6254,
+      "trades": 28,
+      "win_rate_pct": 28.6
     },
     "SPCX-USD": {
       "net": 0.32,
@@ -48,23 +48,23 @@
     }
   },
   "ci95_lower_above_zero": false,
-  "closed_trades": 134,
+  "closed_trades": 137,
   "databases_read": 4,
-  "entry_fees_total": 1.6707,
-  "funding_total": 0.1035,
-  "gross_pnl_total": -3.2471,
+  "entry_fees_total": 1.7079,
+  "funding_total": 0.1202,
+  "gross_pnl_total": -3.8835,
   "interpretation": "descriptive, in-sample; a mean whose 95% interval includes zero is not evidence of an edge, and slicing by symbol/reason multiplies false positives",
   "max_drawdown_of_closed_sequence": 8.1294,
   "mean_net_ci95_approx": [
-    -0.14019,
-    0.04034
+    -0.14255,
+    0.03426
   ],
-  "mean_net_per_trade": -0.04992,
-  "median_hold_minutes": 61.2,
-  "net_pnl_total": -6.6898,
-  "payoff_ratio": 1.204,
+  "mean_net_per_trade": -0.05414,
+  "median_hold_minutes": 61.8,
+  "net_pnl_total": -7.4172,
+  "payoff_ratio": 1.213,
   "status": "ok",
-  "stdev_net_per_trade": 0.53309,
-  "t_stat_mean_net": -1.084,
-  "win_rate_pct": 38.06
+  "stdev_net_per_trade": 0.52794,
+  "t_stat_mean_net": -1.2,
+  "win_rate_pct": 37.23
 }

@@ -26,6 +26,7 @@ on:
     paths:
       - ".github/workflows/paper-session.yml"
       - "paper_session_tools.py"
+      - "market_structure_scan.py"
 
 permissions:
   contents: write   # publish the small summary branch `paper-data`
@@ -117,6 +118,12 @@ jobs:
           }
 
           start_service
+          # Read-only CLOB market-structure sampler: public Gamma/CLOB GETs only, no credentials, no orders. Its
+          # cumulative state lives in $DATA_DIR (so it rides the artifact between sessions). A failure there is
+          # logged and cannot affect the service or the session result.
+          python market_structure_scan.py sample --state "$DATA_DIR/market_structure.json" --interval 300 \
+            >> logs/market_structure.log 2>&1 &
+          SCAN_PID=$!
           END=$((SECONDS + SESSION_MINUTES * 60))
           EARLY_EXIT=0
           RESTARTS=0
@@ -137,6 +144,10 @@ jobs:
               fi
             fi
           done
+          kill -TERM "$SCAN_PID" 2>/dev/null || true   # the sampler saves its state after every round and on SIGTERM
+          for _ in $(seq 1 20); do kill -0 "$SCAN_PID" 2>/dev/null || break; sleep 1; done
+          kill -KILL "$SCAN_PID" 2>/dev/null || true
+          tail -n 10 logs/market_structure.log || true
           SUMMARY_RC=0
           python paper_session_tools.py summary --started "$STARTED" --minutes "$SESSION_MINUTES" \
             --run-url "$RUN_URL" --out summary \
@@ -163,6 +174,14 @@ jobs:
         env:
           TMPDIR: /dev/shm   # the replay writes a throw-away SQLite ledger per fold; RAM disk roughly halves its run time
         run: python paper_session_tools.py walk-forward --db "$PERPS_MARKET_HISTORY_DB" --out summary --max-rows 50000
+
+      # Cumulative, fee-aware snapshot study of CLOB books (complement and negRisk-set gaps, spreads). Descriptive only:
+      # a positive snapshot is not an executable opportunity. Cannot fail the session.
+      - name: CLOB market-structure study (read-only)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 2
+        run: python paper_session_tools.py market-structure --state "$DATA_DIR/market_structure.json" --out summary
 
       - name: Add summary to the job page
         if: always()

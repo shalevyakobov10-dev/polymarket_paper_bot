@@ -5,5 +5,5 @@
 - קבצים: `market_structure_scan.py` (חדש), `tests/test_market_structure_scan.py` (חדש), `paper_session_tools.py` (פקודה `market-structure`), `.github/workflows/paper-session.yml` (דגימה ברקע בזמן הסשן + צעד דוח לא חוסם), `.github/workflows/tests.yml` (py_compile), `PAPER_SESSION_HE.md`.
 - ענף: `claude/market-structure-scan`
 - בטיחות: קריאה בלבד מ-Gamma ומספרי פקודות ציבוריים; בלי חתימה, בלי מפתחות, בלי שליחת פקודות; לא נוגע בשום מנוע מסחר. תוצאה חיובית בתמונת-מצב אינה הזדמנות ניתנת לביצוע (ספרים זזים בין קריאות, מילוי חלקי), ולכן נמדדת גם התמדה לאורך סבבים.
-- סטטוס: in_progress
+- סטטוס: done (#74, #75)
 - עודכן לאחרונה: 2026-12-05

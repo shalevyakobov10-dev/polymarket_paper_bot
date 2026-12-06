@@ -505,17 +505,20 @@ class FetchEventsRetryTests(unittest.TestCase):
 
         outcomes = [HTTPError("u", 406, "Not Acceptable", {}, None), OSError("reset"), self.Response(b'[{"id": 1}, 5]')]
         calls = []
+        limits = []
 
         def fake_urlopen(request, timeout):
             calls.append(request.get_header("Accept"))
+            limits.append(int(request.full_url.split("limit=")[1].split("&")[0]))
             outcome = outcomes.pop(0)
             if isinstance(outcome, Exception):
                 raise outcome
             return outcome
 
         with mock.patch.object(scan, "urlopen", fake_urlopen):
-            self.assertEqual(scan.fetch_events(pause=0), [{"id": 1}])
+            self.assertEqual(scan.fetch_events(limit=100, pause=0), [{"id": 1}])
         self.assertEqual(calls, ["application/json"] * 3)
+        self.assertEqual(limits, [100, 40, 25])  # a refused large page is retried smaller
 
     def test_gives_up_after_the_attempts_and_raises_the_last_error(self):
         def always_down(request, timeout):

@@ -1,10 +1,10 @@
 # Paper session (paper only, no orders)
 
-- started: 2026-12-05T18:37:30+00:00
-- finished: 2026-12-06T00:07:50.579442+00:00
+- started: 2026-12-06T00:11:47+00:00
+- finished: 2026-12-06T05:42:07.006014+00:00
 - planned minutes: 330
 - endpoints ok: 8/8
-- run: https://github.com/shalevyakobov10-dev/polymarket_paper_bot/actions/runs/47554753948
+- run: https://github.com/shalevyakobov10-dev/polymarket_paper_bot/actions/runs/47586380333
 
 ## Recent reconciliations (operator actions on halted paper accounts)
 - 2026-12-02T07:46:13.805571+00:00: archived_halted_perps_paper_account (funding_history_gap) -> perps_paper.archived-20261202T074613Z-funding_history_gap.sqlite3
@@ -14,14 +14,14 @@
 ## Highlights (cumulative: paper state carries over between sessions)
 
 ### perps_paper
-- equity: 999.1244446403530200000000000
-- cash: 974.0637672499028400000000000
-- open_positions: 2
+- equity: 998.9100052970397000000000000
+- cash: 961.5574664429028400000000000
+- open_positions: 3
 - closed_positions: 11
 - closed_net_pnl: -0.9326286245971600000000000058
 - halted: False
 - halt_reason: None
-- peak_drawdown_pct: 0.1063
+- peak_drawdown_pct: 0.1277
 - perf_closed_trades: 11
 - perf_winning_trades: 3
 - perf_losing_trades: 8
@@ -32,8 +32,8 @@
 - perf_total_fees_paid: 0.2740109670
 - perf_funding_paid: 0.03308965759716
 - perf_out_of_sample_validated: False
-- event_counts: CLOSED=11, ENTRY_BLOCKED=11168, FUNDING_SETTLED=30, NO_SIGNAL=989, PAPER_POSITION_OPENED=13
-- entry_blocked_reasons: current_public_taker_fee_schedule_missing_or_stale=10942, max_open_positions=215, spread_too_wide=11
+- event_counts: CLOSED=11, ENTRY_BLOCKED=16745, FUNDING_SETTLED=44, NO_SIGNAL=1541, PAPER_POSITION_OPENED=14
+- entry_blocked_reasons: current_public_taker_fee_schedule_missing_or_stale=16459, max_open_positions=275, spread_too_wide=11
 
 ### event_paper_portfolio
 - equity: 100.0
@@ -53,7 +53,7 @@
 - cycles: 66
 - consecutive_failures: 0
 - total_failures: 0
-- markets_loaded_last_cycle: 7
+- markets_loaded_last_cycle: 8
 - opened_last_cycle: 0
 - closed_last_cycle: 0
 - event_order_journal_present: False
@@ -61,10 +61,10 @@
 
 ### perps_market_data
 - worker_state: healthy
-- markets_in_last_snapshot: 12
-- markets_with_fee_schedule: 3
-- snapshots_inserted_total: 7835
-- history_rows: 124244
+- markets_in_last_snapshot: 13
+- markets_with_fee_schedule: 4
+- snapshots_inserted_total: 7855
+- history_rows: 132099
 - consecutive_failures: 0
 
 ### health
@@ -86,16 +86,16 @@
 ## /event-paper — 200
 - schema_version: 1
 - worker_state: running
-- updated_at: 2026-12-06T00:07:20.615331+00:00
-- started_at: 2026-12-05T18:37:32.999863+00:00
-- last_cycle_at: 2026-12-06T00:03:49.494898+00:00
-- last_success_at: 2026-12-06T00:03:50.606712+00:00
+- updated_at: 2026-12-06T05:41:40.669603+00:00
+- started_at: 2026-12-06T00:11:50.804721+00:00
+- last_cycle_at: 2026-12-06T05:38:38.300469+00:00
+- last_success_at: 2026-12-06T05:38:40.662718+00:00
 - cycles: 66
 - consecutive_failures: 0
 - total_failures: 0
 - retry_delay_seconds: 0.0
-- markets_loaded_last_cycle: 7
-- market_universe_discovered_last_cycle: 299
+- markets_loaded_last_cycle: 8
+- market_universe_discovered_last_cycle: 300
 
 ## /execution-readiness — 200
 - schema_version: 3
@@ -115,8 +115,8 @@
 - status: degraded
 - mode: paper_only
 - worker_running: True
-- last_success_at: 2026-12-06T00:07:39.891480+00:00
-- seconds_since_success: 10.7
+- last_success_at: 2026-12-06T05:41:16.710097+00:00
+- seconds_since_success: 50.3
 - stale_after_seconds: 180
 - last_error: None
 - consecutive_failures: 0
@@ -128,7 +128,7 @@
 - schema_version: 1
 - mode: PAPER_ONLY
 - created_at: 2026-12-01T08:06:51.523890+00:00
-- updated_at: 2026-12-06T00:07:39.888175+00:00
+- updated_at: 2026-12-06T05:41:16.706846+00:00
 - starting_cash: 100.0
 - cash: 100.0
 - equity_peak: 100.0
@@ -155,14 +155,14 @@
 - schema_version: 1
 - enabled: True
 - worker_state: healthy
-- last_heartbeat_at: 2026-12-06T00:07:22.461195+00:00
-- last_success_at: 2026-12-06T00:07:22.460181+00:00
+- last_heartbeat_at: 2026-12-06T05:41:48.352334+00:00
+- last_success_at: 2026-12-06T05:41:48.351351+00:00
 - last_error: None
 - consecutive_failures: 0
-- markets_in_last_snapshot: 12
-- markets_with_fee_schedule: 3
-- snapshots_inserted_total: 7835
-- history_rows: 124244
+- markets_in_last_snapshot: 13
+- markets_with_fee_schedule: 4
+- snapshots_inserted_total: 7855
+- history_rows: 132099
 - poll_interval_seconds: 30
 
 ## /perps-paper — 200
@@ -170,8 +170,8 @@
 - enabled: True
 - worker_state: healthy
 - degraded_reason: None
-- markets_in_last_snapshot: 12
-- markets_with_verified_fee_schedule: 3
+- markets_in_last_snapshot: 13
+- markets_with_verified_fee_schedule: 4
 - fee_coverage_status: partial
 - fee_verified_entry_path_available: True
 - research_only: True
@@ -204,11 +204,11 @@
 ## Walk-forward diagnostic (frozen policy, exploratory; paper only)
 - window: most recent 50000 archived rows
 - validation_state: insufficient_sample
-- first_capture_at: 2026-12-04T12:31:48.902435+00:00
-- last_capture_at: 2026-12-06T00:07:22.442617+00:00
+- first_capture_at: 2026-12-04T18:03:10.013021+00:00
+- last_capture_at: 2026-12-06T05:41:48.328331+00:00
 - distinct_capture_timestamps: 50000
-- aggregate: paper_entry_events=10, closed_trades=10, net_closed_pnl_after_fees_and_funding=-1.456930788868640000000000002, profit_factor=0.3350545093336450580008239829, minimum_sample_passed=False, all_folds_consistent=False
-- fold 1: closed=6 net=-0.2314634349036000000000000016 pf=0.7603 dd%=0.0274 blocked=insufficient_closed_trades,nonpositive_net_pnl_after_fees_and_funding,profit_factor_not_above_one
-- fold 2: closed=1 net=-0.2563944600 pf=0.0000 dd%=0.0256 blocked=insufficient_closed_trades,nonpositive_net_pnl_after_fees_and_funding,profit_factor_not_above_one
-- fold 3: closed=3 net=-0.96907289396504 pf=0.0000 dd%=0.1253 blocked=insufficient_closed_trades,nonpositive_net_pnl_after_fees_and_funding,profit_factor_not_above_one
+- aggregate: paper_entry_events=10, closed_trades=9, net_closed_pnl_after_fees_and_funding=-0.4809114375822500000000000062, profit_factor=0.6971014916566282464757503936, minimum_sample_passed=False, all_folds_consistent=False
+- fold 1: closed=3 net=-0.8321282266695200000000000004 pf=0.0000 dd%=0.1097 blocked=insufficient_closed_trades,nonpositive_net_pnl_after_fees_and_funding,profit_factor_not_above_one
+- fold 2: closed=5 net=0.5892250380872699999999999942 pf=2.1385 dd%=0.0001 blocked=insufficient_closed_trades
+- fold 3: closed=1 net=-0.2380082490 pf=0.0000 dd%=0.0661 blocked=insufficient_closed_trades,nonpositive_net_pnl_after_fees_and_funding,profit_factor_not_above_one,positions_unresolved_at_test_window_end
 - note: exploratory consistency diagnostic of a frozen policy; not validation, not approval

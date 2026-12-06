@@ -1,0 +1,247 @@
+{
+  "books_fetched_last_round": 160,
+  "closest_to_edge": [
+    {
+      "edge_usd": 0.0,
+      "fee_type": "economics_fees",
+      "key": "770450",
+      "kind": "set_sell",
+      "label": "Fed Decision in December?",
+      "observed_at": "2026-12-06T20:41:56.634704+00:00",
+      "sets": 0.0,
+      "touch_gross": 0.0,
+      "touch_net": -0.0006061000000000003,
+      "touch_sets": 125.0
+    },
+    {
+      "edge_usd": 0.0,
+      "fee_type": "none",
+      "key": "0xadffc96f54f350b3655f72fe2853c81bfd705e9703f62469e6a14782ad5d4ec0",
+      "kind": "complement_buy",
+      "label": "Will Avigdor Lieberman be the next Prime Minister of Israel?",
+      "observed_at": "2026-12-06T20:31:56.634439+00:00",
+      "sets": 0.0,
+      "touch_gross": -0.0009999999999998899,
+      "touch_net": -0.0009999999999998899,
+      "touch_sets": 793.37
+    },
+    {
+      "edge_usd": 0.0,
+      "fee_type": "none",
+      "key": "0x7586a96520578acaaaa4ea84a2582f197f84255da1f3392a7aa300386c187b37",
+      "kind": "complement_buy",
+      "label": "Will Benjamin Netanyahu be the next Prime Minister of Israel?",
+      "observed_at": "2026-12-06T20:41:56.634704+00:00",
+      "sets": 0.0,
+      "touch_gross": -0.0009999999999998899,
+      "touch_net": -0.0009999999999998899,
+      "touch_sets": 40.0
+    },
+    {
+      "edge_usd": 0.0,
+      "fee_type": "none",
+      "key": "0x9ed0ecc8b8589e67967d44c4420944a41b6a6806419019a1581d514174eee9b1",
+      "kind": "complement_buy",
+      "label": "Will Naftali Bennett be the next Prime Minister of Israel?",
+      "observed_at": "2026-12-06T20:46:56.634819+00:00",
+      "sets": 0.0,
+      "touch_gross": -0.0009999999999998899,
+      "touch_net": -0.0009999999999998899,
+      "touch_sets": 49.68
+    },
+    {
+      "edge_usd": 0.0,
+      "fee_type": "zero_fees",
+      "key": "0x575d41dd1659790a3d92bcd3c078d5d6a9f0f5d16c9a828e600cc85d1d08ea37",
+      "kind": "complement_buy",
+      "label": "Russia military action against an EU country by December 31, 2026?",
+      "observed_at": "2026-12-06T21:01:56.635110+00:00",
+      "sets": 0.0,
+      "touch_gross": -0.0009999999999998899,
+      "touch_net": -0.0009999999999998899,
+      "touch_sets": 5.0
+    }
+  ],
+  "events_scanned_last_round": 6,
+  "first_sample_at": "2026-12-06T16:56:56.629523+00:00",
+  "interpretation": "Descriptive snapshots of public books. A net-positive touch is not an executable opportunity (books move between reads, fills are partial, sell sides need inventory or an on-chain split/merge, gas ignored); look at persistence (max_streak_minutes) and visible depth (edge_usd). No claim of edge.",
+  "interval_seconds": 300.0,
+  "kinds": {
+    "complement_buy": {
+      "edge_usd_max": 0.0,
+      "edge_usd_sum": 0.0,
+      "fee_free_n": 28,
+      "gross_hist": {
+        "<=-0.005": 27,
+        "<=-0.01": 277,
+        "<=-0.02": 28,
+        "<=-0.05": 9,
+        "<=0": 655
+      },
+      "gross_positive": 0,
+      "max_streak_minutes": 0.0,
+      "max_streak_rounds": 0,
+      "n": 996,
+      "net_positive": 0,
+      "touch_gross_max": -0.0009999999999998899,
+      "touch_net_max": -0.0009999999999998899
+    },
+    "complement_sell": {
+      "edge_usd_max": 0.0,
+      "edge_usd_sum": 0.0,
+      "fee_free_n": 28,
+      "gross_hist": {
+        "<=-0.005": 38,
+        "<=-0.01": 276,
+        "<=-0.02": 28,
+        "<=-0.05": 10,
+        "<=0": 644
+      },
+      "gross_positive": 0,
+      "max_streak_minutes": 0.0,
+      "max_streak_rounds": 0,
+      "n": 996,
+      "net_positive": 0,
+      "touch_gross_max": -0.0009999999999998899,
+      "touch_net_max": -0.0010000000000000009
+    },
+    "set_buy": {
+      "edge_usd_max": 0.0,
+      "edge_usd_sum": 0.0,
+      "fee_free_n": 0,
+      "gross_hist": {
+        "<=-0.005": 6,
+        "<=-0.01": 6,
+        "<=-0.02": 29,
+        "<=0": 66
+      },
+      "gross_positive": 0,
+      "max_streak_minutes": 0.0,
+      "max_streak_rounds": 0,
+      "n": 107,
+      "net_positive": 0,
+      "touch_gross_max": 0.0,
+      "touch_net_max": -0.0011498499999998898
+    },
+    "set_sell": {
+      "edge_usd_max": 0.0,
+      "edge_usd_sum": 0.0,
+      "fee_free_n": 0,
+      "gross_hist": {
+        "<=-0.005": 15,
+        "<=-0.01": 13,
+        "<=-0.02": 5,
+        "<=0": 63
+      },
+      "gross_positive": 0,
+      "max_streak_minutes": 0.0,
+      "max_streak_rounds": 0,
+      "n": 96,
+      "net_positive": 0,
+      "touch_gross_max": 0.0,
+      "touch_net_max": -0.0006061000000000003
+    }
+  },
+  "last_error": null,
+  "last_round_seconds": 8.1,
+  "last_sample_at": "2026-12-06T22:26:56.637014+00:00",
+  "net_positive_seen": false,
+  "rounds": 67,
+  "rounds_failed": 0,
+  "skipped": {
+    "book_missing_or_unusable": 123,
+    "market_unusable": 48292,
+    "no_liquidity_on_a_leg": 8481,
+    "set_augmented_event": 162,
+    "set_book_missing_or_unusable": 3,
+    "set_incomplete_event": 28,
+    "token_budget": 1125
+  },
+  "spread_by_fee_type": {
+    "crypto_fees_v2": {
+      "books": 249,
+      "mean_fee_per_share_at_mid": 0.00085,
+      "mean_spread": 0.00824,
+      "mean_top5_depth_usd": 5131.6,
+      "spread_hist": {
+        "<=0.001": 1,
+        "<=0.005": 74,
+        "<=0.01": 70,
+        "<=0.02": 92,
+        "<=0.05": 12
+      }
+    },
+    "economics_fees": {
+      "books": 330,
+      "mean_fee_per_share_at_mid": 0.00012,
+      "mean_spread": 0.00115,
+      "mean_top5_depth_usd": 72280.86,
+      "spread_hist": {
+        "<=0.001": 170,
+        "<=0.005": 160
+      }
+    },
+    "none": {
+      "books": 28,
+      "mean_fee_per_share_at_mid": 0.0,
+      "mean_spread": 0.00479,
+      "mean_top5_depth_usd": 2704.61,
+      "spread_hist": {
+        "<=0.001": 5,
+        "<=0.005": 13,
+        "<=0.01": 6,
+        "<=0.02": 4
+      }
+    },
+    "politics_elections_fees": {
+      "books": 144,
+      "mean_fee_per_share_at_mid": 0.00223,
+      "mean_spread": 0.00178,
+      "mean_top5_depth_usd": 16089.41,
+      "spread_hist": {
+        "<=0.001": 83,
+        "<=0.005": 52,
+        "<=0.01": 9
+      }
+    },
+    "politics_fees": {
+      "books": 83,
+      "mean_fee_per_share_at_mid": 0.00018,
+      "mean_spread": 0.00159,
+      "mean_top5_depth_usd": 1664.47,
+      "spread_hist": {
+        "<=0.001": 50,
+        "<=0.005": 26,
+        "<=0.01": 6,
+        "<=0.02": 1
+      }
+    },
+    "sports_fees_v3": {
+      "books": 130,
+      "mean_fee_per_share_at_mid": 0.0058,
+      "mean_spread": 0.01324,
+      "mean_top5_depth_usd": 39547.79,
+      "spread_hist": {
+        "<=0.005": 10,
+        "<=0.01": 10,
+        "<=0.02": 105,
+        "<=0.05": 3,
+        "<=0.1": 2
+      }
+    },
+    "zero_fees": {
+      "books": 32,
+      "mean_fee_per_share_at_mid": 0.0,
+      "mean_spread": 0.02853,
+      "mean_top5_depth_usd": 1963.55,
+      "spread_hist": {
+        "<=0.005": 6,
+        "<=0.01": 5,
+        "<=0.02": 2,
+        "<=0.05": 12,
+        "<=0.1": 7
+      }
+    }
+  },
+  "status": "ok"
+}

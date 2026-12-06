@@ -509,17 +509,30 @@ def _fmt(value: Any) -> str:
 
 
 # ------------------------------------------------------------------------------------------------ network
-def fetch_events(*, limit: int = 60, timeout: float = 60.0) -> list[dict[str, Any]]:
-    """One public Gamma page of active events with their markets, highest 24h volume first."""
+def fetch_events(*, limit: int = 60, timeout: float = 60.0, attempts: int = 3, pause: float = 3.0) -> list[dict[str, Any]]:
+    """One public Gamma page of active events with their markets, highest 24h volume first.
+
+    Gamma answered some requests with HTTP 406 and others with data for the same URL, so transient HTTP/network
+    errors are retried a couple of times before the round is given up.
+    """
     query = urlencode({"active": "true", "closed": "false", "limit": int(limit), "order": "volume24hr", "ascending": "false"})
-    request = Request(f"{GAMMA_EVENTS_URL}?{query}", headers={"User-Agent": USER_AGENT})
-    with urlopen(request, timeout=timeout) as response:  # noqa: S310 - fixed https endpoint
-        if getattr(response, "status", 200) != 200:
-            raise RuntimeError("Gamma events API returned a non-200 response")
-        payload = json.loads(response.read().decode("utf-8"))
-    if not isinstance(payload, list):
-        raise ValueError("Gamma events response must be a list")
-    return [row for row in payload if isinstance(row, dict)]
+    request = Request(f"{GAMMA_EVENTS_URL}?{query}", headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
+    last: Exception | None = None
+    for attempt in range(max(1, attempts)):
+        if attempt:
+            time.sleep(pause * attempt)
+        try:
+            with urlopen(request, timeout=timeout) as response:  # noqa: S310 - fixed https endpoint
+                if getattr(response, "status", 200) != 200:
+                    raise RuntimeError("Gamma events API returned a non-200 response")
+                payload = json.loads(response.read().decode("utf-8"))
+            if not isinstance(payload, list):
+                raise ValueError("Gamma events response must be a list")
+            return [row for row in payload if isinstance(row, dict)]
+        except (OSError, RuntimeError, ValueError) as exc:  # HTTPError/URLError/timeouts are OSError subclasses
+            last = exc
+    assert last is not None
+    raise last
 
 
 def default_book_fetcher(token: str) -> dict[str, Any]:

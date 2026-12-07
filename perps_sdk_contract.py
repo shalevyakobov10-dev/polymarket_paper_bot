@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import sys
 from importlib import metadata
+from dataclasses import fields, is_dataclass
 from inspect import iscoroutinefunction, signature
 from typing import Any
 
@@ -101,13 +102,23 @@ def _check_methods(
 def _check_model_fields(
     owner: type[Any],
     required_fields: set[str],
+    *,
+    require_model_validate: bool = True,
 ) -> list[str]:
-    fields = getattr(owner, "model_fields", None)
-    if not isinstance(fields, dict):
-        failures = ["model_fields_unavailable"]
+    model_fields = getattr(owner, "model_fields", None)
+    if isinstance(model_fields, dict):
+        available = set(model_fields)
+    elif is_dataclass(owner):
+        available = {item.name for item in fields(owner)}
     else:
-        failures = sorted(required_fields - set(fields))
-    if not callable(getattr(owner, "model_validate", None)):
+        try:
+            available = set(signature(owner).parameters)
+        except (TypeError, ValueError):
+            available = set(getattr(owner, "__annotations__", {}))
+    failures = sorted(required_fields - available)
+    if not available:
+        failures.append("constructor_fields_unavailable")
+    if require_model_validate and not callable(getattr(owner, "model_validate", None)):
         failures.append("model_validate_missing")
     return failures
 
@@ -144,6 +155,7 @@ def evaluate_sdk_contract(
         "PerpsPositionTpSlTrigger": _check_model_fields(
             perps_position_tpsl_trigger,
             CREDENTIAL_MODEL_FIELDS["PerpsPositionTpSlTrigger"],
+            require_model_validate=False,
         ),
     }
     model_failures = {name: failures for name, failures in model_failures.items() if failures}

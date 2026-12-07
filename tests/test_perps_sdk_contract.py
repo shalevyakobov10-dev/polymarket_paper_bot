@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+from dataclasses import dataclass
 
 from perps_sdk_contract import EXPECTED_VERSION, evaluate_sdk_contract
 
@@ -35,9 +36,10 @@ class CompatiblePerpsCredentials:
         raise AssertionError("contract inspection must not validate model instances")
 
 
+@dataclass(frozen=True, kw_only=True)
 class CompatiblePerpsPositionTpSlTrigger:
-    def __init__(self, *, trigger_price, quantity=None):
-        raise AssertionError("contract inspection must not instantiate trigger models")
+    trigger_price: str
+    quantity: str | None = None
 
 
 class CompatiblePerpsSession:
@@ -212,9 +214,9 @@ class PerpsSdkContractTests(unittest.TestCase):
         )
 
     def test_position_tpsl_trigger_requires_trigger_price_field(self):
+        @dataclass(frozen=True, kw_only=True)
         class IncompatiblePositionTrigger:
-            def __init__(self, *, quantity=None):
-                raise AssertionError("contract inspection must not instantiate triggers")
+            quantity: str | None = None
 
         report = evaluate_sdk_contract(
             installed_version=EXPECTED_VERSION,

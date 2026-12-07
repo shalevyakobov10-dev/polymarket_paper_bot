@@ -35,6 +35,14 @@ class CompatiblePerpsCredentials:
         raise AssertionError("contract inspection must not validate model instances")
 
 
+class CompatiblePerpsPositionTpSlTrigger:
+    model_fields = {"trigger_price": object(), "quantity": object()}
+
+    @classmethod
+    def model_validate(cls, value):
+        raise AssertionError("contract inspection must not validate trigger instances")
+
+
 class CompatiblePerpsSession:
     async def fetch_balances(self): pass
     async def fetch_portfolio(self): pass
@@ -42,6 +50,8 @@ class CompatiblePerpsSession:
     async def fetch_account_config(self, *, instrument_id=None): pass
     async def fetch_open_orders(self, *, instrument_id=None): pass
     async def fetch_orders(self, *, client_order_id=None): pass
+    async def place_position_tp_sl(self, *, instrument_id, stop_loss, take_profit=None): pass
+    async def cancel_order(self, *, order_id=None, client_order_id=None, expires_at=None, retry=None): pass
     def list_fills(self, *, instrument_id=None, start=None, end=None, sort=None): pass
     def list_funding_payments(self, *, instrument_id=None, start=None, end=None): pass
     async def close(self): pass
@@ -50,9 +60,6 @@ class CompatiblePerpsSession:
         client_order_id=None,
     ): pass
     def post_orders(self, orders, *, expires_at=None): pass
-    def cancel_order(
-        self, *, order_id=None, client_order_id=None, expires_at=None, retry=None
-    ): pass
     def cancel_all_orders(self, *, instrument_id=None, expires_at=None): pass
     def arm_auto_cancel(self, *, cancel_at, expires_at=None): pass
     def disarm_auto_cancel(self, *, expires_at=None): pass
@@ -72,6 +79,7 @@ class PerpsSdkContractTests(unittest.TestCase):
             perps_session=CompatiblePerpsSession,
             api_key_credentials=CompatibleApiKeyCreds,
             perps_credentials=CompatiblePerpsCredentials,
+            perps_position_tpsl_trigger=CompatiblePerpsPositionTpSlTrigger,
         )
         self.assertTrue(report["compatible"])
         self.assertTrue(report["perps_api_experimental"])
@@ -142,6 +150,65 @@ class PerpsSdkContractTests(unittest.TestCase):
         self.assertEqual(
             report["credential_model_failures"]["PerpsCredentials"],
             ["expires_at", "private_key"],
+        )
+
+
+    def test_protection_methods_are_required_and_async(self):
+        class MissingProtectionMethods(CompatiblePerpsSession):
+            place_position_tp_sl = None
+            cancel_order = None
+
+        report = evaluate_sdk_contract(
+            installed_version=EXPECTED_VERSION,
+            async_secure_client=CompatibleSecureClient,
+            perps_session=MissingProtectionMethods,
+            api_key_credentials=CompatibleApiKeyCreds,
+            perps_credentials=CompatiblePerpsCredentials,
+            perps_position_tpsl_trigger=CompatiblePerpsPositionTpSlTrigger,
+        )
+        self.assertFalse(report["compatible"])
+        self.assertIn("place_position_tp_sl", report["perps_session_method_failures"])
+        self.assertIn("cancel_order", report["perps_session_method_failures"])
+
+    def test_synchronous_protection_method_is_rejected(self):
+        class SynchronousProtectionSession(CompatiblePerpsSession):
+            def place_position_tp_sl(self, *, instrument_id, stop_loss, take_profit=None):
+                pass
+
+        report = evaluate_sdk_contract(
+            installed_version=EXPECTED_VERSION,
+            async_secure_client=CompatibleSecureClient,
+            perps_session=SynchronousProtectionSession,
+            api_key_credentials=CompatibleApiKeyCreds,
+            perps_credentials=CompatiblePerpsCredentials,
+            perps_position_tpsl_trigger=CompatiblePerpsPositionTpSlTrigger,
+        )
+        self.assertFalse(report["compatible"])
+        self.assertIn(
+            "method_must_be_async",
+            report["perps_session_method_failures"]["place_position_tp_sl"],
+        )
+
+    def test_position_tpsl_trigger_requires_trigger_price_field(self):
+        class IncompatiblePositionTrigger:
+            model_fields = {"quantity": object()}
+
+            @classmethod
+            def model_validate(cls, value):
+                raise AssertionError("contract inspection must not instantiate triggers")
+
+        report = evaluate_sdk_contract(
+            installed_version=EXPECTED_VERSION,
+            async_secure_client=CompatibleSecureClient,
+            perps_session=CompatiblePerpsSession,
+            api_key_credentials=CompatibleApiKeyCreds,
+            perps_credentials=CompatiblePerpsCredentials,
+            perps_position_tpsl_trigger=IncompatiblePositionTrigger,
+        )
+        self.assertFalse(report["compatible"])
+        self.assertEqual(
+            report["credential_model_failures"]["PerpsPositionTpSlTrigger"],
+            ["trigger_price"],
         )
 
     def test_sync_client_session_opener_is_rejected(self):

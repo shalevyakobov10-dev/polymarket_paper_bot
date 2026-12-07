@@ -587,6 +587,24 @@ def _cmd_market_structure(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_structure_study(args: argparse.Namespace) -> int:
+    """Append the read-only structure study of the archived perps history. Never fails the session."""
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    try:
+        import perps_structure_study as study
+
+        digest = study.run(args.db, max_rows=args.max_rows)
+        lines = study.render(digest)
+    except Exception as exc:  # noqa: BLE001 - a diagnostic must never fail the paper session
+        digest = {"status": "not_available", "reason": f"{type(exc).__name__}: {str(exc)[:200]}"}
+        lines = ["", "## Perps market structure study (archived history, read-only, in-sample)",
+                 f"- not_available: {digest['reason']}"]
+    (out / "structure_study.json").write_text(json.dumps(digest, indent=2, sort_keys=True), encoding="utf-8")
+    print(_append_section(out, "structure_study", digest, lines))
+    return 0
+
+
 def _cmd_walk_forward(args: argparse.Namespace) -> int:
     """Run the existing frozen-policy walk-forward diagnostic over the archived market history.
 
@@ -687,6 +705,11 @@ def main(argv: list[str] | None = None) -> int:
     ms.add_argument("--state", required=True, help="cumulative state written by market_structure_scan.py sample")
     ms.add_argument("--out", required=True)
     ms.set_defaults(func=_cmd_market_structure)
+    ss = sub.add_parser("structure-study")
+    ss.add_argument("--db", required=True, help="archived perps market history (opened read-only)")
+    ss.add_argument("--out", required=True)
+    ss.add_argument("--max-rows", type=int, default=200_000, help="most recent N archived rows to read")
+    ss.set_defaults(func=_cmd_structure_study)
     wf = sub.add_parser("walk-forward")
     wf.add_argument("--db", required=True)
     wf.add_argument("--out", required=True)

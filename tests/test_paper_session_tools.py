@@ -524,3 +524,54 @@ class MarketStructureSectionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StructureStudySectionTests(unittest.TestCase):
+    def archive(self, directory):
+        sys_path = str(Path(__file__).parent)
+        import sys
+
+        if sys_path not in sys.path:
+            sys.path.insert(0, sys_path)
+        from perps_market_history_store import PerpsMarketHistoryStore
+        from test_perps_market_history_store import sample_snapshot
+
+        path = Path(directory) / "history.sqlite3"
+        with PerpsMarketHistoryStore(path) as store:
+            store.record_snapshots([sample_snapshot(1)])
+        return path
+
+    def test_cli_appends_the_section_and_the_digest(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "summary"
+            out.mkdir()
+            (out / "latest.md").write_text("# s\n", encoding="utf-8")
+            (out / "latest.json").write_text("{}", encoding="utf-8")
+            db = self.archive(directory)
+            self.assertEqual(tools.main(["structure-study", "--db", str(db), "--out", str(out)]), 0)
+            self.assertIn("## Perps market structure study", (out / "latest.md").read_text())
+            document = json.loads((out / "latest.json").read_text())
+            self.assertIn(document["structure_study"]["status"], {"ok", "no_data"})
+            self.assertTrue((out / "structure_study.json").exists())
+
+    def test_missing_database_is_reported_not_raised(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "summary"
+            out.mkdir()
+            (out / "latest.md").write_text("# s\n", encoding="utf-8")
+            self.assertEqual(tools.main(["structure-study", "--db", str(Path(directory) / "none.sqlite3"), "--out", str(out)]), 0)
+            digest = json.loads((out / "structure_study.json").read_text())
+            self.assertEqual(digest["status"], "not_available")
+            self.assertIn("not_available", (out / "latest.md").read_text())
+
+    def test_an_unexpected_failure_never_fails_the_session(self):
+        import sys
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "summary"
+            boom = mock.Mock()
+            boom.run.side_effect = RuntimeError("boom")
+            with mock.patch.dict(sys.modules, {"perps_structure_study": boom}):
+                self.assertEqual(tools.main(["structure-study", "--db", "x", "--out", str(out)]), 0)
+            self.assertEqual(json.loads((out / "structure_study.json").read_text())["status"], "not_available")

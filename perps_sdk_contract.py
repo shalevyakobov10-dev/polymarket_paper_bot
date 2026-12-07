@@ -23,7 +23,7 @@ ASYNC_SECURE_METHODS: dict[str, set[str]] = {
     "open_perps_session": {"credentials", "expires_in"},
 }
 
-CREDENTIAL_MODEL_FIELDS: dict[str, set[str]] = {
+MODEL_REQUIRED_FIELDS: dict[str, set[str]] = {
     "ApiKeyCreds": {"key", "secret", "passphrase"},
     "PerpsCredentials": {"proxy", "private_key", "secret", "expires_at"},
     "PerpsPositionTpSlTrigger": {"trigger_price"},
@@ -62,7 +62,7 @@ PERPS_SESSION_METHODS: dict[str, set[str]] = {
     },
     "post_orders": {"orders"},
     "cancel_order": {"order_id", "client_order_id"},
-    "place_position_tp_sl": {"instrument_id", "stop_loss"},
+    "place_position_tp_sl": {"instrument_id", "stop_loss", "take_profit", "expires_at"},
     "cancel_all_orders": set(),
     "arm_auto_cancel": {"cancel_at"},
     "disarm_auto_cancel": set(),

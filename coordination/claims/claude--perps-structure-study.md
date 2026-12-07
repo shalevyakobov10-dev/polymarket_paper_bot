@@ -5,5 +5,5 @@
 - קבצים: `perps_structure_study.py` (חדש), `tests/test_perps_structure_study.py` (חדש), `paper_session_tools.py` (פקודה `structure-study`), `tests/test_paper_session_tools.py`, `.github/workflows/paper-session.yml` (צעד לא חוסם + טריגר ל-PR), `.github/workflows/tests.yml` (py_compile), `PAPER_SESSION_HE.md`.
 - ענף: `claude/perps-structure-study`
 - בטיחות: פותח את ה-DB במצב `mode=ro`; בלי רשת, בלי מפתחות, בלי שליחת פקודות, לא נוגע במנוע ה-paper ולא בשום שער. תוצאה תיאורית ובתוך המדגם בלבד (בלי latency, funding או מגבלות גודל); רק |t| ≥ 3 מסומן.
-- סטטוס: in progress
-- עודכן לאחרונה: 2026-12-06
+- סטטוס: done (#77)
+- עודכן לאחרונה: 2026-12-07

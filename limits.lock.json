@@ -1,0 +1,159 @@
+{
+  "_comment": "Tripwire for live gates and risk caps. See limits_lock_check.py. Changing this file is the visible act of loosening a limit: the owner decides, never an automated process.",
+  "constants": [
+    {
+      "file": "perps_live_release_gate.py",
+      "name": "RELEASE_GATES",
+      "equals": [
+        [
+          "strategy_out_of_sample_validation",
+          false
+        ],
+        [
+          "historical_stress_and_failure_testing",
+          false
+        ],
+        [
+          "perps_auto_cancel_supervisor_verified",
+          false
+        ],
+        [
+          "account_fee_tier_and_current_fee_schedule_verified",
+          false
+        ],
+        [
+          "live_account_integration_verified",
+          false
+        ],
+        [
+          "geoblock_and_jurisdiction_review",
+          false
+        ],
+        [
+          "managed_secrets_and_deployment_review",
+          false
+        ],
+        [
+          "independent_risk_review_and_recovery_drill",
+          false
+        ]
+      ]
+    },
+    {
+      "file": "live_order_preflight.py",
+      "name": "LIVE_ORDER_SUBMISSION_IMPLEMENTED",
+      "equals": false
+    },
+    {
+      "file": "live_order_preflight.py",
+      "name": "REQUIRED_RELEASE_GATES",
+      "equals": [
+        "account_eligibility_verified",
+        "jurisdiction_and_legal_review_approved",
+        "strategy_validation_passed",
+        "independent_security_review_passed",
+        "production_operations_verified",
+        "explicit_release_approved"
+      ]
+    },
+    {
+      "file": "paper_session_tools.py",
+      "name": "SAFETY_FLAGS",
+      "equals": {
+        "DRY_RUN": "true",
+        "LIVE_EXECUTION_ENABLED": "false",
+        "LIVE_TRADING_ENABLED": "false",
+        "LIVE_TRADING_ARMED": "false",
+        "ENABLE_USER_ORDER_MONITOR": "false"
+      }
+    },
+    {
+      "file": "offline_news_paper_bot.py",
+      "name": "DRY_RUN",
+      "equals": true
+    },
+    {
+      "file": "offline_news_paper_bot.py",
+      "name": "LIVE_EXECUTION_ENABLED",
+      "equals": false
+    }
+  ],
+  "env": {
+    ".railway/railway.ts": {
+      "DRY_RUN": {
+        "equals": "true"
+      },
+      "LIVE_EXECUTION_ENABLED": {
+        "equals": "false"
+      },
+      "LIVE_TRADING_ENABLED": {
+        "equals": "false"
+      },
+      "LIVE_TRADING_ARMED": {
+        "equals": "false"
+      },
+      "ENABLE_USER_ORDER_MONITOR": {
+        "equals": "false"
+      },
+      "PERPS_PAPER_MAX_POSITION_NOTIONAL": {
+        "max": 25
+      },
+      "PERPS_PAPER_MAX_TOTAL_NOTIONAL": {
+        "max": 75
+      },
+      "PERPS_PAPER_MAX_OPEN_POSITIONS": {
+        "max": 3
+      },
+      "PERPS_PAPER_MAX_LEVERAGE": {
+        "max": 2
+      },
+      "PERPS_PAPER_RISK_PER_TRADE_PCT": {
+        "max": 0.0025
+      },
+      "PERPS_PAPER_DAILY_DRAWDOWN_PCT": {
+        "max": 0.03
+      },
+      "PERPS_PAPER_MAXIMUM_DRAWDOWN_PCT": {
+        "max": 0.1
+      },
+      "PAPER_MAX_OPEN_EXPOSURE_USD": {
+        "max": 10
+      },
+      "PAPER_MAX_OPEN_POSITIONS": {
+        "max": 5
+      },
+      "PAPER_DAILY_LOSS_LIMIT_USD": {
+        "max": 5
+      }
+    }
+  },
+  "must_contain": [
+    {
+      "file": "live_execution_gateway.py",
+      "text": "_env_bool(\"LIVE_TRADING_ENABLED\", False)"
+    },
+    {
+      "file": "live_execution_gateway.py",
+      "text": "_env_bool(\"LIVE_TRADING_ARMED\", False)"
+    },
+    {
+      "file": "live_execution_gateway.py",
+      "text": "_env_bool(\"DRY_RUN\", True)"
+    },
+    {
+      "file": "perps_live_release_gate.py",
+      "text": "\"PERPS_LIVE_EXECUTION_ENABLED\", default=False"
+    },
+    {
+      "file": "perps_live_release_gate.py",
+      "text": "\"PERPS_LIVE_TRADING_ARMED\", default=False"
+    },
+    {
+      "file": "perps_live_release_gate.py",
+      "text": "\"DRY_RUN\", default=True"
+    }
+  ],
+  "forbidden": [
+    "(?i)(private_key|api_secret|api_key|passphrase|secret_key)\\w*\\s*[:=]\\s*[\"']?(0x)?[0-9a-fA-F]{32,}"
+  ]
+}

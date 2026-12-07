@@ -97,6 +97,7 @@ class PerpsSdkContractTests(unittest.TestCase):
             perps_session=CompatiblePerpsSession,
             api_key_credentials=CompatibleApiKeyCreds,
             perps_credentials=CompatiblePerpsCredentials,
+            perps_position_tpsl_trigger=CompatiblePerpsPositionTpSlTrigger,
         )
         self.assertFalse(report["compatible"])
         self.assertFalse(report["version_matches"])
@@ -108,6 +109,7 @@ class PerpsSdkContractTests(unittest.TestCase):
             perps_session=IncompatiblePerpsSession,
             api_key_credentials=CompatibleApiKeyCreds,
             perps_credentials=CompatiblePerpsCredentials,
+            perps_position_tpsl_trigger=CompatiblePerpsPositionTpSlTrigger,
         )
         self.assertFalse(report["compatible"])
         self.assertIn("fetch_portfolio", report["perps_session_method_failures"])
@@ -125,6 +127,7 @@ class PerpsSdkContractTests(unittest.TestCase):
             perps_session=CompatiblePerpsSession,
             api_key_credentials=CompatibleApiKeyCreds,
             perps_credentials=CompatiblePerpsCredentials,
+            perps_position_tpsl_trigger=CompatiblePerpsPositionTpSlTrigger,
         )
         self.assertFalse(report["compatible"])
         self.assertIn(
@@ -145,6 +148,7 @@ class PerpsSdkContractTests(unittest.TestCase):
             perps_session=CompatiblePerpsSession,
             api_key_credentials=CompatibleApiKeyCreds,
             perps_credentials=IncompatiblePerpsCredentials,
+            perps_position_tpsl_trigger=CompatiblePerpsPositionTpSlTrigger,
         )
         self.assertFalse(report["compatible"])
         self.assertEqual(
@@ -222,6 +226,7 @@ class PerpsSdkContractTests(unittest.TestCase):
             perps_session=CompatiblePerpsSession,
             api_key_credentials=CompatibleApiKeyCreds,
             perps_credentials=CompatiblePerpsCredentials,
+            perps_position_tpsl_trigger=CompatiblePerpsPositionTpSlTrigger,
         )
         self.assertFalse(report["compatible"])
         self.assertIn(
@@ -240,6 +245,7 @@ class PerpsSdkContractTests(unittest.TestCase):
             perps_session=AsyncFundingPaginatorSession,
             api_key_credentials=CompatibleApiKeyCreds,
             perps_credentials=CompatiblePerpsCredentials,
+            perps_position_tpsl_trigger=CompatiblePerpsPositionTpSlTrigger,
         )
         self.assertFalse(report["compatible"])
         self.assertEqual(
@@ -258,6 +264,7 @@ class PerpsSdkContractTests(unittest.TestCase):
             perps_session=AsyncFillPaginatorSession,
             api_key_credentials=CompatibleApiKeyCreds,
             perps_credentials=CompatiblePerpsCredentials,
+            perps_position_tpsl_trigger=CompatiblePerpsPositionTpSlTrigger,
         )
         self.assertFalse(report["compatible"])
         self.assertEqual(
@@ -276,6 +283,7 @@ class PerpsSdkContractTests(unittest.TestCase):
             perps_session=CompatiblePerpsSession,
             api_key_credentials=CompatibleApiKeyCreds,
             perps_credentials=CompatiblePerpsCredentials,
+            perps_position_tpsl_trigger=CompatiblePerpsPositionTpSlTrigger,
         )
         self.assertFalse(report["compatible"])
         self.assertEqual(

@@ -114,6 +114,8 @@ class PerpsSdkContractTests(unittest.TestCase):
         self.assertFalse(report["compatible"])
         self.assertIn("fetch_portfolio", report["perps_session_method_failures"])
         self.assertIn("place_order", report["perps_session_method_failures"])
+        self.assertIn("place_position_tp_sl", report["perps_session_method_failures"])
+        self.assertIn("cancel_order", report["perps_session_method_failures"])
         self.assertIn("close", report["perps_session_method_failures"])
 
     def test_missing_private_client_construction_hook_fails_closed(self):
@@ -191,6 +193,25 @@ class PerpsSdkContractTests(unittest.TestCase):
         self.assertIn(
             "method_must_be_async",
             report["perps_session_method_failures"]["place_position_tp_sl"],
+        )
+
+    def test_synchronous_cancel_method_is_rejected(self):
+        class SynchronousCancelSession(CompatiblePerpsSession):
+            def cancel_order(self, *, order_id=None, client_order_id=None, expires_at=None, retry=None):
+                pass
+
+        report = evaluate_sdk_contract(
+            installed_version=EXPECTED_VERSION,
+            async_secure_client=CompatibleSecureClient,
+            perps_session=SynchronousCancelSession,
+            api_key_credentials=CompatibleApiKeyCreds,
+            perps_credentials=CompatiblePerpsCredentials,
+            perps_position_tpsl_trigger=CompatiblePerpsPositionTpSlTrigger,
+        )
+        self.assertFalse(report["compatible"])
+        self.assertIn(
+            "method_must_be_async",
+            report["perps_session_method_failures"]["cancel_order"],
         )
 
     def test_position_tpsl_trigger_requires_trigger_price_field(self):

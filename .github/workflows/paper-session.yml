@@ -27,6 +27,7 @@ on:
       - ".github/workflows/paper-session.yml"
       - "paper_session_tools.py"
       - "market_structure_scan.py"
+      - "perps_structure_study.py"
 
 permissions:
   contents: write   # publish the small summary branch `paper-data`
@@ -182,6 +183,14 @@ jobs:
         continue-on-error: true
         timeout-minutes: 2
         run: python paper_session_tools.py market-structure --state "$DATA_DIR/market_structure.json" --out summary
+
+      # Read-only study of the archived perps snapshots: does the momentum rule (or its mirror) beat the zero-edge
+      # take rate once spread, book impact and fees are paid, per instrument and category. In-sample and descriptive.
+      - name: Perps market structure study (read-only)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 8
+        run: python paper_session_tools.py structure-study --db "$PERPS_MARKET_HISTORY_DB" --out summary --max-rows 200000
 
       - name: Add summary to the job page
         if: always()

@@ -36,11 +36,8 @@ class CompatiblePerpsCredentials:
 
 
 class CompatiblePerpsPositionTpSlTrigger:
-    model_fields = {"trigger_price": object(), "quantity": object()}
-
-    @classmethod
-    def model_validate(cls, value):
-        raise AssertionError("contract inspection must not validate trigger instances")
+    def __init__(self, *, trigger_price, quantity=None):
+        raise AssertionError("contract inspection must not instantiate trigger models")
 
 
 class CompatiblePerpsSession:
@@ -216,10 +213,7 @@ class PerpsSdkContractTests(unittest.TestCase):
 
     def test_position_tpsl_trigger_requires_trigger_price_field(self):
         class IncompatiblePositionTrigger:
-            model_fields = {"quantity": object()}
-
-            @classmethod
-            def model_validate(cls, value):
+            def __init__(self, *, quantity=None):
                 raise AssertionError("contract inspection must not instantiate triggers")
 
         report = evaluate_sdk_contract(

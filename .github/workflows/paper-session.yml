@@ -28,6 +28,7 @@ on:
       - "paper_session_tools.py"
       - "market_structure_scan.py"
       - "perps_structure_study.py"
+      - "reward_scan.py"
 
 permissions:
   contents: write   # publish the small summary branch `paper-data`
@@ -125,6 +126,10 @@ jobs:
           python market_structure_scan.py sample --state "$DATA_DIR/market_structure.json" --interval 300 \
             >> logs/market_structure.log 2>&1 &
           SCAN_PID=$!
+          # Read-only liquidity-reward yield estimator (public CLOB GETs only). Same isolation rules as above.
+          python reward_scan.py sample --state "$DATA_DIR/reward_scan.json" --interval 600 \
+            >> logs/reward_scan.log 2>&1 &
+          REWARD_PID=$!
           END=$((SECONDS + SESSION_MINUTES * 60))
           EARLY_EXIT=0
           RESTARTS=0
@@ -148,7 +153,11 @@ jobs:
           kill -TERM "$SCAN_PID" 2>/dev/null || true   # the sampler saves its state after every round and on SIGTERM
           for _ in $(seq 1 20); do kill -0 "$SCAN_PID" 2>/dev/null || break; sleep 1; done
           kill -KILL "$SCAN_PID" 2>/dev/null || true
+          kill -TERM "$REWARD_PID" 2>/dev/null || true
+          for _ in $(seq 1 20); do kill -0 "$REWARD_PID" 2>/dev/null || break; sleep 1; done
+          kill -KILL "$REWARD_PID" 2>/dev/null || true
           tail -n 10 logs/market_structure.log || true
+          tail -n 10 logs/reward_scan.log || true
           SUMMARY_RC=0
           python paper_session_tools.py summary --started "$STARTED" --minutes "$SESSION_MINUTES" \
             --run-url "$RUN_URL" --out summary \
@@ -191,6 +200,13 @@ jobs:
         continue-on-error: true
         timeout-minutes: 8
         run: python paper_session_tools.py structure-study --db "$PERPS_MARKET_HISTORY_DB" --out summary --max-rows 200000
+
+      # Estimated yield of a minimum-size two-sided quote on reward-paying CLOB markets (model-based, descriptive).
+      - name: CLOB liquidity-rewards study (read-only)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 2
+        run: python paper_session_tools.py reward-scan --state "$DATA_DIR/reward_scan.json" --out summary
 
       - name: Add summary to the job page
         if: always()

@@ -575,3 +575,53 @@ class StructureStudySectionTests(unittest.TestCase):
             with mock.patch.dict(sys.modules, {"perps_structure_study": boom}):
                 self.assertEqual(tools.main(["structure-study", "--db", "x", "--out", str(out)]), 0)
             self.assertEqual(json.loads((out / "structure_study.json").read_text())["status"], "not_available")
+
+
+class RewardScanSectionTests(unittest.TestCase):
+    def state_file(self, directory):
+        import reward_scan as rewards
+        from collections import Counter
+        from datetime import date, datetime, timezone
+
+        raw = {"condition_id": "0xc1", "question": "Will it happen?", "rewards_max_spread": 3.5, "rewards_min_size": 100,
+               "rewards_config": [{"asset_address": "a", "rate_per_day": 100}],
+               "tokens": [{"token_id": "A"}, {"token_id": "B"}]}
+        market = rewards.parse_market(raw, date(2026, 12, 7))
+        side = {"bids": [{"price": "0.49", "size": "200"}], "asks": [{"price": "0.51", "size": "200"}]}
+        record, _ = rewards.estimate(market, {"A": side, "B": side})
+        state = rewards.new_state()
+        rewards.update_state(state, [(market, record)], Counter(), now=datetime(2026, 12, 7, tzinfo=timezone.utc))
+        path = Path(directory) / "reward_scan.json"
+        rewards.save_state(path, state)
+        return path
+
+    def test_cli_appends_the_section_and_the_digest(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "summary"
+            out.mkdir()
+            (out / "latest.md").write_text("# s\n", encoding="utf-8")
+            (out / "latest.json").write_text("{}", encoding="utf-8")
+            self.assertEqual(tools.main(["reward-scan", "--state", str(self.state_file(directory)), "--out", str(out)]), 0)
+            self.assertIn("## CLOB liquidity rewards", (out / "latest.md").read_text())
+            self.assertIn("Will it happen?", (out / "latest.md").read_text())
+            self.assertEqual(json.loads((out / "latest.json").read_text())["reward_scan"]["status"], "ok")
+            self.assertEqual(json.loads((out / "reward_scan.json").read_text())["markets_scored"], 1)
+
+    def test_missing_state_is_reported_not_raised(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "summary"
+            self.assertEqual(tools.main(["reward-scan", "--state", str(Path(directory) / "none.json"), "--out", str(out)]), 0)
+            self.assertEqual(json.loads((out / "reward_scan.json").read_text())["status"], "no_samples")
+
+    def test_an_unexpected_failure_never_fails_the_session(self):
+        import sys
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "summary"
+            boom = mock.Mock()
+            boom.load_state.side_effect = RuntimeError("boom")
+            with mock.patch.dict(sys.modules, {"reward_scan": boom}):
+                self.assertEqual(tools.main(["reward-scan", "--state", "x", "--out", str(out)]), 0)
+            self.assertEqual(json.loads((out / "reward_scan.json").read_text())["status"], "not_available")
+

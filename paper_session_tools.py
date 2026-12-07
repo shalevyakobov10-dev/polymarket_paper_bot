@@ -587,6 +587,24 @@ def _cmd_market_structure(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_reward_scan(args: argparse.Namespace) -> int:
+    """Append the cumulative CLOB liquidity-rewards estimate to the summary. Never fails the session."""
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    try:
+        import reward_scan as rewards
+
+        digest = rewards.summarize(rewards.load_state(args.state))
+        lines = rewards.render_report(digest)
+    except Exception as exc:  # noqa: BLE001 - a diagnostic must never fail the paper session
+        digest = {"status": "not_available", "reason": f"{type(exc).__name__}: {str(exc)[:200]}"}
+        lines = ["", "## CLOB liquidity rewards, estimated yield of a minimum-size two-sided quote (read-only; model-based)",
+                 f"- not_available: {digest['reason']}"]
+    (out / "reward_scan.json").write_text(json.dumps(digest, indent=2, sort_keys=True), encoding="utf-8")
+    print(_append_section(out, "reward_scan", digest, lines))
+    return 0
+
+
 def _cmd_structure_study(args: argparse.Namespace) -> int:
     """Append the read-only structure study of the archived perps history. Never fails the session."""
     out = Path(args.out)
@@ -705,6 +723,10 @@ def main(argv: list[str] | None = None) -> int:
     ms.add_argument("--state", required=True, help="cumulative state written by market_structure_scan.py sample")
     ms.add_argument("--out", required=True)
     ms.set_defaults(func=_cmd_market_structure)
+    rw = sub.add_parser("reward-scan")
+    rw.add_argument("--state", required=True, help="cumulative state written by reward_scan.py sample")
+    rw.add_argument("--out", required=True)
+    rw.set_defaults(func=_cmd_reward_scan)
     ss = sub.add_parser("structure-study")
     ss.add_argument("--db", required=True, help="archived perps market history (opened read-only)")
     ss.add_argument("--out", required=True)

@@ -147,14 +147,14 @@ def evaluate_sdk_contract(
     )
     model_failures = {
         "ApiKeyCreds": _check_model_fields(
-            api_key_credentials, CREDENTIAL_MODEL_FIELDS["ApiKeyCreds"]
+            api_key_credentials, MODEL_REQUIRED_FIELDS["ApiKeyCreds"]
         ),
         "PerpsCredentials": _check_model_fields(
-            perps_credentials, CREDENTIAL_MODEL_FIELDS["PerpsCredentials"]
+            perps_credentials, MODEL_REQUIRED_FIELDS["PerpsCredentials"]
         ),
         "PerpsPositionTpSlTrigger": _check_model_fields(
             perps_position_tpsl_trigger,
-            CREDENTIAL_MODEL_FIELDS["PerpsPositionTpSlTrigger"],
+            MODEL_REQUIRED_FIELDS["PerpsPositionTpSlTrigger"],
             require_model_validate=False,
         ),
     }

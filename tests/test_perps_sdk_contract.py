@@ -49,7 +49,7 @@ class CompatiblePerpsSession:
     async def fetch_account_config(self, *, instrument_id=None): pass
     async def fetch_open_orders(self, *, instrument_id=None): pass
     async def fetch_orders(self, *, client_order_id=None): pass
-    async def place_position_tp_sl(self, *, instrument_id, stop_loss, take_profit=None): pass
+    async def place_position_tp_sl(self, *, instrument_id, stop_loss, take_profit=None, expires_at=None): pass
     async def cancel_order(self, *, order_id=None, client_order_id=None, expires_at=None, retry=None): pass
     def list_fills(self, *, instrument_id=None, start=None, end=None, sort=None): pass
     def list_funding_payments(self, *, instrument_id=None, start=None, end=None): pass

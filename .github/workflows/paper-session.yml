@@ -29,6 +29,7 @@ on:
       - "market_structure_scan.py"
       - "perps_structure_study.py"
       - "reward_scan.py"
+      - "reward_quote_sim.py"
 
 permissions:
   contents: write   # publish the small summary branch `paper-data`
@@ -207,6 +208,14 @@ jobs:
         continue-on-error: true
         timeout-minutes: 2
         run: python paper_session_tools.py reward-scan --state "$DATA_DIR/reward_scan.json" --out summary
+
+      # Replays a fixed two-sided quoting policy against the real public taker-trade tape of the biggest reward pools and
+      # adds the modelled reward: does the reward pay for the inventory that fills before the price moves? Descriptive.
+      - name: CLOB reward-quoting backtest on the public trade tape (read-only)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 6
+        run: python paper_session_tools.py reward-sim --out summary --markets 12 --days 7
 
       - name: Add summary to the job page
         if: always()

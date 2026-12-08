@@ -1,14 +1,14 @@
 {
   "aggregate": {
     "all_folds_consistent": false,
-    "closed_trades": 10,
+    "closed_trades": 9,
     "minimum_sample_passed": false,
-    "net_closed_pnl_after_fees_and_funding": "-2.567637893468870000000000002",
-    "paper_entry_events": 11,
-    "profit_factor": "0E+27"
+    "net_closed_pnl_after_fees_and_funding": "-1.561854790621820000000000000",
+    "paper_entry_events": 10,
+    "profit_factor": "0.1776549805288428079027207010"
   },
   "distinct_capture_timestamps": 50000,
-  "first_capture_at": "2026-12-06T14:59:01.704769+00:00",
+  "first_capture_at": "2026-12-06T20:38:22.803157+00:00",
   "fold_count": 3,
   "folds": [
     {
@@ -17,33 +17,16 @@
         "nonpositive_net_pnl_after_fees_and_funding",
         "profit_factor_not_above_one"
       ],
-      "closed_trades": 7,
+      "closed_trades": 3,
       "fold": 1,
       "fold_consistency_passed": false,
-      "net_closed_pnl_after_fees_and_funding": "-1.730117123718870000000000002",
+      "net_closed_pnl_after_fees_and_funding": "-0.6901087654914499999999999996",
       "open_positions_at_test_end": 0,
-      "paper_entry_events": 7,
-      "peak_drawdown_pct": "0.1941",
+      "paper_entry_events": 3,
+      "peak_drawdown_pct": "0.0825",
       "profit_factor": "0.0000",
-      "test_end": "2026-12-07T09:54:19.091756+00:00",
-      "test_start": "2026-12-07T01:35:36.294678+00:00"
-    },
-    {
-      "blocked_reasons": [
-        "insufficient_closed_trades",
-        "nonpositive_net_pnl_after_fees_and_funding",
-        "profit_factor_not_above_one"
-      ],
-      "closed_trades": 1,
-      "fold": 2,
-      "fold_consistency_passed": false,
-      "net_closed_pnl_after_fees_and_funding": "-0.2792154750",
-      "open_positions_at_test_end": 0,
-      "paper_entry_events": 1,
-      "peak_drawdown_pct": "0.0407",
-      "profit_factor": "0.0000",
-      "test_end": "2026-12-07T18:12:01.260687+00:00",
-      "test_start": "2026-12-07T09:54:19.236867+00:00"
+      "test_end": "2026-12-07T15:38:27.122822+00:00",
+      "test_start": "2026-12-07T07:17:10.102533+00:00"
     },
     {
       "blocked_reasons": [
@@ -52,20 +35,36 @@
         "profit_factor_not_above_one",
         "positions_unresolved_at_test_window_end"
       ],
-      "closed_trades": 2,
+      "closed_trades": 5,
+      "fold": 2,
+      "fold_consistency_passed": false,
+      "net_closed_pnl_after_fees_and_funding": "-1.20916070613037",
+      "open_positions_at_test_end": 1,
+      "paper_entry_events": 6,
+      "peak_drawdown_pct": "0.1004",
+      "profit_factor": "0.0000",
+      "test_end": "2026-12-07T23:58:03.874748+00:00",
+      "test_start": "2026-12-07T15:38:27.328327+00:00"
+    },
+    {
+      "blocked_reasons": [
+        "insufficient_closed_trades",
+        "profit_factor_not_above_one"
+      ],
+      "closed_trades": 1,
       "fold": 3,
       "fold_consistency_passed": false,
-      "net_closed_pnl_after_fees_and_funding": "-0.55830529475000",
-      "open_positions_at_test_end": 1,
-      "paper_entry_events": 3,
-      "peak_drawdown_pct": "0.0752",
-      "profit_factor": "0.0000",
-      "test_end": "2026-12-08T02:29:17.583724+00:00",
-      "test_start": "2026-12-07T18:12:01.347722+00:00"
+      "net_closed_pnl_after_fees_and_funding": "0.3374146810",
+      "open_positions_at_test_end": 0,
+      "paper_entry_events": 1,
+      "peak_drawdown_pct": "0.0015",
+      "profit_factor": null,
+      "test_end": "2026-12-08T08:05:13.325713+00:00",
+      "test_start": "2026-12-07T23:58:04.019194+00:00"
     }
   ],
   "interpretation": "exploratory consistency diagnostic of a frozen policy; not validation, not approval",
-  "last_capture_at": "2026-12-08T02:29:17.583724+00:00",
+  "last_capture_at": "2026-12-08T08:05:13.325713+00:00",
   "out_of_sample_validated": false,
   "snapshots_in_requested_window": 50000,
   "status": "ok",

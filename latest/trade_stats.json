@@ -1,70 +1,70 @@
 {
-  "avg_loss": -0.2873,
-  "avg_win": 0.3752,
+  "avg_loss": -0.283,
+  "avg_win": 0.3744,
   "by_close_reason": {
     "stop_loss": {
-      "net": -33.1547,
-      "trades": 132,
+      "net": -35.6916,
+      "trades": 143,
       "win_rate_pct": 0.0
     },
     "take_profit": {
-      "net": 22.7112,
-      "trades": 75,
+      "net": 24.1511,
+      "trades": 79,
       "win_rate_pct": 98.7
     }
   },
   "by_side": {
     "LONG": {
-      "net": -9.5242,
-      "trades": 101,
-      "win_rate_pct": 32.7
+      "net": -9.9435,
+      "trades": 108,
+      "win_rate_pct": 32.4
     },
     "SHORT": {
-      "net": -0.9193,
-      "trades": 106,
-      "win_rate_pct": 38.7
+      "net": -1.597,
+      "trades": 114,
+      "win_rate_pct": 37.7
     }
   },
   "by_symbol": {
     "MU-USD": {
-      "net": -4.9407,
-      "trades": 64,
-      "win_rate_pct": 39.1
+      "net": -5.7979,
+      "trades": 70,
+      "win_rate_pct": 37.1
     },
     "SKHY-USD": {
-      "net": -0.219,
-      "trades": 63,
-      "win_rate_pct": 39.7
+      "net": -0.2583,
+      "trades": 66,
+      "win_rate_pct": 39.4
     },
     "SKHYNIX-USD": {
-      "net": -4.5036,
-      "trades": 46,
-      "win_rate_pct": 26.1
+      "net": -4.9754,
+      "trades": 48,
+      "win_rate_pct": 25.0
     },
     "SPCX-USD": {
-      "net": -0.7803,
-      "trades": 34,
-      "win_rate_pct": 35.3
+      "net": -0.5089,
+      "trades": 38,
+      "win_rate_pct": 36.8
     }
   },
   "ci95_lower_above_zero": false,
-  "closed_trades": 207,
+  "closed_trades": 222,
   "databases_read": 5,
-  "entry_fees_total": 2.5808,
-  "funding_total": 0.1496,
-  "gross_pnl_total": -5.1365,
+  "entry_fees_total": 2.7678,
+  "funding_total": 0.159,
+  "gross_pnl_total": -5.85,
   "interpretation": "descriptive, in-sample; a mean whose 95% interval includes zero is not evidence of an edge, and slicing by symbol/reason multiplies false positives",
-  "max_drawdown_of_closed_sequence": 10.9198,
+  "max_drawdown_of_closed_sequence": 11.6848,
   "mean_net_ci95_approx": [
-    -0.11353,
-    0.01262
+    -0.11147,
+    0.00751
   ],
-  "mean_net_per_trade": -0.05045,
-  "median_hold_minutes": 58.4,
-  "net_pnl_total": -10.4435,
-  "payoff_ratio": 1.306,
+  "mean_net_per_trade": -0.05198,
+  "median_hold_minutes": 57.8,
+  "net_pnl_total": -11.5405,
+  "payoff_ratio": 1.323,
   "status": "ok",
-  "stdev_net_per_trade": 0.46301,
-  "t_stat_mean_net": -1.568,
-  "win_rate_pct": 35.75
+  "stdev_net_per_trade": 0.45224,
+  "t_stat_mean_net": -1.713,
+  "win_rate_pct": 35.14
 }

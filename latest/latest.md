@@ -1,10 +1,10 @@
 # Paper session (paper only, no orders)
 
-- started: 2026-12-07T15:21:10+00:00
-- finished: 2026-12-07T20:51:32.505684+00:00
+- started: 2026-12-07T20:59:03+00:00
+- finished: 2026-12-08T02:29:24.039925+00:00
 - planned minutes: 330
 - endpoints ok: 8/8
-- run: https://github.com/shalevyakobov10-dev/polymarket_paper_bot/actions/runs/47852707295
+- run: https://github.com/shalevyakobov10-dev/polymarket_paper_bot/actions/runs/47916979524
 
 ## Recent reconciliations (operator actions on halted paper accounts)
 - 2026-12-02T07:46:13.805571+00:00: archived_halted_perps_paper_account (funding_history_gap) -> perps_paper.archived-20261202T074613Z-funding_history_gap.sqlite3
@@ -15,26 +15,26 @@
 ## Highlights (cumulative: paper state carries over between sessions)
 
 ### perps_paper
-- equity: 999.7208935064197600000000000
-- cash: 962.0673861828698400000000000
+- equity: 998.5110761878325200000000000
+- cash: 961.0834133311387700000000000
 - open_positions: 3
-- closed_positions: 49
-- closed_net_pnl: -0.532131197630160000000000007
+- closed_positions: 58
+- closed_net_pnl: -1.492063032361230000000000007
 - halted: False
 - halt_reason: None
-- peak_drawdown_pct: 0.2293
-- perf_closed_trades: 49
-- perf_winning_trades: 19
-- perf_losing_trades: 30
-- perf_win_rate_pct: 38.78
-- perf_profit_factor: 0.9318
-- perf_net_expectancy_per_closed_trade: -0.010860
-- perf_net_closed_pnl_after_fees_and_funding: -0.532131197630160000000000007
-- perf_total_fees_paid: 1.2201270740
-- perf_funding_paid: 0.02409012363016
+- peak_drawdown_pct: 0.3501
+- perf_closed_trades: 58
+- perf_winning_trades: 21
+- perf_losing_trades: 37
+- perf_win_rate_pct: 36.21
+- perf_profit_factor: 0.8432
+- perf_net_expectancy_per_closed_trade: -0.025725
+- perf_net_closed_pnl_after_fees_and_funding: -1.492063032361230000000000007
+- perf_total_fees_paid: 1.4449080665
+- perf_funding_paid: 0.01513996586123
 - perf_out_of_sample_validated: False
-- event_counts: CLOSED=49, ENTRY_BLOCKED=31271, FUNDING_SETTLED=89, NO_SIGNAL=2245, PAPER_POSITION_OPENED=52
-- entry_blocked_reasons: current_public_taker_fee_schedule_missing_or_stale=29715, max_open_positions=1008, open_position_market_data_incomplete=480, spread_too_wide=68
+- event_counts: CLOSED=58, ENTRY_BLOCKED=36974, FUNDING_SETTLED=107, NO_SIGNAL=2633, PAPER_POSITION_OPENED=61
+- entry_blocked_reasons: current_public_taker_fee_schedule_missing_or_stale=35205, max_open_positions=1221, open_position_market_data_incomplete=480, spread_too_wide=68
 
 ### event_paper_portfolio
 - equity: 100.0
@@ -54,7 +54,7 @@
 - cycles: 66
 - consecutive_failures: 0
 - total_failures: 0
-- markets_loaded_last_cycle: 10
+- markets_loaded_last_cycle: 8
 - opened_last_cycle: 0
 - closed_last_cycle: 0
 - event_order_journal_present: False
@@ -64,8 +64,8 @@
 - worker_state: healthy
 - markets_in_last_snapshot: 13
 - markets_with_fee_schedule: 4
-- snapshots_inserted_total: 7784
-- history_rows: 186708
+- snapshots_inserted_total: 7915
+- history_rows: 194623
 - consecutive_failures: 0
 
 ### health
@@ -87,15 +87,15 @@
 ## /event-paper — 200
 - schema_version: 1
 - worker_state: running
-- updated_at: 2026-12-07T20:51:06.124386+00:00
-- started_at: 2026-12-07T15:21:13.260263+00:00
-- last_cycle_at: 2026-12-07T20:48:04.352361+00:00
-- last_success_at: 2026-12-07T20:48:06.116979+00:00
+- updated_at: 2026-12-08T02:29:07.510378+00:00
+- started_at: 2026-12-07T20:59:06.277601+00:00
+- last_cycle_at: 2026-12-08T02:26:04.580933+00:00
+- last_success_at: 2026-12-08T02:26:07.503158+00:00
 - cycles: 66
 - consecutive_failures: 0
 - total_failures: 0
 - retry_delay_seconds: 0.0
-- markets_loaded_last_cycle: 10
+- markets_loaded_last_cycle: 8
 - market_universe_discovered_last_cycle: 300
 
 ## /execution-readiness — 200
@@ -116,8 +116,8 @@
 - status: degraded
 - mode: paper_only
 - worker_running: True
-- last_success_at: 2026-12-07T20:51:10.570631+00:00
-- seconds_since_success: 21.9
+- last_success_at: 2026-12-08T02:29:14.759831+00:00
+- seconds_since_success: 9.3
 - stale_after_seconds: 180
 - last_error: None
 - consecutive_failures: 0
@@ -129,7 +129,7 @@
 - schema_version: 1
 - mode: PAPER_ONLY
 - created_at: 2026-12-01T08:06:51.523890+00:00
-- updated_at: 2026-12-07T20:51:10.567426+00:00
+- updated_at: 2026-12-08T02:29:14.754418+00:00
 - starting_cash: 100.0
 - cash: 100.0
 - equity_peak: 100.0
@@ -156,14 +156,14 @@
 - schema_version: 1
 - enabled: True
 - worker_state: healthy
-- last_heartbeat_at: 2026-12-07T20:51:04.863957+00:00
-- last_success_at: 2026-12-07T20:51:04.862735+00:00
+- last_heartbeat_at: 2026-12-08T02:29:17.726098+00:00
+- last_success_at: 2026-12-08T02:29:17.724530+00:00
 - last_error: None
 - consecutive_failures: 0
 - markets_in_last_snapshot: 13
 - markets_with_fee_schedule: 4
-- snapshots_inserted_total: 7784
-- history_rows: 186708
+- snapshots_inserted_total: 7915
+- history_rows: 194623
 - poll_interval_seconds: 30
 
 ## /perps-paper — 200
@@ -181,87 +181,87 @@
 - execution: none
 
 ## Perps paper trade statistics (all epochs; descriptive only)
-- closed_trades: 191
-- net_pnl_total: -8.4981
-- gross_pnl_total: -3.5823
-- entry_fees_total: 2.3815
-- funding_total: 0.1574
-- mean_net_per_trade: -0.04449
-- stdev_net_per_trade: 0.47673
-- t_stat_mean_net: -1.29
-- mean_net_ci95_approx: [-0.1121, 0.02312]
+- closed_trades: 200
+- net_pnl_total: -9.458
+- gross_pnl_total: -4.3264
+- entry_fees_total: 2.4938
+- funding_total: 0.1484
+- mean_net_per_trade: -0.04729
+- stdev_net_per_trade: 0.46924
+- t_stat_mean_net: -1.425
+- mean_net_ci95_approx: [-0.11232, 0.01774]
 - ci95_lower_above_zero: False
-- win_rate_pct: 37.17
+- win_rate_pct: 36.5
 - avg_win: 0.3755
-- avg_loss: -0.293
-- payoff_ratio: 1.282
-- max_drawdown_of_closed_sequence: 9.0923
-- median_hold_minutes: 58.7
-- by_side: SHORT: n=100 net=0.5341 win%=41.0; LONG: n=91 net=-9.0322 win%=33.0
-- by_close_reason: stop_loss: n=119 net=-30.1049 win%=0.0; take_profit: n=72 net=21.6068 win%=98.6
-- by_symbol: MU-USD: n=60 net=-5.1938 win%=38.3; SKHY-USD: n=57 net=0.6202 win%=42.1; SKHYNIX-USD: n=41 net=-3.3502 win%=29.3; SPCX-USD: n=33 net=-0.5742 win%=36.4
+- avg_loss: -0.2903
+- payoff_ratio: 1.293
+- max_drawdown_of_closed_sequence: 9.5819
+- median_hold_minutes: 58.6
+- by_side: SHORT: n=103 net=-0.2492 win%=39.8; LONG: n=97 net=-9.2088 win%=33.0
+- by_close_reason: stop_loss: n=126 net=-31.8168 win%=0.0; take_profit: n=74 net=22.3588 win%=98.6
+- by_symbol: MU-USD: n=63 net=-5.2931 win%=38.1; SKHY-USD: n=60 net=0.4737 win%=41.7; SKHYNIX-USD: n=44 net=-4.0645 win%=27.3; SPCX-USD: n=33 net=-0.5742 win%=36.4
 - note: descriptive, in-sample; a mean whose 95% interval includes zero is not evidence of an edge, and slicing by symbol/reason multiplies false positives
 
 ## Walk-forward diagnostic (frozen policy, exploratory; paper only)
 - window: most recent 50000 archived rows
 - validation_state: insufficient_sample
-- first_capture_at: 2026-12-06T09:04:40.679301+00:00
-- last_capture_at: 2026-12-07T20:51:04.826010+00:00
+- first_capture_at: 2026-12-06T14:59:01.704769+00:00
+- last_capture_at: 2026-12-08T02:29:17.583724+00:00
 - distinct_capture_timestamps: 50000
-- aggregate: paper_entry_events=10, closed_trades=10, net_closed_pnl_after_fees_and_funding=-3.097556759020520000000000011, profit_factor=0.3485067708629518658211242552, minimum_sample_passed=False, all_folds_consistent=False
-- fold 1: closed=1 net=-3.60921423416824 pf=0.0000 dd%=0.3970 blocked=insufficient_closed_trades,nonpositive_net_pnl_after_fees_and_funding,profit_factor_not_above_one
-- fold 2: closed=4 net=-0.9171241324213000000000000003 pf=0.0000 dd%=0.1082 blocked=insufficient_closed_trades,nonpositive_net_pnl_after_fees_and_funding,profit_factor_not_above_one
-- fold 3: closed=5 net=1.428781607569019999999999989 pf=7.2608 dd%=0.0000 blocked=insufficient_closed_trades
+- aggregate: paper_entry_events=11, closed_trades=10, net_closed_pnl_after_fees_and_funding=-2.567637893468870000000000002, profit_factor=0E+27, minimum_sample_passed=False, all_folds_consistent=False
+- fold 1: closed=7 net=-1.730117123718870000000000002 pf=0.0000 dd%=0.1941 blocked=insufficient_closed_trades,nonpositive_net_pnl_after_fees_and_funding,profit_factor_not_above_one
+- fold 2: closed=1 net=-0.2792154750 pf=0.0000 dd%=0.0407 blocked=insufficient_closed_trades,nonpositive_net_pnl_after_fees_and_funding,profit_factor_not_above_one
+- fold 3: closed=2 net=-0.55830529475000 pf=0.0000 dd%=0.0752 blocked=insufficient_closed_trades,nonpositive_net_pnl_after_fees_and_funding,profit_factor_not_above_one,positions_unresolved_at_test_window_end
 - note: exploratory consistency diagnostic of a frozen policy; not validation, not approval
 
 ## CLOB market structure, fee-aware (read-only snapshots; descriptive only)
-- rounds: 335 (failed 0), every 300.0s, 8 events / 160 books in the last round (8.2s)
-- window: 2026-12-06T16:56:56.629523+00:00 .. 2026-12-07T20:51:15.102903+00:00
-- complement_buy: observations=9772 gross>0=0 net>0=0 best_touch_gross=-0.00100 best_touch_net=-0.00100 max_edge_usd=0.00000 max_streak_min=0.0 fee_free_obs=109
-- complement_sell: observations=9772 gross>0=0 net>0=0 best_touch_gross=-0.00100 best_touch_net=-0.00100 max_edge_usd=0.00000 max_streak_min=0.0 fee_free_obs=109
-- set_buy: observations=414 gross>0=0 net>0=0 best_touch_gross=0.00000 best_touch_net=-0.00115 max_edge_usd=0.00000 max_streak_min=0.0 fee_free_obs=0
-- set_sell: observations=269 gross>0=0 net>0=0 best_touch_gross=0.00000 best_touch_net=-0.00051 max_edge_usd=0.00000 max_streak_min=0.0 fee_free_obs=0
+- rounds: 402 (failed 0), every 300.0s, 5 events / 158 books in the last round (7.8s)
+- window: 2026-12-06T16:56:56.629523+00:00 .. 2026-12-08T02:29:07.530774+00:00
+- complement_buy: observations=12567 gross>0=0 net>0=0 best_touch_gross=-0.00100 best_touch_net=-0.00100 max_edge_usd=0.00000 max_streak_min=0.0 fee_free_obs=174
+- complement_sell: observations=12567 gross>0=0 net>0=0 best_touch_gross=-0.00100 best_touch_net=-0.00100 max_edge_usd=0.00000 max_streak_min=0.0 fee_free_obs=174
+- set_buy: observations=482 gross>0=0 net>0=0 best_touch_gross=0.00000 best_touch_net=-0.00115 max_edge_usd=0.00000 max_streak_min=0.0 fee_free_obs=0
+- set_sell: observations=278 gross>0=0 net>0=0 best_touch_gross=0.00000 best_touch_net=-0.00051 max_edge_usd=0.00000 max_streak_min=0.0 fee_free_obs=0
   - closest: set_sell net=-0.00051 gross=0.00000 sets=0.0 edge_usd=0.0 :: Fed Decision in December?
   - closest: complement_buy net=-0.00100 gross=-0.00100 sets=0.0 edge_usd=0.0 :: Will Avigdor Lieberman be the next Prime Minister of Israel?
   - closest: complement_buy net=-0.00100 gross=-0.00100 sets=0.0 edge_usd=0.0 :: Will Benjamin Netanyahu be the next Prime Minister of Israel?
   - closest: complement_buy net=-0.00100 gross=-0.00100 sets=0.0 edge_usd=0.0 :: Will Naftali Bennett be the next Prime Minister of Israel?
   - closest: complement_buy net=-0.00100 gross=-0.00100 sets=0.0 edge_usd=0.0 :: Russia military action against an EU country by December 31, 2026?
-- spread[crypto_fees_v2]: books=3340 mean_spread=0.00472 mean_fee/share@mid=0.00047 mean_top5_depth_usd=1946.32
-- spread[culture_fees]: books=419 mean_spread=0.00448 mean_fee/share@mid=0.00076 mean_top5_depth_usd=331.4
-- spread[economics_fees]: books=1610 mean_spread=0.00111 mean_fee/share@mid=0.00012 mean_top5_depth_usd=99682.71
-- spread[none]: books=109 mean_spread=0.00371 mean_fee/share@mid=0.0 mean_top5_depth_usd=2600.36
-- spread[politics_elections_fees]: books=3445 mean_spread=0.00197 mean_fee/share@mid=0.00253 mean_top5_depth_usd=20304.75
+- spread[crypto_fees_v2]: books=5242 mean_spread=0.00437 mean_fee/share@mid=0.00042 mean_top5_depth_usd=1491.61
+- spread[culture_fees]: books=623 mean_spread=0.00477 mean_fee/share@mid=0.00081 mean_top5_depth_usd=264.35
+- spread[economics_fees]: books=1932 mean_spread=0.00113 mean_fee/share@mid=0.00012 mean_top5_depth_usd=111870.94
+- spread[none]: books=174 mean_spread=0.0048 mean_fee/share@mid=0.0 mean_top5_depth_usd=5291.39
+- spread[politics_elections_fees]: books=3610 mean_spread=0.00196 mean_fee/share@mid=0.00252 mean_top5_depth_usd=20416.18
 - spread[politics_fees]: books=203 mean_spread=0.00291 mean_fee/share@mid=0.00016 mean_top5_depth_usd=1511.49
-- spread[sports_fees_v3]: books=206 mean_spread=0.02069 mean_fee/share@mid=0.00529 mean_top5_depth_usd=29521.37
-- spread[tech_fees]: books=44 mean_spread=0.01652 mean_fee/share@mid=0.00858 mean_top5_depth_usd=6474.7
-- spread[zero_fees]: books=396 mean_spread=0.01429 mean_fee/share@mid=0.0 mean_top5_depth_usd=4708.08
-- skipped: book_missing_or_unusable=128, market_unusable=289105, no_liquidity_on_a_leg=33723, set_augmented_event=1074, set_book_missing_or_unusable=3, set_incomplete_event=213, token_budget=3697
+- spread[sports_fees_v3]: books=217 mean_spread=0.02702 mean_fee/share@mid=0.00536 mean_top5_depth_usd=29147.76
+- spread[tech_fees]: books=70 mean_spread=0.01503 mean_fee/share@mid=0.00877 mean_top5_depth_usd=7385.21
+- spread[zero_fees]: books=496 mean_spread=0.0129 mean_fee/share@mid=0.0 mean_top5_depth_usd=5995.73
+- skipped: book_missing_or_unusable=145, market_unusable=322092, no_liquidity_on_a_leg=38878, set_augmented_event=1335, set_book_missing_or_unusable=4, set_incomplete_event=290, token_budget=4730
 - note: Descriptive snapshots of public books. A net-positive touch is not an executable opportunity (books move between reads, fills are partial, sell sides need inventory or an on-chain split/merge, gas ignored); look at persistence (max_streak_minutes) and visible depth (edge_usd). No claim of edge.
 
 ## Perps market structure study (archived history, read-only, in-sample)
 - instruments: 13; rule: momentum 10 obs >= 20.0 bps, stop 0.75% / take 1.50%, notional $25, max spread 20 bps, max impact 50 bps
-- overall momentum: trades=1253 outcomes={'timeout': 29, 'stop': 676, 'gap': 161, 'open_at_end': 12, 'take': 375} take_rate=0.3568 (zero-edge 0.3333, z=1.61) gross_mean_bps=3.594 slippage_bps=8.38 | net bps/trade fee 4bps: mean -12.783 t=-3.06 n=1080; fee 5bps: mean -14.783 t=-3.54 n=1080
-- overall contrarian: trades=1308 outcomes={'timeout': 29, 'gap': 163, 'open_at_end': 13, 'stop': 748, 'take': 355} take_rate=0.3218 (zero-edge 0.3333, z=-0.81) gross_mean_bps=-6.126 slippage_bps=5.21 | net bps/trade fee 4bps: mean -19.339 t=-5.4 n=1132; fee 5bps: mean -21.339 t=-5.96 n=1132
-- category commodity: momentum: n=71 take=0.2333 net@4bps=-24.606 (t=-2.08); contrarian: n=64 take=0.2264 net@4bps=-27.761 (t=-2.31)
-- category crypto: momentum: n=710 take=0.3588 net@4bps=-11.674 (t=-2.44); contrarian: n=755 take=0.3435 net@4bps=-15.231 (t=-3.33)
-- category equity: momentum: n=279 take=0.3897 net@4bps=-10.305 (t=-1.01); contrarian: n=293 take=0.2902 net@4bps=-27.996 (t=-4.19)
+- overall momentum: trades=1294 outcomes={'timeout': 29, 'stop': 697, 'gap': 175, 'take': 381, 'open_at_end': 12} take_rate=0.3534 (zero-edge 0.3333, z=1.4) gross_mean_bps=2.846 slippage_bps=8.33 | net bps/trade fee 4bps: mean -13.482 t=-3.29 n=1107; fee 5bps: mean -15.482 t=-3.78 n=1107
+- overall contrarian: trades=1349 outcomes={'timeout': 29, 'gap': 178, 'stop': 766, 'take': 364, 'open_at_end': 12} take_rate=0.3221 (zero-edge 0.3333, z=-0.8) gross_mean_bps=-6.02 slippage_bps=5.19 | net bps/trade fee 4bps: mean -19.207 t=-5.43 n=1159; fee 5bps: mean -21.207 t=-5.99 n=1159
+- category commodity: momentum: n=72 take=0.2295 net@4bps=-25.434 (t=-2.18); contrarian: n=65 take=0.2222 net@4bps=-28.786 (t=-2.42)
+- category crypto: momentum: n=719 take=0.3556 net@4bps=-12.341 (t=-2.61); contrarian: n=765 take=0.3429 net@4bps=-15.274 (t=-3.37)
+- category equity: momentum: n=296 take=0.3841 net@4bps=-11.232 (t=-1.16); contrarian: n=309 take=0.2947 net@4bps=-26.837 (t=-4.1)
 - category index: momentum: n=20 take=0.0909 net@4bps=-44.749 (t=-3.2); contrarian: n=20 take=0.1 net@4bps=-20.61 (t=-1.24)
 - per instrument (cost = median spread bps / median $-notional entry slippage bps; momentum net at the first fee level):
-  - GOLD-USD [commodity] spread=0.27 slip=0.26 thin=0.0 snaps=14520 trades=25 take=0.2 net=-30.103 (n=18)
-  - SILVER-USD [commodity] spread=2.21 slip=1.08 thin=0.0 snaps=14520 trades=41 take=0.3571 net=-4.638 (n=31)
-  - WTIOIL-USD [commodity] spread=4.91 slip=2.41 thin=0.0 snaps=14520 trades=29 take=0.0588 net=-48.246 (n=22)
-  - BTC-USD [crypto] spread=0.22 slip=0.17 thin=0.0 snaps=14520 trades=190 take=0.3486 net=-10.178 (n=176)
-  - ETH-USD [crypto] spread=0.69 slip=0.48 thin=0.0 snaps=14520 trades=149 take=0.3704 net=-9.711 (n=135)
-  - HYPE-USD [crypto] spread=4.21 slip=2.03 thin=0.0 snaps=14519 trades=235 take=0.3784 net=-7.846 (n=222)
-  - SOL-USD [crypto] spread=4.61 slip=2.21 thin=0.0 snaps=14520 trades=191 take=0.3352 net=-19.462 (n=177)
-  - MU-USD [equity] spread=2.18 slip=1.34 thin=0.0 snaps=14123 trades=92 take=0.4521 net=-13.883 (n=74)
-  - SKHY-USD [equity] spread=6.35 slip=3.04 thin=0.0 snaps=13861 trades=95 take=0.4384 net=8.574 (n=74)
-  - SKHYNIX-USD [equity] spread=6.58 slip=3.22 thin=0.0 snaps=13525 trades=106 take=0.3 net=-30.619 (n=81)
-  - SPCX-USD [equity] spread=0.76 slip=0.75 thin=0.0 snaps=14520 trades=62 take=0.3696 net=-0.041 (n=50)
-  - NAS100-USD [index] spread=0.75 slip=0.5 thin=0.0 snaps=14520 trades=26 take=0.1111 net=-48.234 (n=14)
-  - SP500-USD [index] spread=0.14 slip=0.41 thin=0.0 snaps=14520 trades=12 take=0.0 net=-36.618 (n=6)
-- drift 5m: after a momentum signal the signed forward move is mean 0.175 bps (t=0.36, n=8226); basis slope on next move 0.02926 (t=1.65, n=18933)
-- drift 15m: after a momentum signal the signed forward move is mean -0.739 bps (t=-0.7, n=3721); basis slope on next move -0.07783 (t=-1.69, n=6701)
-- drift 60m: after a momentum signal the signed forward move is mean -1.633 bps (t=-0.47, n=1163); basis slope on next move -0.37638 (t=-2.04, n=1688)
+  - GOLD-USD [commodity] spread=0.27 slip=0.26 thin=0.0 snaps=15130 trades=27 take=0.1875 net=-32.951 (n=19)
+  - SILVER-USD [commodity] spread=2.19 slip=1.08 thin=0.0 snaps=15130 trades=42 take=0.3571 net=-4.638 (n=31)
+  - WTIOIL-USD [commodity] spread=4.87 slip=2.41 thin=0.0 snaps=15130 trades=30 take=0.0588 net=-48.246 (n=22)
+  - BTC-USD [crypto] spread=0.21 slip=0.17 thin=0.0 snaps=15130 trades=192 take=0.3466 net=-10.699 (n=177)
+  - ETH-USD [crypto] spread=0.69 slip=0.48 thin=0.0 snaps=15130 trades=153 take=0.3623 net=-11.349 (n=138)
+  - HYPE-USD [crypto] spread=4.17 slip=2.0 thin=0.0 snaps=15129 trades=238 take=0.3795 net=-7.568 (n=224)
+  - SOL-USD [crypto] spread=4.62 slip=2.2 thin=0.0 snaps=15130 trades=195 take=0.3296 net=-20.658 (n=180)
+  - MU-USD [equity] spread=2.18 slip=1.33 thin=0.0 snaps=14733 trades=98 take=0.4359 net=-15.823 (n=79)
+  - SKHY-USD [equity] spread=6.36 slip=3.04 thin=0.0 snaps=14463 trades=104 take=0.4375 net=7.95 (n=81)
+  - SKHYNIX-USD [equity] spread=6.58 slip=3.22 thin=0.0 snaps=14128 trades=112 take=0.2976 net=-30.839 (n=85)
+  - SPCX-USD [equity] spread=0.76 slip=0.75 thin=0.0 snaps=15130 trades=64 take=0.3617 net=-1.909 (n=51)
+  - NAS100-USD [index] spread=0.75 slip=0.48 thin=0.0 snaps=15130 trades=27 take=0.1111 net=-48.234 (n=14)
+  - SP500-USD [index] spread=0.14 slip=0.4 thin=0.0 snaps=15130 trades=12 take=0.0 net=-36.618 (n=6)
+- drift 5m: after a momentum signal the signed forward move is mean 0.23 bps (t=0.49, n=8547); basis slope on next move 0.02876 (t=1.65, n=19724)
+- drift 15m: after a momentum signal the signed forward move is mean -0.689 bps (t=-0.67, n=3880); basis slope on next move -0.07554 (t=-1.66, n=6987)
+- drift 60m: after a momentum signal the signed forward move is mean -2.338 bps (t=-0.69, n=1216); basis slope on next move -0.45251 (t=-2.51, n=1763)
 - cells read: 78; flagged (|t|>=3): none
 - note: Descriptive and in-sample over a few days of archived snapshots, without latency, sizing limits or funding. Many cells are read at once, so only |t| >= 3 is flagged and a flag is a lead to test on new data, not evidence of an edge. Net results already include measured spread/book slippage and the stated taker fees.

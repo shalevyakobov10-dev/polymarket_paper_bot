@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import sys
 from importlib import metadata
+from dataclasses import fields, is_dataclass
 from inspect import iscoroutinefunction, signature
 from typing import Any
 
@@ -22,9 +23,10 @@ ASYNC_SECURE_METHODS: dict[str, set[str]] = {
     "open_perps_session": {"credentials", "expires_in"},
 }
 
-CREDENTIAL_MODEL_FIELDS: dict[str, set[str]] = {
+MODEL_REQUIRED_FIELDS: dict[str, set[str]] = {
     "ApiKeyCreds": {"key", "secret", "passphrase"},
     "PerpsCredentials": {"proxy", "private_key", "secret", "expires_at"},
+    "PerpsPositionTpSlTrigger": {"trigger_price"},
 }
 
 ASYNC_PERPS_SESSION_METHODS = frozenset({
@@ -34,6 +36,8 @@ ASYNC_PERPS_SESSION_METHODS = frozenset({
     "fetch_account_config",
     "fetch_open_orders",
     "fetch_orders",
+    "place_position_tp_sl",
+    "cancel_order",
     "close",
 })
 SYNC_PERPS_SESSION_METHODS = frozenset({"list_fills", "list_funding_payments"})
@@ -58,6 +62,7 @@ PERPS_SESSION_METHODS: dict[str, set[str]] = {
     },
     "post_orders": {"orders"},
     "cancel_order": {"order_id", "client_order_id"},
+    "place_position_tp_sl": {"instrument_id", "stop_loss", "take_profit", "expires_at"},
     "cancel_all_orders": set(),
     "arm_auto_cancel": {"cancel_at"},
     "disarm_auto_cancel": set(),
@@ -94,16 +99,26 @@ def _check_methods(
     return failures
 
 
-def _check_credential_model(
+def _check_model_fields(
     owner: type[Any],
     required_fields: set[str],
+    *,
+    require_model_validate: bool = True,
 ) -> list[str]:
-    fields = getattr(owner, "model_fields", None)
-    if not isinstance(fields, dict):
-        failures = ["model_fields_unavailable"]
+    model_fields = getattr(owner, "model_fields", None)
+    if isinstance(model_fields, dict):
+        available = set(model_fields)
+    elif is_dataclass(owner):
+        available = {item.name for item in fields(owner)}
     else:
-        failures = sorted(required_fields - set(fields))
-    if not callable(getattr(owner, "model_validate", None)):
+        try:
+            available = set(signature(owner).parameters)
+        except (TypeError, ValueError):
+            available = set(getattr(owner, "__annotations__", {}))
+    failures = sorted(required_fields - available)
+    if not available:
+        failures.append("constructor_fields_unavailable")
+    if require_model_validate and not callable(getattr(owner, "model_validate", None)):
         failures.append("model_validate_missing")
     return failures
 
@@ -115,6 +130,7 @@ def evaluate_sdk_contract(
     perps_session: type[Any],
     api_key_credentials: type[Any],
     perps_credentials: type[Any],
+    perps_position_tpsl_trigger: type[Any],
 ) -> dict[str, Any]:
     """Evaluate a supplied SDK surface; safe to call with test doubles."""
     version_matches = installed_version == EXPECTED_VERSION
@@ -130,11 +146,16 @@ def evaluate_sdk_contract(
         must_be_sync=SYNC_PERPS_SESSION_METHODS,
     )
     model_failures = {
-        "ApiKeyCreds": _check_credential_model(
-            api_key_credentials, CREDENTIAL_MODEL_FIELDS["ApiKeyCreds"]
+        "ApiKeyCreds": _check_model_fields(
+            api_key_credentials, MODEL_REQUIRED_FIELDS["ApiKeyCreds"]
         ),
-        "PerpsCredentials": _check_credential_model(
-            perps_credentials, CREDENTIAL_MODEL_FIELDS["PerpsCredentials"]
+        "PerpsCredentials": _check_model_fields(
+            perps_credentials, MODEL_REQUIRED_FIELDS["PerpsCredentials"]
+        ),
+        "PerpsPositionTpSlTrigger": _check_model_fields(
+            perps_position_tpsl_trigger,
+            MODEL_REQUIRED_FIELDS["PerpsPositionTpSlTrigger"],
+            require_model_validate=False,
         ),
     }
     model_failures = {name: failures for name, failures in model_failures.items() if failures}
@@ -187,7 +208,12 @@ def inspect_installed_sdk() -> dict[str, Any]:
         }
 
     try:
-        from polymarket import ApiKeyCreds, AsyncSecureClient, PerpsCredentials
+        from polymarket import (
+            ApiKeyCreds,
+            AsyncSecureClient,
+            PerpsCredentials,
+            PerpsPositionTpSlTrigger,
+        )
         from polymarket.perps import PerpsSession
     except Exception as error:
         return {
@@ -212,6 +238,7 @@ def inspect_installed_sdk() -> dict[str, Any]:
         perps_session=PerpsSession,
         api_key_credentials=ApiKeyCreds,
         perps_credentials=PerpsCredentials,
+        perps_position_tpsl_trigger=PerpsPositionTpSlTrigger,
     )
 
 

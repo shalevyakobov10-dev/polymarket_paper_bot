@@ -209,16 +209,49 @@ class FetchTradesTests(unittest.TestCase):
         self.assertEqual(query["takerOnly"], ["true"])
         self.assertEqual(query["limit"], ["10000"])
 
+    def test_a_rejected_page_size_falls_back_and_is_remembered(self):
+        limits = []
+
+        def picky(url, *, timeout):
+            limit = int(parse_qs(urlparse(url).query)["limit"][0])
+            limits.append(limit)
+            if limit > 500:
+                raise OSError("HTTP Error 400: Bad Request")
+            return [{"id": limit}]
+
+        rows, info = sim.fetch_trades("0xc1", 0, 3 * 86_400, getter=picky)
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(limits, [10_000, 1_000, 500, 500, 500])  # the working size is kept for the later windows
+        self.assertEqual((info["errors"], info["limit_fallbacks"], info["limit"]), (0, 2, 500))
+        self.assertIn("HTTP Error 400", info["last_error"])
+
+    def test_saturation_is_judged_against_the_page_size_that_works(self):
+        def picky(url, *, timeout):
+            query = parse_qs(urlparse(url).query)
+            limit, lo, hi = int(query["limit"][0]), int(query["start"][0]), int(query["end"][0])
+            if limit > 500:
+                raise OSError("HTTP Error 400: Bad Request")
+            return [{"id": f"{lo}-{k}"} for k in range(500 if hi - lo > 43_200 else 10)]  # a full 500-row page for the whole day
+
+        rows, info = sim.fetch_trades("0xc1", 0, 86_400, getter=picky)
+        self.assertEqual(len(rows), 20)  # the saturated 500-row day was split in two halves of 10 rows
+        self.assertEqual((info["limit"], info["truncated"]), (500, False))
+
     def test_errors_and_the_request_budget(self):
         def failing(url, *, timeout):
             raise OSError("down")
 
         rows, info = sim.fetch_trades("0xc1", 0, 3 * 86_400, getter=failing)
-        self.assertEqual((rows, info["errors"], info["requests"]), ([], 3, 3))
+        self.assertEqual((rows, info["errors"]), ([], 3))  # each window is only counted once, after the smallest page size also failed
+        self.assertEqual(info["requests"], 3 + 3)  # the first window walks 10000 -> 1000 -> 500 -> 100, the others start at 100
+        self.assertEqual(info["limit"], 100)
+        self.assertIn("OSError: down", info["last_error"])
         rows, info = sim.fetch_trades("0xc1", 0, 5 * 86_400, getter=lambda url, *, timeout: [], max_requests=2)
         self.assertEqual((info["requests"], info["truncated"]), (2, True))
-        rows, info = sim.fetch_trades("0xc1", 0, 86_400, getter=lambda url, *, timeout: {"error": "x"})
+        rows, info = sim.fetch_trades("0xc1", 0, 86_400, getter=lambda url, *, timeout: {"error": "bad window"})
         self.assertEqual((rows, info["errors"]), ([], 1))
+        self.assertIn("unexpected payload: {'error': 'bad window'}", info["last_error"])
+        self.assertIsNone(sim.fetch_trades("0xc1", 0, 86_400, getter=lambda url, *, timeout: [])[1]["last_error"])
 
 
 class EvaluateTests(unittest.TestCase):
@@ -270,6 +303,18 @@ class SummaryTests(unittest.TestCase):
         self.assertAlmostEqual(strict["median_net_daily_usd"], 0.5)
         self.assertEqual(digest["modes"]["touch"]["markets_net_positive"], 2)
         self.assertEqual([m["question"] for m in digest["top"]], ["C", "A", "B"])
+
+    def test_fetch_diagnostics_are_totalled(self):
+        a = dict(fake_market_result("A", 500, 3.0, 4.0), fetch={"requests": 7, "errors": 1, "truncated": True, "last_error": "OSError: x"})
+        b = dict(fake_market_result("B", 0, 0.0, 0.0), fetch={"requests": 5, "errors": 5, "truncated": False, "last_error": "HTTPError: 403"})
+        c = dict(fake_market_result("C", 80, 0.0, 0.0), fetch={"requests": 3, "errors": 0, "truncated": False, "last_error": None})
+        fetch = sim.summarize([a, b, c], days=7, fraction=0.5)["fetch"]
+        self.assertEqual(fetch, {"requests": 15, "errors": 6, "truncated_markets": 1, "markets_with_trades": 2, "last_error": "OSError: x"})
+        text = "\n".join(sim.render_report(sim.summarize([a, b, c], days=7, fraction=0.5)))
+        self.assertIn("trade fetch: requests=15 errors=6 truncated markets=1 markets with trades=2/3 last_error=OSError: x", text)
+        clean = "\n".join(sim.render_report(sim.summarize([c], days=7, fraction=0.5)))
+        self.assertIn("markets with trades=1/1", clean)
+        self.assertNotIn("last_error", clean)
 
     def test_empty_and_render(self):
         digest = sim.summarize([], days=7, fraction=0.5)

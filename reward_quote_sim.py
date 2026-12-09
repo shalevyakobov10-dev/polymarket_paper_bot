@@ -40,6 +40,7 @@ import reward_scan
 
 TRADES_URL = "https://data-api.polymarket.com/trades"
 TRADE_LIMIT = 10_000
+FALLBACK_LIMITS = (10_000, 1_000, 500, 100)
 DAY = 86_400
 EXIT_COST = 0.01  # price units per share paid to flatten the leftover inventory at the end
 MIN_EVENTS_FOR_STATS = 50
@@ -89,25 +90,40 @@ def to_events(rows: Sequence[Mapping[str, Any]], tokens: Sequence[str]) -> tuple
 def fetch_trades(condition_id: str, start: int, end: int, *, getter: Callable[..., Any] = reward_scan._get_json,
                  limit: int = TRADE_LIMIT, window: int = DAY, min_window: int = 3600, max_requests: int = 60,
                  timeout: float = 30.0) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Taker trades of one market in [start, end), in day windows that are halved while a response is saturated."""
+    """Taker trades of one market in [start, end), in day windows that are halved while a response is saturated.
+
+    A rejected request is retried with the next smaller page size (10000 -> 1000 -> 500 -> 100): Gamma rejected
+    large page sizes with HTTP 406 earlier, so a big ``limit`` is not assumed to be accepted. The size that worked
+    is kept for the remaining windows.
+    """
     rows: list[dict[str, Any]] = []
-    info: dict[str, Any] = {"requests": 0, "truncated": False, "errors": 0}
+    info: dict[str, Any] = {"requests": 0, "truncated": False, "errors": 0, "last_error": None, "limit_fallbacks": 0}
+    current = {"limit": limit}
 
     def grab(lo: int, hi: int) -> None:
-        if info["requests"] >= max_requests:
-            info["truncated"] = True
-            return
-        info["requests"] += 1
-        query = urlencode({"market": condition_id, "limit": limit, "takerOnly": "true", "start": lo, "end": hi})
-        try:
-            page = getter(f"{TRADES_URL}?{query}", timeout=timeout)
-        except (OSError, RuntimeError, ValueError):
-            info["errors"] += 1
-            return
+        while True:
+            if info["requests"] >= max_requests:
+                info["truncated"] = True
+                return
+            info["requests"] += 1
+            query = urlencode({"market": condition_id, "limit": current["limit"], "takerOnly": "true", "start": lo, "end": hi})
+            try:
+                page = getter(f"{TRADES_URL}?{query}", timeout=timeout)
+            except (OSError, RuntimeError, ValueError) as exc:
+                info["last_error"] = reward_scan.describe_error(exc)
+                smaller = next((size for size in FALLBACK_LIMITS if size < current["limit"]), None)
+                if smaller is None:
+                    info["errors"] += 1
+                    return
+                current["limit"] = smaller
+                info["limit_fallbacks"] += 1
+                continue
+            break
         if not isinstance(page, list):
             info["errors"] += 1
+            info["last_error"] = f"unexpected payload: {str(page)[:120]}"
             return
-        if len(page) >= limit:
+        if len(page) >= current["limit"]:
             if hi - lo > min_window:
                 middle = lo + (hi - lo) // 2
                 grab(lo, middle)
@@ -120,6 +136,7 @@ def fetch_trades(condition_id: str, start: int, end: int, *, getter: Callable[..
     while cursor < end:
         grab(cursor, min(cursor + window, end))
         cursor += window
+    info["limit"] = current["limit"]
     return rows, info
 
 
@@ -243,6 +260,13 @@ def summarize(markets: Sequence[Mapping[str, Any]], *, days: float, fraction: fl
         }
     ranked = sorted(markets, key=lambda m: m["strict"]["net_daily_usd"], reverse=True)
     digest["top"] = ranked[:10]
+    fetches = [m.get("fetch") or {} for m in markets]
+    digest["fetch"] = {
+        "requests": sum(f.get("requests", 0) for f in fetches), "errors": sum(f.get("errors", 0) for f in fetches),
+        "truncated_markets": sum(1 for f in fetches if f.get("truncated")),
+        "markets_with_trades": sum(1 for m in markets if m["events"] > 0),
+        "last_error": next((f["last_error"] for f in fetches if f.get("last_error")), None),
+    }
     return digest
 
 
@@ -252,6 +276,10 @@ def render_report(digest: Mapping[str, Any]) -> list[str]:
         return lines + [f"- {digest.get('status')}: {digest.get('reason', '')}".rstrip(": ")]
     lines.append(f"- window={digest['window_days']:g} days, markets={digest['markets']} (>= {digest['min_events']} trades: "
                  f"{digest['markets_with_enough_trades']}), quote at {digest['quote_distance']}")
+    fetch = digest.get("fetch") or {}
+    lines.append(f"- trade fetch: requests={fetch.get('requests')} errors={fetch.get('errors')} truncated markets={fetch.get('truncated_markets')} "
+                 f"markets with trades={fetch.get('markets_with_trades')}/{digest['markets']}"
+                 + (f" last_error={fetch['last_error']}" if fetch.get("last_error") else ""))
     for mode, block in digest["modes"].items():
         lines.append(f"- {mode}: net positive in {block['markets_net_positive']}/{block['markets']} markets; per day: trading "
                      f"{block['total_trading_daily_usd']:+.2f} USD + reward {block['total_reward_daily_usd']:+.2f} USD = "

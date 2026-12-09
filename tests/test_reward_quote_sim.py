@@ -53,6 +53,22 @@ class ToEventsTests(unittest.TestCase):
         self.assertEqual(len(events), 1)
         self.assertEqual(skipped, {"unknown_asset": 2, "bad_row": 5, "duplicate": 1})
 
+    def test_v2_field_names_are_understood(self):
+        rows = [v2_row(10, 0.3, "BUY", 5, token="B"), v2_row(20, 0.6, "SELL", 7, token="A")]
+        events, skipped = sim.to_events(rows, ["A", "B"])
+        self.assertEqual([(e[0], round(e[1], 2), e[2], e[3]) for e in events], [(10.0, 0.7, "SELL", 5.0), (20.0, 0.6, "SELL", 7.0)])
+        self.assertEqual(sum(skipped.values()), 0)
+        twice = [v2_row(10), dict(v2_row(10))]
+        self.assertEqual(len(sim.to_events(twice, ["A", "B"])[0]), 1)  # same transaction_hash/token/price/size/time
+
+    def test_different_transactions_are_not_duplicates(self):
+        base = {"timestamp": 10, "price": 0.4, "side": "BUY", "size": 3.0, "token_id": "A"}
+        for field in ("transaction_hash", "transactionHash"):
+            with self.subTest(field=field):
+                rows = [dict(base, **{field: "0x1"}), dict(base, **{field: "0x2"})]
+                events, skipped = sim.to_events(rows, ["A", "B"])
+                self.assertEqual((len(events), skipped["duplicate"]), (2, 0))
+
     def test_milliseconds_are_converted_and_events_sorted(self):
         events, _ = sim.to_events([trade(1_700_000_002_000, 0.5, "BUY", 1), trade(1_700_000_001, 0.5, "SELL", 1)], ["A", "B"])
         self.assertEqual([e[0] for e in events], [1_700_000_001.0, 1_700_000_002.0])
@@ -171,87 +187,118 @@ class StatsTests(unittest.TestCase):
         self.assertEqual(sim.day_stats([])["days"], 0)
 
 
+def v2_row(stamp, price=0.5, side_="BUY", size=1.0, token="A"):
+    return {"timestamp": stamp, "price": price, "side": side_, "size": size, "token_id": token, "transaction_hash": f"0x{stamp}{token}",
+            "condition_id": "0xc1"}
+
+
+def v2_page(stamps, *, more=True, cursor="next"):
+    return {"data": [v2_row(stamp) for stamp in stamps],
+            "pagination": {"limit": 3, "offset": 0, "has_more": more, "next_cursor": cursor if more else None}}
+
+
+class FeedGetter:
+    """A fake Data API v2 feed: page 0 for the first request, page int(cursor) afterwards."""
+
+    def __init__(self, pages, *, reject_limits_above=None, fail_on_request=None, error="HTTP Error 400: Bad Request"):
+        self.pages, self.queries = pages, []
+        self.reject_limits_above, self.fail_on_request, self.error = reject_limits_above, fail_on_request, error
+
+    def __call__(self, url, *, timeout):
+        query = {key: values[0] for key, values in parse_qs(urlparse(url).query).items()}
+        self.queries.append(query)
+        if self.fail_on_request is not None and len(self.queries) == self.fail_on_request:
+            raise OSError(self.error)
+        if self.reject_limits_above is not None and int(query.get("limit", 0)) > self.reject_limits_above:
+            raise OSError(self.error)
+        index = int(query["cursor"]) if "cursor" in query else 0
+        return self.pages[index] if index < len(self.pages) else v2_page([], more=False)
+
+
 class FetchTradesTests(unittest.TestCase):
-    @staticmethod
-    def params(url):
-        query = parse_qs(urlparse(url).query)
-        return int(query["start"][0]), int(query["end"][0]), query
+    def test_pages_are_walked_back_until_one_is_older_than_the_window(self):
+        feed = FeedGetter([v2_page([100, 99, 98], cursor="1"), v2_page([97, 96, 95], cursor="2"), v2_page([94, 93, 92], cursor="3")])
+        rows, info = sim.fetch_trades("0xc1", 95, 101, getter=feed)
+        self.assertEqual([row["timestamp"] for row in rows], [100, 99, 98, 97, 96, 95])
+        self.assertEqual((info["requests"], info["pages"], info["truncated"], info["errors"], info["covered_from"]), (3, 3, False, 0, None))
+        self.assertEqual(feed.queries[0], {"condition": "0xc1", "taker_only": "true", "limit": "1000"})
+        self.assertEqual(feed.queries[1], {"condition": "0xc1", "taker_only": "true", "cursor": "1"})  # the cursor carries the page size
 
-    def test_a_saturated_window_is_split_until_it_fits(self):
-        calls = []
+    def test_the_walk_stops_when_the_feed_has_no_more_pages(self):
+        feed = FeedGetter([v2_page([100, 99], more=False)])
+        rows, info = sim.fetch_trades("0xc1", 0, 1_000, getter=feed)
+        self.assertEqual((len(rows), info["requests"], info["truncated"], info["covered_from"]), (2, 1, False, None))
 
-        def getter(url, *, timeout):
-            lo, hi, _ = self.params(url)
-            calls.append((lo, hi))
-            return [{"id": f"{lo}-{k}"} for k in range(3 if hi - lo > 43_200 else 2)]
+    def test_a_missing_cursor_also_stops_the_walk(self):
+        feed = FeedGetter([{"data": [v2_row(100)], "pagination": {"has_more": True, "next_cursor": None}}])
+        self.assertEqual(sim.fetch_trades("0xc1", 0, 1_000, getter=feed)[1]["requests"], 1)
 
-        rows, info = sim.fetch_trades("0xc1", 0, 86_400, getter=getter, limit=3)
-        self.assertEqual(len(rows), 4)
-        self.assertEqual(calls, [(0, 86_400), (0, 43_200), (43_200, 86_400)])
-        self.assertEqual((info["requests"], info["truncated"], info["errors"]), (3, False, 0))
+    def test_has_more_false_stops_even_when_a_cursor_is_present(self):
+        feed = FeedGetter([{"data": [v2_row(100)], "pagination": {"has_more": False, "next_cursor": "1"}}, v2_page([90], more=False)])
+        self.assertEqual(sim.fetch_trades("0xc1", 0, 1_000, getter=feed)[1]["requests"], 1)
 
-    def test_saturation_at_the_smallest_window_is_flagged_not_dropped(self):
-        rows, info = sim.fetch_trades("0xc1", 0, 7_200, getter=lambda url, *, timeout: [{"a": 1}] * 3, limit=3, window=7_200, min_window=3_600)
-        self.assertTrue(info["truncated"])
-        self.assertEqual(len(rows), 6)  # two hourly halves, each kept although saturated
+    def test_an_empty_page_stops_the_walk_even_if_it_claims_more(self):
+        feed = FeedGetter([{"data": [], "pagination": {"has_more": True, "next_cursor": "1"}}, v2_page([90], more=False)])
+        rows, info = sim.fetch_trades("0xc1", 0, 1_000, getter=feed)
+        self.assertEqual((rows, info["requests"], info["errors"]), ([], 1, 0))
 
-    def test_query_has_the_public_filters_and_day_windows(self):
-        seen = []
+    def test_only_the_first_page_has_to_be_ordered(self):
+        feed = FeedGetter([v2_page([100, 99], cursor="1"), v2_page([90, 95], more=False)])
+        rows, info = sim.fetch_trades("0xc1", 0, 1_000, getter=feed)
+        self.assertEqual((len(rows), info["errors"]), (4, 0))
 
-        def getter(url, *, timeout):
-            seen.append(self.params(url))
-            return []
+    def test_newer_rows_than_the_end_are_dropped(self):
+        rows, _ = sim.fetch_trades("0xc1", 0, 150, getter=FeedGetter([v2_page([200, 150, 100], more=False)]))
+        self.assertEqual([row["timestamp"] for row in rows], [100])
 
-        sim.fetch_trades("0xabc", 0, 2 * 86_400 + 10, getter=getter)
-        self.assertEqual([(lo, hi) for lo, hi, _ in seen], [(0, 86_400), (86_400, 172_800), (172_800, 172_810)])
-        query = seen[0][2]
-        self.assertEqual(query["market"], ["0xabc"])
-        self.assertEqual(query["takerOnly"], ["true"])
-        self.assertEqual(query["limit"], ["10000"])
+    def test_millisecond_timestamps_are_understood(self):
+        page = {"data": [dict(v2_row(1_700_000_005_000)), dict(v2_row(1_700_000_001_000))], "pagination": {"has_more": False}}
+        rows, _ = sim.fetch_trades("0xc1", 1_700_000_000, 1_700_000_100, getter=FeedGetter([page]))
+        self.assertEqual(len(rows), 2)
+
+    def test_the_request_budget_reports_how_far_back_it_got(self):
+        pages = [v2_page([100 - 3 * k, 99 - 3 * k, 98 - 3 * k], cursor=str(k + 1)) for k in range(10)]
+        rows, info = sim.fetch_trades("0xc1", 0, 1_000, getter=FeedGetter(pages), max_requests=2)
+        self.assertEqual((info["requests"], info["truncated"], info["covered_from"], len(rows)), (2, True, 95, 6))
+
+    def test_a_feed_that_is_not_newest_first_is_rejected(self):
+        rows, info = sim.fetch_trades("0xc1", 0, 1_000, getter=FeedGetter([v2_page([90, 95, 100])]))
+        self.assertEqual((rows, info["errors"], info["requests"]), ([], 1, 1))
+        self.assertIn("not newest-first", info["last_error"])
 
     def test_a_rejected_page_size_falls_back_and_is_remembered(self):
-        limits = []
-
-        def picky(url, *, timeout):
-            limit = int(parse_qs(urlparse(url).query)["limit"][0])
-            limits.append(limit)
-            if limit > 500:
-                raise OSError("HTTP Error 400: Bad Request")
-            return [{"id": limit}]
-
-        rows, info = sim.fetch_trades("0xc1", 0, 3 * 86_400, getter=picky)
-        self.assertEqual(len(rows), 3)
-        self.assertEqual(limits, [10_000, 1_000, 500, 500, 500])  # the working size is kept for the later windows
-        self.assertEqual((info["errors"], info["limit_fallbacks"], info["limit"]), (0, 2, 500))
+        feed = FeedGetter([v2_page([100, 99, 98], cursor="1"), v2_page([97, 96], more=False)], reject_limits_above=500)
+        rows, info = sim.fetch_trades("0xc1", 0, 1_000, getter=feed)
+        self.assertEqual(len(rows), 5)
+        self.assertEqual([q.get("limit") for q in feed.queries], ["1000", "500", None])
+        self.assertEqual((info["errors"], info["limit_fallbacks"], info["limit"]), (0, 1, 500))
         self.assertIn("HTTP Error 400", info["last_error"])
 
-    def test_saturation_is_judged_against_the_page_size_that_works(self):
-        def picky(url, *, timeout):
-            query = parse_qs(urlparse(url).query)
-            limit, lo, hi = int(query["limit"][0]), int(query["start"][0]), int(query["end"][0])
-            if limit > 500:
-                raise OSError("HTTP Error 400: Bad Request")
-            return [{"id": f"{lo}-{k}"} for k in range(500 if hi - lo > 43_200 else 10)]  # a full 500-row page for the whole day
+    def test_every_page_size_rejected_is_one_error(self):
+        feed = FeedGetter([], reject_limits_above=0)
+        rows, info = sim.fetch_trades("0xc1", 0, 1_000, getter=feed)
+        self.assertEqual((rows, info["errors"], info["requests"], info["limit"]), ([], 1, 3, 100))  # 1000 -> 500 -> 100, then give up
 
-        rows, info = sim.fetch_trades("0xc1", 0, 86_400, getter=picky)
-        self.assertEqual(len(rows), 20)  # the saturated 500-row day was split in two halves of 10 rows
-        self.assertEqual((info["limit"], info["truncated"]), (500, False))
+    def test_a_failure_mid_walk_keeps_the_rows_read_and_does_not_retry_smaller(self):
+        feed = FeedGetter([v2_page([100, 99, 98], cursor="1"), v2_page([97])], fail_on_request=2, error="HTTP Error 503")
+        rows, info = sim.fetch_trades("0xc1", 0, 1_000, getter=feed)
+        self.assertEqual((len(rows), info["errors"], info["requests"], info["limit_fallbacks"]), (3, 1, 2, 0))
+        self.assertIn("HTTP Error 503", info["last_error"])
 
-    def test_errors_and_the_request_budget(self):
-        def failing(url, *, timeout):
-            raise OSError("down")
+    def test_a_gone_endpoint_is_reported(self):
+        rows, info = sim.fetch_trades("0xc1", 0, 1_000, getter=FeedGetter([], reject_limits_above=0, error="HTTP Error 410: Gone"))
+        self.assertIn("HTTP Error 410: Gone", info["last_error"])
 
-        rows, info = sim.fetch_trades("0xc1", 0, 3 * 86_400, getter=failing)
-        self.assertEqual((rows, info["errors"]), ([], 3))  # each window is only counted once, after the smallest page size also failed
-        self.assertEqual(info["requests"], 3 + 3)  # the first window walks 10000 -> 1000 -> 500 -> 100, the others start at 100
-        self.assertEqual(info["limit"], 100)
-        self.assertIn("OSError: down", info["last_error"])
-        rows, info = sim.fetch_trades("0xc1", 0, 5 * 86_400, getter=lambda url, *, timeout: [], max_requests=2)
-        self.assertEqual((info["requests"], info["truncated"]), (2, True))
-        rows, info = sim.fetch_trades("0xc1", 0, 86_400, getter=lambda url, *, timeout: {"error": "bad window"})
-        self.assertEqual((rows, info["errors"]), ([], 1))
-        self.assertIn("unexpected payload: {'error': 'bad window'}", info["last_error"])
-        self.assertIsNone(sim.fetch_trades("0xc1", 0, 86_400, getter=lambda url, *, timeout: [])[1]["last_error"])
+    def test_malformed_answers_are_errors(self):
+        for payload in ([{"timestamp": 1}], {"oops": 1}, {"data": "x"}, "text"):
+            with self.subTest(payload=str(payload)[:20]):
+                rows, info = sim.fetch_trades("0xc1", 0, 1_000, getter=lambda url, *, timeout, p=payload: p)
+                self.assertEqual((rows, info["errors"]), ([], 1))
+                self.assertIn("unexpected payload", info["last_error"])
+
+    def test_an_empty_first_page_is_not_an_error(self):
+        rows, info = sim.fetch_trades("0xc1", 0, 1_000, getter=FeedGetter([v2_page([], more=False)]))
+        self.assertEqual((rows, info["errors"], info["last_error"]), ([], 0, None))
 
 
 class EvaluateTests(unittest.TestCase):
@@ -327,46 +374,53 @@ class SummaryTests(unittest.TestCase):
 
 class RunTests(unittest.TestCase):
     def tape(self):
-        rows = [trade(0, 0.50, "BUY", 1)]
         base = int(NOW.timestamp()) - 3 * 86_400
-        rows = [trade(base + k * 600, 0.50 + (0.03 if k % 2 else -0.03), "BUY" if k % 2 else "SELL", 40, tx=f"0x{k}") for k in range(200)]
-        return rows
+        rows = [v2_row(base + k * 600, 0.50 + (0.03 if k % 2 else -0.03), "BUY" if k % 2 else "SELL", 40.0) for k in range(200)]
+        rows.append(v2_row(base - 10))  # older than the window: must be ignored
+        return sorted(rows, key=lambda row: -row["timestamp"])
+
+    @staticmethod
+    def feed_for(rows, big="0xbig"):
+        def getter(url, *, timeout):
+            query = parse_qs(urlparse(url).query)
+            data = rows if query["condition"][0] == big else []
+            return {"data": data, "pagination": {"has_more": False, "next_cursor": None}}
+        return getter
 
     def test_end_to_end_with_fakes(self):
-        rows = self.tape()
         raws = [raw_market(condition_id="0xbig", rewards_config=[{"asset_address": "a", "rate_per_day": 500}]),
                 raw_market(condition_id="0xsmall", rewards_config=[{"asset_address": "a", "rate_per_day": 50}]),
                 raw_market(condition_id="0xnopool", rewards_config=[])]
-        seen, starts, ends = [], [], []
-
-        def getter(url, *, timeout):
-            query = parse_qs(urlparse(url).query)
-            starts.append(int(query["start"][0]))
-            ends.append(int(query["end"][0]))
-            seen.append(query["market"][0])
-            return rows if parse_qs(urlparse(url).query)["market"][0] == "0xbig" else []
-
         digest = sim.run(markets_limit=5, days=3, now=NOW, markets_fetcher=lambda: raws,
-                         book_fetcher=lambda token: BOOKS[token], trades_getter=getter)
+                         book_fetcher=lambda token: BOOKS[token], trades_getter=self.feed_for(self.tape()))
         self.assertEqual(digest["status"], "ok")
         self.assertEqual(digest["markets"], 2)  # the market without an active pool never reaches the simulation
         self.assertEqual(digest["top"][0]["condition_id"], "0xbig")
+        self.assertEqual(digest["top"][0]["events"], 200)  # the older row is outside the 3-day window
+        self.assertEqual(digest["top"][0]["window_days"], 3.0)
         self.assertEqual(digest["skipped"], {"no_reward_estimate": 0, "no_trades": 1})
-        self.assertEqual(set(seen), {"0xbig", "0xsmall"})
-        self.assertEqual(starts[0], int(NOW.timestamp()) - 3 * 86_400)  # the look-back is `days` full days
-        self.assertEqual(ends[-1], int(NOW.timestamp()))
+        self.assertEqual(digest["fetch"]["markets_with_trades"], 1)
         self.assertEqual(digest["generated_at"], NOW.isoformat())
+
+    def test_a_truncated_walk_shrinks_the_window_to_what_was_read(self):
+        covered = int(NOW.timestamp()) - 86_400
+        info = {"requests": 60, "pages": 60, "truncated": True, "errors": 0, "last_error": None, "limit_fallbacks": 0, "covered_from": covered}
+        with mock.patch.object(sim, "fetch_trades", return_value=(self.tape(), info)):
+            digest = sim.run(markets_limit=1, days=3, now=NOW, markets_fetcher=lambda: [raw_market()],
+                             book_fetcher=lambda token: BOOKS[token])
+        self.assertEqual(digest["top"][0]["window_days"], 1.0)
+        self.assertEqual(digest["fetch"]["truncated_markets"], 1)
 
     def test_markets_without_a_reward_estimate_are_skipped(self):
         digest = sim.run(markets_limit=5, days=1, now=NOW, markets_fetcher=lambda: [raw_market()],
-                         book_fetcher=lambda token: {"error": "x"}, trades_getter=lambda url, *, timeout: [])
+                         book_fetcher=lambda token: {"error": "x"}, trades_getter=self.feed_for([]))
         self.assertEqual(digest["status"], "no_markets")
         self.assertEqual(digest["skipped"]["no_reward_estimate"], 1)
 
     def test_market_limit_is_respected(self):
         raws = [raw_market(condition_id=f"0x{k}", rewards_config=[{"asset_address": "a", "rate_per_day": 100 + k}]) for k in range(6)]
         digest = sim.run(markets_limit=2, days=1, now=NOW, markets_fetcher=lambda: raws,
-                         book_fetcher=lambda token: BOOKS[token], trades_getter=lambda url, *, timeout: [])
+                         book_fetcher=lambda token: BOOKS[token], trades_getter=self.feed_for([]))
         self.assertEqual(digest["markets"], 2)
         self.assertEqual({m["condition_id"] for m in digest["top"]}, {"0x5", "0x4"})  # the two biggest pools
 

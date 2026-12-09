@@ -38,9 +38,9 @@ from urllib.parse import urlencode
 
 import reward_scan
 
-TRADES_URL = "https://data-api.polymarket.com/trades"
-TRADE_LIMIT = 10_000
-FALLBACK_LIMITS = (10_000, 1_000, 500, 100)
+TRADES_URL = "https://data-api.polymarket.com/v2/trades"  # /trades answers HTTP 410 Gone
+TRADE_LIMIT = 1_000
+FALLBACK_LIMITS = (1_000, 500, 100)
 DAY = 86_400
 EXIT_COST = 0.01  # price units per share paid to flatten the leftover inventory at the end
 MIN_EVENTS_FOR_STATS = 50
@@ -68,11 +68,11 @@ def to_events(rows: Sequence[Mapping[str, Any]], tokens: Sequence[str]) -> tuple
             continue
         stamp, price, size = _seconds(row.get("timestamp")), reward_scan._number(row.get("price")), reward_scan._number(row.get("size"))
         side = str(row.get("side") or "").upper()
-        asset = str(row.get("asset") or "")
+        asset = str(row.get("token_id") or row.get("asset") or "")
         if stamp is None or price is None or size is None or not 0.0 < price < 1.0 or size <= 0 or side not in ("BUY", "SELL"):
             skipped["bad_row"] += 1
             continue
-        key = (row.get("transactionHash"), asset, side, price, size, stamp)
+        key = (row.get("transaction_hash") or row.get("transactionHash"), asset, side, price, size, stamp)
         if key in seen:
             skipped["duplicate"] += 1
             continue
@@ -88,55 +88,64 @@ def to_events(rows: Sequence[Mapping[str, Any]], tokens: Sequence[str]) -> tuple
 
 
 def fetch_trades(condition_id: str, start: int, end: int, *, getter: Callable[..., Any] = reward_scan._get_json,
-                 limit: int = TRADE_LIMIT, window: int = DAY, min_window: int = 3600, max_requests: int = 60,
+                 limit: int = TRADE_LIMIT, max_requests: int = 60,
                  timeout: float = 30.0) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Taker trades of one market in [start, end), in day windows that are halved while a response is saturated.
+    """Taker trades of one market with ``start <= timestamp < end``, paged newest-first with the opaque cursor.
 
-    A rejected request is retried with the next smaller page size (10000 -> 1000 -> 500 -> 100): Gamma rejected
-    large page sizes with HTTP 406 earlier, so a big ``limit`` is not assumed to be accepted. The size that worked
-    is kept for the remaining windows.
+    Data API v2 ignores ``start``/``end`` for market queries (a fixed three-year window), so pages are walked back from
+    the newest trade until one reaches older than ``start``. A rejected first page is retried with the next smaller
+    page size (Gamma rejected large pages earlier); a feed that is not newest-first, a malformed answer or a mid-walk
+    failure ends the walk and is reported, keeping the rows read so far. If the request budget runs out first,
+    ``covered_from`` is the oldest timestamp read, so the caller can shrink the window instead of counting empty days.
     """
     rows: list[dict[str, Any]] = []
-    info: dict[str, Any] = {"requests": 0, "truncated": False, "errors": 0, "last_error": None, "limit_fallbacks": 0}
-    current = {"limit": limit}
-
-    def grab(lo: int, hi: int) -> None:
-        while True:
-            if info["requests"] >= max_requests:
-                info["truncated"] = True
-                return
-            info["requests"] += 1
-            query = urlencode({"market": condition_id, "limit": current["limit"], "takerOnly": "true", "start": lo, "end": hi})
-            try:
-                page = getter(f"{TRADES_URL}?{query}", timeout=timeout)
-            except (OSError, RuntimeError, ValueError) as exc:
-                info["last_error"] = reward_scan.describe_error(exc)
-                smaller = next((size for size in FALLBACK_LIMITS if size < current["limit"]), None)
-                if smaller is None:
-                    info["errors"] += 1
-                    return
-                current["limit"] = smaller
+    info: dict[str, Any] = {"requests": 0, "pages": 0, "truncated": False, "errors": 0, "last_error": None,
+                            "limit_fallbacks": 0, "covered_from": None, "limit": limit}
+    cursor: str | None = None
+    oldest: float | None = None
+    while True:
+        if info["requests"] >= max_requests:
+            info["truncated"] = True
+            info["covered_from"] = oldest
+            break
+        query: dict[str, Any] = {"condition": condition_id, "taker_only": "true"}
+        if cursor:
+            query["cursor"] = cursor
+        else:
+            query["limit"] = info["limit"]
+        info["requests"] += 1
+        try:
+            page = getter(f"{TRADES_URL}?{urlencode(query)}", timeout=timeout)
+        except (OSError, RuntimeError, ValueError) as exc:
+            info["last_error"] = reward_scan.describe_error(exc)
+            smaller = next((size for size in FALLBACK_LIMITS if size < info["limit"]), None)
+            if cursor is None and smaller is not None:
+                info["limit"] = smaller
                 info["limit_fallbacks"] += 1
                 continue
+            info["errors"] += 1
             break
-        if not isinstance(page, list):
+        data = page.get("data") if isinstance(page, dict) else None
+        if not isinstance(data, list):
             info["errors"] += 1
             info["last_error"] = f"unexpected payload: {str(page)[:120]}"
-            return
-        if len(page) >= current["limit"]:
-            if hi - lo > min_window:
-                middle = lo + (hi - lo) // 2
-                grab(lo, middle)
-                grab(middle, hi)
-                return
-            info["truncated"] = True
-        rows.extend(row for row in page if isinstance(row, dict))
-
-    cursor = start
-    while cursor < end:
-        grab(cursor, min(cursor + window, end))
-        cursor += window
-    info["limit"] = current["limit"]
+            break
+        info["pages"] += 1
+        stamps = [_seconds(row.get("timestamp")) for row in data if isinstance(row, dict)]
+        valid = [stamp for stamp in stamps if stamp is not None]
+        if info["pages"] == 1 and len(valid) >= 2 and valid[0] < valid[-1]:
+            info["errors"] += 1
+            info["last_error"] = "v2 trades are not newest-first; cannot walk back from the newest trade"
+            break
+        for row, stamp in zip((r for r in data if isinstance(r, dict)), stamps):
+            if stamp is not None and start <= stamp < end:
+                rows.append(row)
+        if valid:
+            oldest = min(valid) if oldest is None else min(oldest, min(valid))
+        paging = page.get("pagination") if isinstance(page.get("pagination"), dict) else {}
+        cursor = paging.get("next_cursor") or None
+        if not data or not paging.get("has_more") or not cursor or (valid and min(valid) < start):
+            break
     return rows, info
 
 
@@ -210,13 +219,14 @@ def day_stats(daily: Sequence[float]) -> dict[str, Any]:
 
 
 def evaluate_market(market: Mapping[str, Any], reward_record: Mapping[str, Any], rows: Sequence[Mapping[str, Any]],
-                    *, start: float, end: float, fraction: float = 0.5) -> dict[str, Any]:
+                    *, start: float, end: float, fraction: float = 0.5) -> dict[str, Any]:  # start/end: the window actually covered
     """Both fill modes for one market, with the reward estimate for the same quote added to the daily trading P&L."""
     events, skipped = to_events(rows, market["tokens"])
     distance, size = fraction * market["max_spread"], market["min_size"]
     reward = reward_record["quotes"][str(fraction)]
     result: dict[str, Any] = {
         "condition_id": market["condition_id"], "question": market["question"], "events": len(events), "skipped": skipped,
+        "window_days": round((end - start) / DAY, 2),
         "size": size, "distance": round(distance, 5), "capital_usd": reward["capital_usd"],
         "reward_daily_usd": reward["daily_usd"], "pool_per_day": market["rate_per_day"],
     }
@@ -290,7 +300,7 @@ def render_report(digest: Mapping[str, Any]) -> list[str]:
         strict, touch = market["strict"], market["touch"]
         lines.append(f"  - {market['question'][:62]} | n={market['size']:g} reward={market['reward_daily_usd']:.2f} "
                      f"trade={strict['trading_daily_mean_usd']}/{touch['trading_daily_mean_usd']} worst={strict['worst_day_usd']} "
-                     f"events={market['events']} inv_end={strict['inventory_end']}")
+                     f"events={market['events']} days={market.get('window_days')} inv_end={strict['inventory_end']}")
     lines.append(f"- note: {digest['interpretation']}")
     return lines
 
@@ -317,7 +327,8 @@ def run(*, markets_limit: int = 12, days: float = 7.0, fraction: float = 0.5, no
             skipped["no_reward_estimate"] += 1
             continue
         rows, info = fetch_trades(market["condition_id"], start, end, getter=trades_getter)
-        outcome = evaluate_market(market, record, rows, start=start, end=end, fraction=fraction)
+        covered = info["covered_from"]
+        outcome = evaluate_market(market, record, rows, start=max(start, covered) if covered else start, end=end, fraction=fraction)
         outcome["fetch"] = info
         if outcome["events"] == 0:
             skipped["no_trades"] += 1

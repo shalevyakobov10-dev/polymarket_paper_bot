@@ -80,7 +80,7 @@ def to_events(rows: Sequence[Mapping[str, Any]], tokens: Sequence[str]) -> tuple
         if asset == tokens[0]:
             events.append((stamp, price, side, size))
         elif asset == tokens[1]:  # a taker BUY of NO at p is a taker SELL of YES at 1 - p
-            events.append((stamp, 1.0 - price, "SELL" if side == "BUY" else "BUY", size))
+            events.append((stamp, round(1.0 - price, 6), "SELL" if side == "BUY" else "BUY", size))
         else:
             skipped["unknown_asset"] += 1
     events.sort(key=lambda event: event[0])
@@ -150,10 +150,33 @@ def fetch_trades(condition_id: str, start: int, end: int, *, getter: Callable[..
 
 
 # --------------------------------------------------------------------------------------------- simulation
+TICKS = (0.01, 0.001, 0.0001)
+
+
+def infer_tick(events: Sequence[Event]) -> float:
+    """Coarsest price grid every traded price sits on (0.01 when the tape is empty); real orders live on that grid."""
+    for tick in TICKS:
+        if all(abs(event[1] / tick - round(event[1] / tick)) < 1e-6 for event in events):
+            return tick
+    return TICKS[-1]
+
+
+def _grid(value: float, tick: float, *, up: bool) -> float:
+    """``value`` moved away from the middle onto the tick grid (down for a bid, up for an ask); tick 0 = no grid."""
+    if tick <= 0:
+        return value
+    steps = value / tick
+    return round((math.ceil(steps - 1e-9) if up else math.floor(steps + 1e-9)) * tick, 6)
+
+
 def simulate(events: Sequence[Event], *, distance: float, size: float, mode: str, start: float, end: float,
              requote_seconds: float = 60.0, alpha: float = 0.2, inventory_cap_multiple: float = 2.0,
-             exit_cost: float = EXIT_COST) -> dict[str, Any]:
-    """Replay the policy over time-sorted events; equity is marked at the smoothed reference price."""
+             exit_cost: float = EXIT_COST, tick: float = 0.0) -> dict[str, Any]:
+    """Replay the policy over time-sorted events; equity is marked at the smoothed reference price.
+
+    Quotes sit on the price grid (``tick``), rounded away from the middle, because a smoothed reference price never
+    equals a traded price: without the grid the two fill modes could not differ. Fills compare grid prices.
+    """
     if mode not in FILL_MODES:
         raise ValueError("mode must be strict or touch")
     first_day, last_day = int(start // DAY), int((end - 1e-9) // DAY)
@@ -171,8 +194,8 @@ def simulate(events: Sequence[Event], *, distance: float, size: float, mode: str
     day_equity: dict[int, float] = {}
     for stamp, price, side, shares in events:
         if stamp - last_requote >= requote_seconds:
-            bid_price = ref - distance if ref - distance > 0.001 else None
-            ask_price = ref + distance if ref + distance < 0.999 else None
+            bid_price = _grid(ref - distance, tick, up=False) if ref - distance > 0.001 else None
+            ask_price = _grid(ref + distance, tick, up=True) if ref + distance < 0.999 else None
             bid_left = ask_left = size
             last_requote = stamp
         if side == "SELL" and bid_price is not None and yes < cap and bid_left > 0 and (price < bid_price if mode == "strict" else price <= bid_price):
@@ -223,15 +246,16 @@ def evaluate_market(market: Mapping[str, Any], reward_record: Mapping[str, Any],
     """Both fill modes for one market, with the reward estimate for the same quote added to the daily trading P&L."""
     events, skipped = to_events(rows, market["tokens"])
     distance, size = fraction * market["max_spread"], market["min_size"]
+    tick = infer_tick(events)
     reward = reward_record["quotes"][str(fraction)]
     result: dict[str, Any] = {
         "condition_id": market["condition_id"], "question": market["question"], "events": len(events), "skipped": skipped,
         "window_days": round((end - start) / DAY, 2),
-        "size": size, "distance": round(distance, 5), "capital_usd": reward["capital_usd"],
+        "size": size, "distance": round(distance, 5), "tick": tick, "capital_usd": reward["capital_usd"],
         "reward_daily_usd": reward["daily_usd"], "pool_per_day": market["rate_per_day"],
     }
     for mode in FILL_MODES:
-        run = simulate(events, distance=distance, size=size, mode=mode, start=start, end=end)
+        run = simulate(events, distance=distance, size=size, mode=mode, start=start, end=end, tick=tick)
         stats = day_stats(run["daily_pnl"])
         mean = stats["mean"] or 0.0
         result[mode] = {

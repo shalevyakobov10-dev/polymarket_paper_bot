@@ -90,6 +90,23 @@ class SimulateTests(unittest.TestCase):
         self.assertAlmostEqual(run["pnl_mark"], 1.8)
         self.assertEqual(run["inventory_end"], 10.0)
 
+    def test_quotes_sit_on_the_tick_grid_away_from_the_middle(self):
+        # reference 0.50, distance 0.025: the raw quotes 0.475 / 0.525 become 0.47 / 0.53, so the two modes can differ
+        params = dict(PARAMS, distance=0.025)
+        tape = [(0, 0.50, "BUY", 1.0), (1, 0.47, "SELL", 10.0), (2, 0.53, "BUY", 10.0)]
+        strict = sim.simulate(tape, mode="strict", tick=0.01, **params)
+        touch = sim.simulate(tape, mode="touch", tick=0.01, **params)
+        self.assertEqual((strict["fills_bid"], strict["fills_ask"]), (0.0, 0.0))
+        self.assertEqual((touch["fills_bid"], touch["fills_ask"]), (10.0, 10.0))
+        below = sim.simulate([(0, 0.50, "BUY", 1.0), (1, 0.46, "SELL", 10.0), (2, 0.54, "BUY", 10.0)], mode="strict", tick=0.01, **params)
+        self.assertEqual((below["fills_bid"], below["fills_ask"]), (10.0, 10.0))
+        self.assertAlmostEqual(below["pnl_mark"], 10 * (0.50 - 0.47) + 10 * (0.53 - 0.50) - 0.0, places=6)  # filled at the grid prices
+
+    def test_without_a_grid_the_raw_quote_is_used(self):
+        tape = [(0, 0.50, "BUY", 1.0), (1, 0.47, "SELL", 10.0)]
+        run = sim.simulate(tape, mode="strict", distance=0.025, size=100.0, start=0, end=86_400, requote_seconds=60.0)
+        self.assertEqual(run["fills_bid"], 10.0)  # raw bid 0.475: a trade at 0.47 goes through it (on the grid it only touches 0.47)
+
     def test_a_quote_fills_partially_and_never_beyond_its_size(self):
         tape = [(0, 0.50, "BUY", 1.0), (1, 0.47, "SELL", 30.0), (2, 0.47, "SELL", 90.0), (3, 0.47, "SELL", 90.0)]
         run = sim.simulate(tape, mode="strict", **PARAMS)
@@ -301,6 +318,30 @@ class FetchTradesTests(unittest.TestCase):
         self.assertEqual((rows, info["errors"], info["last_error"]), ([], 0, None))
 
 
+class TickTests(unittest.TestCase):
+    def test_the_coarsest_grid_all_prices_sit_on_is_chosen(self):
+        self.assertEqual(sim.infer_tick([]), 0.01)
+        self.assertEqual(sim.infer_tick([(1, 0.57, "BUY", 1.0), (2, 0.43, "SELL", 1.0)]), 0.01)
+        self.assertEqual(sim.infer_tick([(1, 0.57, "BUY", 1.0), (2, 0.505, "SELL", 1.0)]), 0.001)
+        self.assertEqual(sim.infer_tick([(1, 0.5005, "BUY", 1.0)]), 0.0001)
+        self.assertEqual(sim.infer_tick([(1, 0.50001, "BUY", 1.0)]), 0.0001)  # finest grid is the fallback
+
+    def test_a_no_trade_price_is_rounded_back_onto_the_grid(self):
+        events, _ = sim.to_events([{"timestamp": 10, "price": 0.43, "side": "BUY", "size": 1.0, "token_id": "B"}], ["A", "B"])
+        self.assertEqual(events[0][1], 0.57)  # not 0.5700000000000001
+        self.assertEqual(sim.infer_tick(events), 0.01)
+
+    def test_grid_rounding_goes_away_from_the_middle(self):
+        self.assertEqual(sim._grid(0.475, 0.01, up=False), 0.47)
+        self.assertEqual(sim._grid(0.525, 0.01, up=True), 0.53)
+        self.assertEqual(sim._grid(0.47, 0.01, up=False), 0.47)  # already on the grid (0.5 - 0.03 is 0.47 up to float noise)
+        self.assertEqual(sim._grid(0.5 - 0.03, 0.01, up=False), 0.47)
+        self.assertEqual(sim._grid(0.53, 0.01, up=True), 0.53)
+        self.assertEqual(sim._grid(0.5 + 0.03, 0.01, up=True), 0.53)
+        self.assertEqual(sim._grid(0.4749, 0.001, up=False), 0.474)
+        self.assertEqual(sim._grid(0.475, 0.0, up=False), 0.475)
+
+
 class EvaluateTests(unittest.TestCase):
     def setup_market(self):
         market = rs.parse_market(raw_market(), TODAY)
@@ -322,6 +363,19 @@ class EvaluateTests(unittest.TestCase):
             self.assertAlmostEqual(result[mode]["net_daily_usd"], result[mode]["trading_daily_mean_usd"] + reward["daily_usd"], places=3)
             self.assertAlmostEqual(result[mode]["net_daily_return"], result[mode]["net_daily_usd"] / reward["capital_usd"], places=5)
         self.assertEqual(result["reward_daily_usd"], reward["daily_usd"])
+
+    def test_the_tick_is_inferred_and_reported(self):
+        market, record = self.setup_market()
+        result = sim.evaluate_market(market, record, [trade(1000, 0.50, "BUY", 1), trade(1001, 0.505, "SELL", 5)], start=0, end=86_400)
+        self.assertEqual(result["tick"], 0.001)
+
+    def test_a_distance_between_grid_points_makes_the_modes_differ(self):
+        market, record = self.setup_market()  # max spread 0.04 -> distance 0.02 on a 0.01 grid: the quote is on the grid already
+        market = dict(market, max_spread=0.05)  # distance 0.025: bid 0.47 (grid) instead of 0.475
+        record = sim.reward_scan.estimate(market, BOOKS)[0] or record
+        rows = [trade(1000, 0.50, "BUY", 1), trade(1001, 0.47, "SELL", 30)]
+        result = sim.evaluate_market(market, record, rows, start=0, end=86_400)
+        self.assertEqual((result["strict"]["fills_bid"], result["touch"]["fills_bid"]), (0.0, 30.0))
 
     def test_no_trades_leaves_only_the_reward(self):
         market, record = self.setup_market()

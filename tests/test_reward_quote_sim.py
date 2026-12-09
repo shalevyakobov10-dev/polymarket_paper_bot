@@ -354,6 +354,8 @@ class EvaluateTests(unittest.TestCase):
         result = sim.evaluate_market(market, record, rows, start=0, end=86_400)
         reward = record["quotes"]["0.5"]
         self.assertEqual(result["events"], 4)
+        for mode in ("strict", "touch"):  # one day in the window: the daily series is kept for pooling and equals the mean
+            self.assertEqual(result[mode]["daily_pnl"], [result[mode]["trading_daily_mean_usd"]])
         self.assertEqual(result["size"], 100)
         self.assertAlmostEqual(result["distance"], 0.02)
         self.assertAlmostEqual(result["strict"]["fills_bid"], 30.0)
@@ -389,6 +391,60 @@ def fake_market_result(question, events, strict_net, touch_net, reward=5.0):
     block = lambda net: {"net_daily_usd": net, "trading_daily_mean_usd": net - reward, "net_daily_return": net / 100.0,
                          "worst_day_usd": -1.0, "inventory_end": 0.0}
     return {"question": question, "events": events, "size": 100.0, "reward_daily_usd": reward, "strict": block(strict_net), "touch": block(touch_net)}
+
+
+def with_daily(market, strict, touch=None, capital=100.0):
+    market = dict(market, capital_usd=capital)
+    market["strict"] = dict(market["strict"], daily_pnl=strict)
+    market["touch"] = dict(market["touch"], daily_pnl=touch if touch is not None else strict)
+    return market
+
+
+class PooledAndConcentrationTests(unittest.TestCase):
+    def digest(self):
+        a = with_daily(fake_market_result("Big pool", 500, 505.0, 505.0, reward=500.0), [1.0, 2.0, 3.0])
+        b = with_daily(fake_market_result("B", 400, 6.0, 6.0, reward=5.0), [1.0, -1.0, 1.0])
+        c = with_daily(fake_market_result("C", 300, 1.0, 1.0, reward=3.0), [0.0, 4.0], capital=50.0)  # one day shorter than the others
+        return sim.summarize([a, b, c], days=7, fraction=0.5)["modes"]["strict"]
+
+    def test_days_are_pooled_across_markets_aligned_on_the_most_recent_days(self):
+        pooled = self.digest()["pooled_trading"]
+        # last two days of every market: A [2, 3], B [-1, 1], C [0, 4] -> [1.0, 8.0]
+        self.assertEqual((pooled["days"], pooled["mean"], pooled["worst"]), (2, 4.5, 1.0))
+        self.assertEqual(self.digest()["total_capital_usd"], 250.0)
+
+    def test_three_pooled_days_give_a_t_statistic_two_do_not(self):
+        a = with_daily(fake_market_result("A", 500, 1.0, 1.0), [1.0, 2.0, 4.0])
+        b = with_daily(fake_market_result("B", 500, 1.0, 1.0), [1.0, 0.0, 1.0])
+        pooled = sim.summarize([a, b], days=3, fraction=0.5)["modes"]["strict"]["pooled_trading"]
+        self.assertEqual((pooled["days"], pooled["mean"]), (3, 3.0))  # pooled [2, 2, 5]
+        self.assertEqual(pooled["t"], 3.0)  # mean 3 / (sd sqrt(3) / sqrt(3))
+        two = sim.summarize([with_daily(fake_market_result("A", 500, 1.0, 1.0), [1.0, 2.0]),
+                             with_daily(fake_market_result("B", 500, 1.0, 1.0), [1.0, 0.0])], days=2, fraction=0.5)
+        self.assertIsNone(two["modes"]["strict"]["pooled_trading"]["t"])
+
+    def test_no_daily_series_means_no_pooled_result(self):
+        digest = sim.summarize([fake_market_result("A", 500, 1.0, 1.0), fake_market_result("B", 500, 1.0, 1.0)], days=3, fraction=0.5)
+        self.assertIsNone(digest["modes"]["strict"]["pooled_trading"])
+
+    def test_the_biggest_reward_is_set_aside_and_its_share_reported(self):
+        rest = self.digest()["without_top_reward"]
+        self.assertEqual((rest["top_question"], rest["top_reward_daily_usd"], rest["markets"]), ("Big pool", 500.0, 2))
+        self.assertAlmostEqual(rest["top_reward_share"], 500 / 508, places=3)
+        self.assertAlmostEqual(rest["total_reward_daily_usd"], 8.0)
+        self.assertAlmostEqual(rest["total_trading_daily_usd"], (6.0 - 5.0) + (1.0 - 3.0))  # trading = net - reward in the fake rows
+        self.assertAlmostEqual(rest["total_net_daily_usd"], rest["total_trading_daily_usd"] + rest["total_reward_daily_usd"], places=3)
+
+    def test_a_single_market_has_nothing_to_compare_with(self):
+        digest = sim.summarize([fake_market_result("A", 500, 1.0, 1.0)], days=3, fraction=0.5)
+        self.assertIsNone(digest["modes"]["strict"]["without_top_reward"])
+
+    def test_the_report_shows_both_lines(self):
+        text = "\n".join(sim.render_report(sim.summarize(
+            [with_daily(fake_market_result("Big pool", 500, 505.0, 505.0, reward=500.0), [1.0, 2.0, 3.0]),
+             with_daily(fake_market_result("B", 400, 6.0, 6.0, reward=5.0), [1.0, 1.0, 1.0])], days=7, fraction=0.5)))
+        self.assertIn("trading alone, markets pooled per day", text)
+        self.assertIn("without the biggest reward estimate (Big pool: 500.00 USD/day = 99% of all reward)", text)
 
 
 class SummaryTests(unittest.TestCase):

@@ -261,11 +261,37 @@ def evaluate_market(market: Mapping[str, Any], reward_record: Mapping[str, Any],
         result[mode] = {
             "fills_bid": run["fills_bid"], "fills_ask": run["fills_ask"], "merged": run["merged"], "inventory_end": run["inventory_end"],
             "trading_daily_mean_usd": stats["mean"], "trading_daily_t": stats["t"], "worst_day_usd": stats["worst"],
-            "pnl_mark_usd": run["pnl_mark"], "pnl_liquidated_usd": run["pnl_liquidated"],
+            "pnl_mark_usd": run["pnl_mark"], "pnl_liquidated_usd": run["pnl_liquidated"], "daily_pnl": run["daily_pnl"],
             "net_daily_usd": round(mean + reward["daily_usd"], 4),
             "net_daily_return": round((mean + reward["daily_usd"]) / reward["capital_usd"], 6) if reward["capital_usd"] else None,
         }
     return result
+
+
+def _pooled_trading(counted: Sequence[Mapping[str, Any]], mode: str) -> dict[str, Any] | None:
+    """Day-by-day trading P&L summed over the markets (aligned on the most recent days) with its own t-statistic."""
+    series = [list(m[mode].get("daily_pnl") or []) for m in counted]
+    series = [s for s in series if s]
+    if not series:
+        return None
+    length = min(len(s) for s in series)
+    pooled = [sum(s[len(s) - length + day] for s in series) for day in range(length)]
+    return day_stats(pooled)
+
+
+def _without_top_reward(counted: Sequence[Mapping[str, Any]], mode: str) -> dict[str, Any] | None:
+    """Totals without the single market with the biggest reward estimate: one thin or near-resolution pool can dominate."""
+    if len(counted) < 2:
+        return None
+    top = max(counted, key=lambda m: m["reward_daily_usd"])
+    rest = [m for m in counted if m is not top]
+    total_reward = sum(m["reward_daily_usd"] for m in counted)
+    trading = sum(m[mode]["trading_daily_mean_usd"] or 0.0 for m in rest)
+    reward = sum(m["reward_daily_usd"] for m in rest)
+    return {"top_question": str(top["question"])[:60], "top_reward_daily_usd": round(top["reward_daily_usd"], 2),
+            "top_reward_share": round(top["reward_daily_usd"] / total_reward, 3) if total_reward else None,
+            "markets": len(rest), "total_trading_daily_usd": round(trading, 4), "total_reward_daily_usd": round(reward, 4),
+            "total_net_daily_usd": round(trading + reward, 4)}
 
 
 def summarize(markets: Sequence[Mapping[str, Any]], *, days: float, fraction: float) -> dict[str, Any]:
@@ -291,6 +317,9 @@ def summarize(markets: Sequence[Mapping[str, Any]], *, days: float, fraction: fl
             "total_net_daily_usd": round(sum(nets), 4), "total_reward_daily_usd": round(sum(rewards), 4),
             "total_trading_daily_usd": round(sum(trading), 4),
             "median_net_daily_return": round(statistics.median([m[mode]["net_daily_return"] or 0.0 for m in counted]), 6) if counted else None,
+            "total_capital_usd": round(sum(m.get("capital_usd") or 0.0 for m in counted), 2),
+            "pooled_trading": _pooled_trading(counted, mode),
+            "without_top_reward": _without_top_reward(counted, mode),
         }
     ranked = sorted(markets, key=lambda m: m["strict"]["net_daily_usd"], reverse=True)
     digest["top"] = ranked[:10]
@@ -319,6 +348,14 @@ def render_report(digest: Mapping[str, Any]) -> list[str]:
                      f"{block['total_trading_daily_usd']:+.2f} USD + reward {block['total_reward_daily_usd']:+.2f} USD = "
                      f"{block['total_net_daily_usd']:+.2f} USD (median market {block['median_net_daily_usd']}, "
                      f"median return {block['median_net_daily_return']})")
+        pooled, rest = block.get("pooled_trading"), block.get("without_top_reward")
+        if pooled:
+            lines.append(f"  - trading alone, markets pooled per day: mean {pooled['mean']:+.2f} USD/day (t={pooled['t']}, "
+                         f"worst day {pooled['worst']:+.2f}, {pooled['days']} days) on {block['total_capital_usd']:.0f} USD tied up")
+        if rest:
+            lines.append(f"  - without the biggest reward estimate ({rest['top_question']}: {rest['top_reward_daily_usd']:.2f} USD/day = "
+                         f"{(rest['top_reward_share'] or 0) * 100:.0f}% of all reward): trading {rest['total_trading_daily_usd']:+.2f} + "
+                         f"reward {rest['total_reward_daily_usd']:+.2f} = {rest['total_net_daily_usd']:+.2f} USD/day over {rest['markets']} markets")
     lines.append("- top by strict net (min size, USD/day: reward | trading strict / touch | worst strict day | trades):")
     for market in digest["top"]:
         strict, touch = market["strict"], market["touch"]

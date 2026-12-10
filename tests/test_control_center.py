@@ -15,6 +15,7 @@ class ControlCenterReadinessTests(unittest.TestCase):
         self.assertIn("Funding research status", CONTROL_CENTER_HTML)
         self.assertIn("Funding instruments succeeded / sampled", CONTROL_CENTER_HTML)
         self.assertIn("Funding settlements received / inserted", CONTROL_CENTER_HTML)
+        self.assertIn("Funding duplicates / conflicts", CONTROL_CENTER_HTML)
         self.assertIn("Event max position (USD)", CONTROL_CENTER_HTML)
         self.assertIn("Event max open exposure (USD)", CONTROL_CENTER_HTML)
 

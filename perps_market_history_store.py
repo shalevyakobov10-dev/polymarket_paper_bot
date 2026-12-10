@@ -576,6 +576,12 @@ class PerpsMarketHistoryStore:
         ).fetchone()[0])
 
     def instrument_count(self) -> int:
+        """Count distinct instruments retained in the Perps market-history archive."""
+        return int(self.db.execute(
+            "SELECT COUNT(DISTINCT instrument_id) FROM perps_market_snapshots"
+        ).fetchone()[0])
+
+    def instrument_count(self) -> int:
         """Count distinct instruments retained in the market-history archive."""
         return int(self.db.execute(
             "SELECT COUNT(DISTINCT instrument_id) FROM perps_market_snapshots"

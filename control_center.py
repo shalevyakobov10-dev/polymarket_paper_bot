@@ -96,7 +96,28 @@ function metricEntries(id,d){
   ];
   return {status:d.status||"unknown",rows,extra:Object.entries(components).map(([name,c])=>[name,c&&c.status||"unknown"])};
  }
- if(id==="perps-market")return {status:d.worker_state,rows:[["Enabled",d.enabled],["Markets observed",d.markets_in_last_snapshot],["Fee schedule verified",d.markets_with_verified_fee_schedule],["Fee coverage",d.fee_coverage_status],["Last success",d.last_success_at],["Last error",d.last_error]]};
+ if(id==="perps-market"){
+  const funding=d.funding_research||{};
+  const fundingCoverage=funding.enabled===true
+    ? String(funding.instruments_succeeded??0)+"/"+String(funding.instruments_attempted??0)
+    : "Disabled";
+  return {status:d.worker_state,rows:[
+   ["Enabled",d.enabled],
+   ["Perps instruments sampled",d.markets_in_last_snapshot],
+   ["Public fee schedules verified",d.markets_with_verified_fee_schedule],
+   ["Fee coverage",d.fee_coverage_status],
+   ["Funding research status",funding.status],
+   ["Funding instruments succeeded / sampled",fundingCoverage],
+   ["Funding settlements received / inserted",String(funding.settlements_received_last_run??0)+" / "+String(funding.settlements_inserted_last_run??0)],
+   ["Funding lookback (days)",funding.lookback_days],
+   ["Funding research interval (seconds)",funding.poll_interval_seconds],
+   ["Funding last attempt",funding.last_attempt_at],
+   ["Funding last successful sample",funding.last_success_at],
+   ["Funding research errors",funding.last_error],
+   ["Last market-data success",d.last_success_at],
+   ["Last market-data error",d.last_error]
+  ]};
+ }
  if(id==="news-intelligence"){
   const g=d.gdelt||{};
   const rssHealthy=(d.feeds_succeeded||0)>0;

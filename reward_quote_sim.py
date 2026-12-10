@@ -179,7 +179,7 @@ def simulate(events: Sequence[Event], *, distance: float, size: float, mode: str
     """
     if mode not in FILL_MODES:
         raise ValueError("mode must be strict or touch")
-    first_day, last_day = int(start // DAY), int((end - 1e-9) // DAY)
+    first_day, last_day = int(start // DAY), math.ceil(end / DAY) - 1  # an end exactly at midnight belongs to the day before
     days = list(range(first_day, last_day + 1))
     if not events or not days:
         return {"events": len(events), "days": len(days), "fills_bid": 0.0, "fills_ask": 0.0, "merged": 0.0, "daily_pnl": [0.0] * len(days),

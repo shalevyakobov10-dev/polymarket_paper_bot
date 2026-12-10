@@ -626,6 +626,58 @@ class RewardScanSectionTests(unittest.TestCase):
             self.assertEqual(json.loads((out / "reward_scan.json").read_text())["status"], "not_available")
 
 
+class RewardForwardSectionTests(unittest.TestCase):
+    def run_cli(self, argv, module):
+        import sys
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "summary"
+            out.mkdir()
+            (out / "latest.md").write_text("# s\n", encoding="utf-8")
+            (out / "latest.json").write_text("{}", encoding="utf-8")
+            with mock.patch.dict(sys.modules, {"reward_forward": module}):
+                self.assertEqual(tools.main(argv + ["--out", str(out)]), 0)
+            files = {path.name: path.read_text() for path in out.iterdir()}
+        return files
+
+    def test_cli_appends_the_section_and_the_digest(self):
+        from unittest import mock
+
+        fake = mock.Mock()
+        fake.run.return_value = {"status": "ok", "days": 0}
+        fake.render_report.return_value = ["", "## CLOB reward quoting: pre-registered forward test", "- collecting"]
+        files = self.run_cli(["reward-forward", "--state", "/x/forward.json"], fake)
+        fake.run.assert_called_once_with("/x/forward.json", replay_days=0.0)
+        self.assertIn("## CLOB reward quoting: pre-registered forward test", files["latest.md"])
+        self.assertEqual(json.loads(files["latest.json"])["reward_forward"]["status"], "ok")
+        self.assertEqual(json.loads(files["reward_forward.json"])["days"], 0)
+        self.assertNotIn("reward_forward_replay.json", files)
+
+    def test_a_replay_uses_its_own_names_so_it_cannot_overwrite_the_real_result(self):
+        from unittest import mock
+
+        fake = mock.Mock()
+        fake.run.return_value = {"status": "ok", "replay": True}
+        fake.render_report.return_value = ["", "## replay"]
+        files = self.run_cli(["reward-forward", "--state", "/x/s.json", "--replay-days", "3"], fake)
+        fake.run.assert_called_once_with("/x/s.json", replay_days=3.0)
+        self.assertIn("reward_forward_replay.json", files)
+        self.assertNotIn("reward_forward.json", files)
+        self.assertIn("reward_forward_replay", json.loads(files["latest.json"]))
+
+    def test_an_unexpected_failure_never_fails_the_session(self):
+        from unittest import mock
+
+        boom = mock.Mock()
+        boom.run.side_effect = ValueError("reward forward state has an unexpected shape")
+        files = self.run_cli(["reward-forward", "--state", "/x/s.json"], boom)
+        digest = json.loads(files["reward_forward.json"])
+        self.assertEqual(digest["status"], "not_available")
+        self.assertIn("unexpected shape", digest["reason"])
+        self.assertIn("not_available", files["latest.md"])
+
+
 class RewardSimSectionTests(unittest.TestCase):
     def test_cli_appends_the_section_and_the_digest(self):
         import sys

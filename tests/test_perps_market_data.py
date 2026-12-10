@@ -315,6 +315,74 @@ class PerpsMarketDataTests(unittest.TestCase):
             [2, 3],
         )
 
+    def test_provider_rotates_activity_ranked_discovery_without_starving_lower_ranked_contracts(self):
+        instruments = [
+            {**instrument(i), "symbol": f"COIN{i}-PERP"}
+            for i in range(1, 6)
+        ]
+        tickers = [
+            {**ticker(1), "symbol": "COIN1-PERP", "volume_24h": "100", "open_interest": "900"},
+            {**ticker(2), "symbol": "COIN2-PERP", "volume_24h": "250", "open_interest": "10"},
+            {**ticker(3), "symbol": "COIN3-PERP", "volume_24h": "250", "open_interest": "20"},
+            {**ticker(4), "symbol": "COIN4-PERP", "volume_24h": "5", "open_interest": "5000"},
+            {**ticker(5), "symbol": "COIN5-PERP", "volume_24h": "0", "open_interest": "0"},
+        ]
+        provider = FakePerpsProvider(
+            instruments, tickers, {i: book(i) for i in range(1, 6)}, market_limit=2
+        )
+
+        first = provider.load(now=NOW, discovery_offset=0)
+        second = provider.load(now=NOW, discovery_offset=2)
+        third = provider.load(now=NOW, discovery_offset=4)
+
+        ids = lambda rows: [row["instrument"]["instrument_id"] for row in rows]
+        self.assertEqual(ids(first), [3, 2])
+        self.assertEqual(ids(second), [4, 1])
+        self.assertEqual(ids(third), [5, 3])
+        self.assertEqual(first[0]["discovery"]["universe_instrument_count"], 5)
+        self.assertEqual(first[0]["discovery"]["discovery_pool_size"], 5)
+        self.assertEqual(first[0]["discovery"]["discovery_offset"], 0)
+        self.assertEqual(first[0]["discovery"]["discovery_next_offset"], 2)
+        self.assertEqual(first[0]["discovery"]["discovery_selected_instrument_ids"], [3, 2])
+        self.assertEqual(first[0]["discovery"]["selection_order"], "volume_24h_then_open_interest")
+        self.assertEqual(third[0]["discovery"]["discovery_next_offset"], 1)
+        self.assertTrue(first[0]["discovery"]["rotation_enabled"])
+
+    def test_provider_rotating_discovery_keeps_open_positions_ahead_of_discovery(self):
+        instruments = [
+            {**instrument(i), "symbol": f"COIN{i}-PERP"}
+            for i in range(1, 6)
+        ]
+        tickers = [
+            {**ticker(1), "symbol": "COIN1-PERP", "volume_24h": "100"},
+            {**ticker(2), "symbol": "COIN2-PERP", "volume_24h": "250"},
+            {**ticker(3), "symbol": "COIN3-PERP", "volume_24h": "250", "open_interest": "200"},
+            {**ticker(4), "symbol": "COIN4-PERP", "volume_24h": "5"},
+            {**ticker(5), "symbol": "COIN5-PERP", "volume_24h": "0"},
+        ]
+        provider = FakePerpsProvider(
+            instruments, tickers, {i: book(i) for i in range(1, 6)}, market_limit=2
+        )
+        result = provider.load(
+            now=NOW, priority_instrument_ids=[5], discovery_offset=2
+        )
+        self.assertEqual(
+            [row["instrument"]["instrument_id"] for row in result],
+            [5, 4, 1],
+        )
+        self.assertEqual(
+            result[0]["discovery"]["discovery_selected_instrument_ids"],
+            [4, 1],
+        )
+        self.assertEqual(result[0]["discovery"]["discovery_pool_size"], 4)
+
+    def test_provider_rejects_invalid_discovery_offsets(self):
+        provider = FakePerpsProvider([instrument()], [ticker()], {7: book()})
+        for value in (True, -1, 1.5, "2", 1_000_000_001):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(ValueError, "discovery_offset"):
+                    provider.load(now=NOW, discovery_offset=value)
+
     def test_provider_prioritizes_open_positions_beyond_discovery_limit(self):
         instruments = []
         tickers = []

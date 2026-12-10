@@ -145,7 +145,7 @@ class PaperConfig:
         if self.maximum_stop_distance < self.minimum_stop_distance:
             raise ValueError("PAPER_MAXIMUM_STOP_DISTANCE must be >= PAPER_MINIMUM_STOP_DISTANCE")
         self.max_hold_hours = _float_env("PAPER_MAX_HOLD_HOURS", 24.0, 1.0, 720.0)
-        self.auto_tune_enabled = _bool_env("PAPER_AUTO_TUNE_ENABLED", True)
+        self.auto_tune_enabled = _bool_env("PAPER_AUTO_TUNE_ENABLED", False)
         self.auto_tune_minimum_trades = _int_env("PAPER_AUTO_TUNE_MINIMUM_TRADES", 60, 30, 10_000)
         self.auto_tune_interval_hours = _float_env("PAPER_AUTO_TUNE_INTERVAL_HOURS", 24.0, 1.0, 720.0)
         self.market_snapshot_file = Path(os.getenv("MARKET_SNAPSHOT_FILE", "./data/market_snapshots.json"))

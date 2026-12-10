@@ -39,6 +39,7 @@ RULE: dict[str, Any] = {
     "pool_min_usd_per_day": 5.0,   # a real programme ...
     "pool_max_usd_per_day": 200.0,  # ... but not a temporary boost
     "min_volume_24hr_usd": 500.0,  # there is taker flow at all
+    "max_abs_day_change": 0.03,    # no jump in the last 24h (news-driven markets lost most in the replay check)
     "mid_min": 0.10, "mid_max": 0.90,  # the reward formula pays in full only away from the extremes
     "max_markets": 10,
     "fraction": 0.5,               # quote at half the maximum reward spread
@@ -102,6 +103,8 @@ def build_cohort(now: datetime, *, rule: Mapping[str, Any] = RULE, markets_fetch
             skipped["pool_out_of_range"] += 1
         elif market["volume_24hr"] is None or market["volume_24hr"] < rule["min_volume_24hr_usd"]:
             skipped["low_volume"] += 1
+        elif market["day_change"] is None or abs(market["day_change"]) > rule["max_abs_day_change"]:
+            skipped["volatile_or_unknown_day_change"] += 1
         else:
             candidates.append(market)
     candidates.sort(key=lambda m: m["volume_24hr"], reverse=True)
@@ -286,7 +289,7 @@ def render_report(digest: Mapping[str, Any]) -> list[str]:
     lines.append(f"- cohort of {digest['markets']} markets selected {digest['selected_at'][:16]}Z{flag}; full days evaluated: {digest['days']}; "
                  f"verdict: {digest['verdict']}")
     lines.append(f"- rule: ends in >= {rule['min_days_to_end']} days, pool {rule['pool_min_usd_per_day']:g}..{rule['pool_max_usd_per_day']:g} USD/day, "
-                 f"24h volume >= {rule['min_volume_24hr_usd']:g}, mid {rule['mid_min']:g}..{rule['mid_max']:g}, top {rule['max_markets']} by estimated "
+                 f"24h volume >= {rule['min_volume_24hr_usd']:g}, |24h change| <= {rule['max_abs_day_change']:g}, mid {rule['mid_min']:g}..{rule['mid_max']:g}, top {rule['max_markets']} by estimated "
                  f"daily return, quote at {rule['fraction']:g} x max spread; reward = the estimate at selection, held constant "
                  f"({digest['reward_daily_usd']:.2f} USD/day for the cohort)")
     if digest.get("newly_selected"):

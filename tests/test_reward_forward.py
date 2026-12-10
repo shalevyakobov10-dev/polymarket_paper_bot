@@ -27,7 +27,7 @@ def raw(index, *, pool=50.0, volume=5_000.0, **overrides):
     market = {
         "condition_id": f"0xc{index}", "question": f"Question {index}?", "rewards_max_spread": 4.0, "rewards_min_size": 100,
         "rewards_config": [{"asset_address": "a", "rate_per_day": pool}], "tokens": [{"token_id": f"A{index}"}, {"token_id": f"B{index}"}],
-        "volume_24hr": volume,
+        "volume_24hr": volume, "one_day_price_change": 0.01,
     }
     market.update(overrides)
     return market
@@ -105,13 +105,14 @@ class CohortTests(unittest.TestCase):
 
     def test_every_rule_is_applied_and_counted(self):
         raws = [raw(1, pool=50), raw(2, pool=150), raw(3, pool=1_000), raw(4, pool=2), raw(5, volume=100), raw(6),
-                raw(7), raw(8), raw(9, volume=None), raw(10, rewards_config=[])]
+                raw(7), raw(8), raw(9, volume=None), raw(10, rewards_config=[]),
+                raw(11, one_day_price_change=-0.2), raw(12, one_day_price_change=None)]
         ends = {"0xc1": far(), "0xc2": far(), "0xc5": far(), "0xc6": NOW + timedelta(days=10), "0xc7": far(), "0xc10": far()}
         result = self.build(raws, ends)
         self.assertEqual([m["condition_id"] for m in result["cohort"]], ["0xc2", "0xc1"])  # higher estimated daily return first
-        self.assertEqual(result["skipped"], {"pool_out_of_range": 2, "low_volume": 2, "no_end_date": 1, "ends_soon": 1,
-                                             "mid_out_of_range": 1, "beyond_prefilter_cap": 0, "not_in_top": 0})
-        self.assertEqual((result["markets_seen"], result["end_dates_found"]), (9, 4))  # the market without a reward pool never parses
+        self.assertEqual(result["skipped"], {"pool_out_of_range": 2, "low_volume": 2, "volatile_or_unknown_day_change": 2, "no_end_date": 1,
+                                             "ends_soon": 1, "mid_out_of_range": 1, "beyond_prefilter_cap": 0, "not_in_top": 0})
+        self.assertEqual((result["markets_seen"], result["end_dates_found"]), (11, 4))  # the market without a reward pool never parses
         top = result["cohort"][0]
         self.assertEqual((top["question"], top["tokens"], top["min_size"], top["max_spread"], top["rate_per_day"]),
                          ("Question 2?", ["A2", "B2"], 100.0, 0.04, 150.0))
@@ -129,6 +130,13 @@ class CohortTests(unittest.TestCase):
         self.assertEqual(result["skipped"]["pool_out_of_range"], 2)
         self.assertEqual(result["skipped"]["low_volume"], 1)
         self.assertEqual(result["skipped"]["ends_soon"], 1)  # an end date exactly on the horizon is fine, one second earlier is not
+
+    def test_the_day_change_bound_is_absolute_and_inclusive(self):
+        raws = [raw(1, one_day_price_change=0.03), raw(2, one_day_price_change=-0.03), raw(3, one_day_price_change=0.0301),
+                raw(4, one_day_price_change=-0.0301), raw(5, one_day_price_change=0.0)]
+        result = self.build(raws, {f"0xc{k}": far() for k in range(1, 6)})
+        self.assertEqual(sorted(m["condition_id"] for m in result["cohort"]), ["0xc1", "0xc2", "0xc5"])
+        self.assertEqual(result["skipped"]["volatile_or_unknown_day_change"], 2)
 
     def test_the_mid_bounds_are_inclusive_and_the_reward_is_the_half_spread_estimate(self):
         books = {"A11": side([(0.09, 200)], [(0.11, 200)]), "B11": side([(0.89, 200)], [(0.91, 200)]),
@@ -441,7 +449,7 @@ class ReportTests(unittest.TestCase):
         self.assertIn("cohort of 2 markets selected 2026-12-07T12:00Z", text)
         self.assertIn("full days evaluated: 2", text)
         self.assertIn("verdict: collecting (2/14 full days)", text)
-        self.assertIn("ends in >= 45 days, pool 5..200 USD/day, 24h volume >= 500, mid 0.1..0.9, top 10", text)
+        self.assertIn("ends in >= 45 days, pool 5..200 USD/day, 24h volume >= 500, |24h change| <= 0.03, mid 0.1..0.9, top 10", text)
         self.assertIn("(5.00 USD/day for the cohort)" if False else "USD/day for the cohort)", text)
         self.assertIn("- strict: trading pooled", text)
         self.assertIn("- touch: trading pooled", text)

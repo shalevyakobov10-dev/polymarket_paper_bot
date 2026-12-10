@@ -328,6 +328,14 @@ def _sanitize_funding_research(raw: Any) -> dict[str, Any]:
             raw.get("instruments_failed", 0),
             "funding_research.instruments_failed",
         ),
+        "instruments_with_settlements": _status_count(
+            raw.get("instruments_with_settlements", 0),
+            "funding_research.instruments_with_settlements",
+        ),
+        "instruments_without_settlements": _status_count(
+            raw.get("instruments_without_settlements", 0),
+            "funding_research.instruments_without_settlements",
+        ),
         "settlements_received_last_run": _status_count(
             raw.get("settlements_received_last_run", 0),
             "funding_research.settlements_received_last_run",
@@ -363,6 +371,8 @@ def _sanitize_funding_research(raw: Any) -> dict[str, Any]:
         raise ValueError("funding_research success count exceeds attempts")
     if result["instruments_failed"] > result["instruments_attempted"]:
         raise ValueError("funding_research failure count exceeds attempts")
+    if result["instruments_with_settlements"] + result["instruments_without_settlements"] > result["instruments_succeeded"]:
+        raise ValueError("funding_research settlement-coverage counts exceed successes")
     return result
 
 
@@ -616,6 +626,8 @@ def run_worker(
             "instruments_attempted": 0,
             "instruments_succeeded": 0,
             "instruments_failed": 0,
+            "instruments_with_settlements": 0,
+            "instruments_without_settlements": 0,
             "settlements_received_last_run": 0,
             "settlements_inserted_last_run": 0,
             "settlements_duplicates_last_run": 0,
@@ -755,6 +767,7 @@ def run_worker(
                             str(symbol)[:80] if isinstance(symbol, str) else str(instrument_id)
                         )
                     attempted = succeeded = failed = received_count = inserted_count = 0
+                    with_settlements = without_settlements = 0
                     duplicates_count = conflicts_count = 0
                     failures: list[str] = []
                     funding_state["last_attempt_at"] = funding_captured.isoformat()
@@ -774,7 +787,12 @@ def run_worker(
                                 settlements,
                                 received_at=funding_captured,
                             )
-                            received_count += int(persisted.get("received", len(settlements)))
+                            received_for_instrument = int(persisted.get("received", len(settlements)))
+                            received_count += received_for_instrument
+                            if received_for_instrument > 0:
+                                with_settlements += 1
+                            else:
+                                without_settlements += 1
                             inserted_count += int(persisted.get("inserted", 0))
                             duplicates_count += int(persisted.get("duplicates", 0))
                             conflicts_count += int(persisted.get("conflicts", 0))
@@ -789,11 +807,13 @@ def run_worker(
                     funding_state.update({
                         "status": (
                             "unavailable" if attempted == 0 or succeeded == 0
-                            else "partial" if failed or conflicts_count else "healthy"
+                            else "partial" if failed or conflicts_count or without_settlements else "healthy"
                         ),
                         "instruments_attempted": attempted,
                         "instruments_succeeded": succeeded,
                         "instruments_failed": failed,
+                        "instruments_with_settlements": with_settlements,
+                        "instruments_without_settlements": without_settlements,
                         "settlements_received_last_run": received_count,
                         "settlements_inserted_last_run": inserted_count,
                         "settlements_duplicates_last_run": duplicates_count,

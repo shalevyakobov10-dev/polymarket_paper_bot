@@ -453,10 +453,12 @@ class PerpsPublicMarketDataProvider:
             except ValueError:
                 continue
             ticker_rows[instrument_id] = row
-        # Discovery prioritizes current open-interest notional (contracts x
-        # Mark Price), a public liquidity proxy rather than a promise of executable
-        # depth. The full two-sided book is still validated independently below.
-        def _open_interest_notional(instrument: dict[str, Any]) -> Decimal:
+        # Discovery prioritizes a simple open-interest x Mark Price activity
+        # proxy. The public normalized instrument schema does not expose a
+        # verified contract multiplier for every product category, so this is
+        # deliberately not labeled as exact USD open interest or executable depth.
+        # The full two-sided book is still validated independently below.
+        def _open_interest_mark_proxy(instrument: dict[str, Any]) -> Decimal:
             ticker_row = ticker_rows.get(int(instrument["instrument_id"]))
             if not isinstance(ticker_row, dict):
                 return Decimal("0")
@@ -476,7 +478,7 @@ class PerpsPublicMarketDataProvider:
 
         instruments.sort(
             key=lambda row: (
-                -_open_interest_notional(row),
+                -_open_interest_mark_proxy(row),
                 int(row["instrument_id"]),
             )
         )

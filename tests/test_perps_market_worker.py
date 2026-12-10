@@ -955,6 +955,8 @@ class PerpsMarketWorkerTests(unittest.TestCase):
             self.assertEqual(research["status"], "healthy")
             self.assertEqual(research["instruments_attempted"], 2)
             self.assertEqual(research["instruments_succeeded"], 2)
+            self.assertEqual(research["instruments_with_settlements"], 2)
+            self.assertEqual(research["instruments_without_settlements"], 0)
             self.assertEqual(research["settlements_inserted_last_run"], 2)
             self.assertEqual(research["settlements_duplicates_last_run"], 0)
             self.assertEqual(research["settlements_conflicts_last_run"], 0)
@@ -1033,6 +1035,8 @@ class PerpsMarketWorkerTests(unittest.TestCase):
                     "instruments_attempted": 20,
                     "instruments_succeeded": 18,
                     "instruments_failed": 2,
+                    "instruments_with_settlements": 16,
+                    "instruments_without_settlements": 2,
                     "settlements_received_last_run": 240,
                     "settlements_inserted_last_run": 225,
                     "settlements_duplicates_last_run": 15,
@@ -1048,6 +1052,8 @@ class PerpsMarketWorkerTests(unittest.TestCase):
             research = safe["funding_research"]
             self.assertEqual(research["status"], "healthy")
             self.assertEqual(research["instruments_succeeded"], 18)
+            self.assertEqual(research["instruments_with_settlements"], 16)
+            self.assertEqual(research["instruments_without_settlements"], 2)
             self.assertEqual(research["settlements_inserted_last_run"], 225)
             self.assertNotIn("api_key", research)
             self.assertNotIn("private_key", safe)

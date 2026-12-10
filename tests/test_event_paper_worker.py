@@ -46,6 +46,37 @@ class FakeBot:
 
 
 class EventPaperWorkerTests(unittest.TestCase):
+    def test_status_reader_preserves_allowlisted_event_secondary_risk_policy(self):
+        with tempfile.TemporaryDirectory() as directory:
+            status_path = Path(directory) / "status.json"
+            status_path.write_text(json.dumps({
+                "schema_version": 1,
+                "worker_state": "running",
+                "portfolio": {
+                    "cash": 100.0,
+                    "equity": 100.0,
+                    "open_positions": 0,
+                    "closed_positions": 0,
+                    "risk_policy": {
+                        "capital_focus": "event_secondary",
+                        "max_position_usd": 2.5,
+                        "max_position_equity_pct": 2.5,
+                        "max_open_exposure_usd": 5.0,
+                        "max_open_exposure_equity_pct": 5.0,
+                        "max_open_positions": 2,
+                        "private_key": "never-expose",
+                    },
+                },
+                "unknown": "discard",
+            }), encoding="utf-8")
+            result = read_event_paper_worker_status(status_path)
+            policy = result["portfolio"]["risk_policy"]
+            self.assertEqual(policy["capital_focus"], "event_secondary")
+            self.assertEqual(policy["max_position_usd"], 2.5)
+            self.assertEqual(policy["max_open_exposure_usd"], 5.0)
+            self.assertEqual(policy["max_open_positions"], 2)
+            self.assertNotIn("private_key", policy)
+
     def test_runs_paper_cycle_and_persists_sanitized_heartbeat(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "worker.json"

@@ -22,6 +22,7 @@ class ControlCenterReadinessTests(unittest.TestCase):
         self.assertIn("Funding paid (USD)", CONTROL_CENTER_HTML)
 
     def test_perps_market_panel_displays_activity_and_fee_coverage_diagnostics(self):
+        self.assertIn("24h volume / Open Interest coverage", CONTROL_CENTER_HTML)
         self.assertIn("Markets selected", CONTROL_CENTER_HTML)
         self.assertIn("Fee coverage by category", CONTROL_CENTER_HTML)
         self.assertIn("Markets without a verified fee schedule", CONTROL_CENTER_HTML)

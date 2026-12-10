@@ -207,6 +207,12 @@ class PerpsMarketDataTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "empty"):
             _normalize_book(invalid, 7, NOW, 10)
 
+    def test_ticker_rejects_negative_24_hour_volume(self):
+        raw = ticker()
+        raw["volume_24h"] = "-1"
+        with self.assertRaisesRegex(ValueError, "nonnegative"):
+            _normalize_ticker(raw, 7, NOW, 10)
+
     def test_provider_builds_fresh_snapshots_from_public_endpoints(self):
         provider = FakePerpsProvider(
             [instrument()], [ticker()], {7: book()}, market_limit=3

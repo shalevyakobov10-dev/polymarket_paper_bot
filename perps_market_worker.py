@@ -378,13 +378,17 @@ def run_worker(
     funding_research_lookback_days = _positive_int_env(
         "PERPS_FUNDING_RESEARCH_LOOKBACK_DAYS", 14, 1, 30
     )
+    if funding_research_lookback_days > retention_days:
+        raise ValueError(
+            "PERPS_FUNDING_RESEARCH_LOOKBACK_DAYS must not exceed PERPS_HISTORY_RETENTION_DAYS"
+        )
     failure_limit = (
         _positive_int_env("PERPS_WORKER_MAX_CONSECUTIVE_FAILURES", 10, 1, 50)
         if max_consecutive_failures is None else max_consecutive_failures
     )
     if isinstance(failure_limit, bool) or not isinstance(failure_limit, int) or not 1 <= failure_limit <= 50:
         raise ValueError("max_consecutive_failures must be an integer between 1 and 50")
-    market_limit = _positive_int_env("PERPS_MARKET_LIMIT", 10, 1, 50)
+    market_limit = _positive_int_env("PERPS_MARKET_LIMIT", 20, 1, 50)
     # Open positions are polled in addition to the regular discovery slice.
     # Reserve the provider's maximum of ten prioritized open instruments.
     maximum_prioritized_open_positions = 10

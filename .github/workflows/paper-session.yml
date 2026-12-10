@@ -28,6 +28,8 @@ on:
       - "paper_session_tools.py"
       - "market_structure_scan.py"
       - "perps_structure_study.py"
+      - "perps_funding_study.py"
+      - "tests/test_perps_funding_study.py"
       - "reward_scan.py"
       - "reward_quote_sim.py"
       - "reward_forward.py"
@@ -202,6 +204,14 @@ jobs:
         continue-on-error: true
         timeout-minutes: 8
         run: python paper_session_tools.py structure-study --db "$PERPS_MARKET_HISTORY_DB" --out summary --max-rows 200000
+
+      # Read-only published-funding carry and point-in-time Mark-price direction study.
+      # Low sample counts suppress estimates; t statistics are descriptive and not a trading signal.
+      - name: Perps funding carry and directionality study (read-only)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 3
+        run: python paper_session_tools.py funding-study --db "$PERPS_MARKET_HISTORY_DB" --out summary
 
       # Estimated yield of a minimum-size two-sided quote on reward-paying CLOB markets (model-based, descriptive).
       - name: CLOB liquidity-rewards study (read-only)

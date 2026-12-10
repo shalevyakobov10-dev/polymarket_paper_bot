@@ -527,16 +527,27 @@ def _instrument_summary(
         "forward_signal_batches": len(_latest_per_receipt_batch(rows)),
     }
 
-    for horizon in config.forward_horizons_min:
-        result["forward"][f"{horizon}m"] = _forward_samples(
-            rows, snapshots, horizon, config
-        )
-
     if len(rows) < config.min_funding_observations:
+        result["forward"] = {
+            f"{horizon}m": {
+                "n": 0,
+                "correlation": None,
+                "t_statistic_non_overlapping": None,
+                "mean_forward_return_bps": None,
+                "mean_sign_adjusted_return_bps": None,
+                "status": "insufficient_sample",
+            }
+            for horizon in config.forward_horizons_min
+        }
         result["insufficient_sample_reason"] = (
             f"requires_at_least_{config.min_funding_observations}_unconflicted_funding_observations"
         )
         return result
+
+    for horizon in config.forward_horizons_min:
+        result["forward"][f"{horizon}m"] = _forward_samples(
+            rows, snapshots, horizon, config
+        )
 
     mean_bps = statistics.fmean(rates_bps)
     median_bps = statistics.median(rates_bps)
@@ -580,9 +591,6 @@ def _instrument_summary(
                 _round(cost / median_abs_bps, 3) if median_abs_bps > 0 else None
             ),
             "share_single_periods_covering_cost": _round(
-                sum(value >= cost for value in abs_rates_bps) / len(abs_rates_bps), 4
-            ),
-            "share_of_absolute_funding_at_least_cost": _round(
                 sum(value >= cost for value in abs_rates_bps) / len(abs_rates_bps), 4
             ),
         }

@@ -1,7 +1,9 @@
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from perps_market_worker import read_perps_worker_status, run_worker
 
@@ -884,6 +886,138 @@ class PerpsMarketWorkerTests(unittest.TestCase):
             self.assertNotIn("private_key", performance)
             self.assertNotIn("POLYMARKET_PRIVATE_KEY", result)
             self.assertNotIn("unknown_field", result)
+
+    def test_funding_research_archives_every_sampled_instrument_without_open_positions(self):
+        class ResearchProvider(FakeProvider):
+            def __init__(self):
+                first = FakeProvider().snapshots[0]
+                second = {
+                    **first,
+                    "instrument": {
+                        **first["instrument"],
+                        "instrument_id": 2,
+                        "symbol": "ETH-PERP",
+                    },
+                    "ticker": {**first["ticker"], "instrument_id": 2},
+                    "book": {**first["book"], "instrument_id": 2, "sequence": 2},
+                }
+                super().__init__(snapshots=[first, second])
+                self.funding_calls = []
+
+            def load_funding_history(self, instrument_id, *, start_timestamp_ms, end_timestamp_ms):
+                self.funding_calls.append((instrument_id, start_timestamp_ms, end_timestamp_ms))
+                return [{
+                    "instrument_id": instrument_id,
+                    "timestamp_ms": start_timestamp_ms,
+                    "funding_rate": "0.00025",
+                }]
+
+        class ResearchStore(FakeStore):
+            def __init__(self):
+                super().__init__()
+                self.funding_rows = []
+
+            def record_funding_history(self, instrument_id, entries, *, received_at=None):
+                self.funding_rows.extend(entries)
+                return {
+                    "received": len(entries),
+                    "inserted": len(entries),
+                    "duplicates": 0,
+                    "conflicts": 0,
+                }
+
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {
+            "PERPS_FUNDING_RESEARCH_ENABLED": "true",
+            "PERPS_FUNDING_RESEARCH_INTERVAL_SECONDS": "300",
+            "PERPS_FUNDING_RESEARCH_LOOKBACK_DAYS": "14",
+        }, clear=True):
+            provider = ResearchProvider()
+            store = ResearchStore()
+            status_path = Path(directory) / "status.json"
+            result = run_worker(
+                provider=provider,
+                store=store,
+                paper_engine_enabled=False,
+                stop_event=FakeStopEvent(),
+                status_path=status_path,
+                poll_interval_seconds=15,
+                max_cycles=1,
+                backup_function=None,
+            )
+            self.assertEqual(result, 0)
+            self.assertEqual([call[0] for call in provider.funding_calls], [1, 2])
+            for _, start_ms, end_ms in provider.funding_calls:
+                self.assertEqual(end_ms - start_ms, 14 * 86_400_000)
+            self.assertEqual(len(store.funding_rows), 2)
+            status = read_perps_worker_status(status_path)
+            research = status["funding_research"]
+            self.assertTrue(research["enabled"])
+            self.assertEqual(research["status"], "healthy")
+            self.assertEqual(research["instruments_attempted"], 2)
+            self.assertEqual(research["instruments_succeeded"], 2)
+            self.assertEqual(research["settlements_inserted_last_run"], 2)
+            self.assertEqual(research["settlements_duplicates_last_run"], 0)
+            self.assertEqual(research["settlements_conflicts_last_run"], 0)
+            self.assertIsNotNone(research["last_success_at"])
+            self.assertFalse(status["live_execution_enabled"])
+
+    def test_funding_research_partial_failures_and_conflicts_do_not_stop_market_worker(self):
+        first = FakeProvider().snapshots[0]
+        second = {
+            **first,
+            "instrument": {**first["instrument"], "instrument_id": 2, "symbol": "ETH-PERP"},
+            "ticker": {**first["ticker"], "instrument_id": 2},
+            "book": {**first["book"], "instrument_id": 2, "sequence": 2},
+        }
+
+        class PartiallyUnavailableProvider(FakeProvider):
+            def __init__(self):
+                super().__init__(snapshots=[first, second])
+
+            def load_funding_history(self, instrument_id, *, start_timestamp_ms, end_timestamp_ms):
+                if instrument_id == 1:
+                    return [{
+                        "instrument_id": instrument_id,
+                        "timestamp_ms": start_timestamp_ms,
+                        "funding_rate": "0.00025",
+                    }]
+                raise RuntimeError("private details must not be copied into status")
+
+        class ConflictStore(FakeStore):
+            def record_funding_history(self, instrument_id, entries, *, received_at=None):
+                return {
+                    "received": len(entries),
+                    "inserted": len(entries),
+                    "duplicates": 0,
+                    "conflicts": 1 if instrument_id == 1 else 0,
+                }
+
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {
+            "PERPS_FUNDING_RESEARCH_ENABLED": "true",
+            "PERPS_FUNDING_RESEARCH_INTERVAL_SECONDS": "300",
+            "PERPS_FUNDING_RESEARCH_LOOKBACK_DAYS": "7",
+        }, clear=True):
+            status_path = Path(directory) / "status.json"
+            result = run_worker(
+                provider=PartiallyUnavailableProvider(),
+                store=ConflictStore(),
+                paper_engine_enabled=False,
+                stop_event=FakeStopEvent(),
+                status_path=status_path,
+                poll_interval_seconds=15,
+                max_cycles=1,
+                backup_function=None,
+            )
+            self.assertEqual(result, 0)
+            status = read_perps_worker_status(status_path)
+            self.assertEqual(status["worker_state"], "healthy")
+            research = status["funding_research"]
+            self.assertEqual(research["status"], "partial")
+            self.assertEqual(research["instruments_succeeded"], 1)
+            self.assertEqual(research["instruments_failed"], 1)
+            self.assertEqual(research["settlements_conflicts_last_run"], 1)
+            self.assertIn("funding_conflicts:1", research["last_error"])
+            self.assertNotIn("private details", research["last_error"])
 
     def test_missing_or_invalid_status_is_reported_as_unknown(self):
         with tempfile.TemporaryDirectory() as directory:

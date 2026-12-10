@@ -52,6 +52,8 @@ class EventPaperWorkerTests(unittest.TestCase):
             status_path.write_text(json.dumps({
                 "schema_version": 1,
                 "worker_state": "running",
+                "updated_at": "2026-12-10T20:00:00+00:00",
+                "started_at": "2026-12-10T19:59:00+00:00",
                 "portfolio": {
                     "cash": 100.0,
                     "equity": 100.0,

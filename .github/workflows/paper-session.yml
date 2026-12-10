@@ -215,7 +215,7 @@ jobs:
         if: always()
         continue-on-error: true
         timeout-minutes: 6
-        run: python paper_session_tools.py reward-sim --out summary --markets 12 --days 7
+        run: python paper_session_tools.py reward-sim --out summary --markets 12 --days 14
 
       - name: Add summary to the job page
         if: always()

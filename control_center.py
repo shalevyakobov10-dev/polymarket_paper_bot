@@ -36,14 +36,14 @@ footer{margin-top:24px;color:var(--muted);font-size:12px}
 <div><div class="eyebrow">Operations · Research environment</div><h1>Polymarket Bot Control Center</h1><p>Read-only monitoring for market data, Paper engines, risk gates and service supervision.</p></div>
 <button id="refresh" type="button">Refresh now</button>
 </header>
-<div class="banner"><strong>Paper / research only.</strong> This console has no trade controls and does not accept API keys, private keys or wallet secrets. Live order submission and signing remain disabled.</div>
+<div class="banner"><strong>Perps-first · Paper / research only.</strong> Perpetuals are the primary research lane; Event/Prediction markets are a small secondary Paper sleeve. This console has no trade controls and does not accept API keys, private keys or wallet secrets. Live order submission and signing remain disabled.</div>
 <section class="grid" aria-live="polite">
 <article class="card" id="card-system"><h2>System health</h2><div class="empty">Loading status…</div></article>
-<article class="card" id="card-perps-market"><h2>Perps market data</h2><div class="empty">Loading status…</div></article>
+<article class="card" id="card-perps-market"><h2>Perps market data · Primary</h2><div class="empty">Loading status…</div></article>
 <article class="card" id="card-news-intelligence"><h2>Global news intelligence</h2><div class="empty">Loading status…</div></article>
 <article class="card" id="card-perps-account-supervisor"><h2>Perps account supervision</h2><div class="empty">Loading status…</div></article>
-<article class="card" id="card-perps-paper"><h2>Perps Paper engine</h2><div class="empty">Loading status…</div></article>
-<article class="card" id="card-event-paper"><h2>Event Paper engine</h2><div class="empty">Loading status…</div></article>
+<article class="card" id="card-perps-paper"><h2>Perps Paper engine · Primary</h2><div class="empty">Loading status…</div></article>
+<article class="card" id="card-event-paper"><h2>Event Paper engine · Secondary</h2><div class="empty">Loading status…</div></article>
 <article class="card" id="card-unified-paper-risk"><h2>Unified Paper risk</h2><div class="empty">Loading status…</div></article>
 <article class="card" id="card-paper-admission"><h2>Shared Paper admission</h2><div class="empty">Loading status…</div></article>
 <article class="card" id="card-event-order-status"><h2>Event order journal</h2><div class="empty">Loading status…</div></article>
@@ -183,7 +183,26 @@ function metricEntries(id,d){
  }
  if(id==="perps-paper"){
   const p=d.portfolio||{};
-  const rows=[["Enabled",d.enabled],["Worker state",d.worker_state],["Fee coverage",d.fee_coverage_status],["New Paper entries ready",d.fee_verified_entry_path_available],["Open positions",p.open_positions],["Closed positions",p.closed_positions],["Open notional (USD)",p.open_notional_usd],["Effective leverage",p.effective_leverage],["Peak drawdown (%)",p.peak_drawdown_pct],["UTC-day PnL (%)",p.daily_pnl_pct],["Halt reason",p.halt_reason||d.degraded_reason]];
+  const performance=p.performance||{};
+  const rows=[
+   ["Enabled",d.enabled],
+   ["Worker state",d.worker_state],
+   ["Fee coverage",d.fee_coverage_status],
+   ["New Paper entries ready",d.fee_verified_entry_path_available],
+   ["Open positions",p.open_positions],
+   ["Closed positions",p.closed_positions],
+   ["Open notional (USD)",p.open_notional_usd],
+   ["Effective leverage",p.effective_leverage],
+   ["Peak drawdown (%)",p.peak_drawdown_pct],
+   ["UTC-day PnL (%)",p.daily_pnl_pct],
+   ["Net closed PnL after fees and funding (USD)",performance.net_closed_pnl_after_fees_and_funding],
+   ["Net expectancy per closed trade (USD)",performance.net_expectancy_per_closed_trade],
+   ["Profit factor",performance.profit_factor],
+   ["Closed-trade win rate (%)",performance.win_rate_pct],
+   ["Total fees paid (USD)",performance.total_fees_paid],
+   ["Funding paid (USD)",performance.funding_paid],
+   ["Halt reason",p.halt_reason||d.degraded_reason]
+  ];
   return {status:d.worker_state,rows};
  }
  if(id==="perps-account-supervisor"){

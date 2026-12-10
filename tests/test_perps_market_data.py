@@ -245,6 +245,26 @@ class PerpsMarketDataTests(unittest.TestCase):
         self.assertTrue(result[0]["instrument"]["close_only"])
         self.assertEqual(result[0]["instrument"]["symbol"], "BTC-PERP")
 
+    def test_provider_discovers_highest_open_interest_notional_first(self):
+        instruments = [
+            {**instrument(i), "symbol": f"COIN{i}-PERP"}
+            for i in (1, 2, 3)
+        ]
+        tickers = [
+            {**ticker(1), "symbol": "COIN1-PERP", "open_interest": "1"},
+            {**ticker(2), "symbol": "COIN2-PERP", "open_interest": "100"},
+            {**ticker(3), "symbol": "COIN3-PERP", "open_interest": "10"},
+        ]
+        books = {i: book(i) for i in (1, 2, 3)}
+        provider = FakePerpsProvider(instruments, tickers, books, market_limit=2)
+
+        result = provider.load(now=NOW)
+
+        self.assertEqual(
+            [row["instrument"]["instrument_id"] for row in result],
+            [2, 3],
+        )
+
     def test_provider_prioritizes_open_positions_beyond_discovery_limit(self):
         instruments = []
         tickers = []

@@ -623,6 +623,25 @@ def _cmd_reward_sim(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_reward_forward(args: argparse.Namespace) -> int:
+    """Append the pre-registered forward test of reward quoting (or its replay) to the summary. Never fails the session."""
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    name = "reward_forward_replay" if args.replay_days > 0 else "reward_forward"
+    try:
+        import reward_forward as forward
+
+        digest = forward.run(args.state, replay_days=args.replay_days)
+        lines = forward.render_report(digest)
+    except Exception as exc:  # noqa: BLE001 - a diagnostic must never fail the paper session (and never replaces a stored cohort)
+        digest = {"status": "not_available", "reason": f"{type(exc).__name__}: {str(exc)[:200]}"}
+        lines = ["", "## CLOB reward quoting: pre-registered forward test (H7; read-only, trading days after selection only)",
+                 f"- not_available: {digest['reason']}"]
+    (out / f"{name}.json").write_text(json.dumps(digest, indent=2, sort_keys=True), encoding="utf-8")
+    print(_append_section(out, name, digest, lines))
+    return 0
+
+
 def _cmd_structure_study(args: argparse.Namespace) -> int:
     """Append the read-only structure study of the archived perps history. Never fails the session."""
     out = Path(args.out)
@@ -750,6 +769,11 @@ def main(argv: list[str] | None = None) -> int:
     rsim.add_argument("--markets", type=int, default=12)
     rsim.add_argument("--days", type=float, default=7.0)
     rsim.set_defaults(func=_cmd_reward_sim)
+    rfwd = sub.add_parser("reward-forward")
+    rfwd.add_argument("--state", required=True, help="cohort file carried between sessions (written once, then only read)")
+    rfwd.add_argument("--out", required=True)
+    rfwd.add_argument("--replay-days", type=float, default=0.0, help="pipeline check: pretend the cohort was chosen N days ago; never stores")
+    rfwd.set_defaults(func=_cmd_reward_forward)
     ss = sub.add_parser("structure-study")
     ss.add_argument("--db", required=True, help="archived perps market history (opened read-only)")
     ss.add_argument("--out", required=True)

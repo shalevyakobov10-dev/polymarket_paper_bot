@@ -30,6 +30,7 @@ on:
       - "perps_structure_study.py"
       - "reward_scan.py"
       - "reward_quote_sim.py"
+      - "reward_forward.py"
 
 permissions:
   contents: write   # publish the small summary branch `paper-data`
@@ -216,6 +217,23 @@ jobs:
         continue-on-error: true
         timeout-minutes: 6
         run: python paper_session_tools.py reward-sim --out summary --markets 12 --days 14
+
+      # Pre-registered forward test of reward quoting (H7): a cohort of calm markets is chosen once by a frozen rule, kept in
+      # $DATA_DIR/reward_forward.json (carried to the next session with the rest of the paper state) and only whole days
+      # after the selection are evaluated. Read-only public GETs; the verdict is a label in the report, nothing trades on it.
+      - name: CLOB reward-quoting forward test (pre-registered, read-only)
+        if: always() && github.event_name != 'pull_request'
+        continue-on-error: true
+        timeout-minutes: 8
+        run: python paper_session_tools.py reward-forward --state "$DATA_DIR/reward_forward.json" --out summary
+
+      # Pull requests never store a cohort: this only checks the whole pipeline against the real APIs, with a pretend
+      # selection three days ago (so it is not a forward test).
+      - name: CLOB reward-quoting forward test, pipeline check (pull requests only)
+        if: always() && github.event_name == 'pull_request'
+        continue-on-error: true
+        timeout-minutes: 8
+        run: python paper_session_tools.py reward-forward --state "$RUNNER_TEMP/reward_forward_replay.json" --out summary --replay-days 3
 
       - name: Add summary to the job page
         if: always()

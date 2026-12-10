@@ -102,6 +102,14 @@ class SimulateTests(unittest.TestCase):
         self.assertEqual((below["fills_bid"], below["fills_ask"]), (10.0, 10.0))
         self.assertAlmostEqual(below["pnl_mark"], 10 * (0.50 - 0.47) + 10 * (0.53 - 0.50) - 0.0, places=6)  # filled at the grid prices
 
+    def test_a_window_ending_exactly_at_midnight_has_no_extra_day(self):
+        base = 1_781_049_600  # a UTC midnight
+        tape = [(base + 100, 0.50, "BUY", 1.0)]
+        for end, days in ((base + 2 * 86_400, 2), (base + 2 * 86_400 - 1, 2), (base + 2 * 86_400 + 1, 3), (base + 86_400, 1)):
+            with self.subTest(end=end):
+                run = sim.simulate(tape, mode="strict", distance=0.02, size=100.0, start=base, end=end)
+                self.assertEqual((run["days"], len(run["daily_pnl"])), (days, days))
+
     def test_without_a_grid_the_raw_quote_is_used(self):
         tape = [(0, 0.50, "BUY", 1.0), (1, 0.47, "SELL", 10.0)]
         run = sim.simulate(tape, mode="strict", distance=0.025, size=100.0, start=0, end=86_400, requote_seconds=60.0)

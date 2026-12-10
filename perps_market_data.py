@@ -339,7 +339,7 @@ class PerpsPublicMarketDataProvider:
         if depth not in {10, 100, 500, 1000}:
             raise ValueError("depth must be one of 10, 100, 500, or 1000")
         self.base_url = base_url.rstrip("/")
-        self.market_limit = market_limit or _bounded_int_env("PERPS_MARKET_LIMIT", 10, 1, 50)
+        self.market_limit = market_limit or _bounded_int_env("PERPS_MARKET_LIMIT", 20, 1, 50)
         if not 1 <= self.market_limit <= 50:
             raise ValueError("market_limit must be between 1 and 50")
         self.max_age_seconds = float(max_age_seconds)

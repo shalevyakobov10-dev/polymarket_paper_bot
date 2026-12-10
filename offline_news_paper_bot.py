@@ -151,7 +151,7 @@ class PaperConfig:
             "GDELT_LOG_PATH",
             str(self.news_log_path.with_name("gdelt_news.jsonl")),
         ))
-        self.poll_seconds = _int_env("PAPER_POLL_SECONDS", 60, 30, 86_400)
+        self.poll_seconds = _int_env("PAPER_POLL_SECONDS", 900, 30, 86_400)
 
 
 class OfflineNewsPaperBot:

@@ -1,4 +1,5 @@
 import json
+import os
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -14,6 +15,24 @@ from paper_trading import (
 
 
 class PaperTraderTests(unittest.TestCase):
+    def test_from_env_uses_small_event_budget_and_separate_drawdown_units(self):
+        with patch.dict(os.environ, {
+            "PAPER_MAX_POSITION_USD": "2",
+            "PAPER_MAX_OPEN_EXPOSURE_USD": "3",
+            "PAPER_MAX_OPEN_POSITIONS": "1",
+            "PAPER_DAILY_LOSS_LIMIT_USD": "2",
+            "PAPER_MAX_PORTFOLIO_DRAWDOWN_PCT": "0.10",
+            "PAPER_TRADER_MAX_PORTFOLIO_DRAWDOWN_PCT": "10",
+        }, clear=True):
+            config = PaperConfig.from_env()
+        self.assertEqual(config.max_position_usd, 2.0)
+        self.assertEqual(config.max_open_exposure_usd, 3.0)
+        self.assertEqual(config.max_open_positions, 1)
+        self.assertEqual(config.daily_loss_limit_usd, 2.0)
+        # PaperTrader reads percentage points from its own variable; the
+        # OfflineNews engine's ratio-valued setting cannot silently change it.
+        self.assertEqual(config.max_portfolio_drawdown_pct, 10.0)
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.state_path = Path(self.temp.name) / "paper_state.json"

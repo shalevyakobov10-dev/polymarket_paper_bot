@@ -415,12 +415,19 @@ class PerpsPublicMarketDataProvider:
         *,
         now: datetime | None = None,
         priority_instrument_ids: Iterable[int] | None = None,
+        discovery_offset: int = 0,
     ) -> list[dict[str, Any]]:
         current = now or datetime.now(timezone.utc)
         if current.tzinfo is None or current.utcoffset() is None:
             raise ValueError("now must be timezone-aware")
         current = current.astimezone(timezone.utc)
         fixed_time = now is not None
+        if (
+            isinstance(discovery_offset, bool)
+            or not isinstance(discovery_offset, int)
+            or not 0 <= discovery_offset <= 1_000_000_000
+        ):
+            raise ValueError("discovery_offset must be an integer between 0 and 1000000000")
 
         raw_instruments = self._get_json("/v1/info/instruments")
         raw_tickers = self._get_json("/v1/info/tickers")
@@ -478,10 +485,33 @@ class PerpsPublicMarketDataProvider:
             if instrument_id in instruments_by_id
         ]
         # market_limit is the discovery budget for new candidates. Existing
-        # positions are fetched first and do not consume that budget.
-        discovery_instruments = [
+        # positions are fetched first and do not consume that budget. Rotate the
+        # discovery slice so instruments beyond the first market_limit IDs are
+        # still archived over successive polls instead of being starved forever.
+        discovery_pool = [
             row for row in instruments if row["instrument_id"] not in priority_set
-        ][: self.market_limit]
+        ]
+        pool_size = len(discovery_pool)
+        normalized_offset = discovery_offset % pool_size if pool_size else 0
+        discovery_count = min(self.market_limit, pool_size)
+        discovery_instruments = [
+            discovery_pool[(normalized_offset + index) % pool_size]
+            for index in range(discovery_count)
+        ] if pool_size else []
+        next_discovery_offset = (
+            (normalized_offset + discovery_count) % pool_size
+            if pool_size else 0
+        )
+        discovery_metadata = {
+            "universe_instrument_count": len(instruments),
+            "discovery_pool_size": pool_size,
+            "discovery_offset": normalized_offset,
+            "discovery_next_offset": next_discovery_offset,
+            "discovery_selected_instrument_ids": [
+                int(row["instrument_id"]) for row in discovery_instruments
+            ],
+            "rotation_enabled": pool_size > self.market_limit,
+        }
         candidates = priority_instruments + discovery_instruments
 
         snapshots: list[dict[str, Any]] = []
@@ -511,6 +541,7 @@ class PerpsPublicMarketDataProvider:
                     "ticker": ticker,
                     "book": book,
                     "fees": market_fees,
+                    "discovery": discovery_metadata,
                     "received_at": (current if fixed_time else datetime.now(timezone.utc)).isoformat(),
                     "research_only": True,
                     "execution": "none",

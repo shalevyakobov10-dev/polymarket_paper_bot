@@ -251,9 +251,10 @@ class PerpsMarketDataTests(unittest.TestCase):
             for i in (1, 2, 3)
         ]
         tickers = [
-            {**ticker(1), "symbol": "COIN1-PERP", "open_interest": "1"},
-            {**ticker(2), "symbol": "COIN2-PERP", "open_interest": "100"},
-            {**ticker(3), "symbol": "COIN3-PERP", "open_interest": "10"},
+            # Ranking uses OI x Mark Price, not OI quantity alone.
+            {**ticker(1), "symbol": "COIN1-PERP", "open_interest": "100", "mark_price": "500"},
+            {**ticker(2), "symbol": "COIN2-PERP", "open_interest": "2", "mark_price": "65000"},
+            {**ticker(3), "symbol": "COIN3-PERP", "open_interest": "4", "mark_price": "30000"},
         ]
         books = {i: book(i) for i in (1, 2, 3)}
         provider = FakePerpsProvider(instruments, tickers, books, market_limit=2)

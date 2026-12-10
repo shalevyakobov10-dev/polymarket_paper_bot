@@ -145,8 +145,8 @@ def rotate_jsonl_file(path: Path, max_bytes: int, backups: int) -> None:
 class PaperConfig:
     starting_cash: float = 100.0
     max_position_usd: float = 2.0
-    max_open_exposure_usd: float = 10.0
-    max_open_positions: int = 5
+    max_open_exposure_usd: float = 3.0
+    max_open_positions: int = 1
     signal_delta: float = 0.03
     take_profit_pct: float = 0.10
     stop_loss_pct: float = 0.10
@@ -154,8 +154,8 @@ class PaperConfig:
     simulated_slippage: float = 0.005
     max_entry_price_impact_bps: float = 200.0
     fee_rate: float = 0.0
-    daily_loss_limit_usd: float = 5.0
-    max_portfolio_drawdown_pct: float = 20.0
+    daily_loss_limit_usd: float = 2.0
+    max_portfolio_drawdown_pct: float = 10.0
     require_orderbook: bool = False
     max_orderbook_age_seconds: float = 180.0
     max_orderbook_spread_bps: float = 1000.0
@@ -178,7 +178,7 @@ class PaperConfig:
             "max_entry_price_impact_bps": "PAPER_MAX_ENTRY_PRICE_IMPACT_BPS",
             "fee_rate": "PAPER_FEE_RATE",
             "daily_loss_limit_usd": "PAPER_DAILY_LOSS_LIMIT_USD",
-            "max_portfolio_drawdown_pct": "PAPER_MAX_PORTFOLIO_DRAWDOWN_PCT",
+            "max_portfolio_drawdown_pct": "PAPER_TRADER_MAX_PORTFOLIO_DRAWDOWN_PCT",
             "max_orderbook_age_seconds": "PAPER_MAX_ORDERBOOK_AGE_SECONDS",
             "max_orderbook_spread_bps": "PAPER_MAX_ORDERBOOK_SPREAD_BPS",
             "min_orderbook_side_depth_usd": "PAPER_MIN_ORDERBOOK_SIDE_DEPTH_USD",

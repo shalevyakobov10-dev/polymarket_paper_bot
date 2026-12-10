@@ -220,7 +220,10 @@ def _normalize_ticker(raw: Any, instrument_id: int, current: datetime, max_age: 
         result["next_funding_ms"] = _epoch_ms(next_funding, "ticker.next_funding")
     volume = _field(raw, "volume_24h", "volume24h")
     if volume is not None:
-        result["volume_24h"] = str(_decimal(volume, "ticker.volume_24h"))
+        parsed_volume = _decimal(volume, "ticker.volume_24h")
+        if parsed_volume < ZERO:
+            raise ValueError("ticker.volume_24h must be nonnegative")
+        result["volume_24h"] = str(parsed_volume)
     return result
 
 

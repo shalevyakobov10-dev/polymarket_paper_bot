@@ -64,6 +64,28 @@ def _status_count(value: Any, field: str, *, minimum: int = 0) -> int:
     return value
 
 
+def _load_discovery_checkpoint(path: Path) -> tuple[int, int]:
+    """Restore the Perps discovery cursor from our previous atomic status file."""
+    try:
+        if path.is_symlink() or not path.is_file():
+            return 0, 0
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(raw, dict) or raw.get("schema_version") != 1:
+            return 0, 0
+        offset = raw.get("discovery_next_offset", 0)
+        pool_size = raw.get("discovery_pool_size", 0)
+        if (
+            isinstance(offset, bool) or not isinstance(offset, int)
+            or not 0 <= offset <= 1_000_000_000
+            or isinstance(pool_size, bool) or not isinstance(pool_size, int)
+            or not 0 <= pool_size <= 1000
+        ):
+            return 0, 0
+        return (offset % pool_size if pool_size else offset), pool_size
+    except (OSError, UnicodeError, ValueError, TypeError, json.JSONDecodeError):
+        return 0, 0
+
+
 def _sanitize_paper_summary(value: Any) -> dict[str, Any] | None:
     """Allowlist paper portfolio telemetry and never expose raw database rows."""
     if not isinstance(value, dict):
@@ -186,6 +208,24 @@ def read_perps_worker_status(path: str | Path) -> dict[str, Any]:
             )
         ):
             raise ValueError("invalid missing open-position instrument IDs")
+        selected_ids = raw.get("discovery_selected_instrument_ids", [])
+        if (
+            not isinstance(selected_ids, list)
+            or len(selected_ids) > 50
+            or any(
+                isinstance(value, bool) or not isinstance(value, int) or value < 0
+                for value in selected_ids
+            )
+        ):
+            raise ValueError("invalid Perps discovery instrument IDs")
+        coverage_pct = raw.get("universe_coverage_pct")
+        if coverage_pct is not None and (
+            isinstance(coverage_pct, bool)
+            or not isinstance(coverage_pct, (int, float))
+            or not math.isfinite(float(coverage_pct))
+            or not 0 <= float(coverage_pct) <= 100
+        ):
+            raise ValueError("invalid Perps universe coverage percentage")
         status = {
             "schema_version": 1,
             "enabled": raw.get("enabled") is True,
@@ -198,6 +238,16 @@ def read_perps_worker_status(path: str | Path) -> dict[str, Any]:
             "consecutive_failures": _status_count(raw.get("consecutive_failures", 0), "consecutive_failures"),
             "markets_in_last_snapshot": _status_count(raw.get("markets_in_last_snapshot", 0), "markets_in_last_snapshot"),
             "markets_with_fee_schedule": _status_count(raw.get("markets_with_fee_schedule", 0), "markets_with_fee_schedule"),
+            "universe_instrument_count": _status_count(raw.get("universe_instrument_count", 0), "universe_instrument_count"),
+            "discovery_pool_size": _status_count(raw.get("discovery_pool_size", 0), "discovery_pool_size"),
+            "discovery_offset": _status_count(raw.get("discovery_offset", 0), "discovery_offset"),
+            "discovery_next_offset": _status_count(raw.get("discovery_next_offset", 0), "discovery_next_offset"),
+            "discovery_selected_instrument_ids": list(selected_ids),
+            "discovery_rotation_enabled": raw.get("discovery_rotation_enabled") is True,
+            "historical_instruments_covered": _status_count(raw.get("historical_instruments_covered", 0), "historical_instruments_covered"),
+            "universe_coverage_pct": (
+                round(float(coverage_pct), 3) if coverage_pct is not None else None
+            ),
             "snapshots_inserted_total": _status_count(raw.get("snapshots_inserted_total", 0), "snapshots_inserted_total"),
             "history_rows": _status_count(raw.get("history_rows", 0), "history_rows"),
             "poll_interval_seconds": _status_count(raw.get("poll_interval_seconds", 30), "poll_interval_seconds", minimum=1),
@@ -244,6 +294,10 @@ def read_perps_worker_status(path: str | Path) -> dict[str, Any]:
             "last_heartbeat_at": None, "last_success_at": None,
             "last_error": "status_file_missing", "consecutive_failures": 0,
             "markets_in_last_snapshot": 0, "markets_with_fee_schedule": 0,
+            "universe_instrument_count": 0, "discovery_pool_size": 0,
+            "discovery_offset": 0, "discovery_next_offset": 0,
+            "discovery_selected_instrument_ids": [], "discovery_rotation_enabled": False,
+            "historical_instruments_covered": 0, "universe_coverage_pct": None,
             "snapshots_inserted_total": 0,
             "history_rows": 0, "poll_interval_seconds": None,
             "heartbeat_timeout_seconds": 180,
@@ -259,6 +313,10 @@ def read_perps_worker_status(path: str | Path) -> dict[str, Any]:
             "last_heartbeat_at": None, "last_success_at": None,
             "last_error": "status_file_invalid", "consecutive_failures": 0,
             "markets_in_last_snapshot": 0, "markets_with_fee_schedule": 0,
+            "universe_instrument_count": 0, "discovery_pool_size": 0,
+            "discovery_offset": 0, "discovery_next_offset": 0,
+            "discovery_selected_instrument_ids": [], "discovery_rotation_enabled": False,
+            "historical_instruments_covered": 0, "universe_coverage_pct": None,
             "snapshots_inserted_total": 0,
             "history_rows": 0, "poll_interval_seconds": None,
             "heartbeat_timeout_seconds": 180,
@@ -353,6 +411,7 @@ def run_worker(
     status_file = Path(status_path or os.getenv(
         "PERPS_MARKET_WORKER_STATUS_FILE", "data/perps_market_worker_status.json"
     ))
+    discovery_offset, previous_discovery_pool_size = _load_discovery_checkpoint(status_file)
     if paper_engine_enabled is None:
         paper_raw = str(os.getenv("ENABLE_PERPS_PAPER_ENGINE", "false")).strip().lower()
         if paper_raw not in {"true", "false"}:
@@ -377,7 +436,16 @@ def run_worker(
         "schema_version": 1, "enabled": True, "worker_state": "starting",
         "last_heartbeat_at": _utc_now(), "last_success_at": None,
         "last_error": None, "consecutive_failures": 0,
-        "markets_in_last_snapshot": 0, "snapshots_inserted_total": 0,
+        "markets_in_last_snapshot": 0,
+        "universe_instrument_count": 0,
+        "discovery_pool_size": previous_discovery_pool_size,
+        "discovery_offset": discovery_offset,
+        "discovery_next_offset": discovery_offset,
+        "discovery_selected_instrument_ids": [],
+        "discovery_rotation_enabled": previous_discovery_pool_size > market_limit,
+        "historical_instruments_covered": 0,
+        "universe_coverage_pct": None,
+        "snapshots_inserted_total": 0,
         "history_rows": current_store.count(), "poll_interval_seconds": interval,
         "heartbeat_timeout_seconds": heartbeat_timeout,
         "history_retention_days": retention_days, "expired_rows_pruned_total": 0,
@@ -427,12 +495,10 @@ def run_worker(
                         ):
                             raise RuntimeError("paper engine returned invalid open-position instrument IDs")
                         open_position_ids = sorted(set(raw_open_ids))
-                if open_position_ids:
-                    snapshots = current_provider.load(
-                        priority_instrument_ids=open_position_ids
-                    )
-                else:
-                    snapshots = current_provider.load()
+                snapshots = current_provider.load(
+                    priority_instrument_ids=open_position_ids,
+                    discovery_offset=discovery_offset,
+                )
                 if not snapshots:
                     raise RuntimeError("provider returned zero usable Perps snapshots")
                 snapshot_instrument_ids = {
@@ -440,6 +506,58 @@ def run_worker(
                     for row in snapshots
                     if isinstance(row, dict) and isinstance(row.get("instrument"), dict)
                 }
+                discovery_metadata = next(
+                    (
+                        row.get("discovery")
+                        for row in snapshots
+                        if isinstance(row, dict) and isinstance(row.get("discovery"), dict)
+                    ),
+                    None,
+                )
+                if discovery_metadata is not None:
+                    universe_count = _status_count(
+                        discovery_metadata.get("universe_instrument_count"),
+                        "universe_instrument_count",
+                    )
+                    pool_size = _status_count(
+                        discovery_metadata.get("discovery_pool_size"),
+                        "discovery_pool_size",
+                    )
+                    used_offset = _status_count(
+                        discovery_metadata.get("discovery_offset"),
+                        "discovery_offset",
+                    )
+                    next_offset = _status_count(
+                        discovery_metadata.get("discovery_next_offset"),
+                        "discovery_next_offset",
+                    )
+                    selected = discovery_metadata.get("discovery_selected_instrument_ids")
+                    if (
+                        not isinstance(selected, list) or len(selected) > 50
+                        or any(isinstance(value, bool) or not isinstance(value, int) or value < 0 for value in selected)
+                    ):
+                        raise RuntimeError("provider returned invalid Perps discovery IDs")
+                    if pool_size > universe_count or (pool_size and (used_offset >= pool_size or next_offset >= pool_size)):
+                        raise RuntimeError("provider returned inconsistent Perps discovery metadata")
+                    discovery_offset = next_offset
+                    previous_discovery_pool_size = pool_size
+                    state.update({
+                        "universe_instrument_count": universe_count,
+                        "discovery_pool_size": pool_size,
+                        "discovery_offset": used_offset,
+                        "discovery_next_offset": next_offset,
+                        "discovery_selected_instrument_ids": list(selected),
+                        "discovery_rotation_enabled": discovery_metadata.get("rotation_enabled") is True,
+                    })
+                else:
+                    # Custom/test providers that do not expose universe metadata
+                    # still advance a bounded cursor for deterministic restarts.
+                    discovery_offset = (
+                        (discovery_offset + market_limit) % previous_discovery_pool_size
+                        if previous_discovery_pool_size else discovery_offset + market_limit
+                    )
+                    state["discovery_offset"] = state["discovery_next_offset"] = discovery_offset
+                    state["discovery_selected_instrument_ids"] = []
                 missing_open_ids = sorted(
                     set(open_position_ids) - snapshot_instrument_ids
                 )
@@ -447,6 +565,15 @@ def run_worker(
                 recorded = current_store.record_snapshots(snapshots)
                 if int(recorded["inserted"]) < 0:
                     raise RuntimeError("history store returned an invalid insert count")
+                instrument_counter = getattr(current_store, "instrument_count", None)
+                if callable(instrument_counter):
+                    covered = _status_count(instrument_counter(), "historical_instruments_covered")
+                    state["historical_instruments_covered"] = covered
+                    universe_count = int(state.get("universe_instrument_count") or 0)
+                    state["universe_coverage_pct"] = (
+                        round(min(100.0, covered / universe_count * 100.0), 3)
+                        if universe_count else None
+                    )
                 if current_engine is not None:
                     funding_requirements = current_engine.funding_requirements(snapshots)
                     unique_funding_requirements = {}
@@ -620,6 +747,13 @@ def run_worker(
                 if stopping.wait(interval):
                     break
             except Exception as exc:
+                # Rotate after a failed poll as well; otherwise one stale or
+                # unavailable instrument slice could be retried forever.
+                discovery_offset = (
+                    (discovery_offset + market_limit) % previous_discovery_pool_size
+                    if previous_discovery_pool_size else min(1_000_000_000, discovery_offset + market_limit)
+                )
+                state["discovery_next_offset"] = discovery_offset
                 failures = int(state["consecutive_failures"]) + 1
                 delay = min(300.0, 2.0 * (2 ** min(failures - 1, 7)))
                 state["worker_state"] = "degraded"

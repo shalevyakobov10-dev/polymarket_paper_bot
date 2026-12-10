@@ -28,6 +28,14 @@ class ControlCenterReadinessTests(unittest.TestCase):
         self.assertIn("Markets without a verified fee schedule", CONTROL_CENTER_HTML)
         self.assertIn("d.markets_missing_fee_schedule", CONTROL_CENTER_HTML)
 
+    def test_dashboard_displays_perps_funding_research_and_secondary_event_caps(self):
+        self.assertIn("Funding research status", CONTROL_CENTER_HTML)
+        self.assertIn("Funding instruments succeeded / sampled", CONTROL_CENTER_HTML)
+        self.assertIn("Funding settlements received / inserted", CONTROL_CENTER_HTML)
+        self.assertIn("Funding duplicates / conflicts", CONTROL_CENTER_HTML)
+        self.assertIn("Event max position (USD)", CONTROL_CENTER_HTML)
+        self.assertIn("Event max open exposure (USD)", CONTROL_CENTER_HTML)
+
     def test_dashboard_displays_adapter_and_shared_risk_blockers(self):
         self.assertIn("Event gateway present / integrated", CONTROL_CENTER_HTML)
         self.assertIn("Perps gateway present / integrated", CONTROL_CENTER_HTML)

@@ -10,6 +10,7 @@ import tempfile
 import threading
 import time
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
@@ -64,6 +65,60 @@ def _status_count(value: Any, field: str, *, minimum: int = 0) -> int:
     return value
 
 
+def _activity_decimal(value: Any) -> Decimal | None:
+    if isinstance(value, bool) or value is None:
+        return None
+    try:
+        result = Decimal(str(value))
+    except (InvalidOperation, TypeError, ValueError):
+        return None
+    return result if result.is_finite() and result >= 0 else None
+
+
+def _activity_distribution(values: list[Decimal]) -> dict[str, str | int | None]:
+    ordered = sorted(values)
+    if not ordered:
+        return {"count": 0, "min": None, "median": None, "max": None}
+    middle = len(ordered) // 2
+    median = ordered[middle] if len(ordered) % 2 else (ordered[middle - 1] + ordered[middle]) / 2
+    return {
+        "count": len(ordered),
+        "min": str(ordered[0]),
+        "median": str(median),
+        "max": str(ordered[-1]),
+    }
+
+
+def _summarize_market_activity(snapshots: list[dict[str, Any]]) -> dict[str, Any]:
+    volume_values: list[Decimal] = []
+    open_interest_values: list[Decimal] = []
+    both = missing_any = 0
+    for snapshot in snapshots:
+        ticker = snapshot.get("ticker") if isinstance(snapshot, dict) else None
+        if not isinstance(ticker, dict):
+            missing_any += 1
+            continue
+        volume = _activity_decimal(ticker.get("volume_24h"))
+        open_interest = _activity_decimal(ticker.get("open_interest"))
+        if volume is not None:
+            volume_values.append(volume)
+        if open_interest is not None:
+            open_interest_values.append(open_interest)
+        if volume is not None and open_interest is not None:
+            both += 1
+        else:
+            missing_any += 1
+    return {
+        "markets_scanned": len(snapshots),
+        "markets_with_volume_24h": len(volume_values),
+        "markets_with_open_interest": len(open_interest_values),
+        "markets_with_both": both,
+        "markets_missing_any": missing_any,
+        "source_units": "venue_reported_units; not normalized across instruments",
+        "volume_24h": _activity_distribution(volume_values),
+        "open_interest": _activity_distribution(open_interest_values),
+    }
+
 def _sanitize_fee_coverage_by_category(value: Any) -> dict[str, dict[str, int]]:
     if not isinstance(value, dict):
         return {}
@@ -83,6 +138,38 @@ def _sanitize_fee_coverage_by_category(value: Any) -> dict[str, dict[str, int]]:
             result[category] = parsed
     return dict(sorted(result.items()))
 
+
+def _sanitize_market_activity(value: Any) -> dict[str, Any]:
+    if not isinstance(value, dict):
+        value = {}
+    result: dict[str, Any] = {
+        "markets_scanned": 0,
+        "markets_with_volume_24h": 0,
+        "markets_with_open_interest": 0,
+        "markets_with_both": 0,
+        "markets_missing_any": 0,
+        "source_units": "venue_reported_units; not normalized across instruments",
+    }
+    for field in (
+        "markets_scanned", "markets_with_volume_24h",
+        "markets_with_open_interest", "markets_with_both", "markets_missing_any",
+    ):
+        raw = value.get(field, 0)
+        if isinstance(raw, int) and not isinstance(raw, bool) and raw >= 0:
+            result[field] = raw
+    for metric in ("volume_24h", "open_interest"):
+        raw = value.get(metric)
+        if not isinstance(raw, dict):
+            raw = {}
+        clean: dict[str, Any] = {"count": 0, "min": None, "median": None, "max": None}
+        count = raw.get("count", 0)
+        if isinstance(count, int) and not isinstance(count, bool) and count >= 0:
+            clean["count"] = count
+        for field in ("min", "median", "max"):
+            parsed = _activity_decimal(raw.get(field))
+            clean[field] = str(parsed) if parsed is not None else None
+        result[metric] = clean
+    return result
 
 def _sanitize_missing_fee_markets(value: Any) -> list[dict[str, str]]:
     if not isinstance(value, list):
@@ -235,6 +322,7 @@ def read_perps_worker_status(path: str | Path) -> dict[str, Any]:
             "markets_in_last_snapshot": _status_count(raw.get("markets_in_last_snapshot", 0), "markets_in_last_snapshot"),
             "markets_with_fee_schedule": _status_count(raw.get("markets_with_fee_schedule", 0), "markets_with_fee_schedule"),
             "fee_coverage_by_category": _sanitize_fee_coverage_by_category(raw.get("fee_coverage_by_category", {})),
+            "market_activity": _sanitize_market_activity(raw.get("market_activity", {})),
             "markets_missing_fee_schedule": _sanitize_missing_fee_markets(raw.get("markets_missing_fee_schedule", [])),
             "snapshots_inserted_total": _status_count(raw.get("snapshots_inserted_total", 0), "snapshots_inserted_total"),
             "history_rows": _status_count(raw.get("history_rows", 0), "history_rows"),
@@ -282,7 +370,7 @@ def read_perps_worker_status(path: str | Path) -> dict[str, Any]:
             "last_heartbeat_at": None, "last_success_at": None,
             "last_error": "status_file_missing", "consecutive_failures": 0,
             "markets_in_last_snapshot": 0, "markets_with_fee_schedule": 0,
-            "fee_coverage_by_category": {}, "markets_missing_fee_schedule": [],
+            "fee_coverage_by_category": {}, "markets_missing_fee_schedule": [], "market_activity": _sanitize_market_activity({}),
             "snapshots_inserted_total": 0,
             "history_rows": 0, "poll_interval_seconds": None,
             "heartbeat_timeout_seconds": 180,
@@ -429,6 +517,7 @@ def run_worker(
         "paper_engine_degraded_reason": None,
         "markets_with_fee_schedule": 0,
         "fee_coverage_by_category": {},
+        "market_activity": _summarize_market_activity([]),
         "markets_missing_fee_schedule": [],
         "paper_engine": initial_paper_summary,
         "last_backup_at": None,
@@ -576,6 +665,7 @@ def run_worker(
                                 "category": category,
                             })
                 state["markets_with_fee_schedule"] = fee_market_count
+                state["market_activity"] = _summarize_market_activity(snapshots)
                 state["fee_coverage_by_category"] = dict(sorted(fee_coverage_by_category.items()))
                 state["markets_missing_fee_schedule"] = sorted(
                     markets_missing_fee_schedule,

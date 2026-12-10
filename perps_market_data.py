@@ -453,7 +453,33 @@ class PerpsPublicMarketDataProvider:
             except ValueError:
                 continue
             ticker_rows[instrument_id] = row
-        instruments.sort(key=lambda row: row["instrument_id"])
+        # Discovery prioritizes current open-interest notional (contracts x
+        # Mark Price), a public liquidity proxy rather than a promise of executable
+        # depth. The full two-sided book is still validated independently below.
+        def _open_interest_notional(instrument: dict[str, Any]) -> Decimal:
+            ticker_row = ticker_rows.get(int(instrument["instrument_id"]))
+            if not isinstance(ticker_row, dict):
+                return Decimal("0")
+            try:
+                interest = _decimal(
+                    _field(ticker_row, "open_interest", "openInterest"),
+                    "ticker.open_interest",
+                )
+                mark_price = _decimal(
+                    _field(ticker_row, "mark_price", "markPrice"),
+                    "ticker.mark_price",
+                    positive=True,
+                )
+                return max(Decimal("0"), interest) * mark_price
+            except (ValueError, TypeError, InvalidOperation):
+                return Decimal("0")
+
+        instruments.sort(
+            key=lambda row: (
+                -_open_interest_notional(row),
+                int(row["instrument_id"]),
+            )
+        )
 
         # Existing isolated positions must keep receiving Mark Price, funding,
         # and exit-book updates even when they fall outside the discovery slice.

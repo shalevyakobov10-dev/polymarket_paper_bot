@@ -73,6 +73,7 @@ def book(instrument_id=7, *, timestamp=None):
 
 class FakePerpsProvider(PerpsPublicMarketDataProvider):
     def __init__(self, instruments, tickers, books, **kwargs):
+        funding_responses = kwargs.pop("funding_responses", [])
         fees_payload = kwargs.pop("fees_payload", {
             "fee_schedule": [{
                 "instrument_type": "perpetual", "category": "crypto",
@@ -88,7 +89,7 @@ class FakePerpsProvider(PerpsPublicMarketDataProvider):
         self.tickers_payload = tickers
         self.books_payload = books
         self.fees_payload = fees_payload
-        self.funding_responses = list(kwargs.pop("funding_responses", []))
+        self.funding_responses = list(funding_responses)
         self.calls = []
 
     def _get_json(self, path, params=None):

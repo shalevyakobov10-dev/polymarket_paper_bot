@@ -1019,6 +1019,46 @@ class PerpsMarketWorkerTests(unittest.TestCase):
             self.assertIn("funding_conflicts:1", research["last_error"])
             self.assertNotIn("private details", research["last_error"])
 
+    def test_funding_research_status_is_allowlisted_and_rejects_impossible_counts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "status.json"
+            target.write_text(json.dumps({
+                "schema_version": 1,
+                "worker_state": "healthy",
+                "funding_research": {
+                    "enabled": True,
+                    "status": "healthy",
+                    "lookback_days": 14,
+                    "poll_interval_seconds": 3600,
+                    "instruments_attempted": 20,
+                    "instruments_succeeded": 18,
+                    "instruments_failed": 2,
+                    "settlements_received_last_run": 240,
+                    "settlements_inserted_last_run": 225,
+                    "settlements_duplicates_last_run": 15,
+                    "settlements_conflicts_last_run": 0,
+                    "last_attempt_at": "2026-12-10T20:00:00+00:00",
+                    "last_success_at": "2026-12-10T20:00:01+00:00",
+                    "last_error": "ETH-PERP:PerpsAPIError",
+                    "api_key": "never-expose",
+                },
+                "private_key": "also-never-expose",
+            }), encoding="utf-8")
+            safe = read_perps_worker_status(target)
+            research = safe["funding_research"]
+            self.assertEqual(research["status"], "healthy")
+            self.assertEqual(research["instruments_succeeded"], 18)
+            self.assertEqual(research["settlements_inserted_last_run"], 225)
+            self.assertNotIn("api_key", research)
+            self.assertNotIn("private_key", safe)
+
+            raw = json.loads(target.read_text(encoding="utf-8"))
+            raw["funding_research"]["instruments_succeeded"] = 21
+            target.write_text(json.dumps(raw), encoding="utf-8")
+            invalid = read_perps_worker_status(target)
+            self.assertEqual(invalid["worker_state"], "unknown")
+            self.assertEqual(invalid["funding_research"]["status"], "unknown")
+
     def test_missing_or_invalid_status_is_reported_as_unknown(self):
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / "missing.json"

@@ -653,6 +653,9 @@ def run_worker(
                             failed += 1
                             if len(failures) < 5:
                                 failures.append(f"{symbol}:{type(funding_error).__name__}")
+                    funding_error_parts = list(failures)
+                    if conflicts_count:
+                        funding_error_parts.append(f"funding_conflicts:{conflicts_count}")
                     funding_state.update({
                         "status": (
                             "unavailable" if attempted == 0 or succeeded == 0
@@ -665,11 +668,7 @@ def run_worker(
                         "settlements_inserted_last_run": inserted_count,
                         "settlements_duplicates_last_run": duplicates_count,
                         "settlements_conflicts_last_run": conflicts_count,
-                        "last_error": (
-                            "; ".join(failures) if failures
-                            else f"funding_conflicts:{conflicts_count}" if conflicts_count
-                            else None
-                        ),
+                        "last_error": "; ".join(funding_error_parts) if funding_error_parts else None,
                     })
                     if succeeded:
                         funding_state["last_success_at"] = funding_captured.isoformat()

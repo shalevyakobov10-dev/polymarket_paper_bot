@@ -317,6 +317,9 @@ class PerpsMarketWorkerTests(unittest.TestCase):
             self.assertEqual(safe["paper_engine_state"], "degraded")
             self.assertEqual(safe["paper_engine_degraded_reason"], "no_verified_fee_schedule")
             self.assertFalse(safe["paper_engine"]["order_submission_allowed"])
+            self.assertEqual(safe["discovery_selected_instrument_ids"], [1])
+            self.assertEqual(safe["universe_instrument_count"], 1)
+            self.assertFalse(safe["discovery_rotation_enabled"])
 
     def test_worker_backups_perps_position_ledger_and_funding_history_together(self):
         import os
@@ -763,6 +766,21 @@ class PerpsMarketWorkerTests(unittest.TestCase):
             self.assertEqual(raw["history_retention_days"], 14)
             self.assertEqual(raw["expired_rows_pruned_total"], 2)
             self.assertEqual(raw["history_rows"], 1)
+
+    def test_status_reader_rejects_malformed_discovery_metadata(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "status.json"
+            target.write_text(json.dumps({
+                "schema_version": 1,
+                "enabled": True,
+                "worker_state": "healthy",
+                "discovery_pool_size": 4,
+                "discovery_selected_instrument_ids": [1, True],
+                "universe_coverage_pct": 101.0,
+            }), encoding="utf-8")
+            result = read_perps_worker_status(target)
+            self.assertEqual(result["worker_state"], "unknown")
+            self.assertEqual(result["last_error"], "status_file_invalid")
 
     def test_status_reader_rejects_boolean_counts(self):
         with tempfile.TemporaryDirectory() as directory:

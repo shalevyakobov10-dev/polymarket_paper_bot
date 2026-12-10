@@ -168,8 +168,12 @@ class PaperConfig:
 
     def entry_limits(self, equity: float) -> tuple[float, float]:
         """Return event-arm position/exposure caps bounded by current equity."""
-        if not math.isfinite(float(equity)) or float(equity) <= 0:
-            raise ValueError("event paper equity must be finite and positive")
+        if not math.isfinite(float(equity)):
+            raise ValueError("event paper equity must be finite")
+        if float(equity) <= 0:
+            # Zero/negative equity is a hard no-new-risk state, but summary and
+            # worker health reporting must remain available for diagnosis.
+            return 0.0, 0.0
         max_position = min(
             self.max_position_usd,
             float(equity) * self.max_position_equity_pct,

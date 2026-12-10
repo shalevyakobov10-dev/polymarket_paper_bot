@@ -11,6 +11,13 @@ class ControlCenterReadinessTests(unittest.TestCase):
         self.assertIn("Live execution readiness", CONTROL_CENTER_HTML)
         self.assertIn("Perps live release gates", CONTROL_CENTER_HTML)
 
+    def test_perps_market_panel_displays_rotating_discovery_coverage(self):
+        self.assertIn('["Public instruments in universe",d.universe_instrument_count]', CONTROL_CENTER_HTML)
+        self.assertIn('["Distinct instruments in retained history",d.historical_instruments_covered]', CONTROL_CENTER_HTML)
+        self.assertIn('["Discovery rotation active",d.discovery_rotation_enabled]', CONTROL_CENTER_HTML)
+        self.assertIn('["Next discovery offset",d.discovery_next_offset]', CONTROL_CENTER_HTML)
+        self.assertIn("Fee coverage by category", CONTROL_CENTER_HTML)
+
     def test_perps_market_panel_displays_activity_and_fee_coverage_diagnostics(self):
         self.assertIn("Markets selected", CONTROL_CENTER_HTML)
         self.assertIn("Fee coverage by category", CONTROL_CENTER_HTML)

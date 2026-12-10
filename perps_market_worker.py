@@ -64,6 +64,42 @@ def _status_count(value: Any, field: str, *, minimum: int = 0) -> int:
     return value
 
 
+def _sanitize_fee_coverage_by_category(value: Any) -> dict[str, dict[str, int]]:
+    if not isinstance(value, dict):
+        return {}
+    result: dict[str, dict[str, int]] = {}
+    for category, counts in list(value.items())[:40]:
+        if not isinstance(category, str) or not 1 <= len(category) <= 40 or not isinstance(counts, dict):
+            continue
+        parsed: dict[str, int] = {}
+        valid = True
+        for field in ("markets", "verified", "missing"):
+            raw = counts.get(field)
+            if isinstance(raw, bool) or not isinstance(raw, int) or raw < 0:
+                valid = False
+                break
+            parsed[field] = raw
+        if valid and parsed["verified"] + parsed["missing"] == parsed["markets"]:
+            result[category] = parsed
+    return dict(sorted(result.items()))
+
+
+def _sanitize_missing_fee_markets(value: Any) -> list[dict[str, str]]:
+    if not isinstance(value, list):
+        return []
+    result: list[dict[str, str]] = []
+    for item in value[:20]:
+        if not isinstance(item, dict):
+            continue
+        symbol, category = item.get("symbol"), item.get("category")
+        if (
+            isinstance(symbol, str) and 1 <= len(symbol) <= 100
+            and isinstance(category, str) and 1 <= len(category) <= 40
+        ):
+            result.append({"symbol": symbol, "category": category})
+    return result
+
+
 def _sanitize_paper_summary(value: Any) -> dict[str, Any] | None:
     """Allowlist paper portfolio telemetry and never expose raw database rows."""
     if not isinstance(value, dict):
@@ -198,6 +234,8 @@ def read_perps_worker_status(path: str | Path) -> dict[str, Any]:
             "consecutive_failures": _status_count(raw.get("consecutive_failures", 0), "consecutive_failures"),
             "markets_in_last_snapshot": _status_count(raw.get("markets_in_last_snapshot", 0), "markets_in_last_snapshot"),
             "markets_with_fee_schedule": _status_count(raw.get("markets_with_fee_schedule", 0), "markets_with_fee_schedule"),
+            "fee_coverage_by_category": _sanitize_fee_coverage_by_category(raw.get("fee_coverage_by_category", {})),
+            "markets_missing_fee_schedule": _sanitize_missing_fee_markets(raw.get("markets_missing_fee_schedule", [])),
             "snapshots_inserted_total": _status_count(raw.get("snapshots_inserted_total", 0), "snapshots_inserted_total"),
             "history_rows": _status_count(raw.get("history_rows", 0), "history_rows"),
             "poll_interval_seconds": _status_count(raw.get("poll_interval_seconds", 30), "poll_interval_seconds", minimum=1),
@@ -244,6 +282,7 @@ def read_perps_worker_status(path: str | Path) -> dict[str, Any]:
             "last_heartbeat_at": None, "last_success_at": None,
             "last_error": "status_file_missing", "consecutive_failures": 0,
             "markets_in_last_snapshot": 0, "markets_with_fee_schedule": 0,
+            "fee_coverage_by_category": {}, "markets_missing_fee_schedule": [],
             "snapshots_inserted_total": 0,
             "history_rows": 0, "poll_interval_seconds": None,
             "heartbeat_timeout_seconds": 180,
@@ -259,6 +298,7 @@ def read_perps_worker_status(path: str | Path) -> dict[str, Any]:
             "last_heartbeat_at": None, "last_success_at": None,
             "last_error": "status_file_invalid", "consecutive_failures": 0,
             "markets_in_last_snapshot": 0, "markets_with_fee_schedule": 0,
+            "fee_coverage_by_category": {}, "markets_missing_fee_schedule": [],
             "snapshots_inserted_total": 0,
             "history_rows": 0, "poll_interval_seconds": None,
             "heartbeat_timeout_seconds": 180,
@@ -388,6 +428,8 @@ def run_worker(
         ),
         "paper_engine_degraded_reason": None,
         "markets_with_fee_schedule": 0,
+        "fee_coverage_by_category": {},
+        "markets_missing_fee_schedule": [],
         "paper_engine": initial_paper_summary,
         "last_backup_at": None,
         "last_backup_manifest_name": None,
@@ -508,7 +550,37 @@ def run_worker(
                     if isinstance(row.get("fees"), dict)
                     and row["fees"].get("source") == "public_perps_fee_schedule"
                 )
+                fee_coverage_by_category: dict[str, dict[str, int]] = {}
+                markets_missing_fee_schedule: list[dict[str, str]] = []
+                for row in snapshots:
+                    instrument = row.get("instrument")
+                    if not isinstance(instrument, dict):
+                        continue
+                    category = str(instrument.get("category") or "unknown").strip().lower()[:40] or "unknown"
+                    bucket = fee_coverage_by_category.setdefault(
+                        category, {"markets": 0, "verified": 0, "missing": 0}
+                    )
+                    bucket["markets"] += 1
+                    fees = row.get("fees")
+                    if (
+                        isinstance(fees, dict)
+                        and fees.get("source") == "public_perps_fee_schedule"
+                    ):
+                        bucket["verified"] += 1
+                    else:
+                        bucket["missing"] += 1
+                        symbol = str(instrument.get("symbol") or "")[:100]
+                        if symbol:
+                            markets_missing_fee_schedule.append({
+                                "symbol": symbol,
+                                "category": category,
+                            })
                 state["markets_with_fee_schedule"] = fee_market_count
+                state["fee_coverage_by_category"] = dict(sorted(fee_coverage_by_category.items()))
+                state["markets_missing_fee_schedule"] = sorted(
+                    markets_missing_fee_schedule,
+                    key=lambda item: (item["category"], item["symbol"]),
+                )[:20]
                 if current_engine is not None:
                     paper_summary = state.get("paper_engine") or {}
                     if paper_summary.get("halted"):

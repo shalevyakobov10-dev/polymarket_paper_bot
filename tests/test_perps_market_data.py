@@ -88,6 +88,7 @@ class FakePerpsProvider(PerpsPublicMarketDataProvider):
         self.tickers_payload = tickers
         self.books_payload = books
         self.fees_payload = fees_payload
+        self.funding_responses = list(kwargs.pop("funding_responses", []))
         self.calls = []
 
     def _get_json(self, path, params=None):
@@ -99,10 +100,12 @@ class FakePerpsProvider(PerpsPublicMarketDataProvider):
         if path == "/v1/info/fees":
             return self.fees_payload
         if path == "/v1/info/funding":
+            if self.funding_responses:
+                return self.funding_responses.pop(0)
             return {
                 "data": [
-                    {"funding_rate": "0.000125", "timestamp": 1795334400},
                     {"funding_rate": "-0.00005", "timestamp": 1795338000000},
+                    {"funding_rate": "0.000125", "timestamp": 1795334400},
                 ],
                 "more": False,
             }
@@ -409,19 +412,68 @@ class PerpsMarketDataTests(unittest.TestCase):
         self.assertEqual(call[1]["start_timestamp"], 1795334400000)
         self.assertEqual(call[1]["end_timestamp"], 1795338000000)
 
-    def test_provider_rejects_truncated_public_funding_history(self):
-        class TruncatedProvider(FakePerpsProvider):
-            def _get_json(self, path, params=None):
-                if path == "/v1/info/funding":
-                    self.calls.append((path, params))
-                    return {
-                        "data": [{"funding_rate": "0.0001", "timestamp": 1795334400000}],
-                        "more": True,
-                    }
-                return super()._get_json(path, params)
+    def test_provider_pages_funding_history_backward_and_normalizes_seconds(self):
+        provider = FakePerpsProvider(
+            [instrument()], [ticker()], {7: book()},
+            funding_responses=[
+                {
+                    "data": [
+                        {"funding_rate": "0.0003", "timestamp": 1795338000000},
+                        {"funding_rate": "0.0002", "timestamp": 1795334400},
+                    ],
+                    "more": True,
+                },
+                {
+                    "data": [
+                        {"funding_rate": "0.0001", "timestamp": 1795330800000},
+                        {"funding_rate": "0.00005", "timestamp": 1795327200},
+                    ],
+                    "more": False,
+                },
+            ],
+        )
+        rows = provider.load_funding_history(
+            7,
+            start_timestamp_ms=1795327200000,
+            end_timestamp_ms=1795338000000,
+        )
+        self.assertEqual(
+            [row["timestamp_ms"] for row in rows],
+            [1795327200000, 1795330800000, 1795334400000, 1795338000000],
+        )
+        self.assertEqual(
+            [row["funding_rate"] for row in rows],
+            ["0.00005", "0.0001", "0.0002", "0.0003"],
+        )
+        requests = [params for path, params in provider.calls if path == "/v1/info/funding"]
+        self.assertEqual(len(requests), 2)
+        self.assertEqual(requests[0]["start_timestamp"], 1795327200000)
+        self.assertEqual(requests[0]["end_timestamp"], 1795338000000)
+        self.assertEqual(requests[1]["end_timestamp"], 1795334400000 - 1)
 
-        provider = TruncatedProvider([instrument()], [ticker()], {7: book()})
-        with self.assertRaisesRegex(PerpsAPIError, "truncated"):
+    def test_provider_rejects_nonprogressing_or_out_of_range_funding_cursor(self):
+        provider = FakePerpsProvider(
+            [instrument()], [ticker()], {7: book()},
+            funding_responses=[
+                {
+                    "data": [{"funding_rate": "0.0001", "timestamp": 1795339000000}],
+                    "more": True,
+                },
+            ],
+        )
+        with self.assertRaisesRegex(PerpsAPIError, "moved beyond"):
+            provider.load_funding_history(
+                7,
+                start_timestamp_ms=1795334400000,
+                end_timestamp_ms=1795338000000,
+            )
+
+    def test_provider_rejects_empty_funding_page_marked_more(self):
+        provider = FakePerpsProvider(
+            [instrument()], [ticker()], {7: book()},
+            funding_responses=[{"data": [], "more": True}],
+        )
+        with self.assertRaisesRegex(PerpsAPIError, "empty page"):
             provider.load_funding_history(
                 7,
                 start_timestamp_ms=1795334400000,

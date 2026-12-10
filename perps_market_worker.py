@@ -306,7 +306,7 @@ def _sanitize_funding_research(raw: Any) -> dict[str, Any]:
         raw = {}
     enabled = raw.get("enabled") is True
     status = raw.get("status")
-    if status not in {"disabled", "starting", "healthy", "partial", "unavailable"}:
+    if status not in {"disabled", "starting", "healthy", "partial", "unavailable", "unknown"}:
         status = "unknown" if enabled else "disabled"
     result = {
         "enabled": enabled,
@@ -466,6 +466,7 @@ def read_perps_worker_status(path: str | Path) -> dict[str, Any]:
             "last_heartbeat_at": None, "last_success_at": None,
             "last_error": "status_file_invalid", "consecutive_failures": 0,
             "markets_in_last_snapshot": 0, "markets_with_fee_schedule": 0,
+            "funding_research": _sanitize_funding_research({"status": "unknown"}),
             "fee_coverage_by_category": {}, "markets_missing_fee_schedule": [],
             "snapshots_inserted_total": 0,
             "history_rows": 0, "poll_interval_seconds": None,

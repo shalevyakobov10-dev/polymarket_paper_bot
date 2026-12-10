@@ -477,11 +477,39 @@ class PerpsPublicMarketDataProvider:
             for instrument_id in priority_ids
             if instrument_id in instruments_by_id
         ]
-        # market_limit is the discovery budget for new candidates. Existing
-        # positions are fetched first and do not consume that budget.
-        discovery_instruments = [
-            row for row in instruments if row["instrument_id"] not in priority_set
-        ][: self.market_limit]
+        # Rank new discovery candidates by current 24h traded volume, then
+        # open interest. This allocates the bounded book-request budget to the
+        # most active contracts instead of arbitrary low instrument IDs. Existing
+        # positions remain first and never consume the discovery budget.
+        def activity_rank(instrument: dict[str, Any]) -> tuple[Decimal, Decimal, int]:
+            raw_ticker = ticker_rows.get(instrument["instrument_id"], {})
+            try:
+                volume = _decimal(
+                    _field(raw_ticker, "volume_24h", "volume24h"),
+                    "ticker.volume_24h",
+                )
+                if volume < ZERO:
+                    volume = ZERO
+            except (ValueError, TypeError, InvalidOperation):
+                volume = ZERO
+            try:
+                open_interest = _decimal(
+                    _field(raw_ticker, "open_interest", "openInterest"),
+                    "ticker.open_interest",
+                )
+                if open_interest < ZERO:
+                    open_interest = ZERO
+            except (ValueError, TypeError, InvalidOperation):
+                open_interest = ZERO
+            return (-volume, -open_interest, instrument["instrument_id"])
+
+        discovery_instruments = sorted(
+            (
+                row for row in instruments
+                if row["instrument_id"] not in priority_set
+            ),
+            key=activity_rank,
+        )[: self.market_limit]
         candidates = priority_instruments + discovery_instruments
 
         snapshots: list[dict[str, Any]] = []

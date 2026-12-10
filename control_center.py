@@ -100,7 +100,7 @@ function metricEntries(id,d){
   const funding=d.funding_research||{};
   const fundingCoverage=funding.enabled===true
     ? String(funding.instruments_succeeded??0)+"/"+String(funding.instruments_attempted??0)
-    : "Disabled";
+    : funding.enabled===false?"Disabled":"Unknown";
   return {status:d.worker_state,rows:[
    ["Enabled",d.enabled],
    ["Perps instruments sampled",d.markets_in_last_snapshot],
@@ -250,7 +250,7 @@ function metricEntries(id,d){
  if(id==="event-paper"){
   const risk=d.portfolio&&d.portfolio.risk_policy||{};
   return {status:(d.worker_state==="running"&&d.event_order_journal_present&&(!d.event_order_journal_path_valid||!d.event_order_journal_backed_up))?"degraded":d.worker_state,rows:[
-  ["Capital priority",risk.capital_focus||"event_secondary"],
+  ["Capital priority",risk.capital_focus||"Not reported"],
   ["Event max position (USD)",risk.max_position_usd],
   ["Event max position (% equity)",risk.max_position_equity_pct],
   ["Event max open exposure (USD)",risk.max_open_exposure_usd],

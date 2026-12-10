@@ -109,7 +109,8 @@ export default defineRailway(() => {
       PAPER_MAX_HOLD_HOURS: "24",
       PAPER_SLIPPAGE_RATE: "0.005",
       PAPER_FEE_RATE: "0.01",
-      PAPER_DAILY_LOSS_LIMIT_USD: "1.25"
+      PAPER_DAILY_LOSS_LIMIT_USD: "1.25",
+      PAPER_TRADER_MAX_PORTFOLIO_DRAWDOWN_PCT: "5"
     }
   });
 

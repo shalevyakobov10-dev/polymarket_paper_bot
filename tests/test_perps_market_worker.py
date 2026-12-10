@@ -240,6 +240,38 @@ class PerpsMarketWorkerTests(unittest.TestCase):
         self.assertEqual(len(cleaned), 20)
         self.assertEqual(cleaned[0], {"symbol": "COIN0-PERP", "category": "crypto"})
 
+    def test_activity_summary_reports_coverage_and_distribution_without_guessing_units(self):
+        from decimal import Decimal
+        from perps_market_worker import _summarize_market_activity, _sanitize_market_activity
+
+        digest = _summarize_market_activity([
+            {"ticker": {"volume_24h": "1000", "open_interest": "250"}},
+            {"ticker": {"volume_24h": "3000", "open_interest": "750"}},
+            {"ticker": {"volume_24h": None, "open_interest": "bad"}},
+        ])
+        self.assertEqual(digest["markets_scanned"], 3)
+        self.assertEqual(digest["markets_with_both"], 2)
+        self.assertEqual(digest["markets_missing_any"], 1)
+        self.assertEqual(digest["volume_24h"]["median"], "2000")
+        self.assertEqual(digest["open_interest"]["median"], "500")
+        self.assertIn("not normalized", digest["source_units"])
+        sanitized = _sanitize_market_activity(digest)
+        self.assertEqual(sanitized["volume_24h"]["max"], "3000")
+        self.assertEqual(sanitized["open_interest"]["count"], 2)
+
+    def test_activity_summary_ignores_negative_boolean_nan_and_malformed_values(self):
+        from perps_market_worker import _summarize_market_activity
+
+        digest = _summarize_market_activity([
+            {"ticker": {"volume_24h": "-1", "open_interest": True}},
+            {"ticker": {"volume_24h": "NaN", "open_interest": "Infinity"}},
+            {"ticker": {"volume_24h": "5", "open_interest": "10"}},
+        ])
+        self.assertEqual(digest["volume_24h"]["count"], 1)
+        self.assertEqual(digest["open_interest"]["count"], 1)
+        self.assertEqual(digest["markets_with_both"], 1)
+        self.assertEqual(digest["markets_missing_any"], 2)
+
     def test_sanitizer_keeps_only_well_formed_entry_blocked_reasons(self):
         from perps_market_worker import _sanitize_paper_summary
 

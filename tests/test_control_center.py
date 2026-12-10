@@ -11,6 +11,12 @@ class ControlCenterReadinessTests(unittest.TestCase):
         self.assertIn("Live execution readiness", CONTROL_CENTER_HTML)
         self.assertIn("Perps live release gates", CONTROL_CENTER_HTML)
 
+    def test_perps_market_panel_displays_activity_and_fee_coverage_diagnostics(self):
+        self.assertIn("Markets selected", CONTROL_CENTER_HTML)
+        self.assertIn("Fee coverage by category", CONTROL_CENTER_HTML)
+        self.assertIn("Markets without a verified fee schedule", CONTROL_CENTER_HTML)
+        self.assertIn("d.markets_missing_fee_schedule", CONTROL_CENTER_HTML)
+
     def test_dashboard_displays_adapter_and_shared_risk_blockers(self):
         self.assertIn("Event gateway present / integrated", CONTROL_CENTER_HTML)
         self.assertIn("Perps gateway present / integrated", CONTROL_CENTER_HTML)

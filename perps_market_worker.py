@@ -213,6 +213,14 @@ def _sanitize_funding_research(raw: Any) -> dict[str, Any]:
             raw.get("settlements_inserted_last_run", 0),
             "funding_research.settlements_inserted_last_run",
         ),
+        "settlements_duplicates_last_run": _status_count(
+            raw.get("settlements_duplicates_last_run", 0),
+            "funding_research.settlements_duplicates_last_run",
+        ),
+        "settlements_conflicts_last_run": _status_count(
+            raw.get("settlements_conflicts_last_run", 0),
+            "funding_research.settlements_conflicts_last_run",
+        ),
         "last_attempt_at": (
             str(raw.get("last_attempt_at"))[:80]
             if isinstance(raw.get("last_attempt_at"), str) else None
@@ -482,6 +490,8 @@ def run_worker(
             "instruments_failed": 0,
             "settlements_received_last_run": 0,
             "settlements_inserted_last_run": 0,
+            "settlements_duplicates_last_run": 0,
+            "settlements_conflicts_last_run": 0,
             "last_attempt_at": None,
             "last_success_at": None,
             "last_error": None,
@@ -615,6 +625,7 @@ def run_worker(
                             str(symbol)[:80] if isinstance(symbol, str) else str(instrument_id)
                         )
                     attempted = succeeded = failed = received_count = inserted_count = 0
+                    duplicates_count = conflicts_count = 0
                     failures: list[str] = []
                     funding_state["last_attempt_at"] = funding_captured.isoformat()
                     # Stamp the attempt before I/O so an upstream outage cannot
@@ -635,6 +646,8 @@ def run_worker(
                             )
                             received_count += int(persisted.get("received", len(settlements)))
                             inserted_count += int(persisted.get("inserted", 0))
+                            duplicates_count += int(persisted.get("duplicates", 0))
+                            conflicts_count += int(persisted.get("conflicts", 0))
                             succeeded += 1
                         except Exception as funding_error:
                             failed += 1
@@ -643,14 +656,20 @@ def run_worker(
                     funding_state.update({
                         "status": (
                             "unavailable" if attempted == 0 or succeeded == 0
-                            else "partial" if failed else "healthy"
+                            else "partial" if failed or conflicts_count else "healthy"
                         ),
                         "instruments_attempted": attempted,
                         "instruments_succeeded": succeeded,
                         "instruments_failed": failed,
                         "settlements_received_last_run": received_count,
                         "settlements_inserted_last_run": inserted_count,
-                        "last_error": "; ".join(failures) if failures else None,
+                        "settlements_duplicates_last_run": duplicates_count,
+                        "settlements_conflicts_last_run": conflicts_count,
+                        "last_error": (
+                            "; ".join(failures) if failures
+                            else f"funding_conflicts:{conflicts_count}" if conflicts_count
+                            else None
+                        ),
                     })
                     if succeeded:
                         funding_state["last_success_at"] = funding_captured.isoformat()

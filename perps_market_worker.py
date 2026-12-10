@@ -181,11 +181,12 @@ def _sanitize_funding_research(raw: Any) -> dict[str, Any]:
     """Allowlist aggregate funding-archive coverage; never expose raw rows or IDs."""
     if not isinstance(raw, dict):
         raw = {}
+    enabled = raw.get("enabled") is True
     status = raw.get("status")
     if status not in {"disabled", "starting", "healthy", "partial", "unavailable"}:
-        status = "unknown"
+        status = "unknown" if enabled else "disabled"
     result = {
-        "enabled": raw.get("enabled") is True,
+        "enabled": enabled,
         "status": status,
         "lookback_days": _status_count(raw.get("lookback_days", 0), "funding_research.lookback_days"),
         "poll_interval_seconds": _status_count(

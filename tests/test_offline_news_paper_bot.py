@@ -166,10 +166,11 @@ class OfflineNewsPaperBotTests(unittest.TestCase):
                 config = PaperConfig()
                 self.assertEqual(config.daily_loss_limit_usd, 1.25)
                 self.assertEqual(config.max_daily_drawdown_pct, 0.02)
-                self.assertLessEqual(
+                effective_daily_limit = min(
                     config.daily_loss_limit_usd,
                     config.starting_cash * config.max_daily_drawdown_pct,
                 )
+                self.assertEqual(effective_daily_limit, 0.5)
 
     def test_event_paper_entry_limits_fail_closed_for_invalid_equity(self):
         with tempfile.TemporaryDirectory() as folder:

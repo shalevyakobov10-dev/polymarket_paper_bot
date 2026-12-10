@@ -11,6 +11,16 @@ class ControlCenterReadinessTests(unittest.TestCase):
         self.assertIn("Live execution readiness", CONTROL_CENTER_HTML)
         self.assertIn("Perps live release gates", CONTROL_CENTER_HTML)
 
+    def test_perps_first_profile_and_net_performance_are_visible(self):
+        self.assertIn("Perps-first", CONTROL_CENTER_HTML)
+        self.assertIn("Perps market data · Primary", CONTROL_CENTER_HTML)
+        self.assertIn("Perps Paper engine · Primary", CONTROL_CENTER_HTML)
+        self.assertIn("Event Paper engine · Secondary", CONTROL_CENTER_HTML)
+        self.assertIn("Net expectancy per closed trade (USD)", CONTROL_CENTER_HTML)
+        self.assertIn("Net closed PnL after fees and funding (USD)", CONTROL_CENTER_HTML)
+        self.assertIn("Profit factor", CONTROL_CENTER_HTML)
+        self.assertIn("Funding paid (USD)", CONTROL_CENTER_HTML)
+
     def test_perps_market_panel_displays_activity_and_fee_coverage_diagnostics(self):
         self.assertIn("Markets selected", CONTROL_CENTER_HTML)
         self.assertIn("Fee coverage by category", CONTROL_CENTER_HTML)

@@ -131,6 +131,19 @@ class OfflineNewsPaperBotTests(unittest.TestCase):
         }
         return patch.dict(os.environ, env, clear=True)
 
+    def test_event_paper_defaults_to_small_separate_allocation(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with self._make_config(folder):
+                config = PaperConfig()
+        self.assertEqual(config.max_position_usd, 2.0)
+        self.assertEqual(config.max_open_exposure_usd, 3.0)
+        self.assertEqual(config.max_open_positions, 1)
+        self.assertEqual(config.risk_per_trade_pct, 0.005)
+        self.assertEqual(config.max_daily_drawdown_pct, 0.03)
+        self.assertEqual(config.max_portfolio_drawdown_pct, 0.10)
+        self.assertEqual(config.maximum_spread_bps, 300.0)
+        self.assertEqual(config.maximum_entry_impact_bps, 50.0)
+
     def test_event_evidence_threshold_defaults_to_consensus_floor(self):
         with tempfile.TemporaryDirectory() as folder:
             with self._make_config(folder):

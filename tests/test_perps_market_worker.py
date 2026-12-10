@@ -19,7 +19,7 @@ class FakeStopEvent:
 
 
 class FakeProvider:
-    def __init__(self, snapshots=None, error=None):
+    def __init__(self, snapshots=None, error=None, discovery_pool_size=None):
         self.snapshots = snapshots or [{
             "instrument": {
                 "instrument_id": 1, "symbol": "BTC-PERP", "category": "crypto"
@@ -39,13 +39,34 @@ class FakeProvider:
             "received_at": "2026-11-22T08:00:00+00:00",
         }]
         self.error = error
+        self.discovery_pool_size = (
+            max(1, len(self.snapshots))
+            if discovery_pool_size is None else discovery_pool_size
+        )
         self.last_priority_instrument_ids = []
+        self.last_discovery_offset = None
 
-    def load(self, *, priority_instrument_ids=None):
+    def load(self, *, priority_instrument_ids=None, discovery_offset=0):
         self.last_priority_instrument_ids = list(priority_instrument_ids or [])
+        self.last_discovery_offset = discovery_offset
         if self.error:
             raise self.error
-        return self.snapshots
+        selected = [
+            row["instrument"]["instrument_id"]
+            for row in self.snapshots
+            if isinstance(row, dict) and isinstance(row.get("instrument"), dict)
+        ]
+        pool_size = max(1, int(self.discovery_pool_size))
+        offset = discovery_offset % pool_size
+        metadata = {
+            "universe_instrument_count": pool_size,
+            "discovery_pool_size": pool_size,
+            "discovery_offset": offset,
+            "discovery_next_offset": (offset + len(selected)) % pool_size,
+            "discovery_selected_instrument_ids": selected,
+            "rotation_enabled": pool_size > len(selected),
+        }
+        return [{**row, "discovery": metadata} for row in self.snapshots]
 
 
 class FakeStore:
@@ -127,11 +148,51 @@ class PerpsMarketWorkerTests(unittest.TestCase):
             self.assertEqual(raw["worker_state"], "healthy")
             self.assertEqual(raw["markets_in_last_snapshot"], 1)
             self.assertEqual(raw["heartbeat_timeout_seconds"], 285)
+            self.assertEqual(raw["discovery_next_offset"], 0)
+            self.assertEqual(raw["universe_instrument_count"], 1)
+            self.assertEqual(raw["discovery_selected_instrument_ids"], [1])
             self.assertEqual(raw["markets_with_fee_schedule"], 0)
             self.assertEqual(raw["history_rows"], 1)
             self.assertFalse(raw["live_execution_enabled"])
             self.assertEqual(raw["execution"], "none")
             self.assertEqual(len(store.rows), 1)
+
+    def test_worker_persists_and_restores_discovery_cursor_across_restarts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "status.json"
+            first_provider = FakeProvider(discovery_pool_size=4)
+            first = run_worker(
+                provider=first_provider,
+                store=FakeStore(),
+                stop_event=FakeStopEvent(),
+                status_path=target,
+                poll_interval_seconds=15,
+                max_cycles=1,
+                backup_function=None,
+            )
+            self.assertEqual(first, 0)
+            self.assertEqual(first_provider.last_discovery_offset, 0)
+            first_status = json.loads(target.read_text(encoding="utf-8"))
+            self.assertEqual(first_status["discovery_next_offset"], 1)
+            self.assertEqual(first_status["universe_instrument_count"], 4)
+            self.assertEqual(first_status["historical_instruments_covered"], 0)
+
+            second_provider = FakeProvider(discovery_pool_size=4)
+            second = run_worker(
+                provider=second_provider,
+                store=FakeStore(),
+                stop_event=FakeStopEvent(),
+                status_path=target,
+                poll_interval_seconds=15,
+                max_cycles=1,
+                backup_function=None,
+            )
+            self.assertEqual(second, 0)
+            self.assertEqual(second_provider.last_discovery_offset, 1)
+            second_status = json.loads(target.read_text(encoding="utf-8"))
+            self.assertEqual(second_status["discovery_offset"], 1)
+            self.assertEqual(second_status["discovery_next_offset"], 2)
+            self.assertTrue(second_status["discovery_rotation_enabled"])
 
     def test_worker_runs_optional_perps_paper_engine_after_archiving_public_snapshots(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -256,6 +317,9 @@ class PerpsMarketWorkerTests(unittest.TestCase):
             self.assertEqual(safe["paper_engine_state"], "degraded")
             self.assertEqual(safe["paper_engine_degraded_reason"], "no_verified_fee_schedule")
             self.assertFalse(safe["paper_engine"]["order_submission_allowed"])
+            self.assertEqual(safe["discovery_selected_instrument_ids"], [1])
+            self.assertEqual(safe["universe_instrument_count"], 1)
+            self.assertFalse(safe["discovery_rotation_enabled"])
 
     def test_worker_backups_perps_position_ledger_and_funding_history_together(self):
         import os
@@ -702,6 +766,21 @@ class PerpsMarketWorkerTests(unittest.TestCase):
             self.assertEqual(raw["history_retention_days"], 14)
             self.assertEqual(raw["expired_rows_pruned_total"], 2)
             self.assertEqual(raw["history_rows"], 1)
+
+    def test_status_reader_rejects_malformed_discovery_metadata(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "status.json"
+            target.write_text(json.dumps({
+                "schema_version": 1,
+                "enabled": True,
+                "worker_state": "healthy",
+                "discovery_pool_size": 4,
+                "discovery_selected_instrument_ids": [1, True],
+                "universe_coverage_pct": 101.0,
+            }), encoding="utf-8")
+            result = read_perps_worker_status(target)
+            self.assertEqual(result["worker_state"], "unknown")
+            self.assertEqual(result["last_error"], "status_file_invalid")
 
     def test_status_reader_rejects_boolean_counts(self):
         with tempfile.TemporaryDirectory() as directory:

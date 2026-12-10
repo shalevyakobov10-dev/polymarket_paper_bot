@@ -96,7 +96,16 @@ function metricEntries(id,d){
   ];
   return {status:d.status||"unknown",rows,extra:Object.entries(components).map(([name,c])=>[name,c&&c.status||"unknown"])};
  }
- if(id==="perps-market")return {status:d.worker_state,rows:[["Enabled",d.enabled],["Markets observed",d.markets_in_last_snapshot],["Fee schedule verified",d.markets_with_verified_fee_schedule],["Fee coverage",d.fee_coverage_status],["Last success",d.last_success_at],["Last error",d.last_error]]};
+ if(id==="perps-market")return {status:d.worker_state,rows:[
+  ["Enabled",d.enabled],
+  ["Markets selected",d.markets_in_last_snapshot],
+  ["Fee schedule verified",d.markets_with_verified_fee_schedule],
+  ["Fee coverage",d.fee_coverage_status],
+  ["Fee coverage by category",d.fee_coverage_by_category],
+  ["Markets without a verified fee schedule",d.markets_missing_fee_schedule],
+  ["Last success",d.last_success_at],
+  ["Last error",d.last_error]
+ ]};
  if(id==="news-intelligence"){
   const g=d.gdelt||{};
   const rssHealthy=(d.feeds_succeeded||0)>0;

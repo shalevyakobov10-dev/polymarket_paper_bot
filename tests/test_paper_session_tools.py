@@ -625,3 +625,42 @@ class RewardScanSectionTests(unittest.TestCase):
                 self.assertEqual(tools.main(["reward-scan", "--state", "x", "--out", str(out)]), 0)
             self.assertEqual(json.loads((out / "reward_scan.json").read_text())["status"], "not_available")
 
+
+class RewardSimSectionTests(unittest.TestCase):
+    def test_cli_appends_the_section_and_the_digest(self):
+        import sys
+        from unittest import mock
+
+        digest = {"status": "no_markets", "window_days": 7.0, "markets": 0}
+        fake = mock.Mock()
+        fake.run.return_value = digest
+        fake.render_report.return_value = ["", "## CLOB reward-quoting backtest on the real trade tape", "- no_markets"]
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "summary"
+            out.mkdir()
+            (out / "latest.md").write_text("# s\n", encoding="utf-8")
+            (out / "latest.json").write_text("{}", encoding="utf-8")
+            with mock.patch.dict(sys.modules, {"reward_quote_sim": fake}):
+                self.assertEqual(tools.main(["reward-sim", "--out", str(out), "--markets", "5", "--days", "3"]), 0)
+            fake.run.assert_called_once_with(markets_limit=5, days=3.0)
+            self.assertIn("## CLOB reward-quoting backtest", (out / "latest.md").read_text())
+            self.assertEqual(json.loads((out / "latest.json").read_text())["reward_sim"]["status"], "no_markets")
+            self.assertEqual(json.loads((out / "reward_sim.json").read_text())["window_days"], 7.0)
+
+    def test_an_unexpected_failure_never_fails_the_session(self):
+        import sys
+        from unittest import mock
+
+        boom = mock.Mock()
+        boom.run.side_effect = OSError("network down")
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "summary"
+            out.mkdir()
+            (out / "latest.md").write_text("# s\n", encoding="utf-8")
+            with mock.patch.dict(sys.modules, {"reward_quote_sim": boom}):
+                self.assertEqual(tools.main(["reward-sim", "--out", str(out)]), 0)
+            digest = json.loads((out / "reward_sim.json").read_text())
+            self.assertEqual(digest["status"], "not_available")
+            self.assertIn("OSError", digest["reason"])
+            self.assertIn("not_available", (out / "latest.md").read_text())
+

@@ -605,6 +605,24 @@ def _cmd_reward_scan(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_reward_sim(args: argparse.Namespace) -> int:
+    """Append the reward-quoting backtest on the public trade tape to the summary. Never fails the session."""
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    try:
+        import reward_quote_sim as quote_sim
+
+        digest = quote_sim.run(markets_limit=args.markets, days=args.days)
+        lines = quote_sim.render_report(digest)
+    except Exception as exc:  # noqa: BLE001 - a diagnostic must never fail the paper session
+        digest = {"status": "not_available", "reason": f"{type(exc).__name__}: {str(exc)[:200]}"}
+        lines = ["", "## CLOB reward-quoting backtest on the real trade tape (read-only; fixed policy, bracketed fills)",
+                 f"- not_available: {digest['reason']}"]
+    (out / "reward_sim.json").write_text(json.dumps(digest, indent=2, sort_keys=True), encoding="utf-8")
+    print(_append_section(out, "reward_sim", digest, lines))
+    return 0
+
+
 def _cmd_structure_study(args: argparse.Namespace) -> int:
     """Append the read-only structure study of the archived perps history. Never fails the session."""
     out = Path(args.out)
@@ -727,6 +745,11 @@ def main(argv: list[str] | None = None) -> int:
     rw.add_argument("--state", required=True, help="cumulative state written by reward_scan.py sample")
     rw.add_argument("--out", required=True)
     rw.set_defaults(func=_cmd_reward_scan)
+    rsim = sub.add_parser("reward-sim")
+    rsim.add_argument("--out", required=True)
+    rsim.add_argument("--markets", type=int, default=12)
+    rsim.add_argument("--days", type=float, default=7.0)
+    rsim.set_defaults(func=_cmd_reward_sim)
     ss = sub.add_parser("structure-study")
     ss.add_argument("--db", required=True, help="archived perps market history (opened read-only)")
     ss.add_argument("--out", required=True)

@@ -108,13 +108,27 @@ class PaperConfig:
             raise ValueError("This research build requires DRY_RUN=true")
         if _bool_env("LIVE_EXECUTION_ENABLED", False):
             raise ValueError("Live execution is not part of this offline research build")
-        self.starting_cash = _float_env("PAPER_STARTING_CASH", 100.0, 1.0, 1_000_000.0)
-        self.max_position_usd = _float_env("PAPER_MAX_POSITION_USD", 5.0, 0.1, 100_000.0)
-        self.max_open_exposure_usd = _float_env("PAPER_MAX_OPEN_EXPOSURE_USD", 20.0, 0.1, 1_000_000.0)
-        self.max_open_positions = _int_env("PAPER_MAX_OPEN_POSITIONS", 5, 1, 100)
-        self.risk_per_trade_pct = _float_env("PAPER_RISK_PER_TRADE_PCT", 0.01, 0.001, 0.05)
-        self.max_daily_drawdown_pct = _float_env("PAPER_MAX_DAILY_DRAWDOWN_PCT", 0.05, 0.005, 0.25)
-        self.max_portfolio_drawdown_pct = _float_env("PAPER_MAX_PORTFOLIO_DRAWDOWN_PCT", 0.20, 0.01, 0.75)
+        self.starting_cash = _float_env("PAPER_STARTING_CASH", 25.0, 1.0, 1_000_000.0)
+        # Event markets are the secondary research arm: hard dollar limits are
+        # additionally bounded by a small fraction of this account's equity.
+        # This is an event-account cap, not a cross-venue portfolio allocation.
+        self.max_position_usd = _float_env("PAPER_MAX_POSITION_USD", 1.0, 0.1, 100_000.0)
+        self.max_open_exposure_usd = _float_env("PAPER_MAX_OPEN_EXPOSURE_USD", 2.5, 0.1, 1_000_000.0)
+        self.max_position_equity_pct = _float_env(
+            "PAPER_MAX_POSITION_EQUITY_PCT", 0.025, 0.005, 0.05
+        )
+        self.max_open_exposure_equity_pct = _float_env(
+            "PAPER_MAX_OPEN_EXPOSURE_EQUITY_PCT", 0.05, 0.01, 0.10
+        )
+        if self.max_position_equity_pct > self.max_open_exposure_equity_pct:
+            raise ValueError(
+                "PAPER_MAX_POSITION_EQUITY_PCT must not exceed PAPER_MAX_OPEN_EXPOSURE_EQUITY_PCT"
+            )
+        self.max_open_positions = _int_env("PAPER_MAX_OPEN_POSITIONS", 2, 1, 10)
+        self.risk_per_trade_pct = _float_env("PAPER_RISK_PER_TRADE_PCT", 0.0025, 0.0005, 0.01)
+        self.max_daily_drawdown_pct = _float_env("PAPER_MAX_DAILY_DRAWDOWN_PCT", 0.02, 0.005, 0.10)
+        self.max_portfolio_drawdown_pct = _float_env("PAPER_MAX_PORTFOLIO_DRAWDOWN_PCT", 0.05, 0.01, 0.10)
+        self.daily_loss_limit_usd = _float_env("PAPER_DAILY_LOSS_LIMIT_USD", 1.25, 0.05, 100_000.0)
         self.fee_rate = _float_env("PAPER_FEE_RATE", 0.01, 0.0, 0.20)
         self.min_event_evidence_threshold = _float_env("PAPER_EVENT_EVIDENCE_THRESHOLD", 0.75, 0.51, 1.0)
         self.minimum_publishers = _int_env("NEWS_MINIMUM_PUBLISHERS", 2, 1, 20)
@@ -132,7 +146,7 @@ class PaperConfig:
         if self.maximum_stop_distance < self.minimum_stop_distance:
             raise ValueError("PAPER_MAXIMUM_STOP_DISTANCE must be >= PAPER_MINIMUM_STOP_DISTANCE")
         self.max_hold_hours = _float_env("PAPER_MAX_HOLD_HOURS", 24.0, 1.0, 720.0)
-        self.auto_tune_enabled = _bool_env("PAPER_AUTO_TUNE_ENABLED", True)
+        self.auto_tune_enabled = _bool_env("PAPER_AUTO_TUNE_ENABLED", False)
         self.auto_tune_minimum_trades = _int_env("PAPER_AUTO_TUNE_MINIMUM_TRADES", 60, 30, 10_000)
         self.auto_tune_interval_hours = _float_env("PAPER_AUTO_TUNE_INTERVAL_HOURS", 24.0, 1.0, 720.0)
         self.market_snapshot_file = Path(os.getenv("MARKET_SNAPSHOT_FILE", "./data/market_snapshots.json"))
@@ -151,7 +165,25 @@ class PaperConfig:
             "GDELT_LOG_PATH",
             str(self.news_log_path.with_name("gdelt_news.jsonl")),
         ))
-        self.poll_seconds = _int_env("PAPER_POLL_SECONDS", 60, 30, 86_400)
+        self.poll_seconds = _int_env("PAPER_POLL_SECONDS", 900, 30, 86_400)
+
+    def entry_limits(self, equity: float) -> tuple[float, float]:
+        """Return event-arm position/exposure caps bounded by current equity."""
+        if not math.isfinite(float(equity)):
+            raise ValueError("event paper equity must be finite")
+        if float(equity) <= 0:
+            # Zero/negative equity is a hard no-new-risk state, but summary and
+            # worker health reporting must remain available for diagnosis.
+            return 0.0, 0.0
+        max_position = min(
+            self.max_position_usd,
+            float(equity) * self.max_position_equity_pct,
+        )
+        max_exposure = min(
+            self.max_open_exposure_usd,
+            float(equity) * self.max_open_exposure_equity_pct,
+        )
+        return max_position, max_exposure
 
 
 class OfflineNewsPaperBot:
@@ -461,8 +493,9 @@ class OfflineNewsPaperBot:
         history = self._history(token_id)
         account = self._account()
         equity = self._equity()
+        max_position_usd, max_open_exposure_usd = self.config.entry_limits(equity)
         exposure = sum(float(row["notional"]) for row in self._open_trades())
-        remaining_capacity = max(0.0, self.config.max_open_exposure_usd - exposure)
+        remaining_capacity = max(0.0, max_open_exposure_usd - exposure)
 
         initial_levels = dynamic_exit_levels(
             entry_price=ask,
@@ -480,7 +513,7 @@ class OfflineNewsPaperBot:
             entry_price=ask,
             stop_distance=initial_levels.stop_distance,
             risk_per_trade_pct=self.config.risk_per_trade_pct,
-            max_position_usd=self.config.max_position_usd,
+            max_position_usd=max_position_usd,
         )
         if not initial_sizing["approved"]:
             return None, "risk_sizing_rejected"
@@ -519,7 +552,7 @@ class OfflineNewsPaperBot:
                 entry_price=candidate_entry,
                 stop_distance=candidate_levels.stop_distance,
                 risk_per_trade_pct=self.config.risk_per_trade_pct,
-                max_position_usd=self.config.max_position_usd,
+                max_position_usd=max_position_usd,
             )
             if not candidate_sizing["approved"]:
                 return None, "depth_adjusted_risk_sizing_rejected"
@@ -559,20 +592,25 @@ class OfflineNewsPaperBot:
             max(0.0, (equity_peak - current_equity) / equity_peak * 100.0)
             if equity_peak > 0 else 100.0
         )
+        latest_equity = self._equity()
+        latest_max_position_usd, latest_max_open_exposure_usd = self.config.entry_limits(latest_equity)
         risk_decision = evaluate_paper_entry(
             price=entry_price,
             requested_notional=notional,
             cash=float(latest_account["cash"]),
             open_exposure=sum(float(row["notional"]) for row in self._open_trades()),
             open_positions=len(self._open_trades()),
-            max_position_usd=self.config.max_position_usd,
-            max_open_exposure_usd=self.config.max_open_exposure_usd,
+            max_position_usd=latest_max_position_usd,
+            max_open_exposure_usd=latest_max_open_exposure_usd,
             max_open_positions=self.config.max_open_positions,
             daily_realized_pnl=day_realized,
             open_unrealized_pnl=residual_unrealized,
-            daily_loss_limit_usd=max(
-                0.01,
-                float(latest_account["day_start_equity"]) * self.config.max_daily_drawdown_pct,
+            daily_loss_limit_usd=min(
+                self.config.daily_loss_limit_usd,
+                max(
+                    0.01,
+                    float(latest_account["day_start_equity"]) * self.config.max_daily_drawdown_pct,
+                ),
             ),
             fee_rate=self.config.fee_rate,
             current_drawdown_pct=current_drawdown_pct,
@@ -1020,10 +1058,21 @@ class OfflineNewsPaperBot:
                     "status": "unreadable_audit_record",
                     "applied": False,
                 }
+        max_position_usd, max_open_exposure_usd = self.config.entry_limits(equity)
         return {
             "cash": round(float(account["cash"]), 8), "equity": round(equity, 8),
             "realized_pnl": round(float(realized or 0.0), 8),
             "open_positions": int(open_count), "closed_positions": int(closed_count),
+            "risk_policy": {
+                "capital_focus": "event_secondary",
+                "max_position_usd": round(max_position_usd, 8),
+                "max_position_equity_pct": self.config.max_position_equity_pct * 100.0,
+                "max_open_exposure_usd": round(max_open_exposure_usd, 8),
+                "max_open_exposure_equity_pct": self.config.max_open_exposure_equity_pct * 100.0,
+                "max_open_positions": self.config.max_open_positions,
+                "research_only": True,
+                "execution": "none",
+            },
             "win_rate_pct": round(100.0 * int(win_count) / int(closed_count), 4) if closed_count else None,
             "active_event_evidence_threshold": float(account["active_sentiment_threshold"]),
             "active_sentiment_threshold": float(account["active_sentiment_threshold"]),  # backward-compatible API alias

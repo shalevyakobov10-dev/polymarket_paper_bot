@@ -112,6 +112,7 @@ function metricEntries(id,d){
    ["Funding research status",funding.status],
    ["Funding instruments succeeded / sampled",fundingCoverage],
    ["Funding settlements received / inserted",String(funding.settlements_received_last_run??0)+" / "+String(funding.settlements_inserted_last_run??0)],
+   ["Funding duplicates / conflicts",String(funding.settlements_duplicates_last_run??0)+" / "+String(funding.settlements_conflicts_last_run??0)],
    ["Funding lookback (days)",funding.lookback_days],
    ["Funding research interval (seconds)",funding.poll_interval_seconds],
    ["Funding last attempt",funding.last_attempt_at],

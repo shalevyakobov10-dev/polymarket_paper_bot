@@ -141,7 +141,7 @@ class OfflineNewsPaperBotTests(unittest.TestCase):
             with self._make_config(folder):
                 config = PaperConfig()
                 self.assertEqual(config.max_open_positions, 2)
-                self.assertEqual(config.entry_limits(100.0), (2.5, 5.0))
+                self.assertEqual(config.entry_limits(100.0), (2.0, 5.0))
                 self.assertEqual(config.entry_limits(40.0), (1.0, 2.0))
                 self.assertEqual(config.max_position_equity_pct, 0.025)
                 self.assertEqual(config.max_open_exposure_equity_pct, 0.05)

@@ -341,6 +341,39 @@ def _safe_portfolio_summary(raw: Any) -> dict[str, Any] | None:
             result[field] = parsed
     result["performance"] = _safe_performance_summary(raw.get("performance"))
     result["last_tuning"] = _safe_tuning_summary(raw.get("last_tuning"))
+    policy = raw.get("risk_policy")
+    if isinstance(policy, dict) and policy.get("capital_focus") == "event_secondary":
+        safe_policy: dict[str, Any] = {
+            "capital_focus": "event_secondary",
+            "research_only": True,
+            "execution": "none",
+        }
+        for field in (
+            "max_position_usd",
+            "max_position_equity_pct",
+            "max_open_exposure_usd",
+            "max_open_exposure_equity_pct",
+        ):
+            value = policy.get(field)
+            if isinstance(value, bool):
+                continue
+            try:
+                parsed = float(value)
+            except (TypeError, ValueError, OverflowError):
+                continue
+            if math.isfinite(parsed) and parsed >= 0:
+                safe_policy[field] = parsed
+        positions = policy.get("max_open_positions")
+        if isinstance(positions, int) and not isinstance(positions, bool) and 1 <= positions <= 10:
+            safe_policy["max_open_positions"] = positions
+        if all(field in safe_policy for field in (
+            "max_position_usd",
+            "max_position_equity_pct",
+            "max_open_exposure_usd",
+            "max_open_exposure_equity_pct",
+            "max_open_positions",
+        )):
+            result["risk_policy"] = safe_policy
     return result
 
 

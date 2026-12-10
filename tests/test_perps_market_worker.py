@@ -1029,7 +1029,7 @@ class PerpsMarketWorkerTests(unittest.TestCase):
                 "worker_state": "healthy",
                 "funding_research": {
                     "enabled": True,
-                    "status": "healthy",
+                    "status": "partial",
                     "lookback_days": 14,
                     "poll_interval_seconds": 3600,
                     "instruments_attempted": 20,
@@ -1050,7 +1050,7 @@ class PerpsMarketWorkerTests(unittest.TestCase):
             }), encoding="utf-8")
             safe = read_perps_worker_status(target)
             research = safe["funding_research"]
-            self.assertEqual(research["status"], "healthy")
+            self.assertEqual(research["status"], "partial")
             self.assertEqual(research["instruments_succeeded"], 18)
             self.assertEqual(research["instruments_with_settlements"], 16)
             self.assertEqual(research["instruments_without_settlements"], 2)

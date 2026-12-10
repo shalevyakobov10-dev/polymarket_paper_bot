@@ -33,23 +33,23 @@ footer{margin-top:24px;color:var(--muted);font-size:12px}
 <body>
 <main>
 <header>
-<div><div class="eyebrow">Operations · Research environment</div><h1>Polymarket Bot Control Center</h1><p>Read-only monitoring for market data, Paper engines, risk gates and service supervision.</p></div>
+<div><div class="eyebrow">Perps-first · Paper research environment</div><h1>Polymarket Perps Control Center</h1><p>Perpetual contracts are the primary research engine. Event-market positions remain small, separate and Paper-only.</p></div>
 <button id="refresh" type="button">Refresh now</button>
 </header>
 <div class="banner"><strong>Paper / research only.</strong> This console has no trade controls and does not accept API keys, private keys or wallet secrets. Live order submission and signing remain disabled.</div>
 <section class="grid" aria-live="polite">
-<article class="card" id="card-system"><h2>System health</h2><div class="empty">Loading status…</div></article>
-<article class="card" id="card-perps-market"><h2>Perps market data</h2><div class="empty">Loading status…</div></article>
-<article class="card" id="card-news-intelligence"><h2>Global news intelligence</h2><div class="empty">Loading status…</div></article>
-<article class="card" id="card-perps-account-supervisor"><h2>Perps account supervision</h2><div class="empty">Loading status…</div></article>
 <article class="card" id="card-perps-paper"><h2>Perps Paper engine</h2><div class="empty">Loading status…</div></article>
-<article class="card" id="card-event-paper"><h2>Event Paper engine</h2><div class="empty">Loading status…</div></article>
+<article class="card" id="card-perps-market"><h2>Perps market data and universe coverage</h2><div class="empty">Loading status…</div></article>
 <article class="card" id="card-unified-paper-risk"><h2>Unified Paper risk</h2><div class="empty">Loading status…</div></article>
+<article class="card" id="card-perps-account-supervisor"><h2>Perps account supervision</h2><div class="empty">Loading status…</div></article>
+<article class="card" id="card-system"><h2>System health</h2><div class="empty">Loading status…</div></article>
 <article class="card" id="card-paper-admission"><h2>Shared Paper admission</h2><div class="empty">Loading status…</div></article>
+<article class="card" id="card-event-paper"><h2>Small Event Paper allocation</h2><div class="empty">Loading status…</div></article>
+<article class="card" id="card-news-intelligence"><h2>Global news and macro intelligence</h2><div class="empty">Loading status…</div></article>
 <article class="card" id="card-event-order-status"><h2>Event order journal</h2><div class="empty">Loading status…</div></article>
 <article class="card" id="card-execution-readiness"><h2>Live execution readiness</h2><div class="empty">Loading status…</div></article>
-<article class="card" id="card-event-release"><h2>Event-market live release gates</h2><div class="empty">Loading status…</div></article>
 <article class="card" id="card-release"><h2>Perps live release gates</h2><div class="empty">Loading status…</div></article>
+<article class="card" id="card-event-release"><h2>Event-market live release gates</h2><div class="empty">Loading status…</div></article>
 <article class="card" id="card-supervisor"><h2>Service supervisor</h2><div class="empty">Loading status…</div></article>
 </section>
 <div class="updated" id="updated">Waiting for first refresh.</div>
@@ -96,7 +96,27 @@ function metricEntries(id,d){
   ];
   return {status:d.status||"unknown",rows,extra:Object.entries(components).map(([name,c])=>[name,c&&c.status||"unknown"])};
  }
- if(id==="perps-market")return {status:d.worker_state,rows:[["Enabled",d.enabled],["Markets observed",d.markets_in_last_snapshot],["Fee schedule verified",d.markets_with_verified_fee_schedule],["Fee coverage",d.fee_coverage_status],["Last success",d.last_success_at],["Last error",d.last_error]]};
+ if(id==="perps-market"){
+  const observed=d.historical_instruments_covered??0;
+  const universe=d.universe_instrument_count??0;
+  const coverage=d.universe_coverage_pct==null?"Not yet established":String(d.universe_coverage_pct)+"%";
+  return {status:d.worker_state,rows:[
+   ["Worker enabled",d.enabled],
+   ["Instruments in current public universe",universe],
+   ["Instruments archived historically",observed],
+   ["Historical universe coverage",coverage],
+   ["Markets refreshed this cycle",d.markets_in_last_snapshot],
+   ["Current discovery slice",d.discovery_selected_instrument_ids],
+   ["Discovery rotation active",d.discovery_rotation_enabled],
+   ["Next discovery offset",d.discovery_next_offset],
+   ["Public fee schedule verified",d.markets_with_verified_fee_schedule],
+   ["Fee coverage this cycle",d.fee_coverage_status],
+   ["Poll interval (seconds)",d.poll_interval_seconds],
+   ["History retention (days)",d.history_retention_days],
+   ["Last successful poll",d.last_success_at],
+   ["Last error",d.last_error]
+  ]};
+ }
  if(id==="news-intelligence"){
   const g=d.gdelt||{};
   const rssHealthy=(d.feeds_succeeded||0)>0;

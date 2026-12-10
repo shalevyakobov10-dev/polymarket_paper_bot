@@ -131,6 +131,11 @@ class OfflineNewsPaperBotTests(unittest.TestCase):
         }
         return patch.dict(os.environ, env, clear=True)
 
+    def test_event_auto_tuning_is_disabled_by_default_in_secondary_profile(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with self._make_config(folder):
+                self.assertFalse(PaperConfig().auto_tune_enabled)
+
     def test_event_paper_defaults_are_bounded_to_a_small_equity_allocation(self):
         with tempfile.TemporaryDirectory() as folder:
             with self._make_config(folder):

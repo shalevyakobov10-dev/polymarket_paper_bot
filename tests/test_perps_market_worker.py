@@ -204,6 +204,8 @@ class PerpsMarketWorkerTests(unittest.TestCase):
             self.assertEqual(research["instruments_attempted"], 2)
             self.assertEqual(research["instruments_succeeded"], 2)
             self.assertEqual(research["settlements_inserted_last_run"], 2)
+            self.assertEqual(research["settlements_duplicates_last_run"], 0)
+            self.assertEqual(research["settlements_conflicts_last_run"], 0)
             self.assertIsNotNone(research["last_success_at"])
             self.assertFalse(status["live_execution_enabled"])
 
@@ -231,7 +233,12 @@ class PerpsMarketWorkerTests(unittest.TestCase):
 
         class ResearchStore(FakeStore):
             def record_funding_history(self, instrument_id, entries, *, received_at=None):
-                return {"received": len(entries), "inserted": len(entries), "duplicates": 0}
+                return {
+                    "received": len(entries),
+                    "inserted": len(entries),
+                    "duplicates": 0,
+                    "conflicts": 1 if instrument_id == 1 else 0,
+                }
 
         with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {
             "PERPS_FUNDING_RESEARCH_ENABLED": "true",
@@ -256,6 +263,8 @@ class PerpsMarketWorkerTests(unittest.TestCase):
             self.assertEqual(research["status"], "partial")
             self.assertEqual(research["instruments_succeeded"], 1)
             self.assertEqual(research["instruments_failed"], 1)
+            self.assertEqual(research["settlements_conflicts_last_run"], 1)
+            self.assertIn("funding_conflicts:1", research["last_error"])
             self.assertNotIn("private details", research["last_error"])
 
     def test_worker_runs_optional_perps_paper_engine_after_archiving_public_snapshots(self):

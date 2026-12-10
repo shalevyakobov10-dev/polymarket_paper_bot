@@ -223,7 +223,15 @@ function metricEntries(id,d){
    ["Order submission allowed",d.order_submission_allowed]
   ]};
  }
- if(id==="event-paper")return {status:(d.worker_state==="running"&&d.event_order_journal_present&&(!d.event_order_journal_path_valid||!d.event_order_journal_backed_up))?"degraded":d.worker_state,rows:[
+ if(id==="event-paper"){
+  const risk=d.portfolio&&d.portfolio.risk_policy||{};
+  return {status:(d.worker_state==="running"&&d.event_order_journal_present&&(!d.event_order_journal_path_valid||!d.event_order_journal_backed_up))?"degraded":d.worker_state,rows:[
+  ["Capital priority",risk.capital_focus||"event_secondary"],
+  ["Event max position (USD)",risk.max_position_usd],
+  ["Event max position (% equity)",risk.max_position_equity_pct],
+  ["Event max open exposure (USD)",risk.max_open_exposure_usd],
+  ["Event max open exposure (% equity)",risk.max_open_exposure_equity_pct],
+  ["Event max open positions",risk.max_open_positions],
   ["Worker state",d.worker_state],
   ["Heartbeat fresh",d.heartbeat_fresh],
   ["Last success",d.last_success_at],

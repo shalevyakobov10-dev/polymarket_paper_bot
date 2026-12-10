@@ -912,7 +912,7 @@ class OfflineNewsPaperBotTests(unittest.TestCase):
                     self.assertEqual(result["market_history"]["inserted"], 1)
                     self.assertEqual(result["market_history"]["total_snapshots"], 1)
                     self.assertEqual(result["portfolio"]["risk_policy"]["capital_focus"], "event_secondary")
-                    self.assertEqual(result["portfolio"]["risk_policy"]["max_open_exposure_usd"], 5.0)
+                    self.assertEqual(result["portfolio"]["risk_policy"]["max_open_exposure_usd"], 2.5)
 
                     repeated = bot.run_once(now=now, fetch_news=False)
                     self.assertEqual(repeated["market_history"]["inserted"], 0)

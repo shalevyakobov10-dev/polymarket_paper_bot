@@ -8,9 +8,9 @@
     "circuit_breaker_tripped": false,
     "closed_trades": 2,
     "created_at": "2026-12-01T08:06:51.523890+00:00",
-    "daily_date_utc": "2026-12-09",
-    "daily_realized_pnl": 0.05885652,
-    "daily_unrealized_baseline": 0.052369719999999995,
+    "daily_date_utc": "2026-12-10",
+    "daily_realized_pnl": 0.0,
+    "daily_unrealized_baseline": 0,
     "equity_peak": 100.05885652,
     "execution_diagnostics": {
       "entry_fill_assessment_count": 1,
@@ -50,7 +50,7 @@
       "current_drawdown_pct": 0.0,
       "current_drawdown_usd": 0.0,
       "daily_loss_limit_usd": 5.0,
-      "daily_realized_pnl": 0.05885652,
+      "daily_realized_pnl": 0.0,
       "drawdown_limit_reached": false,
       "equity": 100.05885652,
       "equity_peak": 100.05885652,
@@ -536,7 +536,7 @@
     "schema_version": 1,
     "starting_cash": 100.0,
     "total_fees": 0.00909,
-    "updated_at": "2026-12-09T23:27:16.865148+00:00",
+    "updated_at": "2026-12-10T05:06:29.842529+00:00",
     "winning_trades": 1
   },
   "status": 200

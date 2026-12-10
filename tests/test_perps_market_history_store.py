@@ -52,6 +52,7 @@ class PerpsMarketHistoryStoreTests(unittest.TestCase):
                 ])
                 self.assertEqual(result["inserted"], 2)
                 self.assertEqual(result["total_snapshots"], 2)
+                self.assertEqual(store.instrument_count(), 2)
                 latest = store.latest()
                 self.assertEqual(len(latest), 2)
                 self.assertEqual({row["symbol"] for row in latest}, {

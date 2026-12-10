@@ -173,6 +173,73 @@ class PerpsMarketWorkerTests(unittest.TestCase):
                 {"spread_too_wide": 7, "max_open_positions": 3},
             )
 
+    def test_worker_reports_fee_coverage_by_category_and_missing_symbols(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "status.json"
+            missing = {
+                **FakeProvider().snapshots[0],
+                "instrument": {
+                    **FakeProvider().snapshots[0]["instrument"],
+                    "symbol": "BTC-PERP",
+                    "category": "crypto",
+                },
+                "fees": {},
+            }
+            verified = {
+                **FakeProvider().snapshots[0],
+                "instrument": {
+                    **FakeProvider().snapshots[0]["instrument"],
+                    "instrument_id": 2,
+                    "symbol": "ETH-PERP",
+                    "category": "crypto",
+                },
+                "fees": {
+                    "taker_fee_rate": "0.0004",
+                    "source": "public_perps_fee_schedule",
+                },
+            }
+            result = run_worker(
+                provider=FakeProvider(snapshots=[missing, verified]),
+                store=FakeStore(),
+                stop_event=FakeStopEvent(),
+                status_path=target,
+                poll_interval_seconds=15,
+                max_cycles=1,
+                backup_function=None,
+            )
+            self.assertEqual(result, 0)
+            raw = json.loads(target.read_text(encoding="utf-8"))
+            self.assertEqual(
+                raw["fee_coverage_by_category"],
+                {"crypto": {"markets": 2, "verified": 1, "missing": 1}},
+            )
+            self.assertEqual(
+                raw["markets_missing_fee_schedule"],
+                [{"symbol": "BTC-PERP", "category": "crypto"}],
+            )
+            safe = read_perps_worker_status(target)
+            self.assertEqual(safe["fee_coverage_by_category"], raw["fee_coverage_by_category"])
+            self.assertEqual(safe["markets_missing_fee_schedule"], raw["markets_missing_fee_schedule"])
+            self.assertFalse(safe["live_execution_enabled"])
+
+    def test_status_reader_drops_invalid_fee_coverage_and_limits_missing_symbols(self):
+        from perps_market_worker import _sanitize_fee_coverage_by_category, _sanitize_missing_fee_markets
+
+        self.assertEqual(
+            _sanitize_fee_coverage_by_category({
+                "crypto": {"markets": 3, "verified": 2, "missing": 1},
+                "bad-count": {"markets": True, "verified": 1, "missing": 0},
+                "bad-sum": {"markets": 3, "verified": 2, "missing": 0},
+                "bad-shape": ["ignored"],
+            }),
+            {"crypto": {"markets": 3, "verified": 2, "missing": 1}},
+        )
+        rows = [{"symbol": f"COIN{i}-PERP", "category": "crypto"} for i in range(25)]
+        rows.append({"symbol": "ignored", "category": 7})
+        cleaned = _sanitize_missing_fee_markets(rows)
+        self.assertEqual(len(cleaned), 20)
+        self.assertEqual(cleaned[0], {"symbol": "COIN0-PERP", "category": "crypto"})
+
     def test_sanitizer_keeps_only_well_formed_entry_blocked_reasons(self):
         from perps_market_worker import _sanitize_paper_summary
 

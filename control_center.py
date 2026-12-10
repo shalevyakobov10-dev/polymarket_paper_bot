@@ -98,6 +98,13 @@ function metricEntries(id,d){
  }
  if(id==="perps-market")return {status:d.worker_state,rows:[
   ["Enabled",d.enabled],
+  ["Public instruments in universe",d.universe_instrument_count],
+  ["Distinct instruments in retained history",d.historical_instruments_covered],
+  ["Historical universe coverage",d.universe_coverage_pct==null?"Not yet established":String(d.universe_coverage_pct)+"%"],
+  ["Discovery rotation active",d.discovery_rotation_enabled],
+  ["Discovery selection order",d.discovery_selection_order],
+  ["Current discovery IDs",d.discovery_selected_instrument_ids],
+  ["Next discovery offset",d.discovery_next_offset],
   ["Markets selected",d.markets_in_last_snapshot],
   ["Fee schedule verified",d.markets_with_verified_fee_schedule],
   ["Fee coverage",d.fee_coverage_status],

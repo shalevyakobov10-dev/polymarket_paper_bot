@@ -1024,9 +1024,11 @@ class PerpsMarketWorkerTests(unittest.TestCase):
             target = Path(directory) / "missing.json"
             missing = read_perps_worker_status(target)
             self.assertEqual(missing["worker_state"], "unknown")
+            self.assertEqual(missing["funding_research"]["status"], "unknown")
             target.write_text("{broken", encoding="utf-8")
             invalid = read_perps_worker_status(target)
             self.assertEqual(invalid["worker_state"], "unknown")
+            self.assertEqual(invalid["funding_research"]["status"], "unknown")
 
 
 if __name__ == "__main__":

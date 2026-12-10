@@ -581,12 +581,6 @@ class PerpsMarketHistoryStore:
             "SELECT COUNT(DISTINCT instrument_id) FROM perps_market_snapshots"
         ).fetchone()[0])
 
-    def instrument_count(self) -> int:
-        """Count distinct instruments retained in the market-history archive."""
-        return int(self.db.execute(
-            "SELECT COUNT(DISTINCT instrument_id) FROM perps_market_snapshots"
-        ).fetchone()[0])
-
     def prune_before(self, cutoff: str | datetime) -> dict[str, int]:
         """Remove expired observations while preserving the configured retention window."""
         parsed = (

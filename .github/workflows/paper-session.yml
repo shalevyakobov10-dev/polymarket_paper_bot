@@ -26,13 +26,9 @@ on:
     paths:
       - ".github/workflows/paper-session.yml"
       - "paper_session_tools.py"
-      - "market_structure_scan.py"
       - "perps_structure_study.py"
       - "perps_funding_study.py"
       - "tests/test_perps_funding_study.py"
-      - "reward_scan.py"
-      - "reward_quote_sim.py"
-      - "reward_forward.py"
 
 permissions:
   contents: write   # publish the small summary branch `paper-data`
@@ -124,16 +120,6 @@ jobs:
           }
 
           start_service
-          # Read-only CLOB market-structure sampler: public Gamma/CLOB GETs only, no credentials, no orders. Its
-          # cumulative state lives in $DATA_DIR (so it rides the artifact between sessions). A failure there is
-          # logged and cannot affect the service or the session result.
-          python market_structure_scan.py sample --state "$DATA_DIR/market_structure.json" --interval 300 \
-            >> logs/market_structure.log 2>&1 &
-          SCAN_PID=$!
-          # Read-only liquidity-reward yield estimator (public CLOB GETs only). Same isolation rules as above.
-          python reward_scan.py sample --state "$DATA_DIR/reward_scan.json" --interval 600 \
-            >> logs/reward_scan.log 2>&1 &
-          REWARD_PID=$!
           END=$((SECONDS + SESSION_MINUTES * 60))
           EARLY_EXIT=0
           RESTARTS=0
@@ -154,14 +140,6 @@ jobs:
               fi
             fi
           done
-          kill -TERM "$SCAN_PID" 2>/dev/null || true   # the sampler saves its state after every round and on SIGTERM
-          for _ in $(seq 1 20); do kill -0 "$SCAN_PID" 2>/dev/null || break; sleep 1; done
-          kill -KILL "$SCAN_PID" 2>/dev/null || true
-          kill -TERM "$REWARD_PID" 2>/dev/null || true
-          for _ in $(seq 1 20); do kill -0 "$REWARD_PID" 2>/dev/null || break; sleep 1; done
-          kill -KILL "$REWARD_PID" 2>/dev/null || true
-          tail -n 10 logs/market_structure.log || true
-          tail -n 10 logs/reward_scan.log || true
           SUMMARY_RC=0
           python paper_session_tools.py summary --started "$STARTED" --minutes "$SESSION_MINUTES" \
             --run-url "$RUN_URL" --out summary \
@@ -189,62 +167,8 @@ jobs:
           TMPDIR: /dev/shm   # the replay writes a throw-away SQLite ledger per fold; RAM disk roughly halves its run time
         run: python paper_session_tools.py walk-forward --db "$PERPS_MARKET_HISTORY_DB" --out summary --max-rows 50000
 
-      # Cumulative, fee-aware snapshot study of CLOB books (complement and negRisk-set gaps, spreads). Descriptive only:
-      # a positive snapshot is not an executable opportunity. Cannot fail the session.
-      - name: CLOB market-structure study (read-only)
-        if: always()
-        continue-on-error: true
-        timeout-minutes: 2
-        run: python paper_session_tools.py market-structure --state "$DATA_DIR/market_structure.json" --out summary
-
-      # Read-only study of the archived perps snapshots: does the momentum rule (or its mirror) beat the zero-edge
-      # take rate once spread, book impact and fees are paid, per instrument and category. In-sample and descriptive.
-      - name: Perps market structure study (read-only)
-        if: always()
-        continue-on-error: true
-        timeout-minutes: 8
-        run: python paper_session_tools.py structure-study --db "$PERPS_MARKET_HISTORY_DB" --out summary --max-rows 200000
-
-      # Read-only published-funding carry and point-in-time Mark-price direction study.
-      # Low sample counts suppress estimates; t statistics are descriptive and not a trading signal.
-      - name: Perps funding carry and directionality study (read-only)
-        if: always()
-        continue-on-error: true
-        timeout-minutes: 3
-        run: python paper_session_tools.py funding-study --db "$PERPS_MARKET_HISTORY_DB" --out summary
-
-      # Estimated yield of a minimum-size two-sided quote on reward-paying CLOB markets (model-based, descriptive).
-      - name: CLOB liquidity-rewards study (read-only)
-        if: always()
-        continue-on-error: true
-        timeout-minutes: 2
-        run: python paper_session_tools.py reward-scan --state "$DATA_DIR/reward_scan.json" --out summary
-
-      # Replays a fixed two-sided quoting policy against the real public taker-trade tape of the biggest reward pools and
-      # adds the modelled reward: does the reward pay for the inventory that fills before the price moves? Descriptive.
-      - name: CLOB reward-quoting backtest on the public trade tape (read-only)
-        if: always()
-        continue-on-error: true
-        timeout-minutes: 6
-        run: python paper_session_tools.py reward-sim --out summary --markets 12 --days 14
-
-      # Pre-registered forward test of reward quoting (H7): a cohort of calm markets is chosen once by a frozen rule, kept in
-      # $DATA_DIR/reward_forward.json (carried to the next session with the rest of the paper state) and only whole days
-      # after the selection are evaluated. Read-only public GETs; the verdict is a label in the report, nothing trades on it.
-      - name: CLOB reward-quoting forward test (pre-registered, read-only)
-        if: always() && github.event_name != 'pull_request'
-        continue-on-error: true
-        timeout-minutes: 8
-        run: python paper_session_tools.py reward-forward --state "$DATA_DIR/reward_forward.json" --out summary
-
-      # Pull requests never store a cohort: this only checks the whole pipeline against the real APIs, with a pretend
-      # selection three days ago (so it is not a forward test).
-      - name: CLOB reward-quoting forward test, pipeline check (pull requests only)
-        if: always() && github.event_name == 'pull_request'
-        continue-on-error: true
-        timeout-minutes: 8
-        run: python paper_session_tools.py reward-forward --state "$RUNNER_TEMP/reward_forward_replay.json" --out summary --replay-days 3
-
+      # Event-market structure/reward scans remain available as opt-in research tools, but are
+      # deliberately excluded from the recurring run so resources stay focused on Perps.
       - name: Add summary to the job page
         if: always()
         run: |

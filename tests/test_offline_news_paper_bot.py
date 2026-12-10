@@ -164,9 +164,12 @@ class OfflineNewsPaperBotTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             with self._make_config(folder):
                 config = PaperConfig()
-                for equity in (0.0, -1.0, float("nan"), float("inf")):
+                for equity in (0.0, -1.0):
                     with self.subTest(equity=equity):
-                        with self.assertRaisesRegex(ValueError, "finite and positive"):
+                        self.assertEqual(config.entry_limits(equity), (0.0, 0.0))
+                for equity in (float("nan"), float("inf")):
+                    with self.subTest(equity=equity):
+                        with self.assertRaisesRegex(ValueError, "finite"):
                             config.entry_limits(equity)
 
     def test_event_evidence_threshold_defaults_to_consensus_floor(self):

@@ -112,7 +112,7 @@ class PaperConfig:
         # Event markets are the secondary research arm: hard dollar limits are
         # additionally bounded by a small fraction of this account's equity.
         # This is an event-account cap, not a cross-venue portfolio allocation.
-        self.max_position_usd = _float_env("PAPER_MAX_POSITION_USD", 2.5, 0.1, 100_000.0)
+        self.max_position_usd = _float_env("PAPER_MAX_POSITION_USD", 2.0, 0.1, 100_000.0)
         self.max_open_exposure_usd = _float_env("PAPER_MAX_OPEN_EXPOSURE_USD", 5.0, 0.1, 1_000_000.0)
         self.max_position_equity_pct = _float_env(
             "PAPER_MAX_POSITION_EQUITY_PCT", 0.025, 0.005, 0.05

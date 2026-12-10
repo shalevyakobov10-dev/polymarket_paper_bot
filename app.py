@@ -1649,6 +1649,12 @@ class Handler(BaseHTTPRequestHandler):
                             and perps_snapshot.get("worker_state") in {"healthy", "degraded"}
                         ),
                         "markets_in_last_snapshot": perps_snapshot.get("markets_in_last_snapshot", 0),
+                        "universe_instrument_count": perps_snapshot.get("universe_instrument_count", 0),
+                        "historical_instruments_covered": perps_snapshot.get("historical_instruments_covered", 0),
+                        "universe_coverage_pct": perps_snapshot.get("universe_coverage_pct"),
+                        "discovery_rotation_enabled": perps_snapshot.get("discovery_rotation_enabled", False),
+                        "discovery_selection_order": perps_snapshot.get("discovery_selection_order", "unknown"),
+                        "discovery_next_offset": perps_snapshot.get("discovery_next_offset", 0),
                         "markets_with_verified_fee_schedule": perps_snapshot.get("markets_with_fee_schedule", 0),
                         "fee_coverage_by_category": perps_snapshot.get("fee_coverage_by_category", {}),
                         "markets_missing_fee_schedule": perps_snapshot.get("markets_missing_fee_schedule", []),

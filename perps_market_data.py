@@ -339,7 +339,7 @@ class PerpsPublicMarketDataProvider:
         if depth not in {10, 100, 500, 1000}:
             raise ValueError("depth must be one of 10, 100, 500, or 1000")
         self.base_url = base_url.rstrip("/")
-        self.market_limit = market_limit or _bounded_int_env("PERPS_MARKET_LIMIT", 10, 1, 50)
+        self.market_limit = market_limit or _bounded_int_env("PERPS_MARKET_LIMIT", 20, 1, 50)
         if not 1 <= self.market_limit <= 50:
             raise ValueError("market_limit must be between 1 and 50")
         self.max_age_seconds = float(max_age_seconds)
@@ -453,7 +453,35 @@ class PerpsPublicMarketDataProvider:
             except ValueError:
                 continue
             ticker_rows[instrument_id] = row
-        instruments.sort(key=lambda row: row["instrument_id"])
+        # Discovery prioritizes a simple open-interest x Mark Price activity
+        # proxy. The public normalized instrument schema does not expose a
+        # verified contract multiplier for every product category, so this is
+        # deliberately not labeled as exact USD open interest or executable depth.
+        # The full two-sided book is still validated independently below.
+        def _open_interest_mark_proxy(instrument: dict[str, Any]) -> Decimal:
+            ticker_row = ticker_rows.get(int(instrument["instrument_id"]))
+            if not isinstance(ticker_row, dict):
+                return Decimal("0")
+            try:
+                interest = _decimal(
+                    _field(ticker_row, "open_interest", "openInterest"),
+                    "ticker.open_interest",
+                )
+                mark_price = _decimal(
+                    _field(ticker_row, "mark_price", "markPrice"),
+                    "ticker.mark_price",
+                    positive=True,
+                )
+                return max(Decimal("0"), interest) * mark_price
+            except (ValueError, TypeError, InvalidOperation):
+                return Decimal("0")
+
+        instruments.sort(
+            key=lambda row: (
+                -_open_interest_mark_proxy(row),
+                int(row["instrument_id"]),
+            )
+        )
 
         # Existing isolated positions must keep receiving Mark Price, funding,
         # and exit-book updates even when they fall outside the discovery slice.
@@ -536,33 +564,96 @@ class PerpsPublicMarketDataProvider:
         end_ms = _epoch_ms(end_timestamp_ms, "end_timestamp_ms")
         if start_ms > end_ms:
             raise ValueError("funding history start must not exceed end")
-        payload = self._get_json("/v1/info/funding", {
-            "instrument_id": instrument_id,
-            # Official Perps SDK sends epoch milliseconds for this window.
-            "start_timestamp": start_ms,
-            "end_timestamp": end_ms,
-        })
-        if not isinstance(payload, dict) or not isinstance(payload.get("data"), list):
-            raise PerpsAPIError("Perps funding history response is missing data")
-        more = payload.get("more", False)
-        if not isinstance(more, bool):
-            raise PerpsAPIError("Perps funding history more flag must be boolean")
-        if more:
-            raise PerpsAPIError("Perps funding history was truncated; refusing incomplete settlement data")
+        # The official Perps SDK pages this endpoint backward: each page's
+        # oldest timestamp becomes the next end_timestamp (minus one millisecond).
+        # Never accept a partial response simply because the API sets more=true.
+        current_end_ms = end_ms
+        seen_end_bounds: set[int] = set()
         result: dict[int, dict[str, Any]] = {}
-        for row in payload["data"]:
-            if not isinstance(row, dict):
-                raise PerpsAPIError("Perps funding history row must be an object")
-            timestamp_ms = _funding_timestamp_ms(row.get("timestamp"))
-            rate = _decimal(row.get("funding_rate"), "funding.funding_rate")
-            if timestamp_ms < start_ms - 1000 or timestamp_ms > end_ms + 1000:
-                continue
-            if timestamp_ms in result:
-                raise PerpsAPIError("duplicate Perps funding settlement timestamp")
-            result[timestamp_ms] = {
+        maximum_pages = 64
+        maximum_rows = 5_000
+
+        for page_number in range(maximum_pages):
+            if current_end_ms in seen_end_bounds:
+                raise PerpsAPIError("Perps funding pagination cursor repeated")
+            seen_end_bounds.add(current_end_ms)
+            payload = self._get_json("/v1/info/funding", {
                 "instrument_id": instrument_id,
-                "timestamp_ms": timestamp_ms,
-                "funding_rate": str(rate),
-            }
+                # Official Perps SDK sends epoch milliseconds for this window.
+                "start_timestamp": start_ms,
+                "end_timestamp": current_end_ms,
+            })
+            if (
+                not isinstance(payload, dict)
+                or not isinstance(payload.get("data"), list)
+                or not isinstance(payload.get("more"), bool)
+            ):
+                raise PerpsAPIError("Perps funding history response is missing a valid data/more envelope")
+
+            page = payload["data"]
+            more = payload["more"]
+            if more and not page:
+                raise PerpsAPIError("Perps funding history has more pages but returned an empty page")
+
+            page_timestamps: list[int] = []
+            for row in page:
+                if not isinstance(row, dict):
+                    raise PerpsAPIError("Perps funding history row must be an object")
+                timestamp_ms = _funding_timestamp_ms(row.get("timestamp"))
+                rate = _decimal(row.get("funding_rate"), "funding.funding_rate")
+                page_timestamps.append(timestamp_ms)
+
+                if timestamp_ms < start_ms - 1000 or timestamp_ms > end_ms + 1000:
+                    continue
+                normalized = {
+                    "instrument_id": instrument_id,
+                    "timestamp_ms": timestamp_ms,
+                    "funding_rate": str(rate),
+                }
+                existing = result.get(timestamp_ms)
+                if existing is not None:
+                    if existing["funding_rate"] != normalized["funding_rate"]:
+                        raise PerpsAPIError(
+                            "conflicting Perps funding rates for one settlement timestamp"
+                        )
+                    # An overlapping page may repeat an identical settlement.
+                    # Collapse it here; the store receives unique timestamps.
+                    continue
+                result[timestamp_ms] = normalized
+                if len(result) > maximum_rows:
+                    raise PerpsAPIError("Perps funding history exceeded the bounded row limit")
+
+            if any(
+                earlier < later
+                for earlier, later in zip(page_timestamps, page_timestamps[1:])
+            ):
+                raise PerpsAPIError("Perps funding history page is not ordered newest-to-oldest")
+
+            if not more:
+                break
+
+            # Match the official SDK's backward cursor. Seconds-form response
+            # timestamps are normalized to milliseconds before comparison.
+            last_timestamp_ms = page_timestamps[-1]
+            if last_timestamp_ms <= start_ms:
+                break
+            if last_timestamp_ms > current_end_ms:
+                raise PerpsAPIError("Perps funding pagination cursor moved beyond its current end")
+            next_end_ms = last_timestamp_ms - 1
+            if next_end_ms < start_ms:
+                break
+            if next_end_ms >= current_end_ms:
+                raise PerpsAPIError("Perps funding pagination cursor did not move backward")
+            if page_number == maximum_pages - 1:
+                raise PerpsAPIError(
+                    "Perps funding history exceeded the maximum page count; refusing incomplete data"
+                )
+            current_end_ms = next_end_ms
+
+        else:
+            raise PerpsAPIError(
+                "Perps funding history exceeded the maximum page count; refusing incomplete data"
+            )
+
         return [result[key] for key in sorted(result)]
 

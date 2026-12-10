@@ -96,7 +96,32 @@ function metricEntries(id,d){
   ];
   return {status:d.status||"unknown",rows,extra:Object.entries(components).map(([name,c])=>[name,c&&c.status||"unknown"])};
  }
- if(id==="perps-market")return {status:d.worker_state,rows:[["Enabled",d.enabled],["Markets observed",d.markets_in_last_snapshot],["Fee schedule verified",d.markets_with_verified_fee_schedule],["Fee coverage",d.fee_coverage_status],["Last success",d.last_success_at],["Last error",d.last_error]]};
+ if(id==="perps-market"){
+  const funding=d.funding_research||{};
+  const fundingCoverage=funding.enabled===true
+    ? String(funding.instruments_succeeded??0)+"/"+String(funding.instruments_attempted??0)
+    : "Disabled";
+  const feeCount=Number(d.markets_with_fee_schedule||0);
+  const marketCount=Number(d.markets_in_last_snapshot||0);
+  const feeCoverage=marketCount===0||feeCount===0?"unavailable":feeCount>=marketCount?"complete":"partial";
+  return {status:d.worker_state,rows:[
+   ["Enabled",d.enabled],
+   ["Perps instruments sampled",d.markets_in_last_snapshot],
+   ["Public fee schedules verified",d.markets_with_fee_schedule],
+   ["Fee coverage",feeCoverage],
+   ["Funding research status",funding.status],
+   ["Funding instruments succeeded / sampled",fundingCoverage],
+   ["Funding settlements received / inserted",String(funding.settlements_received_last_run??0)+" / "+String(funding.settlements_inserted_last_run??0)],
+   ["Funding duplicates / conflicts",String(funding.settlements_duplicates_last_run??0)+" / "+String(funding.settlements_conflicts_last_run??0)],
+   ["Funding lookback (days)",funding.lookback_days],
+   ["Funding research interval (seconds)",funding.poll_interval_seconds],
+   ["Funding last attempt",funding.last_attempt_at],
+   ["Funding last successful sample",funding.last_success_at],
+   ["Funding research errors",funding.last_error],
+   ["Last market-data success",d.last_success_at],
+   ["Last market-data error",d.last_error]
+  ]};
+ }
  if(id==="news-intelligence"){
   const g=d.gdelt||{};
   const rssHealthy=(d.feeds_succeeded||0)>0;
@@ -202,7 +227,15 @@ function metricEntries(id,d){
    ["Order submission allowed",d.order_submission_allowed]
   ]};
  }
- if(id==="event-paper")return {status:(d.worker_state==="running"&&d.event_order_journal_present&&(!d.event_order_journal_path_valid||!d.event_order_journal_backed_up))?"degraded":d.worker_state,rows:[
+ if(id==="event-paper"){
+  const risk=d.portfolio&&d.portfolio.risk_policy||{};
+  return {status:(d.worker_state==="running"&&d.event_order_journal_present&&(!d.event_order_journal_path_valid||!d.event_order_journal_backed_up))?"degraded":d.worker_state,rows:[
+  ["Capital priority",risk.capital_focus||"event_secondary"],
+  ["Event max position (USD)",risk.max_position_usd],
+  ["Event max position (% equity)",risk.max_position_equity_pct],
+  ["Event max open exposure (USD)",risk.max_open_exposure_usd],
+  ["Event max open exposure (% equity)",risk.max_open_exposure_equity_pct],
+  ["Event max open positions",risk.max_open_positions],
   ["Worker state",d.worker_state],
   ["Heartbeat fresh",d.heartbeat_fresh],
   ["Last success",d.last_success_at],

@@ -716,3 +716,81 @@ class RewardSimSectionTests(unittest.TestCase):
             self.assertIn("OSError", digest["reason"])
             self.assertIn("not_available", (out / "latest.md").read_text())
 
+class PerpsFundingStudySectionTests(unittest.TestCase):
+    def _run_cli(self, module):
+        import sys
+        from unittest import mock
+
+        # Keep the temporary directory alive until unittest runs this test's
+        # registered cleanups; returning its path from a with-block deletes it
+        # before the assertions can inspect the generated report.
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        root = Path(directory.name)
+        out = root / "summary"
+        out.mkdir()
+        (out / "latest.md").write_text("# session\n", encoding="utf-8")
+        (out / "latest.json").write_text("{}", encoding="utf-8")
+        with mock.patch.dict(sys.modules, {"perps_funding_study": module}):
+            result = tools.main([
+                "funding-study", "--db", str(root / "perps_history.sqlite3"),
+                "--out", str(out),
+            ])
+        return result, out
+
+    def test_cli_appends_funding_carry_and_forward_directionality_diagnostic(self):
+        from unittest import mock
+
+        digest = {
+            "status": "ok",
+            "summary": {
+                "instruments_with_funding": 1,
+                "instruments_meeting_minimum_sample": 0,
+                "total_unconflicted_funding_observations": 18,
+                "forward_cells_reported": 0,
+                "forward_cells_meeting_minimum_sample": 0,
+            },
+        }
+        fake = mock.Mock()
+        fake.run.return_value = digest
+        fake.render.return_value = [
+            "",
+            "## Perps funding carry and directionality study (read-only)",
+            "- insufficient sample; no directional signal",
+        ]
+        result, out = self._run_cli(fake)
+        self.assertEqual(result, 0)
+        fake.run.assert_called_once()
+        self.assertTrue(str(fake.run.call_args.args[0]).endswith("perps_history.sqlite3"))
+        self.assertIn("## Perps funding carry", (out / "latest.md").read_text(encoding="utf-8"))
+        self.assertEqual(json.loads((out / "funding_study.json").read_text())["status"], "ok")
+        self.assertEqual(json.loads((out / "latest.json").read_text())["funding_study"]["summary"]["total_unconflicted_funding_observations"], 18)
+
+    def test_missing_or_insufficient_funding_history_is_recorded_without_failing_session(self):
+        from unittest import mock
+
+        fake = mock.Mock()
+        fake.run.return_value = {
+            "status": "no_data",
+            "summary": {"funding_rows": 0, "conflicted_rows": 0},
+        }
+        fake.render.return_value = [
+            "",
+            "## Perps funding carry and directionality study (read-only)",
+            "- no_data: no published funding observations",
+        ]
+        result, out = self._run_cli(fake)
+        self.assertEqual(result, 0)
+        self.assertEqual(json.loads((out / "funding_study.json").read_text())["status"], "no_data")
+
+    def test_unexpected_research_failure_is_reported_not_raised(self):
+        from unittest import mock
+
+        fake = mock.Mock()
+        fake.run.side_effect = OSError("archive temporarily unavailable")
+        result, out = self._run_cli(fake)
+        self.assertEqual(result, 0)
+        digest = json.loads((out / "funding_study.json").read_text())
+        self.assertEqual(digest["status"], "not_available")
+        self.assertIn("OSError", digest["reason"])
+        self.assertIn("not_available", (out / "latest.md").read_text(encoding="utf-8"))

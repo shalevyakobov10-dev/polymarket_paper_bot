@@ -86,7 +86,7 @@ class LoosenedValuesAreCaught(unittest.TestCase):
         self.assertEqual(len(self.problems()), 1)
 
     def test_a_non_numeric_cap_is_a_violation(self):
-        edit(self.root, ".railway/railway.ts", 'PAPER_DAILY_LOSS_LIMIT_USD: "5"', 'PAPER_DAILY_LOSS_LIMIT_USD: "none"')
+        edit(self.root, ".railway/railway.ts", 'PAPER_DAILY_LOSS_LIMIT_USD: "1.25"', 'PAPER_DAILY_LOSS_LIMIT_USD: "none"')
         self.assertTrue(any("not a number" in p for p in self.problems()))
 
     def test_a_removed_or_renamed_locked_item_fails_closed(self):

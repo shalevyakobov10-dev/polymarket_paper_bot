@@ -207,6 +207,12 @@ class PerpsMarketDataTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "empty"):
             _normalize_book(invalid, 7, NOW, 10)
 
+    def test_ticker_rejects_negative_24_hour_volume(self):
+        raw = ticker()
+        raw["volume_24h"] = "-1"
+        with self.assertRaisesRegex(ValueError, "nonnegative"):
+            _normalize_ticker(raw, 7, NOW, 10)
+
     def test_provider_builds_fresh_snapshots_from_public_endpoints(self):
         provider = FakePerpsProvider(
             [instrument()], [ticker()], {7: book()}, market_limit=3
@@ -244,6 +250,70 @@ class PerpsMarketDataTests(unittest.TestCase):
         self.assertEqual(len(result), 1)
         self.assertTrue(result[0]["instrument"]["close_only"])
         self.assertEqual(result[0]["instrument"]["symbol"], "BTC-PERP")
+
+    def test_provider_ranks_discovery_by_volume_then_open_interest_and_keeps_open_positions_first(self):
+        instruments = [
+            {**instrument(i), "symbol": f"COIN{i}-PERP"}
+            for i in range(1, 5)
+        ]
+        tickers = [
+            {**ticker(1), "symbol": "COIN1-PERP", "volume_24h": "100", "open_interest": "900"},
+            {**ticker(2), "symbol": "COIN2-PERP", "volume_24h": "250", "open_interest": "10"},
+            {**ticker(3), "symbol": "COIN3-PERP", "volume_24h": "250", "open_interest": "20"},
+            {**ticker(4), "symbol": "COIN4-PERP", "volume_24h": "5", "open_interest": "5000"},
+        ]
+        provider = FakePerpsProvider(
+            instruments,
+            tickers,
+            {i: book(i) for i in range(1, 5)},
+            market_limit=2,
+        )
+
+        result = provider.load(now=NOW)
+        self.assertEqual(
+            [row["instrument"]["instrument_id"] for row in result],
+            [3, 2],
+        )
+        book_requests = [
+            params["instrument_id"]
+            for path, params in provider.calls
+            if path == "/v1/info/book"
+        ]
+        self.assertEqual(book_requests, [3, 2])
+
+        prioritized = FakePerpsProvider(
+            instruments,
+            tickers,
+            {i: book(i) for i in range(1, 5)},
+            market_limit=2,
+        )
+        priority_result = prioritized.load(now=NOW, priority_instrument_ids=[4])
+        self.assertEqual(
+            [row["instrument"]["instrument_id"] for row in priority_result],
+            [4, 3, 2],
+        )
+
+    def test_provider_treats_missing_or_negative_activity_as_zero_and_tie_breaks_by_id(self):
+        instruments = [
+            {**instrument(i), "symbol": f"COIN{i}-PERP"}
+            for i in range(1, 4)
+        ]
+        tickers = [
+            {**ticker(1), "symbol": "COIN1-PERP", "volume_24h": "-1", "open_interest": "-10"},
+            {**ticker(2), "symbol": "COIN2-PERP", "open_interest": "10"},
+            {**ticker(3), "symbol": "COIN3-PERP", "open_interest": "10"},
+        ]
+        provider = FakePerpsProvider(
+            instruments,
+            tickers,
+            {i: book(i) for i in range(1, 4)},
+            market_limit=2,
+        )
+        result = provider.load(now=NOW)
+        self.assertEqual(
+            [row["instrument"]["instrument_id"] for row in result],
+            [2, 3],
+        )
 
     def test_provider_prioritizes_open_positions_beyond_discovery_limit(self):
         instruments = []

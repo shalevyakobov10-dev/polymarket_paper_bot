@@ -111,6 +111,7 @@ function metricEntries(id,d){
    ["Markets without a verified fee schedule",d.markets_missing_fee_schedule],
    ["Funding research status",funding.status],
    ["Funding instruments succeeded / sampled",fundingCoverage],
+   ["Contracts with / without settlement history",String(funding.instruments_with_settlements??0)+" / "+String(funding.instruments_without_settlements??0)],
    ["Funding settlements received / inserted",String(funding.settlements_received_last_run??0)+" / "+String(funding.settlements_inserted_last_run??0)],
    ["Funding duplicates / conflicts",String(funding.settlements_duplicates_last_run??0)+" / "+String(funding.settlements_conflicts_last_run??0)],
    ["Funding lookback (days)",funding.lookback_days],

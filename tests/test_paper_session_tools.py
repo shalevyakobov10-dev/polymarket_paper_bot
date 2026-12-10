@@ -721,17 +721,22 @@ class PerpsFundingStudySectionTests(unittest.TestCase):
         import sys
         from unittest import mock
 
-        with tempfile.TemporaryDirectory() as directory:
-            out = Path(directory) / "summary"
-            out.mkdir()
-            (out / "latest.md").write_text("# session\n", encoding="utf-8")
-            (out / "latest.json").write_text("{}", encoding="utf-8")
-            with mock.patch.dict(sys.modules, {"perps_funding_study": module}):
-                result = tools.main([
-                    "funding-study", "--db", str(Path(directory) / "perps_history.sqlite3"),
-                    "--out", str(out),
-                ])
-            return result, out
+        # Keep the temporary directory alive until unittest runs this test's
+        # registered cleanups; returning its path from a with-block deletes it
+        # before the assertions can inspect the generated report.
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        root = Path(directory.name)
+        out = root / "summary"
+        out.mkdir()
+        (out / "latest.md").write_text("# session\n", encoding="utf-8")
+        (out / "latest.json").write_text("{}", encoding="utf-8")
+        with mock.patch.dict(sys.modules, {"perps_funding_study": module}):
+            result = tools.main([
+                "funding-study", "--db", str(root / "perps_history.sqlite3"),
+                "--out", str(out),
+            ])
+        return result, out
 
     def test_cli_appends_funding_carry_and_forward_directionality_diagnostic(self):
         from unittest import mock

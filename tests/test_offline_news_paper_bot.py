@@ -131,6 +131,39 @@ class OfflineNewsPaperBotTests(unittest.TestCase):
         }
         return patch.dict(os.environ, env, clear=True)
 
+    def test_event_paper_defaults_are_bounded_to_a_small_equity_allocation(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with self._make_config(folder):
+                config = PaperConfig()
+                self.assertEqual(config.max_open_positions, 2)
+                self.assertEqual(config.entry_limits(100.0), (2.5, 5.0))
+                self.assertEqual(config.entry_limits(40.0), (1.0, 2.0))
+                self.assertEqual(config.max_position_equity_pct, 0.025)
+                self.assertEqual(config.max_open_exposure_equity_pct, 0.05)
+                self.assertEqual(config.risk_per_trade_pct, 0.0025)
+                self.assertEqual(config.max_daily_drawdown_pct, 0.02)
+                self.assertEqual(config.max_portfolio_drawdown_pct, 0.05)
+
+    def test_event_paper_rejects_position_budget_larger_than_total_budget(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with self._make_config(folder), patch.dict(os.environ, {
+                "PAPER_MAX_POSITION_EQUITY_PCT": "0.05",
+                "PAPER_MAX_OPEN_EXPOSURE_EQUITY_PCT": "0.02",
+            }):
+                with self.assertRaisesRegex(
+                    ValueError, "must not exceed PAPER_MAX_OPEN_EXPOSURE_EQUITY_PCT"
+                ):
+                    PaperConfig()
+
+    def test_event_paper_entry_limits_fail_closed_for_invalid_equity(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with self._make_config(folder):
+                config = PaperConfig()
+                for equity in (0.0, -1.0, float("nan"), float("inf")):
+                    with self.subTest(equity=equity):
+                        with self.assertRaisesRegex(ValueError, "finite and positive"):
+                            config.entry_limits(equity)
+
     def test_event_evidence_threshold_defaults_to_consensus_floor(self):
         with tempfile.TemporaryDirectory() as folder:
             with self._make_config(folder):
@@ -858,6 +891,8 @@ class OfflineNewsPaperBotTests(unittest.TestCase):
                     self.assertEqual(result["portfolio"]["cash"], 100.0)
                     self.assertEqual(result["market_history"]["inserted"], 1)
                     self.assertEqual(result["market_history"]["total_snapshots"], 1)
+                    self.assertEqual(result["portfolio"]["risk_policy"]["capital_focus"], "event_secondary")
+                    self.assertEqual(result["portfolio"]["risk_policy"]["max_open_exposure_usd"], 5.0)
 
                     repeated = bot.run_once(now=now, fetch_news=False)
                     self.assertEqual(repeated["market_history"]["inserted"], 0)

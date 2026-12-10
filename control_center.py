@@ -101,11 +101,14 @@ function metricEntries(id,d){
   const fundingCoverage=funding.enabled===true
     ? String(funding.instruments_succeeded??0)+"/"+String(funding.instruments_attempted??0)
     : "Disabled";
+  const feeCount=Number(d.markets_with_fee_schedule||0);
+  const marketCount=Number(d.markets_in_last_snapshot||0);
+  const feeCoverage=marketCount===0||feeCount===0?"unavailable":feeCount>=marketCount?"complete":"partial";
   return {status:d.worker_state,rows:[
    ["Enabled",d.enabled],
    ["Perps instruments sampled",d.markets_in_last_snapshot],
-   ["Public fee schedules verified",d.markets_with_verified_fee_schedule],
-   ["Fee coverage",d.fee_coverage_status],
+   ["Public fee schedules verified",d.markets_with_fee_schedule],
+   ["Fee coverage",feeCoverage],
    ["Funding research status",funding.status],
    ["Funding instruments succeeded / sampled",fundingCoverage],
    ["Funding settlements received / inserted",String(funding.settlements_received_last_run??0)+" / "+String(funding.settlements_inserted_last_run??0)],

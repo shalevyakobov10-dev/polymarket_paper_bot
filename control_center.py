@@ -99,6 +99,7 @@ function metricEntries(id,d){
  if(id==="perps-market")return {status:d.worker_state,rows:[
   ["Enabled",d.enabled],
   ["Markets selected",d.markets_in_last_snapshot],
+  ["24h volume / Open Interest coverage",d.market_activity],
   ["Fee schedule verified",d.markets_with_verified_fee_schedule],
   ["Fee coverage",d.fee_coverage_status],
   ["Fee coverage by category",d.fee_coverage_by_category],

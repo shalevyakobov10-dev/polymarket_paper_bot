@@ -82,10 +82,10 @@
     }
   ],
   "days": 0,
-  "generated_at": "2026-12-11T03:44:21.083239+00:00",
+  "generated_at": "2026-12-11T09:24:17.164300+00:00",
   "markets": 10,
   "modes": {},
-  "newly_selected": true,
+  "newly_selected": false,
   "replay": false,
   "reward_daily_usd": 81.4172,
   "rule": {

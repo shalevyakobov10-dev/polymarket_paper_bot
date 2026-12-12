@@ -1,0 +1,3898 @@
+{
+  "endpoints": {
+    "/event-live-gate": {
+      "all_release_gates_passed": false,
+      "eligible_for_separate_gateway_review": false,
+      "execution": "none",
+      "live_execution_enabled": false,
+      "mode": "EVENT_MARKET_LIVE_RELEASE_GATE_ONLY",
+      "order_signing_allowed": false,
+      "order_submission_allowed": false,
+      "private_credentials_loaded": false,
+      "read_only": true,
+      "schema_version": 1
+    },
+    "/event-paper": {
+      "consecutive_failures": 0,
+      "cycles": 66,
+      "last_cycle_at": "2026-12-12T13:40:26.681316+00:00",
+      "last_success_at": "2026-12-12T13:40:28.669171+00:00",
+      "market_universe_discovered_last_cycle": 296,
+      "markets_loaded_last_cycle": 8,
+      "retry_delay_seconds": 0.0,
+      "schema_version": 1,
+      "started_at": "2026-12-12T08:13:28.737673+00:00",
+      "total_failures": 0,
+      "updated_at": "2026-12-12T13:43:28.676434+00:00",
+      "worker_state": "running"
+    },
+    "/execution-readiness": {
+      "execution": "none",
+      "kill_switch": "engaged",
+      "live_execution_enabled": false,
+      "live_order_submission_enabled": false,
+      "live_order_submission_implemented": true,
+      "mode": "paper_only",
+      "order_signing_enabled": false,
+      "order_submission_allowed": false,
+      "research_only": true,
+      "schema_version": 3,
+      "status": "blocked"
+    },
+    "/health": {
+      "consecutive_failures": 0,
+      "health_policy": "market_data_is_required; event_paper_worker_is_required_when_enabled; perps_account_supervisor_is_required_when_enabled; news_gdelt_resolution_stream_and_model_learning_are_optional; perps_market_data_is_required_when_enabled; perps_paper_engine_is_required_when_enabled; recent_verified_perps_paper_and_market_history_backups_are_required_when_enabled",
+      "last_error": null,
+      "last_success_at": "2026-12-12T13:43:26.989495+00:00",
+      "mode": "paper_only",
+      "next_retry_at": null,
+      "ok": true,
+      "retry_delay_seconds": 0.0,
+      "seconds_since_success": 25.1,
+      "stale_after_seconds": 180,
+      "status": "degraded",
+      "worker_running": true
+    },
+    "/paper": {
+      "cash": 100.05885652,
+      "circuit_breaker_at": null,
+      "circuit_breaker_reason": null,
+      "circuit_breaker_tripped": false,
+      "created_at": "2026-12-01T08:06:51.523890+00:00",
+      "equity_peak": 100.05885652,
+      "max_drawdown_pct": 0.08476915,
+      "max_drawdown_usd": 0.08476915,
+      "mode": "PAPER_ONLY",
+      "schema_version": 1,
+      "starting_cash": 100.0,
+      "updated_at": "2026-12-12T13:43:26.984216+00:00"
+    },
+    "/perps-live-gate": {
+      "all_release_gates_passed": false,
+      "eligible_for_separate_gateway_review": false,
+      "execution": "none",
+      "live_execution_enabled": false,
+      "mode": "PERPS_LIVE_RELEASE_GATE_ONLY",
+      "order_signing_allowed": false,
+      "order_submission_allowed": false,
+      "private_credentials_loaded": false,
+      "read_only": true,
+      "runtime_flags_passed": false,
+      "schema_version": 1
+    },
+    "/perps-market": {
+      "consecutive_failures": 0,
+      "enabled": true,
+      "history_rows": 343914,
+      "last_error": null,
+      "last_heartbeat_at": "2026-12-12T13:43:52.051747+00:00",
+      "last_success_at": "2026-12-12T13:43:52.048863+00:00",
+      "markets_in_last_snapshot": 13,
+      "markets_with_fee_schedule": 4,
+      "poll_interval_seconds": 30,
+      "schema_version": 1,
+      "snapshots_inserted_total": 8060,
+      "worker_state": "healthy"
+    },
+    "/perps-paper": {
+      "degraded_reason": null,
+      "enabled": true,
+      "execution": "none",
+      "fee_coverage_status": "partial",
+      "fee_verified_entry_path_available": true,
+      "live_execution_enabled": false,
+      "markets_in_last_snapshot": 13,
+      "markets_with_verified_fee_schedule": 4,
+      "mode": "POLYMARKET_PERPS_ISOLATED_MARGIN_PAPER",
+      "order_submission_allowed": false,
+      "research_only": true,
+      "worker_state": "healthy"
+    }
+  },
+  "endpoints_failed": [],
+  "endpoints_ok": [
+    "/event-live-gate",
+    "/event-paper",
+    "/execution-readiness",
+    "/health",
+    "/paper",
+    "/perps-live-gate",
+    "/perps-market",
+    "/perps-paper"
+  ],
+  "finished_at": "2026-12-12T13:43:52.140004+00:00",
+  "highlights": {
+    "event_paper_portfolio": {
+      "cash": 100.05885652,
+      "circuit_breaker_tripped": false,
+      "closed_trades": 2,
+      "equity": 100.05885652,
+      "max_drawdown_pct": 0.08476915,
+      "new_entries_halted": false,
+      "open_positions": 0,
+      "realized_pnl": 0.05885652,
+      "total_fees": 0.00909,
+      "unrealized_pnl": 0.0,
+      "win_rate_pct": 50.0
+    },
+    "event_worker": {
+      "closed_last_cycle": 0,
+      "consecutive_failures": 0,
+      "cycles": 66,
+      "evaluation_status": "insufficient_sample",
+      "event_order_journal_present": false,
+      "markets_loaded_last_cycle": 8,
+      "opened_last_cycle": 0,
+      "total_failures": 0,
+      "worker_state": "running"
+    },
+    "health": {
+      "components": {
+        "event_paper_worker": "healthy",
+        "gdelt": "stale",
+        "market_data": "healthy",
+        "market_stream": "healthy",
+        "model_learning": "healthy",
+        "news": "healthy",
+        "perps_market_data": "healthy",
+        "perps_paper_backup": "healthy",
+        "perps_paper_engine": "healthy",
+        "resolutions": "healthy"
+      },
+      "status": "degraded"
+    },
+    "perps_market_data": {
+      "consecutive_failures": 0,
+      "history_rows": 343914,
+      "markets_in_last_snapshot": 13,
+      "markets_with_fee_schedule": 4,
+      "snapshots_inserted_total": 8060,
+      "worker_state": "healthy"
+    },
+    "perps_paper": {
+      "cash": "952.8321939014659200000000000",
+      "closed_net_pnl": "-9.859080144034080000000000006",
+      "closed_positions": 169,
+      "entry_blocked_reasons": {
+        "current_public_taker_fee_schedule_missing_or_stale": 82158,
+        "max_open_positions": 2369,
+        "spread_too_wide": 19
+      },
+      "equity": "990.7366177236721700000000000",
+      "event_counts": {
+        "CLOSED": 169,
+        "ENTRY_BLOCKED": 84546,
+        "FUNDING_SETTLED": 244,
+        "NO_SIGNAL": 6582,
+        "PAPER_POSITION_OPENED": 172
+      },
+      "halt_reason": null,
+      "halted": false,
+      "open_positions": 3,
+      "peak_drawdown_pct": "0.9272",
+      "perf_closed_trades": 169,
+      "perf_funding_paid": "0.04182487203408",
+      "perf_losing_trades": 117,
+      "perf_net_closed_pnl_after_fees_and_funding": "-9.859080144034080000000000006",
+      "perf_net_expectancy_per_closed_trade": "-0.058338",
+      "perf_out_of_sample_validated": false,
+      "perf_profit_factor": "0.6638",
+      "perf_total_fees_paid": "4.2164812720",
+      "perf_win_rate_pct": "30.77",
+      "perf_winning_trades": 52
+    }
+  },
+  "kind": "paper_session_summary",
+  "market_structure": {
+    "books_fetched_last_round": 160,
+    "closest_to_edge": [
+      {
+        "edge_usd": 10.751677,
+        "fee_type": "economics_fees",
+        "key": "770450",
+        "kind": "set_sell",
+        "label": "Fed Decision in December?",
+        "observed_at": "2026-12-08T23:22:10.563783+00:00",
+        "sets": 18041.24,
+        "touch_gross": 0.0009999999999998899,
+        "touch_net": 0.0005959499999998897,
+        "touch_sets": 18041.24
+      },
+      {
+        "edge_usd": 1.777661,
+        "fee_type": "economics_fees",
+        "key": "770451",
+        "kind": "set_sell",
+        "label": "Fed Decision in January?",
+        "observed_at": "2026-12-09T23:02:46.091613+00:00",
+        "sets": 1276.56,
+        "touch_gross": 0.006000000000000005,
+        "touch_net": 0.0013925400000000055,
+        "touch_sets": 1276.56
+      },
+      {
+        "edge_usd": 0.13827,
+        "fee_type": "economics_fees",
+        "key": "770451",
+        "kind": "set_buy",
+        "label": "Fed Decision in January?",
+        "observed_at": "2026-12-10T13:37:42.502361+00:00",
+        "sets": 254.0,
+        "touch_gross": 0.0050000000000000044,
+        "touch_net": 0.0005443700000000041,
+        "touch_sets": 254.0
+      },
+      {
+        "edge_usd": 0.0,
+        "fee_type": "economics_fees",
+        "key": "770450",
+        "kind": "set_buy",
+        "label": "Fed Decision in December?",
+        "observed_at": "2026-12-09T04:10:36.337646+00:00",
+        "sets": 0.0,
+        "touch_gross": 0.0,
+        "touch_net": -0.0003557000000000002,
+        "touch_sets": 2137.86
+      },
+      {
+        "edge_usd": 0.0,
+        "fee_type": "sports_fees_v3",
+        "key": "1486287",
+        "kind": "set_sell",
+        "label": "AC Milan vs. Sunderland AFC",
+        "observed_at": "2026-12-10T21:27:45.136644+00:00",
+        "sets": 0.0,
+        "touch_gross": 0.0,
+        "touch_net": -0.0005969000000000003,
+        "touch_sets": 30.0
+      }
+    ],
+    "events_scanned_last_round": 8,
+    "first_sample_at": "2026-12-06T16:56:56.629523+00:00",
+    "interpretation": "Descriptive snapshots of public books. A net-positive touch is not an executable opportunity (books move between reads, fills are partial, sell sides need inventory or an on-chain split/merge, gas ignored); look at persistence (max_streak_minutes) and visible depth (edge_usd). No claim of edge.",
+    "interval_seconds": 300.0,
+    "kinds": {
+      "complement_buy": {
+        "edge_usd_max": 0.0,
+        "edge_usd_sum": 0.0,
+        "fee_free_n": 1656,
+        "gross_hist": {
+          "<=-0.005": 4881,
+          "<=-0.01": 11830,
+          "<=-0.02": 3751,
+          "<=-0.05": 996,
+          "<=-0.1": 1745,
+          "<=0": 47956
+        },
+        "gross_positive": 0,
+        "max_streak_minutes": 0.0,
+        "max_streak_rounds": 0,
+        "n": 71159,
+        "net_positive": 0,
+        "touch_gross_max": -0.0009999999999998899,
+        "touch_net_max": -0.0009999999999998899
+      },
+      "complement_sell": {
+        "edge_usd_max": 0.0,
+        "edge_usd_sum": 0.0,
+        "fee_free_n": 1656,
+        "gross_hist": {
+          "<=-0.005": 6244,
+          "<=-0.01": 11838,
+          "<=-0.02": 3741,
+          "<=-0.05": 1022,
+          "<=-0.1": 1711,
+          "<=0": 46603
+        },
+        "gross_positive": 0,
+        "max_streak_minutes": 0.0,
+        "max_streak_rounds": 0,
+        "n": 71159,
+        "net_positive": 0,
+        "touch_gross_max": -0.0009999999999998899,
+        "touch_net_max": -0.0009999999999998899
+      },
+      "set_buy": {
+        "edge_usd_max": 0.13827,
+        "edge_usd_sum": 0.13827,
+        "fee_free_n": 0,
+        "gross_hist": {
+          "<=-0.005": 86,
+          "<=-0.01": 510,
+          "<=-0.02": 700,
+          "<=-0.05": 20,
+          "<=-0.1": 6,
+          "<=0": 891,
+          "<=0.005": 2,
+          "<=0.01": 1
+        },
+        "gross_positive": 3,
+        "max_streak_minutes": 5.0,
+        "max_streak_rounds": 1,
+        "n": 2216,
+        "net_positive": 1,
+        "touch_gross_max": 0.0050000000000000044,
+        "touch_net_max": 0.0005443700000000041
+      },
+      "set_sell": {
+        "edge_usd_max": 10.751677,
+        "edge_usd_sum": 12.529338,
+        "fee_free_n": 0,
+        "gross_hist": {
+          "<=-0.005": 204,
+          "<=-0.01": 378,
+          "<=-0.02": 201,
+          "<=-0.05": 5,
+          "<=0": 897,
+          "<=0.005": 20,
+          "<=0.01": 1
+        },
+        "gross_positive": 21,
+        "max_streak_minutes": 5.0,
+        "max_streak_rounds": 1,
+        "n": 1706,
+        "net_positive": 2,
+        "touch_gross_max": 0.006000000000000005,
+        "touch_net_max": 0.0013925400000000055
+      }
+    },
+    "last_error": null,
+    "last_round_seconds": 8.7,
+    "last_sample_at": "2026-12-12T13:43:30.571482+00:00",
+    "net_positive_seen": true,
+    "rounds": 1674,
+    "rounds_failed": 0,
+    "skipped": {
+      "book_missing_or_unusable": 328,
+      "market_unusable": 914661,
+      "no_liquidity_on_a_leg": 124498,
+      "set_augmented_event": 9108,
+      "set_book_missing_or_unusable": 6,
+      "set_incomplete_event": 978,
+      "token_budget": 21640
+    },
+    "spread_by_fee_type": {
+      "crypto_fees_v2": {
+        "books": 16114,
+        "mean_fee_per_share_at_mid": 0.00046,
+        "mean_spread": 0.00526,
+        "mean_top5_depth_usd": 2903.11,
+        "spread_hist": {
+          "<=0.001": 4740,
+          "<=0.005": 6123,
+          "<=0.01": 2793,
+          "<=0.02": 1836,
+          "<=0.05": 513,
+          "<=0.1": 105,
+          ">0.1": 4
+        }
+      },
+      "culture_fees": {
+        "books": 9605,
+        "mean_fee_per_share_at_mid": 0.00045,
+        "mean_spread": 0.01012,
+        "mean_top5_depth_usd": 1695.92,
+        "spread_hist": {
+          "<=0.001": 719,
+          "<=0.005": 3481,
+          "<=0.01": 2339,
+          "<=0.02": 1837,
+          "<=0.05": 1100,
+          "<=0.1": 108,
+          ">0.1": 21
+        }
+      },
+      "economics_fees": {
+        "books": 7841,
+        "mean_fee_per_share_at_mid": 0.00048,
+        "mean_spread": 0.0029,
+        "mean_top5_depth_usd": 147381.62,
+        "spread_hist": {
+          "<=0.001": 3404,
+          "<=0.005": 2929,
+          "<=0.01": 235,
+          "<=0.02": 1254,
+          "<=0.05": 19
+        }
+      },
+      "none": {
+        "books": 1656,
+        "mean_fee_per_share_at_mid": 0.0,
+        "mean_spread": 0.00623,
+        "mean_top5_depth_usd": 27075.56,
+        "spread_hist": {
+          "<=0.001": 236,
+          "<=0.005": 730,
+          "<=0.01": 309,
+          "<=0.02": 289,
+          "<=0.05": 80,
+          "<=0.1": 12
+        }
+      },
+      "politics_elections_fees": {
+        "books": 25005,
+        "mean_fee_per_share_at_mid": 0.00147,
+        "mean_spread": 0.00188,
+        "mean_top5_depth_usd": 7560.42,
+        "spread_hist": {
+          "<=0.001": 13345,
+          "<=0.005": 10023,
+          "<=0.01": 1157,
+          "<=0.02": 446,
+          "<=0.05": 26,
+          "<=0.1": 5,
+          ">0.1": 3
+        }
+      },
+      "politics_fees": {
+        "books": 1193,
+        "mean_fee_per_share_at_mid": 0.00037,
+        "mean_spread": 0.00375,
+        "mean_top5_depth_usd": 1231.56,
+        "spread_hist": {
+          "<=0.001": 466,
+          "<=0.005": 426,
+          "<=0.01": 201,
+          "<=0.02": 84,
+          "<=0.05": 16
+        }
+      },
+      "sports_fees_v3": {
+        "books": 8445,
+        "mean_fee_per_share_at_mid": 0.01002,
+        "mean_spread": 0.1016,
+        "mean_top5_depth_usd": 135903.81,
+        "spread_hist": {
+          "<=0.001": 42,
+          "<=0.005": 437,
+          "<=0.01": 696,
+          "<=0.02": 3405,
+          "<=0.05": 1499,
+          "<=0.1": 685,
+          ">0.1": 1681
+        }
+      },
+      "tech_fees": {
+        "books": 758,
+        "mean_fee_per_share_at_mid": 0.0091,
+        "mean_spread": 0.00999,
+        "mean_top5_depth_usd": 9948.11,
+        "spread_hist": {
+          "<=0.001": 4,
+          "<=0.005": 154,
+          "<=0.01": 148,
+          "<=0.02": 403,
+          "<=0.05": 46,
+          "<=0.1": 3
+        }
+      },
+      "zero_fees": {
+        "books": 542,
+        "mean_fee_per_share_at_mid": 0.0,
+        "mean_spread": 0.0129,
+        "mean_top5_depth_usd": 6193.33,
+        "spread_hist": {
+          "<=0.005": 119,
+          "<=0.01": 149,
+          "<=0.02": 189,
+          "<=0.05": 78,
+          "<=0.1": 7
+        }
+      }
+    },
+    "status": "ok"
+  },
+  "mode": "paper_only_no_orders",
+  "planned_minutes": 330.0,
+  "recent_reconciliations": [
+    {
+      "action": "archived_halted_perps_paper_account",
+      "archive": "perps_paper.archived-20261202T184808Z-funding_history_gap.sqlite3",
+      "at": "2026-12-02T18:48:08.343132+00:00",
+      "cash_at_halt": "986.67971423807059",
+      "closed_trades_in_archived_epoch": 6,
+      "halt_reason": "funding_history_gap",
+      "net_pnl_closed_trades_in_archived_epoch_approx": -0.808406,
+      "note": "funding observations were missing; engine refuses to estimate; new paper epoch started",
+      "peak_equity_at_halt": "1000.07968964188008",
+      "positions_open_at_halt": 1
+    },
+    {
+      "action": "archived_halted_perps_paper_account",
+      "archive": "perps_paper.archived-20261205T130526Z-funding_mark_observation_missing.sqlite3",
+      "at": "2026-12-05T13:05:26.225396+00:00",
+      "cash_at_halt": "962.6361626130621000000000000",
+      "closed_trades_in_archived_epoch": 110,
+      "halt_reason": "funding_mark_observation_missing",
+      "net_pnl_closed_trades_in_archived_epoch_approx": 0.120301,
+      "note": "funding observations were missing; engine refuses to estimate; new paper epoch started",
+      "peak_equity_at_halt": "1003.991980707875640000000000",
+      "positions_open_at_halt": 3
+    },
+    {
+      "action": "archived_halted_perps_paper_account",
+      "archive": "perps_paper.archived-20261206T140120Z-published_funding_settlement_missing.sqlite3",
+      "at": "2026-12-06T14:01:20.461865+00:00",
+      "cash_at_halt": "986.0345327910513900000000000",
+      "closed_trades_in_archived_epoch": 16,
+      "halt_reason": "published_funding_settlement_missing",
+      "net_pnl_closed_trades_in_archived_epoch_approx": -1.481355,
+      "note": "funding observations were missing; engine refuses to estimate; new paper epoch started",
+      "peak_equity_at_halt": "1000.187605357399800000000000",
+      "positions_open_at_halt": 1
+    },
+    {
+      "action": "archived_halted_perps_paper_account",
+      "archive": "perps_paper.archived-20261208T230121Z-published_funding_settlement_missing.sqlite3",
+      "at": "2026-12-08T23:01:21.769620+00:00",
+      "cash_at_halt": "958.4716687002286100000000000",
+      "closed_trades_in_archived_epoch": 85,
+      "halt_reason": "published_funding_settlement_missing",
+      "net_pnl_closed_trades_in_archived_epoch_approx": -4.080134,
+      "note": "funding observations were missing; engine refuses to estimate; new paper epoch started",
+      "peak_equity_at_halt": "1002.018767552006440000000000",
+      "positions_open_at_halt": 3
+    },
+    {
+      "action": "archived_halted_perps_paper_account",
+      "archive": "perps_paper.archived-20261209T010737Z-funding_mark_observation_missing.sqlite3",
+      "at": "2026-12-09T01:07:37.365695+00:00",
+      "cash_at_halt": "961.98973456242612",
+      "closed_trades_in_archived_epoch": 2,
+      "halt_reason": "funding_mark_observation_missing",
+      "net_pnl_closed_trades_in_archived_epoch_approx": -0.517793,
+      "note": "funding observations were missing; engine refuses to estimate; new paper epoch started",
+      "peak_equity_at_halt": "1000.47966221268243",
+      "positions_open_at_halt": 3
+    }
+  ],
+  "reward_forward": {
+    "cohort": [
+      {
+        "capital_usd": 95.5,
+        "end_date": "2028-01-01T05:00:00+00:00",
+        "mid": 0.48,
+        "question": "Predict.fun FDV above $800M one day after launch?",
+        "rate_per_day": 50.0,
+        "reward_daily_usd": 37.0014
+      },
+      {
+        "capital_usd": 95.5,
+        "end_date": "2028-01-01T05:00:00+00:00",
+        "mid": 0.48,
+        "question": "Predict.fun FDV above $800M one day after launch?",
+        "rate_per_day": 50.0,
+        "reward_daily_usd": 37.0014
+      },
+      {
+        "capital_usd": 93.5,
+        "end_date": "2028-07-01T03:59:00+00:00",
+        "mid": 0.151,
+        "question": "Will Vesna Spasojevi\u0107 Brki\u0107 be the next Prime Minister of Serbia?",
+        "rate_per_day": 75.0,
+        "reward_daily_usd": 1.6834
+      },
+      {
+        "capital_usd": 193.0,
+        "end_date": "2028-01-01T04:59:00+00:00",
+        "mid": 0.415,
+        "question": "Jensen Huang announced resignation or removal again by December 31, 2027?",
+        "rate_per_day": 100.0,
+        "reward_daily_usd": 2.3807
+      },
+      {
+        "capital_usd": 19.1,
+        "end_date": "2027-07-01T03:59:00+00:00",
+        "mid": 0.51,
+        "question": "Pete Hegseth out as Secretary of Defense by June 30, 2027?",
+        "rate_per_day": 50.0,
+        "reward_daily_usd": 0.2278
+      },
+      {
+        "capital_usd": 95.5,
+        "end_date": "2027-03-17T23:59:00+00:00",
+        "mid": 0.335,
+        "question": "Will the Fed hike-hike-pause in the next three decisions (Dec-Jan-Mar)?",
+        "rate_per_day": 35.0,
+        "reward_daily_usd": 0.8119
+      },
+      {
+        "capital_usd": 46.75,
+        "end_date": "2027-05-01T03:59:00+00:00",
+        "mid": 0.515,
+        "question": "Will Anthropic (ANT) guide 2027 revenue above $110B?",
+        "rate_per_day": 50.0,
+        "reward_daily_usd": 0.2948
+      },
+      {
+        "capital_usd": 18.7,
+        "end_date": "2027-04-01T03:59:00+00:00",
+        "mid": 0.495,
+        "question": "Howard Lutnick out as Secretary of Commerce by March 31, 2027?",
+        "rate_per_day": 100.0,
+        "reward_daily_usd": 0.1117
+      },
+      {
+        "capital_usd": 191.0,
+        "end_date": "2027-04-01T03:59:00+00:00",
+        "mid": 0.545,
+        "question": "Will the average Ornn H100 rental price in March 2027 be above $2.80?",
+        "rate_per_day": 105.0,
+        "reward_daily_usd": 0.9921
+      },
+      {
+        "capital_usd": 191.0,
+        "end_date": "2027-02-01T04:59:00+00:00",
+        "mid": 0.18,
+        "question": "Will the average Ornn B300 rental price in January 2027 be above $12.50?",
+        "rate_per_day": 142.5,
+        "reward_daily_usd": 0.912
+      }
+    ],
+    "days": 0,
+    "generated_at": "2026-12-12T13:47:00.310154+00:00",
+    "markets": 10,
+    "modes": {},
+    "newly_selected": false,
+    "replay": false,
+    "reward_daily_usd": 81.4172,
+    "rule": {
+      "decision_days": 14,
+      "decision_t": 3.0,
+      "fraction": 0.5,
+      "max_abs_day_change": 0.03,
+      "max_markets": 10,
+      "mid_max": 0.9,
+      "mid_min": 0.1,
+      "min_days_to_end": 45,
+      "min_volume_24hr_usd": 500.0,
+      "pool_max_usd_per_day": 200.0,
+      "pool_min_usd_per_day": 5.0
+    },
+    "selected_at": "2026-12-11T03:44:21.083239+00:00",
+    "skipped_at_selection": {
+      "beyond_prefilter_cap": 99,
+      "ends_soon": 18,
+      "low_volume": 247,
+      "mid_out_of_range": 9,
+      "not_in_top": 23,
+      "pool_out_of_range": 45,
+      "volatile_or_unknown_day_change": 149
+    },
+    "status": "ok",
+    "verdict": "collecting (0/14 full days)",
+    "window": [
+      1797033600,
+      1797033600
+    ]
+  },
+  "reward_scan": {
+    "best_daily_return": 18.872439,
+    "first_sample_at": "2026-12-08T13:49:22.277765+00:00",
+    "headline_quote_distance": "0.5 x max spread from the midpoint",
+    "interpretation": "A model-based upper bound on reward income for a minimum-size two-sided quote that rests all day: it ignores fills, inventory loss and adverse selection, and the competitor score is taken from the aggregated visible book (conservative for share, optimistic for uptime). It says where rewards are large relative to capital, not that quoting is profitable; that needs a paper simulation against the real trade flow.",
+    "last_error": null,
+    "last_sample_at": "2026-12-12T13:43:30.622175+00:00",
+    "markets_above_0_5_pct_per_day": 77,
+    "markets_above_2_pct_per_day": 50,
+    "markets_scored": 106,
+    "median_daily_return": 0.013982,
+    "rounds": 578,
+    "rounds_failed": 0,
+    "skipped": {
+      "book_unavailable": 1,
+      "one_sided_or_crossed_book": 13
+    },
+    "status": "ok",
+    "top": [
+      {
+        "capital_usd": 48.5,
+        "condition_id": "0x01dd6a6366cf87c67b54128ff09984ae79000000000000000000000000000000",
+        "daily_return_latest": 16.494845,
+        "daily_return_mean": 18.872439,
+        "daily_usd": 800.0,
+        "max_spread_cents": 3.0,
+        "mid": 0.89,
+        "min_size": 50.0,
+        "observed_mid_range": 0.425,
+        "one_day_price_change": 0.16,
+        "qualifying_depth_shares": 18544.0,
+        "question": "Will NVIDIA (NVDA) file its Q3 FY27 10-Q by December 9, 2026?",
+        "rate_per_day": 800.0,
+        "reward_cover_of_day_move": 100.0,
+        "reward_per_share": 16.0,
+        "samples": 34,
+        "share": 1.0,
+        "window_hours": 5.47
+      },
+      {
+        "capital_usd": 18.7,
+        "condition_id": "0x01d27a908122cdf8c0ff3c296a9cb49121000000000000000000000000000000",
+        "daily_return_latest": 0.712591,
+        "daily_return_mean": 15.580288,
+        "daily_usd": 13.3254,
+        "max_spread_cents": 6.5,
+        "mid": 0.085,
+        "min_size": 20.0,
+        "observed_mid_range": 0.425,
+        "one_day_price_change": 0.0,
+        "qualifying_depth_shares": 16134.3,
+        "question": "Will Kai Cenat finish his Marvel movie marathon by December 11, 11:59 AM ET?",
+        "rate_per_day": 400.0,
+        "reward_cover_of_day_move": 266.509,
+        "reward_per_share": 0.666272,
+        "samples": 17,
+        "share": 0.03331,
+        "window_hours": 2.67
+      },
+      {
+        "capital_usd": 18.7,
+        "condition_id": "0x017134eacedd716b8e748ee78eb5e494e8000000000000000000000000000000",
+        "daily_return_latest": 0.152387,
+        "daily_return_mean": 12.693609,
+        "daily_usd": 2.8496,
+        "max_spread_cents": 6.5,
+        "mid": 0.967,
+        "min_size": 20.0,
+        "observed_mid_range": 0.497,
+        "one_day_price_change": 0.0,
+        "qualifying_depth_shares": 202739.9,
+        "question": "Will Kai Cenat finish his Marvel movie marathon by December 11, 8:29 PM ET?",
+        "rate_per_day": 500.0,
+        "reward_cover_of_day_move": 56.993,
+        "reward_per_share": 0.142482,
+        "samples": 69,
+        "share": 0.0057,
+        "window_hours": 11.32
+      },
+      {
+        "capital_usd": 18.7,
+        "condition_id": "0x0133e80831824bd3bd6e9dd14c4578de9c000000000000000000000000000000",
+        "daily_return_latest": 0.312948,
+        "daily_return_mean": 11.705248,
+        "daily_usd": 5.8521,
+        "max_spread_cents": 6.5,
+        "mid": 0.885,
+        "min_size": 20.0,
+        "observed_mid_range": 0.665,
+        "one_day_price_change": 0.0,
+        "qualifying_depth_shares": 9588.6,
+        "question": "Will Kai Cenat finish his Marvel movie marathon by December 11, 9:59 PM ET?",
+        "rate_per_day": 500.0,
+        "reward_cover_of_day_move": 117.042,
+        "reward_per_share": 0.292606,
+        "samples": 129,
+        "share": 0.0117,
+        "window_hours": 21.31
+      },
+      {
+        "capital_usd": 18.7,
+        "condition_id": "0x012976ea7fb90b83d21409318f90593cab000000000000000000000000000000",
+        "daily_return_latest": 0.036433,
+        "daily_return_mean": 10.950792,
+        "daily_usd": 0.6813,
+        "max_spread_cents": 6.5,
+        "mid": 0.92,
+        "min_size": 20.0,
+        "observed_mid_range": 0.55,
+        "one_day_price_change": 0.0,
+        "qualifying_depth_shares": 100480.6,
+        "question": "Will Kai Cenat finish his Marvel movie marathon by December 12, 11:59 AM ET?",
+        "rate_per_day": 400.0,
+        "reward_cover_of_day_move": 13.626,
+        "reward_per_share": 0.034064,
+        "samples": 100,
+        "share": 0.0017,
+        "window_hours": 16.42
+      },
+      {
+        "capital_usd": 19.1,
+        "condition_id": "0x02fc1334827da4a9ac9d59f69552566603008000000000000000000000000100",
+        "daily_return_latest": 15.706806,
+        "daily_return_mean": 10.516781,
+        "daily_usd": 300.0,
+        "max_spread_cents": 4.5,
+        "mid": 0.2215,
+        "min_size": 20.0,
+        "observed_mid_range": 0.206,
+        "one_day_price_change": -0.009,
+        "qualifying_depth_shares": 14879.0,
+        "question": "Will Elon Musk be TIME's CEO of the Year for 2026?",
+        "rate_per_day": 300.0,
+        "reward_cover_of_day_move": 1666.667,
+        "reward_per_share": 15.0,
+        "samples": 3,
+        "share": 1.0,
+        "window_hours": 6.0
+      },
+      {
+        "capital_usd": 191.0,
+        "condition_id": "0x5cd5f406ccb1ca75b6039363191148b1b8d05b9da88de8f47398ad4f0f7b8951",
+        "daily_return_latest": 0.940132,
+        "daily_return_mean": 10.455474,
+        "daily_usd": 179.5652,
+        "max_spread_cents": 4.5,
+        "mid": 0.06,
+        "min_size": 200.0,
+        "observed_mid_range": 0.43,
+        "one_day_price_change": 0.0,
+        "qualifying_depth_shares": 44975.9,
+        "question": "Will Rama Duwaji be TIME Person of the Year 2026?",
+        "rate_per_day": 500.0,
+        "reward_cover_of_day_move": 359.13,
+        "reward_per_share": 0.897826,
+        "samples": 5,
+        "share": 0.35913,
+        "window_hours": 0.67
+      },
+      {
+        "capital_usd": 19.1,
+        "condition_id": "0x02fc1334827da4a9ac9d59f69552566603008000000000000000000000000b00",
+        "daily_return_latest": 1.460145,
+        "daily_return_mean": 9.684903,
+        "daily_usd": 27.8888,
+        "max_spread_cents": 4.5,
+        "mid": 0.048,
+        "min_size": 20.0,
+        "observed_mid_range": 0.1705,
+        "one_day_price_change": -0.2055,
+        "qualifying_depth_shares": 137414.5,
+        "question": "Will Greg Abel be TIME's CEO of the Year for 2026?",
+        "rate_per_day": 300.0,
+        "reward_cover_of_day_move": 6.786,
+        "reward_per_share": 1.394439,
+        "samples": 8,
+        "share": 0.09296,
+        "window_hours": 15.77
+      },
+      {
+        "capital_usd": 19.1,
+        "condition_id": "0x02fc1334827da4a9ac9d59f69552566603008000000000000000000000000500",
+        "daily_return_latest": 0.177011,
+        "daily_return_mean": 7.941909,
+        "daily_usd": 3.3809,
+        "max_spread_cents": 4.5,
+        "mid": 0.008,
+        "min_size": 20.0,
+        "observed_mid_range": 0.2945,
+        "one_day_price_change": 0.003,
+        "qualifying_depth_shares": 27384.2,
+        "question": "Will Satya Nadella be TIME's CEO of the Year for 2026?",
+        "rate_per_day": 300.0,
+        "reward_cover_of_day_move": 56.349,
+        "reward_per_share": 0.169046,
+        "samples": 2,
+        "share": 0.01127,
+        "window_hours": 0.5
+      },
+      {
+        "capital_usd": 19.1,
+        "condition_id": "0x02a4b6c682c085880fa7d9b368e6346dfa008000000000000000000000000200",
+        "daily_return_latest": 0.017481,
+        "daily_return_mean": 5.427983,
+        "daily_usd": 0.3339,
+        "max_spread_cents": 4.5,
+        "mid": 0.935,
+        "min_size": 20.0,
+        "observed_mid_range": 0.33,
+        "one_day_price_change": 0.055,
+        "qualifying_depth_shares": 85588.6,
+        "question": "Will Kai Cenat's Marvel marathon peak viewers be between 110,000 and 129,999?",
+        "rate_per_day": 300.0,
+        "reward_cover_of_day_move": 0.304,
+        "reward_per_share": 0.016694,
+        "samples": 43,
+        "share": 0.00111,
+        "window_hours": 24.99
+      }
+    ]
+  },
+  "reward_sim": {
+    "fetch": {
+      "errors": 0,
+      "last_error": null,
+      "markets_with_trades": 12,
+      "requests": 22,
+      "truncated_markets": 0
+    },
+    "generated_at": "2026-12-12T13:46:50.456425+00:00",
+    "interpretation": "Replay of a fixed quoting policy on real taker trades, with the *current* reward pool and competition assumed for the whole window. strict = fills only when the price trades through our quote (pessimistic), touch = also at the quote (optimistic, first in queue). The window is too short to contain a resolution jump, the main tail risk of holding inventory in an event market, so a positive net is only a lead for a longer replay and a paper session.",
+    "markets": 12,
+    "markets_with_enough_trades": 12,
+    "min_events": 50,
+    "modes": {
+      "strict": {
+        "markets": 12,
+        "markets_net_positive": 8,
+        "median_net_daily_return": 0.00222,
+        "median_net_daily_usd": 0.1988,
+        "pooled_trading": {
+          "days": 15,
+          "mean": -2.053085,
+          "sd": 36.90849,
+          "t": -0.22,
+          "worst": -73.677654
+        },
+        "total_capital_usd": 1580.1,
+        "total_net_daily_usd": 21.3483,
+        "total_reward_daily_usd": 23.4014,
+        "total_trading_daily_usd": -2.0531,
+        "without_top_reward": {
+          "markets": 11,
+          "top_question": "Will Labor win the third-most seats in the next Victorian st",
+          "top_reward_daily_usd": 8.61,
+          "top_reward_share": 0.368,
+          "total_net_daily_usd": 23.7076,
+          "total_reward_daily_usd": 14.7928,
+          "total_trading_daily_usd": 8.9148
+        }
+      },
+      "touch": {
+        "markets": 12,
+        "markets_net_positive": 8,
+        "median_net_daily_return": 0.001246,
+        "median_net_daily_usd": 0.1245,
+        "pooled_trading": {
+          "days": 15,
+          "mean": -2.876085,
+          "sd": 36.763155,
+          "t": -0.3,
+          "worst": -73.677654
+        },
+        "total_capital_usd": 1580.1,
+        "total_net_daily_usd": 20.5253,
+        "total_reward_daily_usd": 23.4014,
+        "total_trading_daily_usd": -2.8761,
+        "without_top_reward": {
+          "markets": 11,
+          "top_question": "Will Labor win the third-most seats in the next Victorian st",
+          "top_reward_daily_usd": 8.61,
+          "top_reward_share": 0.368,
+          "total_net_daily_usd": 22.8846,
+          "total_reward_daily_usd": 14.7928,
+          "total_trading_daily_usd": 8.0918
+        }
+      }
+    },
+    "quote_distance": "0.5 x max spread",
+    "skipped": {
+      "no_reward_estimate": 0,
+      "no_trades": 0
+    },
+    "status": "ok",
+    "top": [
+      {
+        "capital_usd": 93.5,
+        "condition_id": "0x64516bd0f9fd2de7e35ccbfad7a997fe40a31137ec84d676259433150ae8ea2e",
+        "distance": 0.0325,
+        "events": 800,
+        "fetch": {
+          "covered_from": null,
+          "errors": 0,
+          "last_error": null,
+          "limit": 1000,
+          "limit_fallbacks": 0,
+          "pages": 1,
+          "requests": 1,
+          "truncated": false
+        },
+        "pool_per_day": 650.0,
+        "question": "Will One Nation win the third-most seats in the next Victorian state election?",
+        "reward_daily_usd": 7.5013,
+        "size": 100.0,
+        "skipped": {
+          "bad_row": 0,
+          "duplicate": 0,
+          "unknown_asset": 0
+        },
+        "strict": {
+          "daily_pnl": [
+            0.0,
+            1.207317,
+            0.202295,
+            4.805498,
+            -1.720475,
+            -1.153146,
+            -3.492989,
+            -13.438292,
+            3.546595,
+            -27.128781,
+            -10.625661,
+            7.686982,
+            4.846753,
+            -22.916435,
+            112.63833
+          ],
+          "fills_ask": 2072.6881,
+          "fills_bid": 2154.2736,
+          "inventory_end": 81.5856,
+          "merged": 2072.6881,
+          "net_daily_return": 0.119057,
+          "net_daily_usd": 11.1318,
+          "pnl_liquidated_usd": 53.642136,
+          "pnl_mark_usd": 54.457991,
+          "trading_daily_mean_usd": 3.630533,
+          "trading_daily_t": 0.44,
+          "worst_day_usd": -27.128781
+        },
+        "tick": 0.0001,
+        "touch": {
+          "daily_pnl": [
+            0.0,
+            1.207317,
+            0.202295,
+            4.805498,
+            -1.720475,
+            -1.153146,
+            -3.492989,
+            -13.438292,
+            3.546595,
+            -27.128781,
+            -10.625661,
+            7.686982,
+            4.846753,
+            -22.916435,
+            112.63833
+          ],
+          "fills_ask": 2072.6881,
+          "fills_bid": 2154.2736,
+          "inventory_end": 81.5856,
+          "merged": 2072.6881,
+          "net_daily_return": 0.119057,
+          "net_daily_usd": 11.1318,
+          "pnl_liquidated_usd": 53.642136,
+          "pnl_mark_usd": 54.457991,
+          "trading_daily_mean_usd": 3.630533,
+          "trading_daily_t": 0.44,
+          "worst_day_usd": -27.128781
+        },
+        "window_days": 14.0
+      },
+      {
+        "capital_usd": 191.0,
+        "condition_id": "0x011c58992146daa27241351d95fd6d059c000000000000000000000000000000",
+        "distance": 0.0225,
+        "events": 118,
+        "fetch": {
+          "covered_from": null,
+          "errors": 0,
+          "last_error": null,
+          "limit": 1000,
+          "limit_fallbacks": 0,
+          "pages": 1,
+          "requests": 1,
+          "truncated": false
+        },
+        "pool_per_day": 400.0,
+        "question": "Will Anthropic (ANT) 2027 revenue be above $140B?",
+        "reward_daily_usd": 5.6173,
+        "size": 200.0,
+        "skipped": {
+          "bad_row": 0,
+          "duplicate": 0,
+          "unknown_asset": 0
+        },
+        "strict": {
+          "daily_pnl": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            12.599608,
+            9.451218
+          ],
+          "fills_ask": 1056.3,
+          "fills_bid": 972.33,
+          "inventory_end": 83.97,
+          "merged": 972.33,
+          "net_daily_return": 0.037107,
+          "net_daily_usd": 7.0874,
+          "pnl_liquidated_usd": 21.211125,
+          "pnl_mark_usd": 22.050825,
+          "trading_daily_mean_usd": 1.470055,
+          "trading_daily_t": 1.45,
+          "worst_day_usd": 0.0
+        },
+        "tick": 0.0001,
+        "touch": {
+          "daily_pnl": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            12.599608,
+            9.451218
+          ],
+          "fills_ask": 1056.3,
+          "fills_bid": 972.33,
+          "inventory_end": 83.97,
+          "merged": 972.33,
+          "net_daily_return": 0.037107,
+          "net_daily_usd": 7.0874,
+          "pnl_liquidated_usd": 21.211125,
+          "pnl_mark_usd": 22.050825,
+          "trading_daily_mean_usd": 1.470055,
+          "trading_daily_t": 1.45,
+          "worst_day_usd": 0.0
+        },
+        "window_days": 14.0
+      },
+      {
+        "capital_usd": 193.0,
+        "condition_id": "0xf6e7c89ec4b5d3c887ed9b70dfbcac9392e287367783ce475d32e8c16ed9f61c",
+        "distance": 0.0175,
+        "events": 4195,
+        "fetch": {
+          "covered_from": null,
+          "errors": 0,
+          "last_error": null,
+          "limit": 1000,
+          "limit_fallbacks": 0,
+          "pages": 5,
+          "requests": 5,
+          "truncated": false
+        },
+        "pool_per_day": 947.0,
+        "question": "Will there be no change in Fed interest rates after the January 2027 meeting?",
+        "reward_daily_usd": 0.2548,
+        "size": 200.0,
+        "skipped": {
+          "bad_row": 0,
+          "duplicate": 0,
+          "unknown_asset": 0
+        },
+        "strict": {
+          "daily_pnl": [
+            0.0,
+            0.008303,
+            0.025027,
+            0.447006,
+            -13.645554,
+            3.956103,
+            14.713572,
+            4.88962,
+            3.95462,
+            8.780079,
+            -2.22234,
+            -16.013235,
+            -10.981959,
+            43.786583,
+            1.354896
+          ],
+          "fills_ask": 3866.7071,
+          "fills_bid": 3528.0267,
+          "inventory_end": 338.6804,
+          "merged": 3528.0267,
+          "net_daily_return": 0.01481,
+          "net_daily_usd": 2.8583,
+          "pnl_liquidated_usd": 35.665917,
+          "pnl_mark_usd": 39.052721,
+          "trading_daily_mean_usd": 2.603515,
+          "trading_daily_t": 0.72,
+          "worst_day_usd": -16.013235
+        },
+        "tick": 0.0001,
+        "touch": {
+          "daily_pnl": [
+            0.0,
+            0.008303,
+            0.025027,
+            0.447006,
+            -13.645554,
+            3.956103,
+            14.713572,
+            4.88962,
+            3.95462,
+            8.780079,
+            -2.22234,
+            -16.013235,
+            -10.981959,
+            43.786583,
+            1.354896
+          ],
+          "fills_ask": 3866.7071,
+          "fills_bid": 3528.0267,
+          "inventory_end": 338.6804,
+          "merged": 3528.0267,
+          "net_daily_return": 0.01481,
+          "net_daily_usd": 2.8583,
+          "pnl_liquidated_usd": 35.665917,
+          "pnl_mark_usd": 39.052721,
+          "trading_daily_mean_usd": 2.603515,
+          "trading_daily_t": 0.72,
+          "worst_day_usd": -16.013235
+        },
+        "window_days": 14.0
+      },
+      {
+        "capital_usd": 191.0,
+        "condition_id": "0x74dba1ce1ae9dd535414e85f2d9ab5ea32c0fb1acc9b7130b67e6d91217e24e1",
+        "distance": 0.0225,
+        "events": 590,
+        "fetch": {
+          "covered_from": null,
+          "errors": 0,
+          "last_error": null,
+          "limit": 1000,
+          "limit_fallbacks": 0,
+          "pages": 1,
+          "requests": 1,
+          "truncated": false
+        },
+        "pool_per_day": 546.0,
+        "question": "Will Jon Ossoff win the 2028 Democratic presidential nomination?",
+        "reward_daily_usd": 0.1249,
+        "size": 200.0,
+        "skipped": {
+          "bad_row": 0,
+          "duplicate": 0,
+          "unknown_asset": 0
+        },
+        "strict": {
+          "daily_pnl": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            4.748551,
+            6.011449,
+            7.834597,
+            4.201784,
+            0.527166,
+            0.252712
+          ],
+          "fills_ask": 200.0,
+          "fills_bid": 600.0,
+          "inventory_end": 400.0,
+          "merged": 200.0,
+          "net_daily_return": 0.008883,
+          "net_daily_usd": 1.6967,
+          "pnl_liquidated_usd": 19.576258,
+          "pnl_mark_usd": 23.576258,
+          "trading_daily_mean_usd": 1.571751,
+          "trading_daily_t": 2.27,
+          "worst_day_usd": 0.0
+        },
+        "tick": 0.0001,
+        "touch": {
+          "daily_pnl": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            4.748551,
+            6.011449,
+            7.834597,
+            4.201784,
+            0.527166,
+            0.252712
+          ],
+          "fills_ask": 200.0,
+          "fills_bid": 600.0,
+          "inventory_end": 400.0,
+          "merged": 200.0,
+          "net_daily_return": 0.008883,
+          "net_daily_usd": 1.6967,
+          "pnl_liquidated_usd": 19.576258,
+          "pnl_mark_usd": 23.576258,
+          "trading_daily_mean_usd": 1.571751,
+          "trading_daily_t": 2.27,
+          "worst_day_usd": 0.0
+        },
+        "window_days": 14.0
+      },
+      {
+        "capital_usd": 193.0,
+        "condition_id": "0x50642b28be893e8752649e9ae6d687558fc5dcfeeecd10713cf59ef6ea0edce4",
+        "distance": 0.0175,
+        "events": 4419,
+        "fetch": {
+          "covered_from": null,
+          "errors": 0,
+          "last_error": null,
+          "limit": 1000,
+          "limit_fallbacks": 0,
+          "pages": 5,
+          "requests": 5,
+          "truncated": false
+        },
+        "pool_per_day": 1053.0,
+        "question": "Will the Fed increase interest rates by 25 bps after the January 2027 meeting?",
+        "reward_daily_usd": 0.3841,
+        "size": 200.0,
+        "skipped": {
+          "bad_row": 0,
+          "duplicate": 0,
+          "unknown_asset": 0
+        },
+        "strict": {
+          "daily_pnl": [
+            0.0,
+            0.0,
+            4.2,
+            12.866784,
+            -17.665889,
+            4.661722,
+            13.522034,
+            1.108375,
+            0.654576,
+            -0.690679,
+            4.701942,
+            12.600336,
+            20.432815,
+            -47.204941,
+            -0.133931
+          ],
+          "fills_ask": 4419.7707,
+          "fills_bid": 3846.9141,
+          "inventory_end": 572.8566,
+          "merged": 3846.9141,
+          "net_daily_return": 0.005117,
+          "net_daily_usd": 0.9876,
+          "pnl_liquidated_usd": 3.324577,
+          "pnl_mark_usd": 9.053143,
+          "trading_daily_mean_usd": 0.603543,
+          "trading_daily_t": 0.15,
+          "worst_day_usd": -47.204941
+        },
+        "tick": 0.0001,
+        "touch": {
+          "daily_pnl": [
+            0.0,
+            0.0,
+            4.2,
+            12.866784,
+            -17.665889,
+            4.661722,
+            13.522034,
+            1.108375,
+            0.654576,
+            -0.690679,
+            4.701942,
+            2.431501,
+            18.25665,
+            -47.204941,
+            -0.133931
+          ],
+          "fills_ask": 4419.7707,
+          "fills_bid": 3846.9141,
+          "inventory_end": 572.8566,
+          "merged": 3846.9141,
+          "net_daily_return": 0.000853,
+          "net_daily_usd": 0.1646,
+          "pnl_liquidated_usd": -9.020423,
+          "pnl_mark_usd": -3.291857,
+          "trading_daily_mean_usd": -0.219457,
+          "trading_daily_t": -0.06,
+          "worst_day_usd": -47.204941
+        },
+        "window_days": 14.0
+      },
+      {
+        "capital_usd": 191.0,
+        "condition_id": "0x18b1c135d0a40c5894da9412e77311827d9caf16cf4cd6591b247a34730af919",
+        "distance": 0.0225,
+        "events": 767,
+        "fetch": {
+          "covered_from": null,
+          "errors": 0,
+          "last_error": null,
+          "limit": 1000,
+          "limit_fallbacks": 0,
+          "pages": 1,
+          "requests": 1,
+          "truncated": false
+        },
+        "pool_per_day": 518.0,
+        "question": "Will J.D. Vance win the 2028 Republican presidential nomination?",
+        "reward_daily_usd": 0.3132,
+        "size": 200.0,
+        "skipped": {
+          "bad_row": 0,
+          "duplicate": 0,
+          "unknown_asset": 0
+        },
+        "strict": {
+          "daily_pnl": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "fills_ask": 0.0,
+          "fills_bid": 0.0,
+          "inventory_end": 0.0,
+          "merged": 0.0,
+          "net_daily_return": 0.00164,
+          "net_daily_usd": 0.3132,
+          "pnl_liquidated_usd": 0.0,
+          "pnl_mark_usd": 0.0,
+          "trading_daily_mean_usd": 0.0,
+          "trading_daily_t": null,
+          "worst_day_usd": 0.0
+        },
+        "tick": 0.0001,
+        "touch": {
+          "daily_pnl": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "fills_ask": 0.0,
+          "fills_bid": 0.0,
+          "inventory_end": 0.0,
+          "merged": 0.0,
+          "net_daily_return": 0.00164,
+          "net_daily_usd": 0.3132,
+          "pnl_liquidated_usd": 0.0,
+          "pnl_mark_usd": 0.0,
+          "trading_daily_mean_usd": 0.0,
+          "trading_daily_t": null,
+          "worst_day_usd": 0.0
+        },
+        "window_days": 14.0
+      },
+      {
+        "capital_usd": 187.0,
+        "condition_id": "0x8126317d621047fb13d508a2651eecc8d38305904671822a62309c5aabd353aa",
+        "distance": 0.0325,
+        "events": 2965,
+        "fetch": {
+          "covered_from": null,
+          "errors": 0,
+          "last_error": null,
+          "limit": 1000,
+          "limit_fallbacks": 0,
+          "pages": 3,
+          "requests": 3,
+          "truncated": false
+        },
+        "pool_per_day": 402.0,
+        "question": "Will Marine Le Pen win the 2027 French presidential election?",
+        "reward_daily_usd": 0.0845,
+        "size": 200.0,
+        "skipped": {
+          "bad_row": 0,
+          "duplicate": 0,
+          "unknown_asset": 0
+        },
+        "strict": {
+          "daily_pnl": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "fills_ask": 0.0,
+          "fills_bid": 0.0,
+          "inventory_end": 0.0,
+          "merged": 0.0,
+          "net_daily_return": 0.000452,
+          "net_daily_usd": 0.0845,
+          "pnl_liquidated_usd": 0.0,
+          "pnl_mark_usd": 0.0,
+          "trading_daily_mean_usd": 0.0,
+          "trading_daily_t": null,
+          "worst_day_usd": 0.0
+        },
+        "tick": 0.0001,
+        "touch": {
+          "daily_pnl": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "fills_ask": 0.0,
+          "fills_bid": 0.0,
+          "inventory_end": 0.0,
+          "merged": 0.0,
+          "net_daily_return": 0.000452,
+          "net_daily_usd": 0.0845,
+          "pnl_liquidated_usd": 0.0,
+          "pnl_mark_usd": 0.0,
+          "trading_daily_mean_usd": 0.0,
+          "trading_daily_t": null,
+          "worst_day_usd": 0.0
+        },
+        "window_days": 14.0
+      },
+      {
+        "capital_usd": 18.7,
+        "condition_id": "0x016c985eb0a9256525c0e86c3001f08fba000000000000000000000000000000",
+        "distance": 0.0325,
+        "events": 65,
+        "fetch": {
+          "covered_from": null,
+          "errors": 0,
+          "last_error": null,
+          "limit": 1000,
+          "limit_fallbacks": 0,
+          "pages": 1,
+          "requests": 1,
+          "truncated": false
+        },
+        "pool_per_day": 500.0,
+        "question": "Gadi Eisenkot announced resignation or removal by June 30, 2027?",
+        "reward_daily_usd": 0.0058,
+        "size": 20.0,
+        "skipped": {
+          "bad_row": 0,
+          "duplicate": 0,
+          "unknown_asset": 0
+        },
+        "strict": {
+          "daily_pnl": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.698,
+            0.0,
+            0.0
+          ],
+          "fills_ask": 20.0,
+          "fills_bid": 20.0,
+          "inventory_end": 0.0,
+          "merged": 20.0,
+          "net_daily_return": 0.002799,
+          "net_daily_usd": 0.0523,
+          "pnl_liquidated_usd": 0.698,
+          "pnl_mark_usd": 0.698,
+          "trading_daily_mean_usd": 0.046533,
+          "trading_daily_t": 1.0,
+          "worst_day_usd": 0.0
+        },
+        "tick": 0.0001,
+        "touch": {
+          "daily_pnl": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.698,
+            0.0,
+            0.0
+          ],
+          "fills_ask": 20.0,
+          "fills_bid": 20.0,
+          "inventory_end": 0.0,
+          "merged": 20.0,
+          "net_daily_return": 0.002799,
+          "net_daily_usd": 0.0523,
+          "pnl_liquidated_usd": 0.698,
+          "pnl_mark_usd": 0.698,
+          "trading_daily_mean_usd": 0.046533,
+          "trading_daily_t": 1.0,
+          "worst_day_usd": 0.0
+        },
+        "window_days": 14.0
+      },
+      {
+        "capital_usd": 18.7,
+        "condition_id": "0x01d843bc09a8d2a9ed16cc95c6e46749b6000000000000000000000000000000",
+        "distance": 0.0325,
+        "events": 172,
+        "fetch": {
+          "covered_from": null,
+          "errors": 0,
+          "last_error": null,
+          "limit": 1000,
+          "limit_fallbacks": 0,
+          "pages": 1,
+          "requests": 1,
+          "truncated": false
+        },
+        "pool_per_day": 500.0,
+        "question": "Gadi Eisenkot announced resignation or removal by December 31, 2027?",
+        "reward_daily_usd": 0.012,
+        "size": 20.0,
+        "skipped": {
+          "bad_row": 0,
+          "duplicate": 0,
+          "unknown_asset": 0
+        },
+        "strict": {
+          "daily_pnl": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.458824,
+            0.814404,
+            0.128483
+          ],
+          "fills_ask": 60.0,
+          "fills_bid": 80.0,
+          "inventory_end": 20.0,
+          "merged": 60.0,
+          "net_daily_return": -0.001198,
+          "net_daily_usd": -0.0224,
+          "pnl_liquidated_usd": -0.715938,
+          "pnl_mark_usd": -0.515938,
+          "trading_daily_mean_usd": -0.034396,
+          "trading_daily_t": -0.3,
+          "worst_day_usd": -1.458824
+        },
+        "tick": 0.0001,
+        "touch": {
+          "daily_pnl": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.458824,
+            0.814404,
+            0.128483
+          ],
+          "fills_ask": 60.0,
+          "fills_bid": 80.0,
+          "inventory_end": 20.0,
+          "merged": 60.0,
+          "net_daily_return": -0.001198,
+          "net_daily_usd": -0.0224,
+          "pnl_liquidated_usd": -0.715938,
+          "pnl_mark_usd": -0.515938,
+          "trading_daily_mean_usd": -0.034396,
+          "trading_daily_t": -0.3,
+          "worst_day_usd": -1.458824
+        },
+        "window_days": 14.0
+      },
+      {
+        "capital_usd": 18.7,
+        "condition_id": "0x01ee654b7a7d7f2abba9e950bc3d435ed9000000000000000000000000000000",
+        "distance": 0.0325,
+        "events": 94,
+        "fetch": {
+          "covered_from": null,
+          "errors": 0,
+          "last_error": null,
+          "limit": 1000,
+          "limit_fallbacks": 0,
+          "pages": 1,
+          "requests": 1,
+          "truncated": false
+        },
+        "pool_per_day": 500.0,
+        "question": "Gadi Eisenkot announced resignation or removal by September 30, 2027?",
+        "reward_daily_usd": 0.0098,
+        "size": 20.0,
+        "skipped": {
+          "bad_row": 0,
+          "duplicate": 0,
+          "unknown_asset": 0
+        },
+        "strict": {
+          "daily_pnl": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.323782,
+            -0.74703,
+            -0.257779
+          ],
+          "fills_ask": 40.0,
+          "fills_bid": 0.0,
+          "inventory_end": 40.0,
+          "merged": 0.0,
+          "net_daily_return": -0.001904,
+          "net_daily_usd": -0.0356,
+          "pnl_liquidated_usd": -1.081028,
+          "pnl_mark_usd": -0.681028,
+          "trading_daily_mean_usd": -0.045402,
+          "trading_daily_t": -0.79,
+          "worst_day_usd": -0.74703
+        },
+        "tick": 0.0001,
+        "touch": {
+          "daily_pnl": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.323782,
+            -0.74703,
+            -0.257779
+          ],
+          "fills_ask": 40.0,
+          "fills_bid": 0.0,
+          "inventory_end": 40.0,
+          "merged": 0.0,
+          "net_daily_return": -0.001904,
+          "net_daily_usd": -0.0356,
+          "pnl_liquidated_usd": -1.081028,
+          "pnl_mark_usd": -0.681028,
+          "trading_daily_mean_usd": -0.045402,
+          "trading_daily_t": -0.79,
+          "worst_day_usd": -0.74703
+        },
+        "window_days": 14.0
+      }
+    ],
+    "window_days": 14.0
+  },
+  "run_url": "https://github.com/shalevyakobov10-dev/polymarket_paper_bot/actions/runs/48950684219",
+  "started_at": "2026-12-12T08:13:27+00:00",
+  "structure_study": {
+    "by_category": {
+      "commodity": {
+        "contrarian": {
+          "baseline_take_rate": 0.3333,
+          "gross_bps": {
+            "ci95": [
+              -38.463,
+              12.202
+            ],
+            "mean": -13.131,
+            "n": 75,
+            "sd": 111.933,
+            "se": 12.925,
+            "t": -1.02
+          },
+          "mean_slippage_bps": 3.13,
+          "net_bps_by_fee_bps": {
+            "4": {
+              "ci95": [
+                -49.735,
+                1.223
+              ],
+              "mean": -24.256,
+              "n": 75,
+              "sd": 112.579,
+              "se": 12.999,
+              "t": -1.87
+            },
+            "5": {
+              "ci95": [
+                -51.735,
+                -0.777
+              ],
+              "mean": -26.256,
+              "n": 75,
+              "sd": 112.579,
+              "se": 12.999,
+              "t": -2.02
+            }
+          },
+          "outcomes": {
+            "gap": 64,
+            "stop": 53,
+            "take": 22
+          },
+          "take_rate": 0.2933,
+          "trades": 139,
+          "z_vs_baseline": -0.73
+        },
+        "momentum": {
+          "baseline_take_rate": 0.3333,
+          "gross_bps": {
+            "ci95": [
+              -44.619,
+              4.908
+            ],
+            "mean": -19.856,
+            "n": 71,
+            "sd": 106.462,
+            "se": 12.635,
+            "t": -1.57
+          },
+          "mean_slippage_bps": 5.74,
+          "net_bps_by_fee_bps": {
+            "4": {
+              "ci95": [
+                -59.063,
+                -8.123
+              ],
+              "mean": -33.593,
+              "n": 71,
+              "sd": 109.497,
+              "se": 12.995,
+              "t": -2.59
+            },
+            "5": {
+              "ci95": [
+                -61.063,
+                -10.123
+              ],
+              "mean": -35.593,
+              "n": 71,
+              "sd": 109.497,
+              "se": 12.995,
+              "t": -2.74
+            }
+          },
+          "outcomes": {
+            "gap": 61,
+            "stop": 53,
+            "take": 18
+          },
+          "take_rate": 0.2535,
+          "trades": 132,
+          "z_vs_baseline": -1.43
+        }
+      },
+      "crypto": {
+        "contrarian": {
+          "baseline_take_rate": 0.3333,
+          "gross_bps": {
+            "ci95": [
+              -17.932,
+              9.291
+            ],
+            "mean": -4.321,
+            "n": 278,
+            "sd": 115.79,
+            "se": 6.945,
+            "t": -0.62
+          },
+          "mean_slippage_bps": 4.0,
+          "net_bps_by_fee_bps": {
+            "4": {
+              "ci95": [
+                -30.155,
+                -2.483
+              ],
+              "mean": -16.319,
+              "n": 278,
+              "sd": 117.699,
+              "se": 7.059,
+              "t": -2.31
+            },
+            "5": {
+              "ci95": [
+                -32.155,
+                -4.483
+              ],
+              "mean": -18.319,
+              "n": 278,
+              "sd": 117.699,
+              "se": 7.059,
+              "t": -2.6
+            }
+          },
+          "outcomes": {
+            "gap": 99,
+            "open_at_end": 4,
+            "stop": 187,
+            "take": 91
+          },
+          "take_rate": 0.3273,
+          "trades": 381,
+          "z_vs_baseline": -0.21
+        },
+        "momentum": {
+          "baseline_take_rate": 0.3333,
+          "gross_bps": {
+            "ci95": [
+              -29.103,
+              -3.896
+            ],
+            "mean": -16.5,
+            "n": 295,
+            "sd": 110.444,
+            "se": 6.43,
+            "t": -2.57
+          },
+          "mean_slippage_bps": 5.25,
+          "net_bps_by_fee_bps": {
+            "4": {
+              "ci95": [
+                -42.561,
+                -16.947
+              ],
+              "mean": -29.754,
+              "n": 295,
+              "sd": 112.228,
+              "se": 6.534,
+              "t": -4.55
+            },
+            "5": {
+              "ci95": [
+                -44.561,
+                -18.947
+              ],
+              "mean": -31.754,
+              "n": 295,
+              "sd": 112.228,
+              "se": 6.534,
+              "t": -4.86
+            }
+          },
+          "outcomes": {
+            "gap": 98,
+            "open_at_end": 4,
+            "stop": 214,
+            "take": 81
+          },
+          "take_rate": 0.2746,
+          "trades": 397,
+          "z_vs_baseline": -2.14
+        }
+      },
+      "equity": {
+        "contrarian": {
+          "baseline_take_rate": 0.3333,
+          "gross_bps": {
+            "ci95": [
+              -38.222,
+              -13.597
+            ],
+            "mean": -25.909,
+            "n": 298,
+            "sd": 108.441,
+            "se": 6.282,
+            "t": -4.12
+          },
+          "mean_slippage_bps": 5.19,
+          "net_bps_by_fee_bps": {
+            "4": {
+              "ci95": [
+                -51.454,
+                -26.743
+              ],
+              "mean": -39.099,
+              "n": 298,
+              "sd": 108.821,
+              "se": 6.304,
+              "t": -6.2
+            },
+            "5": {
+              "ci95": [
+                -53.454,
+                -28.743
+              ],
+              "mean": -41.099,
+              "n": 298,
+              "sd": 108.821,
+              "se": 6.304,
+              "t": -6.52
+            }
+          },
+          "outcomes": {
+            "gap": 137,
+            "open_at_end": 3,
+            "stop": 226,
+            "take": 72
+          },
+          "take_rate": 0.2416,
+          "trades": 438,
+          "z_vs_baseline": -3.36
+        },
+        "momentum": {
+          "baseline_take_rate": 0.3333,
+          "gross_bps": {
+            "ci95": [
+              -15.532,
+              12.455
+            ],
+            "mean": -1.538,
+            "n": 286,
+            "sd": 120.743,
+            "se": 7.14,
+            "t": -0.22
+          },
+          "mean_slippage_bps": 5.71,
+          "net_bps_by_fee_bps": {
+            "4": {
+              "ci95": [
+                -29.265,
+                -1.232
+              ],
+              "mean": -15.248,
+              "n": 286,
+              "sd": 120.939,
+              "se": 7.151,
+              "t": -2.13
+            },
+            "5": {
+              "ci95": [
+                -31.265,
+                -3.232
+              ],
+              "mean": -17.248,
+              "n": 286,
+              "sd": 120.939,
+              "se": 7.151,
+              "t": -2.41
+            }
+          },
+          "outcomes": {
+            "gap": 138,
+            "open_at_end": 3,
+            "stop": 187,
+            "take": 99
+          },
+          "take_rate": 0.3462,
+          "trades": 427,
+          "z_vs_baseline": 0.46
+        }
+      },
+      "index": {
+        "contrarian": {
+          "baseline_take_rate": 0.3333,
+          "gross_bps": {
+            "ci95": [
+              -83.829,
+              -6.278
+            ],
+            "mean": -45.054,
+            "n": 20,
+            "sd": 88.474,
+            "se": 19.783,
+            "t": -2.28
+          },
+          "mean_slippage_bps": 1.36,
+          "net_bps_by_fee_bps": {
+            "4": {
+              "ci95": [
+                -93.348,
+                -15.485
+              ],
+              "mean": -54.416,
+              "n": 20,
+              "sd": 88.83,
+              "se": 19.863,
+              "t": -2.74
+            },
+            "5": {
+              "ci95": [
+                -95.348,
+                -17.485
+              ],
+              "mean": -56.416,
+              "n": 20,
+              "sd": 88.83,
+              "se": 19.863,
+              "t": -2.84
+            }
+          },
+          "outcomes": {
+            "gap": 36,
+            "stop": 17,
+            "take": 3
+          },
+          "take_rate": 0.15,
+          "trades": 56,
+          "z_vs_baseline": -1.74
+        },
+        "momentum": {
+          "baseline_take_rate": 0.3333,
+          "gross_bps": {
+            "ci95": [
+              -81.726,
+              27.438
+            ],
+            "mean": -27.144,
+            "n": 16,
+            "sd": 111.392,
+            "se": 27.848,
+            "t": -0.97
+          },
+          "mean_slippage_bps": -0.81,
+          "net_bps_by_fee_bps": {
+            "4": {
+              "ci95": [
+                -86.711,
+                18.046
+              ],
+              "mean": -34.332,
+              "n": 16,
+              "sd": 106.894,
+              "se": 26.724,
+              "t": -1.28
+            },
+            "5": {
+              "ci95": [
+                -88.711,
+                16.046
+              ],
+              "mean": -36.332,
+              "n": 16,
+              "sd": 106.894,
+              "se": 26.724,
+              "t": -1.36
+            }
+          },
+          "outcomes": {
+            "gap": 36,
+            "stop": 12,
+            "take": 4
+          },
+          "take_rate": 0.25,
+          "trades": 52,
+          "z_vs_baseline": -0.71
+        }
+      }
+    },
+    "by_instrument": {
+      "BTC-USD": {
+        "category": "crypto",
+        "contrarian": {
+          "baseline_take_rate": 0.3333,
+          "gross_bps": {
+            "ci95": [
+              -38.458,
+              17.252
+            ],
+            "mean": -10.603,
+            "n": 65,
+            "sd": 114.579,
+            "se": 14.212,
+            "t": -0.75
+          },
+          "mean_slippage_bps": 0.98,
+          "net_bps_by_fee_bps": {
+            "4": {
+              "ci95": [
+                -47.409,
+                8.251
+              ],
+              "mean": -19.579,
+              "n": 65,
+              "sd": 114.476,
+              "se": 14.199,
+              "t": -1.38
+            },
+            "5": {
+              "ci95": [
+                -49.409,
+                6.251
+              ],
+              "mean": -21.579,
+              "n": 65,
+              "sd": 114.476,
+              "se": 14.199,
+              "t": -1.52
+            }
+          },
+          "outcomes": {
+            "gap": 25,
+            "open_at_end": 1,
+            "stop": 45,
+            "take": 20
+          },
+          "take_rate": 0.3077,
+          "trades": 91,
+          "z_vs_baseline": -0.44
+        },
+        "median_entry_slippage_bps": 0.16,
+        "median_spread_bps": 0.21,
+        "momentum": {
+          "baseline_take_rate": 0.3333,
+          "gross_bps": {
+            "ci95": [
+              -43.634,
+              5.69
+            ],
+            "mean": -18.972,
+            "n": 74,
+            "sd": 108.239,
+            "se": 12.583,
+            "t": -1.51
+          },
+          "mean_slippage_bps": 3.82,
+          "net_bps_by_fee_bps": {
+            "4": {
+              "ci95": [
+                -55.333,
+                -6.255
+              ],
+              "mean": -30.794,
+              "n": 74,
+              "sd": 107.7,
+              "se": 12.52,
+              "t": -2.46
+            },
+            "5": {
+              "ci95": [
+                -57.333,
+                -8.255
+              ],
+              "mean": -32.794,
+              "n": 74,
+              "sd": 107.7,
+              "se": 12.52,
+              "t": -2.62
+            }
+          },
+          "outcomes": {
+            "gap": 24,
+            "open_at_end": 1,
+            "stop": 55,
+            "take": 19
+          },
+          "take_rate": 0.2568,
+          "trades": 99,
+          "z_vs_baseline": -1.4
+        },
+        "snapshots": 15483,
+        "span_hours": 143.3,
+        "thin_book_share": 0.0
+      },
+      "ETH-USD": {
+        "category": "crypto",
+        "contrarian": {
+          "baseline_take_rate": 0.3333,
+          "gross_bps": {
+            "ci95": [
+              -22.092,
+              37.904
+            ],
+            "mean": 7.906,
+            "n": 61,
+            "sd": 119.536,
+            "se": 15.305,
+            "t": 0.52
+          },
+          "mean_slippage_bps": 3.03,
+          "net_bps_by_fee_bps": {
+            "4": {
+              "ci95": [
+                -33.527,
+                27.27
+              ],
+              "mean": -3.129,
+              "n": 61,
+              "sd": 121.134,
+              "se": 15.51,
+              "t": -0.2
+            },
+            "5": {
+              "ci95": [
+                -35.527,
+                25.27
+              ],
+              "mean": -5.129,
+              "n": 61,
+              "sd": 121.134,
+              "se": 15.51,
+              "t": -0.33
+            }
+          },
+          "outcomes": {
+            "gap": 24,
+            "open_at_end": 1,
+            "stop": 38,
+            "take": 23
+          },
+          "take_rate": 0.377,
+          "trades": 86,
+          "z_vs_baseline": 0.72
+        },
+        "median_entry_slippage_bps": 0.41,
+        "median_spread_bps": 0.69,
+        "momentum": {
+          "baseline_take_rate": 0.3333,
+          "gross_bps": {
+            "ci95": [
+              -45.272,
+              13.94
+            ],
+            "mean": -15.666,
+            "n": 54,
+            "sd": 111.0,
+            "se": 15.105,
+            "t": -1.04
+          },
+          "mean_slippage_bps": 3.72,
+          "net_bps_by_fee_bps": {
+            "4": {
+              "ci95": [
+                -56.854,
+                2.091
+              ],
+              "mean": -27.381,
+              "n": 54,
+              "sd": 110.498,
+              "se": 15.037,
+              "t": -1.82
+            },
+            "5": {
+              "ci95": [
+                -58.854,
+                0.091
+              ],
+              "mean": -29.381,
+              "n": 54,
+              "sd": 110.498,
+              "se": 15.037,
+              "t": -1.95
+            }
+          },
+          "outcomes": {
+            "gap": 25,
+            "open_at_end": 1,
+            "stop": 39,
+            "take": 15
+          },
+          "take_rate": 0.2778,
+          "trades": 80,
+          "z_vs_baseline": -0.87
+        },
+        "snapshots": 15482,
+        "span_hours": 143.3,
+        "thin_book_share": 0.0
+      },
+      "GOLD-USD": {
+        "category": "commodity",
+        "contrarian": {
+          "baseline_take_rate": 0.3333,
+          "gross_bps": {
+            "ci95": [
+              -71.946,
+              45.765
+            ],
+            "mean": -13.091,
+            "n": 14,
+            "sd": 112.356,
+            "se": 30.028,
+            "t": -0.44
+          },
+          "mean_slippage_bps": 2.33,
+          "net_bps_by_fee_bps": {
+            "4": {
+              "ci95": [
+                -82.357,
+                35.514
+              ],
+              "mean": -23.422,
+              "n": 14,
+              "sd": 112.508,
+              "se": 30.069,
+              "t": -0.78
+            },
+            "5": {
+              "ci95": [
+                -84.357,
+                33.514
+              ],
+              "mean": -25.422,
+              "n": 14,
+              "sd": 112.508,
+              "se": 30.069,
+              "t": -0.85
+            }
+          },
+          "outcomes": {
+            "gap": 20,
+            "stop": 10,
+            "take": 4
+          },
+          "take_rate": 0.2857,
+          "trades": 34,
+          "z_vs_baseline": -0.38
+        },
+        "median_entry_slippage_bps": 0.26,
+        "median_spread_bps": 0.27,
+        "momentum": {
+          "baseline_take_rate": 0.3333,
+          "gross_bps": {
+            "ci95": [
+              -97.486,
+              -21.765
+            ],
+            "mean": -59.626,
+            "n": 12,
+            "sd": 66.914,
+            "se": 19.316,
+            "t": -3.09
+          },
+          "mean_slippage_bps": 2.16,
+          "net_bps_by_fee_bps": {
+            "4": {
+              "ci95": [
+                -107.742,
+                -31.838
+              ],
+              "mean": -69.79,
+              "n": 12,
+              "sd": 67.077,
+              "se": 19.363,
+              "t": -3.6
+            },
+            "5": {
+              "ci95": [
+                -109.742,
+                -33.838
+              ],
+              "mean": -71.79,
+              "n": 12,
+              "sd": 67.077,
+              "se": 19.363,
+              "t": -3.71
+            }
+          },
+          "outcomes": {
+            "gap": 20,
+            "stop": 11,
+            "take": 1
+          },
+          "take_rate": 0.0833,
+          "trades": 32,
+          "z_vs_baseline": -1.84
+        },
+        "snapshots": 15482,
+        "span_hours": 143.3,
+        "thin_book_share": 0.0
+      },
+      "HYPE-USD": {
+        "category": "crypto",
+        "contrarian": {
+          "baseline_take_rate": 0.3333,
+          "gross_bps": {
+            "ci95": [
+              -40.797,
+              4.555
+            ],
+            "mean": -18.121,
+            "n": 89,
+            "sd": 109.145,
+            "se": 11.569,
+            "t": -1.57
+          },
+          "mean_slippage_bps": 6.37,
+          "net_bps_by_fee_bps": {
+            "4": {
+              "ci95": [
+                -56.028,
+                -8.957
+              ],
+              "mean": -32.492,
+              "n": 89,
+              "sd": 113.283,
+              "se": 12.008,
+              "t": -2.71
+            },
+            "5": {
+              "ci95": [
+                -58.028,
+                -10.957
+              ],
+              "mean": -34.492,
+              "n": 89,
+              "sd": 113.283,
+              "se": 12.008,
+              "t": -2.87
+            }
+          },
+          "outcomes": {
+            "gap": 25,
+            "open_at_end": 1,
+            "stop": 65,
+            "take": 24
+          },
+          "take_rate": 0.2697,
+          "trades": 115,
+          "z_vs_baseline": -1.27
+        },
+        "median_entry_slippage_bps": 1.67,
+        "median_spread_bps": 3.41,
+        "momentum": {
+          "baseline_take_rate": 0.3333,
+          "gross_bps": {
+            "ci95": [
+              -33.721,
+              13.026
+            ],
+            "mean": -10.347,
+            "n": 93,
+            "sd": 115.002,
+            "se": 11.925,
+            "t": -0.87
+          },
+          "mean_slippage_bps": 4.16,
+          "net_bps_by_fee_bps": {
+            "4": {
+              "ci95": [
+                -45.875,
+                0.856
+              ],
+              "mean": -22.51,
+              "n": 93,
+              "sd": 114.963,
+              "se": 11.921,
+              "t": -1.89
+            },
+            "5": {
+              "ci95": [
+                -47.875,
+                -1.144
+              ],
+              "mean": -24.51,
+              "n": 93,
+              "sd": 114.963,
+              "se": 11.921,
+              "t": -2.06
+            }
+          },
+          "outcomes": {
+            "gap": 24,
+            "open_at_end": 1,
+            "stop": 65,
+            "take": 28
+          },
+          "take_rate": 0.3011,
+          "trades": 118,
+          "z_vs_baseline": -0.66
+        },
+        "snapshots": 15481,
+        "span_hours": 143.3,
+        "thin_book_share": 0.0
+      },
+      "MU-USD": {
+        "category": "equity",
+        "contrarian": {
+          "baseline_take_rate": 0.3333,
+          "gross_bps": {
+            "ci95": [
+              -43.929,
+              1.108
+            ],
+            "mean": -21.41,
+            "n": 96,
+            "sd": 112.568,
+            "se": 11.489,
+            "t": -1.86
+          },
+          "mean_slippage_bps": 4.37,
+          "net_bps_by_fee_bps": {
+            "4": {
+              "ci95": [
+                -56.452,
+                -11.108
+              ],
+              "mean": -33.78,
+              "n": 96,
+              "sd": 113.335,
+              "se": 11.567,
+              "t": -2.92
+            },
+            "5": {
+              "ci95": [
+                -58.452,
+                -13.108
+              ],
+              "mean": -35.78,
+              "n": 96,
+              "sd": 113.335,
+              "se": 11.567,
+              "t": -3.09
+            }
+          },
+          "outcomes": {
+            "gap": 31,
+            "open_at_end": 1,
+            "stop": 71,
+            "take": 25
+          },
+          "take_rate": 0.2604,
+          "trades": 128,
+          "z_vs_baseline": -1.52
+        },
+        "median_entry_slippage_bps": 1.61,
+        "median_spread_bps": 2.21,
+        "momentum": {
+          "baseline_take_rate": 0.3333,
+          "gross_bps": {
+            "ci95": [
+              -27.387,
+              28.244
+            ],
+            "mean": 0.429,
+            "n": 80,
+            "sd": 126.933,
+            "se": 14.192,
+            "t": 0.03
+          },
+          "mean_slippage_bps": 3.66,
+          "net_bps_by_fee_bps": {
+            "4": {
+              "ci95": [
+                -38.868,
+                16.403
+              ],
+              "mean": -11.232,
+              "n": 80,
+              "sd": 126.112,
+              "se": 14.1,
+              "t": -0.8
+            },
+            "5": {
+              "ci95": [
+                -40.868,
+                14.403
+              ],
+              "mean": -13.232,
+              "n": 80,
+              "sd": 126.112,
+              "se": 14.1,
+              "t": -0.94
+            }
+          },
+          "outcomes": {
+            "gap": 32,
+            "open_at_end": 1,
+            "stop": 51,
+            "take": 29
+          },
+          "take_rate": 0.3625,
+          "trades": 113,
+          "z_vs_baseline": 0.55
+        },
+        "snapshots": 15084,
+        "span_hours": 143.1,
+        "thin_book_share": 0.0
+      },
+      "NAS100-USD": {
+        "category": "index",
+        "contrarian": {
+          "baseline_take_rate": 0.3333,
+          "gross_bps": {
+            "ci95": [
+              -93.838,
+              6.654
+            ],
+            "mean": -43.592,
+            "n": 13,
+            "sd": 92.431,
+            "se": 25.636,
+            "t": -1.7
+          },
+          "mean_slippage_bps": 1.03,
+          "net_bps_by_fee_bps": {
+            "4": {
+              "ci95": [
+                -102.847,
+                -2.399
+              ],
+              "mean": -52.623,
+              "n": 13,
+              "sd": 92.39,
+              "se": 25.624,
+              "t": -2.05
+            },
+            "5": {
+              "ci95": [
+                -104.847,
+                -4.399
+              ],
+              "mean": -54.623,
+              "n": 13,
+              "sd": 92.39,
+              "se": 25.624,
+              "t": -2.13
+            }
+          },
+          "outcomes": {
+            "gap": 23,
+            "stop": 11,
+            "take": 2
+          },
+          "take_rate": 0.1538,
+          "trades": 36,
+          "z_vs_baseline": -1.37
+        },
+        "median_entry_slippage_bps": 0.38,
+        "median_spread_bps": 0.39,
+        "momentum": {
+          "baseline_take_rate": 0.3333,
+          "gross_bps": {
+            "ci95": [
+              -81.421,
+              34.308
+            ],
+            "mean": -23.556,
+            "n": 15,
+            "sd": 114.341,
+            "se": 29.523,
+            "t": -0.8
+          },
+          "mean_slippage_bps": -1.15,
+          "net_bps_by_fee_bps": {
+            "4": {
+              "ci95": [
+                -85.793,
+                24.981
+              ],
+              "mean": -30.406,
+              "n": 15,
+              "sd": 109.446,
+              "se": 28.259,
+              "t": -1.08
+            },
+            "5": {
+              "ci95": [
+                -87.793,
+                22.981
+              ],
+              "mean": -32.406,
+              "n": 15,
+              "sd": 109.446,
+              "se": 28.259,
+              "t": -1.15
+            }
+          },
+          "outcomes": {
+            "gap": 23,
+            "stop": 11,
+            "take": 4
+          },
+          "take_rate": 0.2667,
+          "trades": 38,
+          "z_vs_baseline": -0.55
+        },
+        "snapshots": 15483,
+        "span_hours": 143.3,
+        "thin_book_share": 0.0
+      },
+      "SILVER-USD": {
+        "category": "commodity",
+        "contrarian": {
+          "baseline_take_rate": 0.3333,
+          "gross_bps": {
+            "ci95": [
+              -43.276,
+              22.516
+            ],
+            "mean": -10.38,
+            "n": 48,
+            "sd": 116.281,
+            "se": 16.784,
+            "t": -0.62
+          },
+          "mean_slippage_bps": 2.76,
+          "net_bps_by_fee_bps": {
+            "4": {
+              "ci95": [
+                -54.301,
+                12.021
+              ],
+              "mean": -21.14,
+              "n": 48,
+              "sd": 117.217,
+              "se": 16.919,
+              "t": -1.25
+            },
+            "5": {
+              "ci95": [
+                -56.301,
+                10.021
+              ],
+              "mean": -23.14,
+              "n": 48,
+              "sd": 117.217,
+              "se": 16.919,
+              "t": -1.37
+            }
+          },
+          "outcomes": {
+            "gap": 23,
+            "stop": 33,
+            "take": 15
+          },
+          "take_rate": 0.3125,
+          "trades": 71,
+          "z_vs_baseline": -0.31
+        },
+        "median_entry_slippage_bps": 0.91,
+        "median_spread_bps": 2.05,
+        "momentum": {
+          "baseline_take_rate": 0.3333,
+          "gross_bps": {
+            "ci95": [
+              -35.773,
+              38.726
+            ],
+            "mean": 1.477,
+            "n": 40,
+            "sd": 120.197,
+            "se": 19.005,
+            "t": 0.08
+          },
+          "mean_slippage_bps": 7.27,
+          "net_bps_by_fee_bps": {
+            "4": {
+              "ci95": [
+                -52.725,
+                25.13
+              ],
+              "mean": -13.797,
+              "n": 40,
+              "sd": 125.612,
+              "se": 19.861,
+              "t": -0.69
+            },
+            "5": {
+              "ci95": [
+                -54.725,
+                23.13
+              ],
+              "mean": -15.797,
+              "n": 40,
+              "sd": 125.612,
+              "se": 19.861,
+              "t": -0.8
+            }
+          },
+          "outcomes": {
+            "gap": 22,
+            "stop": 26,
+            "take": 14
+          },
+          "take_rate": 0.35,
+          "trades": 62,
+          "z_vs_baseline": 0.22
+        },
+        "snapshots": 15483,
+        "span_hours": 143.3,
+        "thin_book_share": 0.0
+      },
+      "SKHY-USD": {
+        "category": "equity",
+        "contrarian": {
+          "baseline_take_rate": 0.3333,
+          "gross_bps": {
+            "ci95": [
+              -43.96,
+              6.699
+            ],
+            "mean": -18.631,
+            "n": 75,
+            "sd": 111.918,
+            "se": 12.923,
+            "t": -1.44
+          },
+          "mean_slippage_bps": 6.02,
+          "net_bps_by_fee_bps": {
+            "4": {
+              "ci95": [
+                -57.506,
+                -7.793
+              ],
+              "mean": -32.65,
+              "n": 75,
+              "sd": 109.829,
+              "se": 12.682,
+              "t": -2.57
+            },
+            "5": {
+              "ci95": [
+                -59.506,
+                -9.793
+              ],
+              "mean": -34.65,
+              "n": 75,
+              "sd": 109.829,
+              "se": 12.682,
+              "t": -2.73
+            }
+          },
+          "outcomes": {
+            "gap": 37,
+            "open_at_end": 1,
+            "stop": 55,
+            "take": 20
+          },
+          "take_rate": 0.2667,
+          "trades": 113,
+          "z_vs_baseline": -1.22
+        },
+        "median_entry_slippage_bps": 3.1,
+        "median_spread_bps": 6.21,
+        "momentum": {
+          "baseline_take_rate": 0.3333,
+          "gross_bps": {
+            "ci95": [
+              -27.782,
+              23.442
+            ],
+            "mean": -2.17,
+            "n": 80,
+            "sd": 116.876,
+            "se": 13.067,
+            "t": -0.17
+          },
+          "mean_slippage_bps": 6.8,
+          "net_bps_by_fee_bps": {
+            "4": {
+              "ci95": [
+                -42.203,
+                8.254
+              ],
+              "mean": -16.975,
+              "n": 80,
+              "sd": 115.128,
+              "se": 12.872,
+              "t": -1.32
+            },
+            "5": {
+              "ci95": [
+                -44.203,
+                6.254
+              ],
+              "mean": -18.975,
+              "n": 80,
+              "sd": 115.128,
+              "se": 12.872,
+              "t": -1.47
+            }
+          },
+          "outcomes": {
+            "gap": 38,
+            "open_at_end": 1,
+            "stop": 53,
+            "take": 27
+          },
+          "take_rate": 0.3375,
+          "trades": 119,
+          "z_vs_baseline": 0.08
+        },
+        "snapshots": 15192,
+        "span_hours": 143.0,
+        "thin_book_share": 0.0
+      },
+      "SKHYNIX-USD": {
+        "category": "equity",
+        "contrarian": {
+          "baseline_take_rate": 0.3333,
+          "gross_bps": {
+            "ci95": [
+              -51.005,
+              -2.99
+            ],
+            "mean": -26.998,
+            "n": 73,
+            "sd": 104.654,
+            "se": 12.249,
+            "t": -2.2
+          },
+          "mean_slippage_bps": 5.31,
+          "net_bps_by_fee_bps": {
+            "4": {
+              "ci95": [
+                -64.888,
+                -15.732
+              ],
+              "mean": -40.31,
+              "n": 73,
+              "sd": 107.14,
+              "se": 12.54,
+              "t": -3.21
+            },
+            "5": {
+              "ci95": [
+                -66.888,
+                -17.732
+              ],
+              "mean": -42.31,
+              "n": 73,
+              "sd": 107.14,
+              "se": 12.54,
+              "t": -3.37
+            }
+          },
+          "outcomes": {
+            "gap": 45,
+            "stop": 56,
+            "take": 17
+          },
+          "take_rate": 0.2329,
+          "trades": 118,
+          "z_vs_baseline": -1.82
+        },
+        "median_entry_slippage_bps": 3.3,
+        "median_spread_bps": 6.69,
+        "momentum": {
+          "baseline_take_rate": 0.3333,
+          "gross_bps": {
+            "ci95": [
+              -34.083,
+              23.05
+            ],
+            "mean": -5.516,
+            "n": 69,
+            "sd": 121.068,
+            "se": 14.575,
+            "t": -0.38
+          },
+          "mean_slippage_bps": 10.14,
+          "net_bps_by_fee_bps": {
+            "4": {
+              "ci95": [
+                -52.853,
+                5.533
+              ],
+              "mean": -23.66,
+              "n": 69,
+              "sd": 123.723,
+              "se": 14.895,
+              "t": -1.59
+            },
+            "5": {
+              "ci95": [
+                -54.853,
+                3.533
+              ],
+              "mean": -25.66,
+              "n": 69,
+              "sd": 123.723,
+              "se": 14.895,
+              "t": -1.72
+            }
+          },
+          "outcomes": {
+            "gap": 44,
+            "stop": 46,
+            "take": 23
+          },
+          "take_rate": 0.3333,
+          "trades": 113,
+          "z_vs_baseline": 0.0
+        },
+        "snapshots": 14901,
+        "span_hours": 143.0,
+        "thin_book_share": 0.0
+      },
+      "SOL-USD": {
+        "category": "crypto",
+        "contrarian": {
+          "baseline_take_rate": 0.3333,
+          "gross_bps": {
+            "ci95": [
+              -20.373,
+              40.009
+            ],
+            "mean": 9.818,
+            "n": 63,
+            "sd": 122.26,
+            "se": 15.403,
+            "t": 0.64
+          },
+          "mean_slippage_bps": 4.7,
+          "net_bps_by_fee_bps": {
+            "4": {
+              "ci95": [
+                -33.333,
+                27.573
+              ],
+              "mean": -2.88,
+              "n": 63,
+              "sd": 123.323,
+              "se": 15.537,
+              "t": -0.19
+            },
+            "5": {
+              "ci95": [
+                -35.333,
+                25.573
+              ],
+              "mean": -4.88,
+              "n": 63,
+              "sd": 123.323,
+              "se": 15.537,
+              "t": -0.31
+            }
+          },
+          "outcomes": {
+            "gap": 25,
+            "open_at_end": 1,
+            "stop": 39,
+            "take": 24
+          },
+          "take_rate": 0.381,
+          "trades": 89,
+          "z_vs_baseline": 0.8
+        },
+        "median_entry_slippage_bps": 1.62,
+        "median_spread_bps": 3.52,
+        "momentum": {
+          "baseline_take_rate": 0.3333,
+          "gross_bps": {
+            "ci95": [
+              -47.02,
+              2.285
+            ],
+            "mean": -22.367,
+            "n": 74,
+            "sd": 108.199,
+            "se": 12.578,
+            "t": -1.78
+          },
+          "mean_slippage_bps": 9.18,
+          "net_bps_by_fee_bps": {
+            "4": {
+              "ci95": [
+                -65.959,
+                -13.139
+              ],
+              "mean": -39.549,
+              "n": 74,
+              "sd": 115.912,
+              "se": 13.474,
+              "t": -2.94
+            },
+            "5": {
+              "ci95": [
+                -67.959,
+                -15.139
+              ],
+              "mean": -41.549,
+              "n": 74,
+              "sd": 115.912,
+              "se": 13.474,
+              "t": -3.08
+            }
+          },
+          "outcomes": {
+            "gap": 25,
+            "open_at_end": 1,
+            "stop": 55,
+            "take": 19
+          },
+          "take_rate": 0.2568,
+          "trades": 100,
+          "z_vs_baseline": -1.4
+        },
+        "snapshots": 15482,
+        "span_hours": 143.3,
+        "thin_book_share": 0.0
+      },
+      "SP500-USD": {
+        "category": "index",
+        "contrarian": {
+          "baseline_take_rate": 0.3333,
+          "gross_bps": {
+            "ci95": [
+              -112.722,
+              17.185
+            ],
+            "mean": -47.768,
+            "n": 7,
+            "sd": 87.68,
+            "se": 33.14,
+            "t": -1.44
+          },
+          "mean_slippage_bps": 1.98,
+          "net_bps_by_fee_bps": {
+            "4": {
+              "ci95": [
+                -123.573,
+                8.081
+              ],
+              "mean": -57.746,
+              "n": 7,
+              "sd": 88.858,
+              "se": 33.585,
+              "t": -1.72
+            },
+            "5": {
+              "ci95": [
+                -125.573,
+                6.081
+              ],
+              "mean": -59.746,
+              "n": 7,
+              "sd": 88.858,
+              "se": 33.585,
+              "t": -1.78
+            }
+          },
+          "outcomes": {
+            "gap": 13,
+            "stop": 6,
+            "take": 1
+          },
+          "take_rate": 0.1429,
+          "trades": 20,
+          "z_vs_baseline": -1.07
+        },
+        "median_entry_slippage_bps": 0.28,
+        "median_spread_bps": 0.14,
+        "momentum": {
+          "baseline_take_rate": 0.3333,
+          "gross_bps": {
+            "mean": -80.961,
+            "n": 1
+          },
+          "mean_slippage_bps": 4.26,
+          "net_bps_by_fee_bps": {
+            "4": {
+              "mean": -93.226,
+              "n": 1
+            },
+            "5": {
+              "mean": -95.226,
+              "n": 1
+            }
+          },
+          "outcomes": {
+            "gap": 13,
+            "stop": 1
+          },
+          "take_rate": 0.0,
+          "trades": 14,
+          "z_vs_baseline": -0.71
+        },
+        "snapshots": 15482,
+        "span_hours": 143.3,
+        "thin_book_share": 0.0
+      },
+      "SPCX-USD": {
+        "category": "equity",
+        "contrarian": {
+          "baseline_take_rate": 0.3333,
+          "gross_bps": {
+            "ci95": [
+              -69.773,
+              -15.316
+            ],
+            "mean": -42.545,
+            "n": 54,
+            "sd": 102.087,
+            "se": 13.892,
+            "t": -3.06
+          },
+          "mean_slippage_bps": 5.33,
+          "net_bps_by_fee_bps": {
+            "4": {
+              "ci95": [
+                -83.207,
+                -28.541
+              ],
+              "mean": -55.874,
+              "n": 54,
+              "sd": 102.477,
+              "se": 13.945,
+              "t": -4.01
+            },
+            "5": {
+              "ci95": [
+                -85.207,
+                -30.541
+              ],
+              "mean": -57.874,
+              "n": 54,
+              "sd": 102.477,
+              "se": 13.945,
+              "t": -4.15
+            }
+          },
+          "outcomes": {
+            "gap": 24,
+            "open_at_end": 1,
+            "stop": 44,
+            "take": 10
+          },
+          "take_rate": 0.1852,
+          "trades": 79,
+          "z_vs_baseline": -2.31
+        },
+        "median_entry_slippage_bps": 0.77,
+        "median_spread_bps": 0.76,
+        "momentum": {
+          "baseline_take_rate": 0.3333,
+          "gross_bps": {
+            "ci95": [
+              -29.71,
+              32.516
+            ],
+            "mean": 1.403,
+            "n": 57,
+            "sd": 119.845,
+            "se": 15.874,
+            "t": 0.09
+          },
+          "mean_slippage_bps": 1.68,
+          "net_bps_by_fee_bps": {
+            "4": {
+              "ci95": [
+                -39.596,
+                23.037
+              ],
+              "mean": -8.279,
+              "n": 57,
+              "sd": 120.629,
+              "se": 15.978,
+              "t": -0.52
+            },
+            "5": {
+              "ci95": [
+                -41.596,
+                21.037
+              ],
+              "mean": -10.279,
+              "n": 57,
+              "sd": 120.629,
+              "se": 15.978,
+              "t": -0.64
+            }
+          },
+          "outcomes": {
+            "gap": 24,
+            "open_at_end": 1,
+            "stop": 37,
+            "take": 20
+          },
+          "take_rate": 0.3509,
+          "trades": 82,
+          "z_vs_baseline": 0.28
+        },
+        "snapshots": 15483,
+        "span_hours": 143.3,
+        "thin_book_share": 0.0
+      },
+      "WTIOIL-USD": {
+        "category": "commodity",
+        "contrarian": {
+          "baseline_take_rate": 0.3333,
+          "gross_bps": {
+            "ci95": [
+              -78.993,
+              32.331
+            ],
+            "mean": -23.331,
+            "n": 13,
+            "sd": 102.393,
+            "se": 28.399,
+            "t": -0.82
+          },
+          "mean_slippage_bps": 5.33,
+          "net_bps_by_fee_bps": {
+            "4": {
+              "ci95": [
+                -92.16,
+                18.837
+              ],
+              "mean": -36.662,
+              "n": 13,
+              "sd": 102.093,
+              "se": 28.316,
+              "t": -1.29
+            },
+            "5": {
+              "ci95": [
+                -94.16,
+                16.837
+              ],
+              "mean": -38.662,
+              "n": 13,
+              "sd": 102.093,
+              "se": 28.316,
+              "t": -1.37
+            }
+          },
+          "outcomes": {
+            "gap": 21,
+            "stop": 10,
+            "take": 3
+          },
+          "take_rate": 0.2308,
+          "trades": 34,
+          "z_vs_baseline": -0.78
+        },
+        "median_entry_slippage_bps": 2.33,
+        "median_spread_bps": 4.49,
+        "momentum": {
+          "baseline_take_rate": 0.3333,
+          "gross_bps": {
+            "ci95": [
+              -78.742,
+              -0.554
+            ],
+            "mean": -39.648,
+            "n": 19,
+            "sd": 86.942,
+            "se": 19.946,
+            "t": -1.99
+          },
+          "mean_slippage_bps": 4.76,
+          "net_bps_by_fee_bps": {
+            "4": {
+              "ci95": [
+                -91.534,
+                -13.28
+              ],
+              "mean": -52.407,
+              "n": 19,
+              "sd": 87.016,
+              "se": 19.963,
+              "t": -2.63
+            },
+            "5": {
+              "ci95": [
+                -93.534,
+                -15.28
+              ],
+              "mean": -54.407,
+              "n": 19,
+              "sd": 87.016,
+              "se": 19.963,
+              "t": -2.73
+            }
+          },
+          "outcomes": {
+            "gap": 19,
+            "stop": 16,
+            "take": 3
+          },
+          "take_rate": 0.1579,
+          "trades": 38,
+          "z_vs_baseline": -1.62
+        },
+        "snapshots": 15482,
+        "span_hours": 143.3,
+        "thin_book_share": 0.0
+      }
+    },
+    "config": {
+      "fee_bps": [
+        4.0,
+        5.0
+      ],
+      "horizons_min": [
+        5,
+        15,
+        60
+      ],
+      "lookback": 10,
+      "max_gap_s": 120.0,
+      "max_hold_s": 21600.0,
+      "max_impact_bps": 50.0,
+      "max_span_s": 900.0,
+      "max_spread_bps": 20.0,
+      "min_span_s": 270.0,
+      "notional_usd": 25.0,
+      "stop": 0.0075,
+      "take": 0.015,
+      "threshold_bps": 20.0
+    },
+    "drift": {
+      "15m": {
+        "basis_to_forward": {
+          "n": 7225,
+          "slope": -0.08361,
+          "t": -1.92
+        },
+        "signal_forward_bps": {
+          "ci95": [
+            -2.264,
+            0.765
+          ],
+          "mean": -0.75,
+          "n": 3964,
+          "sd": 48.647,
+          "se": 0.773,
+          "t": -0.97
+        }
+      },
+      "5m": {
+        "basis_to_forward": {
+          "n": 20075,
+          "slope": 0.00234,
+          "t": 0.15
+        },
+        "signal_forward_bps": {
+          "ci95": [
+            -0.43,
+            0.902
+          ],
+          "mean": 0.236,
+          "n": 7983,
+          "sd": 30.355,
+          "se": 0.34,
+          "t": 0.69
+        }
+      },
+      "60m": {
+        "basis_to_forward": {
+          "n": 1840,
+          "slope": -0.46565,
+          "t": -2.76
+        },
+        "signal_forward_bps": {
+          "ci95": [
+            -5.527,
+            3.863
+          ],
+          "mean": -0.832,
+          "n": 1312,
+          "sd": 86.77,
+          "se": 2.396,
+          "t": -0.35
+        }
+      }
+    },
+    "flagged": [],
+    "instruments": 13,
+    "interpretation": "Descriptive and in-sample over a few days of archived snapshots, without latency, sizing limits or funding. Many cells are read at once, so only |t| >= 3 is flagged and a flag is a lead to test on new data, not evidence of an edge. Net results already include measured spread/book slippage and the stated taker fees.",
+    "overall": {
+      "contrarian": {
+        "baseline_take_rate": 0.3333,
+        "gross_bps": {
+          "ci95": [
+            -24.563,
+            -7.652
+          ],
+          "mean": -16.107,
+          "n": 671,
+          "sd": 111.75,
+          "se": 4.314,
+          "t": -3.73
+        },
+        "mean_slippage_bps": 4.35,
+        "net_bps_by_fee_bps": {
+          "4": {
+            "ci95": [
+              -36.997,
+              -19.92
+            ],
+            "mean": -28.459,
+            "n": 671,
+            "sd": 112.845,
+            "se": 4.356,
+            "t": -6.53
+          },
+          "5": {
+            "ci95": [
+              -38.997,
+              -21.92
+            ],
+            "mean": -30.459,
+            "n": 671,
+            "sd": 112.845,
+            "se": 4.356,
+            "t": -6.99
+          }
+        },
+        "outcomes": {
+          "gap": 336,
+          "open_at_end": 7,
+          "stop": 483,
+          "take": 188
+        },
+        "take_rate": 0.2802,
+        "trades": 1014,
+        "z_vs_baseline": -2.92
+      },
+      "momentum": {
+        "baseline_take_rate": 0.3333,
+        "gross_bps": {
+          "ci95": [
+            -19.399,
+            -2.012
+          ],
+          "mean": -10.706,
+          "n": 668,
+          "sd": 114.633,
+          "se": 4.435,
+          "t": -2.41
+        },
+        "mean_slippage_bps": 5.36,
+        "net_bps_by_fee_bps": {
+          "4": {
+            "ci95": [
+              -32.832,
+              -15.29
+            ],
+            "mean": -24.061,
+            "n": 668,
+            "sd": 115.656,
+            "se": 4.475,
+            "t": -5.38
+          },
+          "5": {
+            "ci95": [
+              -34.832,
+              -17.29
+            ],
+            "mean": -26.061,
+            "n": 668,
+            "sd": 115.656,
+            "se": 4.475,
+            "t": -5.82
+          }
+        },
+        "outcomes": {
+          "gap": 333,
+          "open_at_end": 7,
+          "stop": 466,
+          "take": 202
+        },
+        "take_rate": 0.3024,
+        "trades": 1008,
+        "z_vs_baseline": -1.7
+      }
+    },
+    "status": "ok",
+    "tests_read": 78
+  },
+  "trade_stats": {
+    "avg_loss": -0.2677,
+    "avg_win": 0.3744,
+    "by_close_reason": {
+      "stop_loss": {
+        "net": -66.4204,
+        "trades": 266,
+        "win_rate_pct": 0.0
+      },
+      "take_profit": {
+        "net": 43.9975,
+        "trades": 132,
+        "win_rate_pct": 99.2
+      }
+    },
+    "by_side": {
+      "LONG": {
+        "net": -14.2389,
+        "trades": 199,
+        "win_rate_pct": 32.2
+      },
+      "SHORT": {
+        "net": -8.1841,
+        "trades": 199,
+        "win_rate_pct": 33.7
+      }
+    },
+    "by_symbol": {
+      "MU-USD": {
+        "net": -9.4388,
+        "trades": 131,
+        "win_rate_pct": 34.4
+      },
+      "SKHY-USD": {
+        "net": -3.3665,
+        "trades": 111,
+        "win_rate_pct": 35.1
+      },
+      "SKHYNIX-USD": {
+        "net": -8.5057,
+        "trades": 86,
+        "win_rate_pct": 25.6
+      },
+      "SPCX-USD": {
+        "net": -1.1119,
+        "trades": 70,
+        "win_rate_pct": 35.7
+      }
+    },
+    "ci95_lower_above_zero": false,
+    "closed_trades": 398,
+    "databases_read": 7,
+    "entry_fees_total": 4.9628,
+    "funding_total": 0.1999,
+    "gross_pnl_total": -12.3003,
+    "interpretation": "descriptive, in-sample; a mean whose 95% interval includes zero is not evidence of an edge, and slicing by symbol/reason multiplies false positives",
+    "max_drawdown_of_closed_sequence": 23.0938,
+    "mean_net_ci95_approx": [
+      -0.09455,
+      -0.01813
+    ],
+    "mean_net_per_trade": -0.05634,
+    "median_hold_minutes": 44.0,
+    "net_pnl_total": -22.4229,
+    "payoff_ratio": 1.399,
+    "status": "ok",
+    "stdev_net_per_trade": 0.38893,
+    "t_stat_mean_net": -2.89,
+    "win_rate_pct": 32.91
+  },
+  "walk_forward": {
+    "aggregate": {
+      "all_folds_consistent": false,
+      "closed_trades": 3,
+      "minimum_sample_passed": false,
+      "net_closed_pnl_after_fees_and_funding": "-0.7129166305125000000000000005",
+      "paper_entry_events": 8,
+      "profit_factor": "0E+28"
+    },
+    "distinct_capture_timestamps": 50000,
+    "first_capture_at": "2026-12-11T01:47:20.808524+00:00",
+    "fold_count": 3,
+    "folds": [
+      {
+        "blocked_reasons": [
+          "insufficient_closed_trades",
+          "nonpositive_net_pnl_after_fees_and_funding",
+          "profit_factor_not_above_one"
+        ],
+        "closed_trades": 3,
+        "fold": 1,
+        "fold_consistency_passed": false,
+        "net_closed_pnl_after_fees_and_funding": "-0.7129166305125000000000000005",
+        "open_positions_at_test_end": 0,
+        "paper_entry_events": 3,
+        "peak_drawdown_pct": "0.0984",
+        "profit_factor": "0.0000",
+        "test_end": "2026-12-11T21:08:10.996701+00:00",
+        "test_start": "2026-12-11T12:45:30.628255+00:00"
+      },
+      {
+        "blocked_reasons": [
+          "insufficient_closed_trades",
+          "nonpositive_net_pnl_after_fees_and_funding",
+          "profit_factor_not_above_one",
+          "positions_unresolved_at_test_window_end"
+        ],
+        "closed_trades": 0,
+        "fold": 2,
+        "fold_consistency_passed": false,
+        "net_closed_pnl_after_fees_and_funding": "0",
+        "open_positions_at_test_end": 2,
+        "paper_entry_events": 2,
+        "peak_drawdown_pct": "0.0213",
+        "profit_factor": null,
+        "test_end": "2026-12-12T05:30:11.048348+00:00",
+        "test_start": "2026-12-11T21:08:41.543742+00:00"
+      },
+      {
+        "blocked_reasons": [
+          "insufficient_closed_trades",
+          "nonpositive_net_pnl_after_fees_and_funding",
+          "profit_factor_not_above_one",
+          "positions_unresolved_at_test_window_end"
+        ],
+        "closed_trades": 0,
+        "fold": 3,
+        "fold_consistency_passed": false,
+        "net_closed_pnl_after_fees_and_funding": "0",
+        "open_positions_at_test_end": 3,
+        "paper_entry_events": 3,
+        "peak_drawdown_pct": "0.0123",
+        "profit_factor": null,
+        "test_end": "2026-12-12T13:43:51.928490+00:00",
+        "test_start": "2026-12-12T05:30:11.229328+00:00"
+      }
+    ],
+    "interpretation": "exploratory consistency diagnostic of a frozen policy; not validation, not approval",
+    "last_capture_at": "2026-12-12T13:43:51.928490+00:00",
+    "out_of_sample_validated": false,
+    "snapshots_in_requested_window": 50000,
+    "status": "ok",
+    "validation_state": "insufficient_sample",
+    "walk_forward_consistency_passed": false,
+    "window": "most recent 50000 archived rows"
+  }
+}

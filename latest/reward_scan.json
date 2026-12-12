@@ -4,16 +4,16 @@
   "headline_quote_distance": "0.5 x max spread from the midpoint",
   "interpretation": "A model-based upper bound on reward income for a minimum-size two-sided quote that rests all day: it ignores fills, inventory loss and adverse selection, and the competitor score is taken from the aggregated visible book (conservative for share, optimistic for uptime). It says where rewards are large relative to capital, not that quoting is profitable; that needs a paper simulation against the real trade flow.",
   "last_error": null,
-  "last_sample_at": "2026-12-12T13:43:30.622175+00:00",
-  "markets_above_0_5_pct_per_day": 77,
-  "markets_above_2_pct_per_day": 50,
-  "markets_scored": 106,
-  "median_daily_return": 0.013982,
-  "rounds": 578,
+  "last_sample_at": "2026-12-12T19:25:10.355119+00:00",
+  "markets_above_0_5_pct_per_day": 110,
+  "markets_above_2_pct_per_day": 83,
+  "markets_scored": 139,
+  "median_daily_return": 0.082979,
+  "rounds": 612,
   "rounds_failed": 0,
   "skipped": {
     "book_unavailable": 1,
-    "one_sided_or_crossed_book": 13
+    "one_sided_or_crossed_book": 16
   },
   "status": "ok",
   "top": [
@@ -200,22 +200,22 @@
     {
       "capital_usd": 19.1,
       "condition_id": "0x02a4b6c682c085880fa7d9b368e6346dfa008000000000000000000000000200",
-      "daily_return_latest": 0.017481,
-      "daily_return_mean": 5.427983,
-      "daily_usd": 0.3339,
+      "daily_return_latest": 0.536675,
+      "daily_return_mean": 4.562946,
+      "daily_usd": 10.2505,
       "max_spread_cents": 4.5,
-      "mid": 0.935,
+      "mid": 0.694,
       "min_size": 20.0,
-      "observed_mid_range": 0.33,
-      "one_day_price_change": 0.055,
-      "qualifying_depth_shares": 85588.6,
+      "observed_mid_range": 0.359,
+      "one_day_price_change": -0.0815,
+      "qualifying_depth_shares": 572608.9,
       "question": "Will Kai Cenat's Marvel marathon peak viewers be between 110,000 and 129,999?",
-      "rate_per_day": 300.0,
-      "reward_cover_of_day_move": 0.304,
-      "reward_per_share": 0.016694,
-      "samples": 43,
-      "share": 0.00111,
-      "window_hours": 24.99
+      "rate_per_day": 289.0,
+      "reward_cover_of_day_move": 6.289,
+      "reward_per_share": 0.512525,
+      "samples": 53,
+      "share": 0.03547,
+      "window_hours": 35.57
     }
   ]
 }

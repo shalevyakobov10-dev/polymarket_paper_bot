@@ -1,10 +1,10 @@
 # Paper session (paper only, no orders)
 
-- started: 2026-12-13T06:58:43+00:00
-- finished: 2026-12-13T12:29:04.276333+00:00
+- started: 2026-12-13T12:42:52+00:00
+- finished: 2026-12-13T18:13:17.481446+00:00
 - planned minutes: 330
 - endpoints ok: 8/8
-- run: https://github.com/shalevyakobov10-dev/polymarket_paper_bot/actions/runs/49079073630
+- run: https://github.com/shalevyakobov10-dev/polymarket_paper_bot/actions/runs/49110460856
 
 ## Recent reconciliations (operator actions on halted paper accounts)
 - 2026-12-02T18:48:08.343132+00:00: archived_halted_perps_paper_account (funding_history_gap) -> perps_paper.archived-20261202T184808Z-funding_history_gap.sqlite3
@@ -16,14 +16,14 @@
 ## Highlights (cumulative: paper state carries over between sessions)
 
 ### perps_paper
-- equity: 990.5177223286414200000000000
+- equity: 990.5036348213081700000000000
 - cash: 953.3821909018971700000000000
 - open_positions: 3
 - closed_positions: 174
 - closed_net_pnl: -9.216543696602830000000000006
 - halted: False
 - halt_reason: None
-- peak_drawdown_pct: 0.9491
+- peak_drawdown_pct: 0.9505
 - perf_closed_trades: 174
 - perf_winning_trades: 55
 - perf_losing_trades: 119
@@ -34,8 +34,8 @@
 - perf_total_fees_paid: 4.3410929650
 - perf_funding_paid: 0.05526673160283
 - perf_out_of_sample_validated: False
-- event_counts: CLOSED=174, ENTRY_BLOCKED=106344, FUNDING_SETTLED=312, NO_SIGNAL=8983, PAPER_POSITION_OPENED=177
-- entry_blocked_reasons: current_public_taker_fee_schedule_missing_or_stale=103942, max_open_positions=2383, spread_too_wide=19
+- event_counts: CLOSED=174, ENTRY_BLOCKED=111819, FUNDING_SETTLED=330, NO_SIGNAL=9588, PAPER_POSITION_OPENED=177
+- entry_blocked_reasons: current_public_taker_fee_schedule_missing_or_stale=109414, max_open_positions=2386, spread_too_wide=19
 
 ### event_paper_portfolio
 - equity: 100.05885652
@@ -55,7 +55,7 @@
 - cycles: 66
 - consecutive_failures: 0
 - total_failures: 0
-- markets_loaded_last_cycle: 10
+- markets_loaded_last_cycle: 9
 - opened_last_cycle: 0
 - closed_last_cycle: 0
 - event_order_journal_present: False
@@ -65,13 +65,13 @@
 - worker_state: healthy
 - markets_in_last_snapshot: 13
 - markets_with_fee_schedule: 4
-- snapshots_inserted_total: 7734
-- history_rows: 375216
+- snapshots_inserted_total: 7904
+- history_rows: 383120
 - consecutive_failures: 0
 
 ### health
 - status: degraded
-- components: market_data=healthy, news=healthy, resolutions=healthy, gdelt=starting, model_learning=healthy, event_paper_worker=healthy, market_stream=healthy, perps_market_data=healthy, perps_paper_engine=healthy, perps_paper_backup=healthy
+- components: market_data=healthy, news=healthy, resolutions=healthy, gdelt=stale, model_learning=healthy, event_paper_worker=healthy, market_stream=healthy, perps_market_data=healthy, perps_paper_engine=healthy, perps_paper_backup=healthy
 
 ## /event-live-gate — 200
 - schema_version: 1
@@ -88,15 +88,15 @@
 ## /event-paper — 200
 - schema_version: 1
 - worker_state: running
-- updated_at: 2026-12-13T12:28:40.641633+00:00
-- started_at: 2026-12-13T06:58:44.908574+00:00
-- last_cycle_at: 2026-12-13T12:25:09.440615+00:00
-- last_success_at: 2026-12-13T12:25:10.632787+00:00
+- updated_at: 2026-12-13T18:13:16.015560+00:00
+- started_at: 2026-12-13T12:42:56.362847+00:00
+- last_cycle_at: 2026-12-13T18:09:44.127760+00:00
+- last_success_at: 2026-12-13T18:09:45.943370+00:00
 - cycles: 66
 - consecutive_failures: 0
 - total_failures: 0
 - retry_delay_seconds: 0.0
-- markets_loaded_last_cycle: 10
+- markets_loaded_last_cycle: 9
 - market_universe_discovered_last_cycle: 300
 
 ## /execution-readiness — 200
@@ -117,8 +117,8 @@
 - status: degraded
 - mode: paper_only
 - worker_running: True
-- last_success_at: 2026-12-13T12:28:04.004080+00:00
-- seconds_since_success: 60.3
+- last_success_at: 2026-12-13T18:13:00.306615+00:00
+- seconds_since_success: 17.2
 - stale_after_seconds: 180
 - last_error: None
 - consecutive_failures: 0
@@ -130,7 +130,7 @@
 - schema_version: 1
 - mode: PAPER_ONLY
 - created_at: 2026-12-01T08:06:51.523890+00:00
-- updated_at: 2026-12-13T12:28:04.000152+00:00
+- updated_at: 2026-12-13T18:13:00.302543+00:00
 - starting_cash: 100.0
 - cash: 100.05885652
 - equity_peak: 100.05885652
@@ -157,14 +157,14 @@
 - schema_version: 1
 - enabled: True
 - worker_state: healthy
-- last_heartbeat_at: 2026-12-13T12:29:03.555498+00:00
-- last_success_at: 2026-12-13T12:29:03.552112+00:00
+- last_heartbeat_at: 2026-12-13T18:13:09.681784+00:00
+- last_success_at: 2026-12-13T18:13:09.678618+00:00
 - last_error: None
 - consecutive_failures: 0
 - markets_in_last_snapshot: 13
 - markets_with_fee_schedule: 4
-- snapshots_inserted_total: 7734
-- history_rows: 375216
+- snapshots_inserted_total: 7904
+- history_rows: 383120
 - poll_interval_seconds: 30
 
 ## /perps-paper — 200
@@ -206,104 +206,104 @@
 ## Walk-forward diagnostic (frozen policy, exploratory; paper only)
 - window: most recent 50000 archived rows
 - validation_state: insufficient_sample
-- first_capture_at: 2026-12-12T00:25:44.592037+00:00
-- last_capture_at: 2026-12-13T12:29:03.422592+00:00
+- first_capture_at: 2026-12-12T06:06:28.908082+00:00
+- last_capture_at: 2026-12-13T18:13:09.549978+00:00
 - distinct_capture_timestamps: 50000
-- aggregate: paper_entry_events=5, closed_trades=2, net_closed_pnl_after_fees_and_funding=-0.44584726830000, profit_factor=0E+14, minimum_sample_passed=False, all_folds_consistent=False
-- fold 1: closed=0 net=0 pf=None dd%=0.0131 blocked=insufficient_closed_trades,nonpositive_net_pnl_after_fees_and_funding,profit_factor_not_above_one,positions_unresolved_at_test_window_end
-- fold 2: closed=0 net=0 pf=None dd%=0.0133 blocked=insufficient_closed_trades,nonpositive_net_pnl_after_fees_and_funding,profit_factor_not_above_one,positions_unresolved_at_test_window_end
-- fold 3: closed=2 net=-0.44584726830000 pf=0.0000 dd%=0.0724 blocked=insufficient_closed_trades,nonpositive_net_pnl_after_fees_and_funding,profit_factor_not_above_one,positions_unresolved_at_test_window_end
+- aggregate: paper_entry_events=5, closed_trades=0, net_closed_pnl_after_fees_and_funding=0, profit_factor=None, minimum_sample_passed=False, all_folds_consistent=False
+- fold 1: closed=0 net=0 pf=None dd%=0.0106 blocked=insufficient_closed_trades,nonpositive_net_pnl_after_fees_and_funding,profit_factor_not_above_one,positions_unresolved_at_test_window_end
+- fold 2: closed=0 net=0 pf=None dd%=0.0199 blocked=insufficient_closed_trades,nonpositive_net_pnl_after_fees_and_funding,profit_factor_not_above_one,positions_unresolved_at_test_window_end
+- fold 3: closed=0 net=0 pf=None dd%=0.0159 blocked=insufficient_closed_trades,nonpositive_net_pnl_after_fees_and_funding,profit_factor_not_above_one,positions_unresolved_at_test_window_end
 - note: exploratory consistency diagnostic of a frozen policy; not validation, not approval
 
 ## CLOB market structure, fee-aware (read-only snapshots; descriptive only)
-- rounds: 1942 (failed 0), every 300.0s, 11 events / 160 books in the last round (7.1s)
-- window: 2026-12-06T16:56:56.629523+00:00 .. 2026-12-13T12:28:46.370978+00:00
-- complement_buy: observations=82612 gross>0=0 net>0=0 best_touch_gross=0.00000 best_touch_net=-0.00100 max_edge_usd=0.00000 max_streak_min=0.0 fee_free_obs=2026
-- complement_sell: observations=82612 gross>0=0 net>0=0 best_touch_gross=0.00000 best_touch_net=-0.00100 max_edge_usd=0.00000 max_streak_min=0.0 fee_free_obs=2026
-- set_buy: observations=2428 gross>0=3 net>0=1 best_touch_gross=0.00500 best_touch_net=0.00054 max_edge_usd=0.13827 max_streak_min=5.0 fee_free_obs=0
-- set_sell: observations=1918 gross>0=21 net>0=2 best_touch_gross=0.00600 best_touch_net=0.00139 max_edge_usd=10.75168 max_streak_min=5.0 fee_free_obs=0
+- rounds: 2009 (failed 0), every 300.0s, 10 events / 160 books in the last round (8.3s)
+- window: 2026-12-06T16:56:56.629523+00:00 .. 2026-12-13T18:12:58.025561+00:00
+- complement_buy: observations=85306 gross>0=0 net>0=0 best_touch_gross=0.00000 best_touch_net=-0.00100 max_edge_usd=0.00000 max_streak_min=0.0 fee_free_obs=2175
+- complement_sell: observations=85305 gross>0=0 net>0=0 best_touch_gross=0.00000 best_touch_net=-0.00100 max_edge_usd=0.00000 max_streak_min=0.0 fee_free_obs=2175
+- set_buy: observations=2495 gross>0=3 net>0=1 best_touch_gross=0.00500 best_touch_net=0.00054 max_edge_usd=0.13827 max_streak_min=5.0 fee_free_obs=0
+- set_sell: observations=1985 gross>0=21 net>0=2 best_touch_gross=0.00600 best_touch_net=0.00139 max_edge_usd=10.75168 max_streak_min=5.0 fee_free_obs=0
   - closest: set_sell net=0.00060 gross=0.00100 sets=18041.24 edge_usd=10.751677 :: Fed Decision in December?
   - closest: set_sell net=0.00139 gross=0.00600 sets=1276.56 edge_usd=1.777661 :: Fed Decision in January?
   - closest: set_buy net=0.00054 gross=0.00500 sets=254.0 edge_usd=0.13827 :: Fed Decision in January?
   - closest: set_buy net=-0.00036 gross=0.00000 sets=0.0 edge_usd=0.0 :: Fed Decision in December?
   - closest: set_sell net=-0.00060 gross=0.00000 sets=0.0 edge_usd=0.0 :: AC Milan vs. Sunderland AFC
-- spread[crypto_fees_v2]: books=18604 mean_spread=0.00498 mean_fee/share@mid=0.00045 mean_top5_depth_usd=2850.33
+- spread[crypto_fees_v2]: books=19577 mean_spread=0.00492 mean_fee/share@mid=0.00044 mean_top5_depth_usd=2830.37
 - spread[culture_fees]: books=9605 mean_spread=0.01012 mean_fee/share@mid=0.00045 mean_top5_depth_usd=1695.92
-- spread[economics_fees]: books=8781 mean_spread=0.00309 mean_fee/share@mid=0.00051 mean_top5_depth_usd=176271.17
-- spread[none]: books=2026 mean_spread=0.00929 mean_fee/share@mid=0.0 mean_top5_depth_usd=22557.77
+- spread[economics_fees]: books=9116 mean_spread=0.00315 mean_fee/share@mid=0.00052 mean_top5_depth_usd=185195.08
+- spread[none]: books=2175 mean_spread=0.00971 mean_fee/share@mid=0.0 mean_top5_depth_usd=21307.76
 - spread[politics_elections_fees]: books=30069 mean_spread=0.00178 mean_fee/share@mid=0.00141 mean_top5_depth_usd=6772.23
-- spread[politics_fees]: books=1295 mean_spread=0.00409 mean_fee/share@mid=0.00045 mean_top5_depth_usd=1255.96
-- spread[sports_fees_v3]: books=10903 mean_spread=0.11269 mean_fee/share@mid=0.01016 mean_top5_depth_usd=127120.67
-- spread[tech_fees]: books=787 mean_spread=0.00983 mean_fee/share@mid=0.00894 mean_top5_depth_usd=10025.72
+- spread[politics_fees]: books=1298 mean_spread=0.00408 mean_fee/share@mid=0.00045 mean_top5_depth_usd=1256.38
+- spread[sports_fees_v3]: books=12121 mean_spread=0.12053 mean_fee/share@mid=0.01013 mean_top5_depth_usd=118894.59
+- spread[tech_fees]: books=802 mean_spread=0.00968 mean_fee/share@mid=0.00878 mean_top5_depth_usd=10171.65
 - spread[zero_fees]: books=542 mean_spread=0.0129 mean_fee/share@mid=0.0 mean_top5_depth_usd=6193.33
-- skipped: book_missing_or_unusable=348, market_unusable=1025006, no_liquidity_on_a_leg=144170, set_augmented_event=10822, set_book_missing_or_unusable=6, set_incomplete_event=992, token_budget=25083
+- skipped: book_missing_or_unusable=386, market_unusable=1053658, no_liquidity_on_a_leg=149411, set_augmented_event=11470, set_book_missing_or_unusable=6, set_incomplete_event=1007, token_budget=26070
 - note: Descriptive snapshots of public books. A net-positive touch is not an executable opportunity (books move between reads, fills are partial, sell sides need inventory or an on-chain split/merge, gas ignored); look at persistence (max_streak_minutes) and visible depth (edge_usd). No claim of edge.
 
 ## Perps market structure study (archived history, read-only, in-sample)
 - instruments: 13; rule: momentum 10 obs >= 20.0 bps, stop 0.75% / take 1.50%, notional $25, max spread 20 bps, max impact 50 bps
-- overall momentum: trades=900 outcomes={'gap': 318, 'stop': 407, 'take': 170, 'open_at_end': 5} take_rate=0.2946 (zero-edge 0.3333, z=-1.97) gross_mean_bps=-12.771 slippage_bps=4.93 | net bps/trade fee 4bps: mean -25.703 t=-5.38 n=577; fee 5bps: mean -27.703 t=-5.8 n=577
-- overall contrarian: trades=902 outcomes={'gap': 320, 'stop': 408, 'take': 169, 'open_at_end': 5} take_rate=0.2929 (zero-edge 0.3333, z=-2.06) gross_mean_bps=-12.412 slippage_bps=3.96 | net bps/trade fee 4bps: mean -24.367 t=-5.11 n=577; fee 5bps: mean -26.367 t=-5.52 n=577
-- category commodity: momentum: n=61 take=0.2787 net@4bps=-28.428 (t=-1.94); contrarian: n=69 take=0.2899 net@4bps=-25.96 (t=-1.92)
-- category crypto: momentum: n=257 take=0.2724 net@4bps=-29.413 (t=-4.25); contrarian: n=239 take=0.3347 net@4bps=-13.786 (t=-1.81)
-- category equity: momentum: n=244 take=0.3238 net@4bps=-20.814 (t=-2.72); contrarian: n=249 take=0.2651 net@4bps=-31.647 (t=-4.4)
-- category index: momentum: n=15 take=0.2667 net@4bps=-30.568 (t=-1.08); contrarian: n=20 take=0.15 net@4bps=-54.684 (t=-2.75)
+- overall momentum: trades=840 outcomes={'gap': 309, 'stop': 374, 'take': 152, 'open_at_end': 5} take_rate=0.289 (zero-edge 0.3333, z=-2.16) gross_mean_bps=-14.172 slippage_bps=4.65 | net bps/trade fee 4bps: mean -26.824 t=-5.42 n=526; fee 5bps: mean -28.824 t=-5.83 n=526
+- overall contrarian: trades=844 outcomes={'gap': 309, 'stop': 381, 'take': 148, 'open_at_end': 6} take_rate=0.2798 (zero-edge 0.3333, z=-2.61) gross_mean_bps=-15.43 slippage_bps=4.0 | net bps/trade fee 4bps: mean -27.431 t=-5.61 n=529; fee 5bps: mean -29.431 t=-6.02 n=529
+- category commodity: momentum: n=58 take=0.2759 net@4bps=-28.936 (t=-1.93); contrarian: n=69 take=0.2754 net@4bps=-29.293 (t=-2.2)
+- category crypto: momentum: n=231 take=0.2597 net@4bps=-31.957 (t=-4.45); contrarian: n=212 take=0.3208 net@4bps=-16.671 (t=-2.08)
+- category equity: momentum: n=222 take=0.3243 net@4bps=-20.677 (t=-2.6); contrarian: n=229 take=0.2533 net@4bps=-34.734 (t=-4.76)
+- category index: momentum: n=15 take=0.2667 net@4bps=-30.568 (t=-1.08); contrarian: n=19 take=0.1579 net@4bps=-52.691 (t=-2.53)
 - per instrument (cost = median spread bps / median $-notional entry slippage bps; momentum net at the first fee level):
-  - GOLD-USD [commodity] spread=0.27 slip=0.26 thin=0.0 snaps=15482 trades=27 take=0.1111 net=-65.049 (n=9)
-  - SILVER-USD [commodity] spread=2.02 slip=0.91 thin=0.0 snaps=15481 trades=55 take=0.3611 net=-11.734 (n=36)
-  - WTIOIL-USD [commodity] spread=4.32 slip=2.3 thin=0.0 snaps=15482 trades=33 take=0.1875 net=-45.387 (n=16)
-  - BTC-USD [crypto] spread=0.21 slip=0.12 thin=0.0 snaps=15481 trades=84 take=0.2881 net=-24.024 (n=59)
-  - ETH-USD [crypto] spread=0.69 slip=0.41 thin=0.0 snaps=15481 trades=76 take=0.2 net=-45.217 (n=50)
-  - HYPE-USD [crypto] spread=3.25 slip=1.52 thin=0.0 snaps=15480 trades=108 take=0.3373 net=-13.225 (n=83)
-  - SOL-USD [crypto] spread=3.12 slip=1.48 thin=0.0 snaps=15481 trades=91 take=0.2308 net=-42.82 (n=65)
-  - MU-USD [equity] spread=2.37 slip=2.08 thin=0.0 snaps=15112 trades=104 take=0.3239 net=-21.224 (n=71)
-  - SKHY-USD [equity] spread=6.32 slip=3.11 thin=0.0 snaps=15127 trades=106 take=0.3235 net=-19.974 (n=68)
-  - SKHYNIX-USD [equity] spread=6.74 slip=3.22 thin=0.0 snaps=14947 trades=96 take=0.3214 net=-27.963 (n=56)
-  - SPCX-USD [equity] spread=0.76 slip=1.42 thin=0.0 snaps=15482 trades=73 take=0.3265 net=-13.214 (n=49)
-  - NAS100-USD [index] spread=0.75 slip=0.53 thin=0.0 snaps=15482 trades=34 take=0.2857 net=-26.093 (n=14)
-  - SP500-USD [index] spread=0.14 slip=0.28 thin=0.0 snaps=15482 trades=13 take=0.0 net=-93.226 (n=1)
-- drift 5m: after a momentum signal the signed forward move is mean 0.275 bps (t=0.77, n=6943); basis slope on next move 0.02029 (t=1.29, n=20025)
-- drift 15m: after a momentum signal the signed forward move is mean -1.543 bps (t=-1.9, n=3514); basis slope on next move -0.03293 (t=-0.75, n=7225)
-- drift 60m: after a momentum signal the signed forward move is mean 0.32 bps (t=0.14, n=1194); basis slope on next move 0.09025 (t=0.57, n=1843)
+  - GOLD-USD [commodity] spread=0.27 slip=0.26 thin=0.0 snaps=15480 trades=26 take=0.1111 net=-65.049 (n=9)
+  - SILVER-USD [commodity] spread=1.99 slip=0.91 thin=0.0 snaps=15479 trades=53 take=0.3714 net=-9.103 (n=35)
+  - WTIOIL-USD [commodity] spread=4.32 slip=2.22 thin=0.0 snaps=15480 trades=31 take=0.1429 net=-55.305 (n=14)
+  - BTC-USD [crypto] spread=0.21 slip=0.12 thin=0.0 snaps=15479 trades=75 take=0.28 net=-24.202 (n=50)
+  - ETH-USD [crypto] spread=0.69 slip=0.35 thin=0.0 snaps=15478 trades=71 take=0.1957 net=-46.148 (n=46)
+  - HYPE-USD [crypto] spread=3.25 slip=1.52 thin=0.0 snaps=15479 trades=100 take=0.3243 net=-16.465 (n=74)
+  - SOL-USD [crypto] spread=3.02 slip=1.39 thin=0.0 snaps=15478 trades=87 take=0.2131 net=-46.404 (n=61)
+  - MU-USD [equity] spread=2.46 slip=2.08 thin=0.0 snaps=15109 trades=99 take=0.3182 net=-23.118 (n=66)
+  - SKHY-USD [equity] spread=6.37 slip=3.12 thin=0.0 snaps=15125 trades=102 take=0.3231 net=-20.464 (n=65)
+  - SKHYNIX-USD [equity] spread=6.76 slip=3.27 thin=0.0 snaps=14972 trades=88 take=0.36 net=-16.855 (n=50)
+  - SPCX-USD [equity] spread=0.76 slip=1.44 thin=0.0 snaps=15481 trades=64 take=0.2927 net=-21.749 (n=41)
+  - NAS100-USD [index] spread=0.75 slip=0.57 thin=0.0 snaps=15480 trades=33 take=0.2857 net=-26.093 (n=14)
+  - SP500-USD [index] spread=0.14 slip=0.28 thin=0.0 snaps=15480 trades=11 take=0.0 net=-93.226 (n=1)
+- drift 5m: after a momentum signal the signed forward move is mean 0.13 bps (t=0.37, n=6570); basis slope on next move 0.03069 (t=1.99, n=20002)
+- drift 15m: after a momentum signal the signed forward move is mean -1.169 bps (t=-1.48, n=3364); basis slope on next move -0.02446 (t=-0.55, n=7225)
+- drift 60m: after a momentum signal the signed forward move is mean 0.204 bps (t=0.09, n=1148); basis slope on next move -0.17819 (t=-1.05, n=1853)
 - cells read: 78; flagged (|t|>=3): none
 - note: Descriptive and in-sample over a few days of archived snapshots, without latency, sizing limits or funding. Many cells are read at once, so only |t| >= 3 is flagged and a flag is a lead to test on new data, not evidence of an edge. Net results already include measured spread/book slippage and the stated taker fees.
 
 ## CLOB liquidity rewards, estimated yield of a minimum-size two-sided quote (read-only; model-based)
-- rounds=714 (failed 0), markets scored=140, quote at 0.5 x max spread from the midpoint; samples 2026-12-08T13:49:22.277765+00:00 -> 2026-12-13T12:28:46.376320+00:00
-- estimated daily return on the capital tied up (reward only): median 7.827%, best 1887.244%; markets >= 0.5%/day: 110, >= 2%/day: 84
-- skipped: book_unavailable=1, one_sided_or_crossed_book=16
+- rounds=748 (failed 0), markets scored=150, quote at 0.5 x max spread from the midpoint; samples 2026-12-08T13:49:22.277765+00:00 -> 2026-12-13T18:12:58.038052+00:00
+- estimated daily return on the capital tied up (reward only): median 7.786%, best 1570.681%; markets >= 0.5%/day: 116, >= 2%/day: 93
+- skipped: book_unavailable=1, one_sided_or_crossed_book=19
 - top markets (pool $/day, max spread, min size, capital, reward $/day, return/day, reward per share vs the 24h price move, observed mid range over the window):
-  - Will NVIDIA (NVDA) file its Q3 FY27 10-Q by December 9, 2026? | pool=800 v=3c min=50 capital=$48 reward=$800.00 ret=1887.244% cover=100.0 range=0.425 over 5.47h n=34
   - Will Kai Cenat's Marvel marathon peak viewers be between 150,000 and 1 | pool=300 v=4.5c min=20 capital=$19 reward=$300.00 ret=1570.681% cover=18.204 range=0.0 over 0.0h n=1
-  - Will Kai Cenat finish his Marvel movie marathon by December 11, 11:59  | pool=400 v=6.5c min=20 capital=$19 reward=$13.33 ret=1558.029% cover=266.509 range=0.425 over 2.67h n=17
-  - Will Kai Cenat finish his Marvel movie marathon by December 11, 8:29 P | pool=500 v=6.5c min=20 capital=$19 reward=$2.85 ret=1269.361% cover=56.993 range=0.497 over 11.32h n=69
-  - Will Kai Cenat finish his Marvel movie marathon by December 11, 9:59 P | pool=500 v=6.5c min=20 capital=$19 reward=$5.85 ret=1170.525% cover=117.042 range=0.665 over 21.31h n=129
-  - Will Kai Cenat finish his Marvel movie marathon by December 12, 11:59  | pool=400 v=6.5c min=20 capital=$19 reward=$0.68 ret=1095.079% cover=13.626 range=0.55 over 16.42h n=100
-  - Will Elon Musk be TIME's CEO of the Year for 2026? | pool=300 v=4.5c min=20 capital=$19 reward=$300.00 ret=1051.678% cover=1666.667 range=0.206 over 6.0h n=3
-  - Will Rama Duwaji be TIME Person of the Year 2026? | pool=500 v=4.5c min=200 capital=$191 reward=$179.57 ret=1045.547% cover=359.13 range=0.43 over 0.67h n=5
-  - Will Greg Abel be TIME's CEO of the Year for 2026? | pool=300 v=4.5c min=20 capital=$19 reward=$27.89 ret=968.490% cover=6.786 range=0.1705 over 15.77h n=8
-  - Will Satya Nadella be TIME's CEO of the Year for 2026? | pool=300 v=4.5c min=20 capital=$19 reward=$3.38 ret=794.191% cover=56.349 range=0.2945 over 0.5h n=2
+  - Will Kai Cenat's Marvel marathon peak viewers be between 110,000 and 1 | pool=289 v=4.5c min=20 capital=$19 reward=$10.25 ret=456.295% cover=6.289 range=0.359 over 35.57h n=53
+  - Will Coventry City FC win on 2026-12-13? | pool=6300 v=2.5c min=1000 capital=$975 reward=$33.36 ret=324.788% cover=0.161 range=0.2025 over 0.17h n=2
+  - Sunderland AFC vs. Nottingham Forest FC: O/U 2.5 | pool=5400 v=2.5c min=1000 capital=$975 reward=$5400.00 ret=242.071% cover=9.31 range=0.3595 over 1.0h n=7
+  - Liverpool FC vs. Leeds United FC: O/U 2.5 | pool=5400 v=2.5c min=1000 capital=$975 reward=$71.03 ret=234.689% cover=0.139 range=0.5745 over 1.5h n=10
+  - Will Coventry City FC vs. Aston Villa FC end in a draw? | pool=6300 v=2.5c min=1000 capital=$975 reward=$28.71 ret=219.237% cover=0.145 range=0.185 over 0.83h n=6
+  - Will Aston Villa FC win on 2026-12-13? | pool=6300 v=2.5c min=1000 capital=$975 reward=$384.94 ret=192.663% cover=0.778 range=0.3815 over 1.0h n=7
+  - Will Sunderland AFC vs. Nottingham Forest FC end in a draw? | pool=6300 v=2.5c min=1000 capital=$975 reward=$480.33 ret=188.963% cover=0.801 range=0.71 over 1.67h n=11
+  - Will Sunderland AFC win on 2026-12-13? | pool=6300 v=2.5c min=1000 capital=$975 reward=$299.72 ret=185.787% cover=1.441 range=0.5825 over 1.67h n=11
+  - Will Nottingham Forest FC win on 2026-12-13? | pool=6300 v=2.5c min=1000 capital=$975 reward=$365.75 ret=183.830% cover=0.926 range=0.47 over 1.67h n=11
 - note: A model-based upper bound on reward income for a minimum-size two-sided quote that rests all day: it ignores fills, inventory loss and adverse selection, and the competitor score is taken from the aggregated visible book (conservative for share, optimistic for uptime). It says where rewards are large relative to capital, not that quoting is profitable; that needs a paper simulation against the real trade flow.
 
 ## CLOB reward-quoting backtest on the real trade tape (read-only; fixed policy, bracketed fills)
 - window=14 days, markets=12 (>= 50 trades: 12), quote at 0.5 x max spread
-- trade fetch: requests=25 errors=0 truncated markets=0 markets with trades=12/12
-- strict: net positive in 9/12 markets; per day: trading +4.52 USD + reward +3.04 USD = +7.55 USD (median market 0.1477, median return 0.001288)
-  - trading alone, markets pooled per day: mean +4.52 USD/day (t=0.89, worst day -31.31, 15 days) on 1958 USD tied up
-  - without the biggest reward estimate (Will Anthropic (ANT) 2027 revenue be above $140B?: 1.29 USD/day = 43% of all reward): trading +3.04 + reward +1.74 = +4.78 USD/day over 11 markets
-- touch: net positive in 8/12 markets; per day: trading +3.69 USD + reward +3.04 USD = +6.73 USD (median market 0.0889, median return 0.000669)
-  - trading alone, markets pooled per day: mean +3.69 USD/day (t=0.71, worst day -31.31, 15 days) on 1958 USD tied up
-  - without the biggest reward estimate (Will Anthropic (ANT) 2027 revenue be above $140B?: 1.29 USD/day = 43% of all reward): trading +2.21 + reward +1.74 = +3.96 USD/day over 11 markets
+- trade fetch: requests=12 errors=0 truncated markets=0 markets with trades=12/12
+- strict: net positive in 12/12 markets; per day: trading -15.09 USD + reward +13124.97 USD = +13109.88 USD (median market 307.1194, median return 0.314995)
+  - trading alone, markets pooled per day: mean -15.09 USD/day (t=-1.0, worst day -187.36, 15 days) on 11700 USD tied up
+  - without the biggest reward estimate (Spread: Chiefs (-2.5): 4114.29 USD/day = 31% of all reward): trading -19.15 + reward +9010.69 = +8991.54 USD/day over 11 markets
+- touch: net positive in 12/12 markets; per day: trading -13.47 USD + reward +13124.97 USD = +13111.51 USD (median market 307.1194, median return 0.314995)
+  - trading alone, markets pooled per day: mean -13.47 USD/day (t=-0.96, worst day -167.72, 15 days) on 11700 USD tied up
+  - without the biggest reward estimate (Spread: Chiefs (-2.5): 4114.29 USD/day = 31% of all reward): trading -17.52 + reward +9010.69 = +8993.17 USD/day over 11 markets
 - top by strict net (min size, USD/day: reward | trading strict / touch | worst strict day | trades):
-  - Will Anthropic (ANT) 2027 revenue be above $140B? | n=200 reward=1.29 trade=1.478915/1.478915 worst=0.0 events=130 days=14.0 inv_end=83.97
-  - Will there be no change in Fed interest rates after the Januar | n=200 reward=0.18 trade=2.391875/2.391875 worst=-16.013235 events=4321 days=14.0 inv_end=338.6804
-  - Will Jon Ossoff win the 2028 Democratic presidential nominatio | n=200 reward=0.14 trade=1.617414/1.617414 worst=0.0 events=580 days=14.0 inv_end=400.0
-  - Will the Fed increase interest rates by 25 bps after the Janua | n=200 reward=0.15 trade=0.559403/-0.263597 worst=-47.204941 events=4573 days=14.0 inv_end=572.8566
-  - Will David Lisnard win the 2027 French presidential election? | n=300 reward=0.13 trade=0.339927/0.339927 worst=-17.561721 events=3035 days=14.0 inv_end=600.0
-  - Will J.D. Vance win the 2028 Republican presidential nominatio | n=200 reward=0.17 trade=0.0/0.0 worst=0.0 events=761 days=14.0 inv_end=0.0
-  - Will Marine Le Pen win the 2027 French presidential election? | n=300 reward=0.13 trade=0.0/0.0 worst=0.0 events=2978 days=14.0 inv_end=0.0
-  - Gadi Eisenkot announced resignation or removal by June 30, 202 | n=20 reward=0.01 trade=0.046533/0.046533 worst=0.0 events=72 days=14.0 inv_end=0.0
-  - Gadi Eisenkot announced resignation or removal by September 30 | n=20 reward=0.01 trade=0.000836/0.000836 worst=-0.74703 events=133 days=14.0 inv_end=40.0
-  - Gadi Eisenkot announced resignation or removal by December 31, | n=20 reward=0.01 trade=-0.022729/-0.022729 worst=-1.458824 events=191 days=14.0 inv_end=20.0
+  - Spread: Chiefs (-2.5) | n=1000 reward=4114.29 trade=4.055874/4.055874 worst=-8.178964 events=218 days=14.0 inv_end=54.2003
+  - Spread: Eagles (-2.5) | n=1000 reward=4114.29 trade=-0.787215/-0.668814 worst=-29.333827 events=173 days=14.0 inv_end=601.018
+  - Spread: Texans (-3.5) | n=1000 reward=2286.66 trade=0.250101/0.250101 worst=-0.044615 events=99 days=14.0 inv_end=232.6257
+  - Chiefs vs. Bengals | n=1000 reward=964.02 trade=-2.434298/-2.434298 worst=-39.65696 events=490 days=14.0 inv_end=2192.7349
+  - Saints vs. Panthers | n=1000 reward=540.16 trade=-6.936841/-5.428289 worst=-103.587605 events=208 days=14.0 inv_end=1062.025
+  - Colts vs. Eagles | n=1000 reward=376.78 trade=-1.785305/-1.785305 worst=-20.327132 events=221 days=14.0 inv_end=2527.7019
+  - Bears vs. Dolphins | n=1000 reward=239.24 trade=-0.001199/-0.001199 worst=-4.894328 events=299 days=14.0 inv_end=1017.6408
+  - Falcons vs. Browns | n=1000 reward=209.37 trade=-3.367897/-3.367897 worst=-44.399275 events=378 days=14.0 inv_end=1466.5944
+  - Texans vs. Commanders | n=1000 reward=99.60 trade=-2.93904/-2.93904 worst=-48.295188 events=175 days=14.0 inv_end=529.5545
+  - Broncos vs. Jets | n=1000 reward=78.46 trade=5.365285/5.365285 worst=-14.065848 events=510 days=14.0 inv_end=506.1066
 - note: Replay of a fixed quoting policy on real taker trades, with the *current* reward pool and competition assumed for the whole window. strict = fills only when the price trades through our quote (pessimistic), touch = also at the quote (optimistic, first in queue). The window is too short to contain a resolution jump, the main tail risk of holding inventory in an event market, so a positive net is only a lead for a longer replay and a paper session.
 
 ## CLOB reward quoting: pre-registered forward test (H7; read-only, trading days after selection only)

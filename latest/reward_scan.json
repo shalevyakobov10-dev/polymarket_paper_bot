@@ -4,16 +4,16 @@
   "headline_quote_distance": "0.5 x max spread from the midpoint",
   "interpretation": "A model-based upper bound on reward income for a minimum-size two-sided quote that rests all day: it ignores fills, inventory loss and adverse selection, and the competitor score is taken from the aggregated visible book (conservative for share, optimistic for uptime). It says where rewards are large relative to capital, not that quoting is profitable; that needs a paper simulation against the real trade flow.",
   "last_error": null,
-  "last_sample_at": "2026-12-13T18:12:58.038052+00:00",
-  "markets_above_0_5_pct_per_day": 116,
-  "markets_above_2_pct_per_day": 93,
+  "last_sample_at": "2026-12-13T23:56:22.838486+00:00",
+  "markets_above_0_5_pct_per_day": 121,
+  "markets_above_2_pct_per_day": 104,
   "markets_scored": 150,
-  "median_daily_return": 0.077859,
-  "rounds": 748,
+  "median_daily_return": 0.185733,
+  "rounds": 782,
   "rounds_failed": 0,
   "skipped": {
     "book_unavailable": 1,
-    "one_sided_or_crossed_book": 19
+    "one_sided_or_crossed_book": 23
   },
   "status": "ok",
   "top": [
@@ -96,26 +96,6 @@
       "samples": 7,
       "share": 1.0,
       "window_hours": 1.0
-    },
-    {
-      "capital_usd": 975.0,
-      "condition_id": "0x014679eebc8c30911aa7162908cddd011e000000000000000000000000000000",
-      "daily_return_latest": 0.072851,
-      "daily_return_mean": 2.346891,
-      "daily_usd": 71.0295,
-      "max_spread_cents": 2.5,
-      "mid": 0.0255,
-      "min_size": 1000.0,
-      "observed_mid_range": 0.5745,
-      "one_day_price_change": -0.51,
-      "qualifying_depth_shares": 1227074.2,
-      "question": "Liverpool FC vs. Leeds United FC: O/U 2.5",
-      "rate_per_day": 5400.0,
-      "reward_cover_of_day_move": 0.139,
-      "reward_per_share": 0.07103,
-      "samples": 10,
-      "share": 0.01315,
-      "window_hours": 1.5
     },
     {
       "capital_usd": 975.0,
@@ -216,6 +196,26 @@
       "samples": 11,
       "share": 0.05805,
       "window_hours": 1.67
+    },
+    {
+      "capital_usd": 975.0,
+      "condition_id": "0x016238034f44ebf3fbfb38aacd69a68254000000000000000000000000000000",
+      "daily_return_latest": 0.13023,
+      "daily_return_mean": 1.322659,
+      "daily_usd": 126.9746,
+      "max_spread_cents": 2.5,
+      "mid": 0.615,
+      "min_size": 1000.0,
+      "observed_mid_range": 0.285,
+      "one_day_price_change": 0.06,
+      "qualifying_depth_shares": 1090052.8,
+      "question": "Brighton & Hove Albion FC vs. Everton FC: O/U 2.5",
+      "rate_per_day": 5400.0,
+      "reward_cover_of_day_move": 2.116,
+      "reward_per_share": 0.126975,
+      "samples": 9,
+      "share": 0.02351,
+      "window_hours": 1.33
     }
   ]
 }

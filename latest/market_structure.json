@@ -62,7 +62,7 @@
       "touch_sets": 30.0
     }
   ],
-  "events_scanned_last_round": 6,
+  "events_scanned_last_round": 7,
   "first_sample_at": "2026-12-06T16:56:56.629523+00:00",
   "interpretation": "Descriptive snapshots of public books. A net-positive touch is not an executable opportunity (books move between reads, fills are partial, sell sides need inventory or an on-chain split/merge, gas ignored); look at persistence (max_streak_minutes) and visible depth (edge_usd). No claim of edge.",
   "interval_seconds": 300.0,
@@ -70,19 +70,19 @@
     "complement_buy": {
       "edge_usd_max": 0.0,
       "edge_usd_sum": 0.0,
-      "fee_free_n": 2682,
+      "fee_free_n": 3040,
       "gross_hist": {
-        "<=-0.005": 5362,
-        "<=-0.01": 15082,
-        "<=-0.02": 4804,
+        "<=-0.005": 5428,
+        "<=-0.01": 15478,
+        "<=-0.02": 4847,
         "<=-0.05": 1328,
-        "<=-0.1": 3241,
-        "<=0": 59601
+        "<=-0.1": 3243,
+        "<=0": 60810
       },
       "gross_positive": 0,
       "max_streak_minutes": 0.0,
       "max_streak_rounds": 0,
-      "n": 89418,
+      "n": 91134,
       "net_positive": 0,
       "touch_gross_max": 0.0,
       "touch_net_max": -0.0009999999999998899
@@ -90,19 +90,19 @@
     "complement_sell": {
       "edge_usd_max": 0.0,
       "edge_usd_sum": 0.0,
-      "fee_free_n": 2682,
+      "fee_free_n": 3040,
       "gross_hist": {
-        "<=-0.005": 7002,
-        "<=-0.01": 15098,
-        "<=-0.02": 4788,
+        "<=-0.005": 7100,
+        "<=-0.01": 15494,
+        "<=-0.02": 4831,
         "<=-0.05": 1372,
-        "<=-0.1": 3187,
-        "<=0": 57970
+        "<=-0.1": 3189,
+        "<=0": 59147
       },
       "gross_positive": 0,
       "max_streak_minutes": 0.0,
       "max_streak_rounds": 0,
-      "n": 89417,
+      "n": 91133,
       "net_positive": 0,
       "touch_gross_max": 0.0,
       "touch_net_max": -0.0009999999999998899
@@ -114,7 +114,7 @@
       "gross_hist": {
         "<=-0.005": 117,
         "<=-0.01": 847,
-        "<=-0.02": 730,
+        "<=-0.02": 797,
         "<=-0.05": 20,
         "<=-0.1": 6,
         "<=0": 891,
@@ -124,7 +124,7 @@
       "gross_positive": 3,
       "max_streak_minutes": 5.0,
       "max_streak_rounds": 1,
-      "n": 2614,
+      "n": 2681,
       "net_positive": 1,
       "touch_gross_max": 0.0050000000000000044,
       "touch_net_max": 0.0005443700000000041
@@ -139,32 +139,32 @@
         "<=-0.02": 201,
         "<=-0.05": 5,
         "<=0": 943,
-        "<=0.005": 50,
+        "<=0.005": 117,
         "<=0.01": 1
       },
-      "gross_positive": 51,
+      "gross_positive": 118,
       "max_streak_minutes": 5.0,
       "max_streak_rounds": 1,
-      "n": 2104,
+      "n": 2171,
       "net_positive": 2,
       "touch_gross_max": 0.006000000000000005,
       "touch_net_max": 0.0013925400000000055
     }
   },
   "last_error": null,
-  "last_round_seconds": 8.2,
-  "last_sample_at": "2026-12-14T05:36:53.522822+00:00",
+  "last_round_seconds": 5.9,
+  "last_sample_at": "2026-12-14T11:16:41.183657+00:00",
   "net_positive_seen": true,
-  "rounds": 2143,
+  "rounds": 2210,
   "rounds_failed": 0,
   "skipped": {
-    "book_missing_or_unusable": 539,
-    "market_unusable": 1171315,
-    "no_liquidity_on_a_leg": 162139,
-    "set_augmented_event": 12747,
+    "book_missing_or_unusable": 575,
+    "market_unusable": 1193967,
+    "no_liquidity_on_a_leg": 169355,
+    "set_augmented_event": 13134,
     "set_book_missing_or_unusable": 6,
     "set_incomplete_event": 1007,
-    "token_budget": 28927
+    "token_budget": 29401
   },
   "spread_by_fee_type": {
     "crypto_fees_v2": {
@@ -183,89 +183,89 @@
       }
     },
     "culture_fees": {
-      "books": 9605,
-      "mean_fee_per_share_at_mid": 0.00045,
+      "books": 9657,
+      "mean_fee_per_share_at_mid": 0.00046,
       "mean_spread": 0.01012,
-      "mean_top5_depth_usd": 1695.92,
+      "mean_top5_depth_usd": 1822.67,
       "spread_hist": {
         "<=0.001": 719,
-        "<=0.005": 3481,
-        "<=0.01": 2339,
-        "<=0.02": 1837,
+        "<=0.005": 3485,
+        "<=0.01": 2355,
+        "<=0.02": 1869,
         "<=0.05": 1100,
         "<=0.1": 108,
         ">0.1": 21
       }
     },
     "economics_fees": {
-      "books": 9696,
+      "books": 10031,
       "mean_fee_per_share_at_mid": 0.00054,
-      "mean_spread": 0.00323,
-      "mean_top5_depth_usd": 210195.55,
+      "mean_spread": 0.00328,
+      "mean_top5_depth_usd": 219152.18,
       "spread_hist": {
-        "<=0.001": 4245,
-        "<=0.005": 3201,
+        "<=0.001": 4399,
+        "<=0.005": 3248,
         "<=0.01": 496,
-        "<=0.02": 1735,
+        "<=0.02": 1869,
         "<=0.05": 19
       }
     },
     "none": {
-      "books": 2682,
+      "books": 3040,
       "mean_fee_per_share_at_mid": 0.0,
-      "mean_spread": 0.0097,
-      "mean_top5_depth_usd": 19540.0,
+      "mean_spread": 0.00951,
+      "mean_top5_depth_usd": 19477.85,
       "spread_hist": {
-        "<=0.001": 438,
-        "<=0.005": 826,
-        "<=0.01": 375,
-        "<=0.02": 622,
-        "<=0.05": 376,
+        "<=0.001": 514,
+        "<=0.005": 881,
+        "<=0.01": 438,
+        "<=0.02": 745,
+        "<=0.05": 417,
         "<=0.1": 44,
         ">0.1": 1
       }
     },
     "politics_elections_fees": {
-      "books": 30758,
-      "mean_fee_per_share_at_mid": 0.00144,
-      "mean_spread": 0.00179,
-      "mean_top5_depth_usd": 7039.55,
+      "books": 31668,
+      "mean_fee_per_share_at_mid": 0.00147,
+      "mean_spread": 0.00181,
+      "mean_top5_depth_usd": 7325.03,
       "spread_hist": {
-        "<=0.001": 16209,
-        "<=0.005": 12783,
-        "<=0.01": 1275,
-        "<=0.02": 457,
+        "<=0.001": 16565,
+        "<=0.005": 13212,
+        "<=0.01": 1371,
+        "<=0.02": 486,
         "<=0.05": 26,
         "<=0.1": 5,
         ">0.1": 3
       }
     },
     "politics_fees": {
-      "books": 1322,
+      "books": 1370,
       "mean_fee_per_share_at_mid": 0.00044,
-      "mean_spread": 0.00404,
-      "mean_top5_depth_usd": 1360.16,
+      "mean_spread": 0.00397,
+      "mean_top5_depth_usd": 1427.07,
       "spread_hist": {
-        "<=0.001": 491,
-        "<=0.005": 472,
-        "<=0.01": 201,
-        "<=0.02": 136,
+        "<=0.001": 505,
+        "<=0.005": 504,
+        "<=0.01": 202,
+        "<=0.02": 137,
         "<=0.05": 22
       }
     },
     "sports_fees_v3": {
-      "books": 12709,
+      "books": 12722,
       "mean_fee_per_share_at_mid": 0.01004,
-      "mean_spread": 0.1237,
-      "mean_top5_depth_usd": 114642.92,
+      "mean_spread": 0.1236,
+      "mean_top5_depth_usd": 114532.1,
       "spread_hist": {
-        "<=0.001": 102,
-        "<=0.005": 694,
-        "<=0.01": 953,
-        "<=0.02": 4733,
+        "<=0.001": 107,
+        "<=0.005": 697,
+        "<=0.01": 955,
+        "<=0.02": 4734,
         "<=0.05": 2095,
         "<=0.1": 985,
-        ">0.1": 3147
+        ">0.1": 3149
       }
     },
     "tech_fees": {

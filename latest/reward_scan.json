@@ -4,16 +4,16 @@
   "headline_quote_distance": "0.5 x max spread from the midpoint",
   "interpretation": "A model-based upper bound on reward income for a minimum-size two-sided quote that rests all day: it ignores fills, inventory loss and adverse selection, and the competitor score is taken from the aggregated visible book (conservative for share, optimistic for uptime). It says where rewards are large relative to capital, not that quoting is profitable; that needs a paper simulation against the real trade flow.",
   "last_error": null,
-  "last_sample_at": "2026-12-14T16:58:19.863677+00:00",
-  "markets_above_0_5_pct_per_day": 122,
-  "markets_above_2_pct_per_day": 104,
+  "last_sample_at": "2026-12-14T22:42:24.340361+00:00",
+  "markets_above_0_5_pct_per_day": 120,
+  "markets_above_2_pct_per_day": 101,
   "markets_scored": 150,
-  "median_daily_return": 0.175205,
-  "rounds": 884,
+  "median_daily_return": 0.138916,
+  "rounds": 918,
   "rounds_failed": 0,
   "skipped": {
     "book_unavailable": 1,
-    "one_sided_or_crossed_book": 23
+    "one_sided_or_crossed_book": 25
   },
   "status": "ok",
   "top": [
@@ -36,26 +36,6 @@
       "samples": 1,
       "share": 1.0,
       "window_hours": 0.0
-    },
-    {
-      "capital_usd": 19.1,
-      "condition_id": "0x02a4b6c682c085880fa7d9b368e6346dfa008000000000000000000000000200",
-      "daily_return_latest": 0.536675,
-      "daily_return_mean": 4.562946,
-      "daily_usd": 10.2505,
-      "max_spread_cents": 4.5,
-      "mid": 0.694,
-      "min_size": 20.0,
-      "observed_mid_range": 0.359,
-      "one_day_price_change": -0.0815,
-      "qualifying_depth_shares": 572608.9,
-      "question": "Will Kai Cenat's Marvel marathon peak viewers be between 110,000 and 129,999?",
-      "rate_per_day": 289.0,
-      "reward_cover_of_day_move": 6.289,
-      "reward_per_share": 0.512525,
-      "samples": 53,
-      "share": 0.03547,
-      "window_hours": 35.57
     },
     {
       "capital_usd": 975.0,
@@ -215,6 +195,26 @@
       "reward_per_share": 0.126975,
       "samples": 9,
       "share": 0.02351,
+      "window_hours": 1.33
+    },
+    {
+      "capital_usd": 975.0,
+      "condition_id": "0x0160991bcf3688e21d2c55b72102bd18a4000000000000000000000000000000",
+      "daily_return_latest": 0.07256,
+      "daily_return_mean": 1.297639,
+      "daily_usd": 70.7456,
+      "max_spread_cents": 2.5,
+      "mid": 0.955,
+      "min_size": 1000.0,
+      "observed_mid_range": 0.595,
+      "one_day_price_change": 0.69,
+      "qualifying_depth_shares": 783308.5,
+      "question": "Spread: Aston Villa FC (-1.5)",
+      "rate_per_day": 3600.0,
+      "reward_cover_of_day_move": 0.103,
+      "reward_per_share": 0.070746,
+      "samples": 9,
+      "share": 0.01965,
       "window_hours": 1.33
     }
   ]

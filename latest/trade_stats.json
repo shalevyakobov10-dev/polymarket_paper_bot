@@ -1,44 +1,44 @@
 {
-  "avg_loss": -0.2652,
-  "avg_win": 0.3736,
+  "avg_loss": -0.2644,
+  "avg_win": 0.3733,
   "by_close_reason": {
     "stop_loss": {
-      "net": -72.3725,
-      "trades": 291,
+      "net": -73.7354,
+      "trades": 297,
       "win_rate_pct": 0.0
     },
     "take_profit": {
-      "net": 49.4947,
-      "trades": 147,
+      "net": 50.5655,
+      "trades": 150,
       "win_rate_pct": 99.3
     }
   },
   "by_side": {
     "LONG": {
-      "net": -14.3387,
-      "trades": 222,
-      "win_rate_pct": 32.9
+      "net": -14.9969,
+      "trades": 225,
+      "win_rate_pct": 32.4
     },
     "SHORT": {
-      "net": -8.5392,
-      "trades": 216,
-      "win_rate_pct": 33.8
+      "net": -8.173,
+      "trades": 222,
+      "win_rate_pct": 34.2
     }
   },
   "by_symbol": {
     "MU-USD": {
-      "net": -8.3796,
-      "trades": 145,
-      "win_rate_pct": 35.9
+      "net": -8.8034,
+      "trades": 147,
+      "win_rate_pct": 35.4
     },
     "SKHY-USD": {
-      "net": -3.0213,
-      "trades": 122,
-      "win_rate_pct": 36.1
+      "net": -2.5282,
+      "trades": 125,
+      "win_rate_pct": 36.8
     },
     "SKHYNIX-USD": {
-      "net": -9.511,
-      "trades": 92,
+      "net": -9.8722,
+      "trades": 96,
       "win_rate_pct": 25.0
     },
     "SPCX-USD": {
@@ -48,23 +48,23 @@
     }
   },
   "ci95_lower_above_zero": false,
-  "closed_trades": 438,
+  "closed_trades": 447,
   "databases_read": 11,
-  "entry_fees_total": 5.4614,
-  "funding_total": 0.2198,
-  "gross_pnl_total": -11.7378,
+  "entry_fees_total": 5.5738,
+  "funding_total": 0.2176,
+  "gross_pnl_total": -11.8079,
   "interpretation": "descriptive, in-sample; a mean whose 95% interval includes zero is not evidence of an edge, and slicing by symbol/reason multiplies false positives",
   "max_drawdown_of_closed_sequence": 23.7735,
   "mean_net_ci95_approx": [
-    -0.08796,
-    -0.01651
+    -0.08703,
+    -0.01664
   ],
-  "mean_net_per_trade": -0.05223,
+  "mean_net_per_trade": -0.05183,
   "median_hold_minutes": 43.9,
-  "net_pnl_total": -22.8779,
-  "payoff_ratio": 1.409,
+  "net_pnl_total": -23.1699,
+  "payoff_ratio": 1.412,
   "status": "ok",
-  "stdev_net_per_trade": 0.38147,
-  "t_stat_mean_net": -2.866,
+  "stdev_net_per_trade": 0.37964,
+  "t_stat_mean_net": -2.887,
   "win_rate_pct": 33.33
 }

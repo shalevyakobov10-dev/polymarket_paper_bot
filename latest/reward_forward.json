@@ -81,7 +81,7 @@
       "reward_daily_usd": 0.912
     }
   ],
-  "days": 4,
+  "days": 5,
   "fetch": {
     "errors": 0,
     "last_error": null,
@@ -89,40 +89,40 @@
     "requests": 10,
     "truncated_markets": 0
   },
-  "generated_at": "2026-12-16T20:56:14.980772+00:00",
+  "generated_at": "2026-12-17T02:40:56.391231+00:00",
   "markets": 10,
   "modes": {
     "strict": {
-      "markets_net_positive": 10,
+      "markets_net_positive": 7,
       "net": {
-        "days": 4,
-        "mean": 34.494745,
-        "sd": 107.562228,
-        "t": 0.64,
+        "days": 5,
+        "mean": 36.64761,
+        "sd": 93.275929,
+        "t": 0.88,
         "worst": -126.310391
       },
       "trading": {
-        "days": 4,
-        "mean": -46.922455,
-        "sd": 107.562228,
-        "t": -0.87,
+        "days": 5,
+        "mean": -44.76959,
+        "sd": 93.275929,
+        "t": -1.07,
         "worst": -207.727591
       }
     },
     "touch": {
-      "markets_net_positive": 10,
+      "markets_net_positive": 7,
       "net": {
-        "days": 4,
-        "mean": 33.609713,
-        "sd": 106.917316,
-        "t": 0.63,
+        "days": 5,
+        "mean": 33.431922,
+        "sd": 92.593966,
+        "t": 0.81,
         "worst": -126.310391
       },
       "trading": {
-        "days": 4,
-        "mean": -47.807487,
-        "sd": 106.917316,
-        "t": -0.89,
+        "days": 5,
+        "mean": -47.985278,
+        "sd": 92.593966,
+        "t": -1.16,
         "worst": -207.727591
       }
     }
@@ -136,12 +136,12 @@
       "reward_daily_usd": 37.0014,
       "strict": {
         "inventory_end": 274.2107,
-        "trading_daily_mean_usd": -25.5248,
+        "trading_daily_mean_usd": -20.4198,
         "worst_day_usd": -102.0991
       },
       "touch": {
         "inventory_end": 274.2107,
-        "trading_daily_mean_usd": -25.5248,
+        "trading_daily_mean_usd": -20.4198,
         "worst_day_usd": -102.0991
       }
     },
@@ -152,141 +152,141 @@
       "reward_daily_usd": 37.0014,
       "strict": {
         "inventory_end": 274.2107,
-        "trading_daily_mean_usd": -25.5248,
+        "trading_daily_mean_usd": -20.4198,
         "worst_day_usd": -102.0991
       },
       "touch": {
         "inventory_end": 274.2107,
-        "trading_daily_mean_usd": -25.5248,
+        "trading_daily_mean_usd": -20.4198,
         "worst_day_usd": -102.0991
       }
     },
     {
       "condition_id": "0xfaa4ebb4d59570d553b9bf42fe48bde93db3bcda30e19308235e743f2e9d0636",
-      "events": 56,
+      "events": 107,
       "question": "Will Vesna Spasojevi\u0107 Brki\u0107 be the next Prime Minister of Serbia?",
       "reward_daily_usd": 1.6834,
       "strict": {
-        "inventory_end": 155.1648,
-        "trading_daily_mean_usd": 1.0398,
-        "worst_day_usd": 0.0891
+        "inventory_end": 205.1648,
+        "trading_daily_mean_usd": -1.3507,
+        "worst_day_usd": -10.9127
       },
       "touch": {
-        "inventory_end": 155.1648,
-        "trading_daily_mean_usd": 1.0398,
-        "worst_day_usd": 0.0891
+        "inventory_end": 205.1648,
+        "trading_daily_mean_usd": -1.3507,
+        "worst_day_usd": -10.9127
       }
     },
     {
       "condition_id": "0x648d2923c599233086a8b4aebf7755212c2c97a715e7994d88afc91c1d47fd7a",
-      "events": 160,
+      "events": 314,
       "question": "Jensen Huang announced resignation or removal again by December 31, 2027?",
       "reward_daily_usd": 2.3807,
       "strict": {
-        "inventory_end": 200.0,
-        "trading_daily_mean_usd": 0.9579,
-        "worst_day_usd": -5.3231
+        "inventory_end": 404.1626,
+        "trading_daily_mean_usd": -5.6077,
+        "worst_day_usd": -31.87
       },
       "touch": {
-        "inventory_end": 200.0,
-        "trading_daily_mean_usd": 0.9579,
-        "worst_day_usd": -5.3231
+        "inventory_end": 430.0226,
+        "trading_daily_mean_usd": -6.5786,
+        "worst_day_usd": -36.7245
       }
     },
     {
       "condition_id": "0xd98363a45b90fa855bb23355885be5ef0f525d72ce035ed85d20675f900d4215",
-      "events": 172,
+      "events": 188,
       "question": "Pete Hegseth out as Secretary of Defense by June 30, 2027?",
       "reward_daily_usd": 0.2278,
       "strict": {
         "inventory_end": 40.0,
-        "trading_daily_mean_usd": 0.0783,
+        "trading_daily_mean_usd": 0.1452,
         "worst_day_usd": -0.6129
       },
       "touch": {
         "inventory_end": 20.0,
-        "trading_daily_mean_usd": 0.0989,
+        "trading_daily_mean_usd": 0.1204,
         "worst_day_usd": -0.6129
       }
     },
     {
       "condition_id": "0x279208e845b9601db9b4aef96ef3f709b6a89af9445e1cb040307b6f2f378130",
-      "events": 56,
+      "events": 84,
       "question": "Will the Fed hike-hike-pause in the next three decisions (Dec-Jan-Mar)?",
       "reward_daily_usd": 0.8119,
       "strict": {
-        "inventory_end": 12.1176,
-        "trading_daily_mean_usd": -0.0176,
+        "inventory_end": 112.1176,
+        "trading_daily_mean_usd": 0.5918,
         "worst_day_usd": -0.0538
       },
       "touch": {
-        "inventory_end": 12.1176,
-        "trading_daily_mean_usd": -0.0176,
+        "inventory_end": 112.1176,
+        "trading_daily_mean_usd": 0.5918,
         "worst_day_usd": -0.0538
       }
     },
     {
       "condition_id": "0x01ef44d1ad176de7d729f28bff062e2a3e000000000000000000000000000000",
-      "events": 15,
+      "events": 16,
       "question": "Will Anthropic (ANT) guide 2027 revenue above $110B?",
       "reward_daily_usd": 0.2948,
       "strict": {
         "inventory_end": 20.01,
-        "trading_daily_mean_usd": 0.0745,
+        "trading_daily_mean_usd": 0.0656,
         "worst_day_usd": 0.0
       },
       "touch": {
         "inventory_end": 20.01,
-        "trading_daily_mean_usd": 0.0745,
+        "trading_daily_mean_usd": 0.0656,
         "worst_day_usd": 0.0
       }
     },
     {
       "condition_id": "0x5d0adcceef0930057e2c661ed75450cb44a2a2e165bb5979472d631ae4c91a30",
-      "events": 181,
+      "events": 389,
       "question": "Howard Lutnick out as Secretary of Commerce by March 31, 2027?",
       "reward_daily_usd": 0.1117,
       "strict": {
-        "inventory_end": 40.0,
-        "trading_daily_mean_usd": -0.0484,
-        "worst_day_usd": -0.6649
+        "inventory_end": 31.67,
+        "trading_daily_mean_usd": -0.2587,
+        "worst_day_usd": -1.0998
       },
       "touch": {
-        "inventory_end": 40.0,
-        "trading_daily_mean_usd": -0.0484,
-        "worst_day_usd": -0.6649
+        "inventory_end": 31.67,
+        "trading_daily_mean_usd": -0.2587,
+        "worst_day_usd": -1.0998
       }
     },
     {
       "condition_id": "0xa099d73e7bc898b6694315460e69c9014158e19e6d1248d017ba2cdef9b11aaa",
-      "events": 143,
+      "events": 163,
       "question": "Will the average Ornn H100 rental price in March 2027 be above $2.80?",
       "reward_daily_usd": 0.9921,
       "strict": {
-        "inventory_end": 374.99,
-        "trading_daily_mean_usd": 1.8332,
+        "inventory_end": 25.01,
+        "trading_daily_mean_usd": 3.8701,
         "worst_day_usd": 0.0
       },
       "touch": {
-        "inventory_end": 374.99,
-        "trading_daily_mean_usd": 1.8332,
+        "inventory_end": 25.01,
+        "trading_daily_mean_usd": 3.8701,
         "worst_day_usd": 0.0
       }
     },
     {
       "condition_id": "0xc872c235b6b218d1c441d03e9db0c5fdb38019fda5f7aab5bdf6e89371ebd673",
-      "events": 57,
+      "events": 86,
       "question": "Will the average Ornn B300 rental price in January 2027 be above $12.50?",
       "reward_daily_usd": 0.912,
       "strict": {
-        "inventory_end": 200.0,
-        "trading_daily_mean_usd": 0.2093,
-        "worst_day_usd": -1.9161
+        "inventory_end": 400.0,
+        "trading_daily_mean_usd": -1.3856,
+        "worst_day_usd": -7.7652
       },
       "touch": {
         "inventory_end": 400.0,
-        "trading_daily_mean_usd": -0.6963,
-        "worst_day_usd": -3.8323
+        "trading_daily_mean_usd": -3.6056,
+        "worst_day_usd": -15.2426
       }
     }
   ],
@@ -316,9 +316,9 @@
     "volatile_or_unknown_day_change": 149
   },
   "status": "ok",
-  "verdict": "collecting (4/14 full days)",
+  "verdict": "collecting (5/14 full days)",
   "window": [
     1797033600,
-    1797379200
+    1797465600
   ]
 }

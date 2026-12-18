@@ -49,7 +49,7 @@
   },
   "ci95_lower_above_zero": false,
   "closed_trades": 537,
-  "databases_read": 15,
+  "databases_read": 16,
   "entry_fees_total": 6.6955,
   "funding_total": 0.278,
   "gross_pnl_total": -27.2949,

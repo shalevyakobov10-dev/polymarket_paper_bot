@@ -4,16 +4,16 @@
   "headline_quote_distance": "0.5 x max spread from the midpoint",
   "interpretation": "A model-based upper bound on reward income for a minimum-size two-sided quote that rests all day: it ignores fills, inventory loss and adverse selection, and the competitor score is taken from the aggregated visible book (conservative for share, optimistic for uptime). It says where rewards are large relative to capital, not that quoting is profitable; that needs a paper simulation against the real trade flow.",
   "last_error": null,
-  "last_sample_at": "2026-12-18T03:48:38.340305+00:00",
-  "markets_above_0_5_pct_per_day": 120,
-  "markets_above_2_pct_per_day": 96,
+  "last_sample_at": "2026-12-18T09:32:48.205320+00:00",
+  "markets_above_0_5_pct_per_day": 119,
+  "markets_above_2_pct_per_day": 94,
   "markets_scored": 150,
-  "median_daily_return": 0.154079,
-  "rounds": 1359,
+  "median_daily_return": 0.136744,
+  "rounds": 1393,
   "rounds_failed": 0,
   "skipped": {
     "book_unavailable": 1,
-    "one_sided_or_crossed_book": 31
+    "one_sided_or_crossed_book": 34
   },
   "status": "ok",
   "top": [
@@ -178,6 +178,26 @@
       "window_hours": 40.09
     },
     {
+      "capital_usd": 46.75,
+      "condition_id": "0x64f5ebfccfa16fb4754389244a351a62c20eb2f1bf7e26761ada707df2e302ef",
+      "daily_return_latest": 4.278075,
+      "daily_return_mean": 4.278075,
+      "daily_usd": 200.0,
+      "max_spread_cents": 6.5,
+      "mid": 0.412,
+      "min_size": 50.0,
+      "observed_mid_range": 0.004,
+      "one_day_price_change": -0.0015,
+      "qualifying_depth_shares": 90682.4,
+      "question": "Will Professor X die in Avengers: Doomsday?",
+      "rate_per_day": 200.0,
+      "reward_cover_of_day_move": 1600.0,
+      "reward_per_share": 4.0,
+      "samples": 4,
+      "share": 1.0,
+      "window_hours": 0.5
+    },
+    {
       "capital_usd": 18.7,
       "condition_id": "0x02cf0cceb2709f12a77ed2d2dadb8dcef9008000000000000000000000000300",
       "daily_return_latest": 4.015566,
@@ -196,26 +216,6 @@
       "samples": 1,
       "share": 0.37546,
       "window_hours": 0.0
-    },
-    {
-      "capital_usd": 18.7,
-      "condition_id": "0x589f18af36554116c605c1263cfc2c7ebc8ffb977e8516b652818f04e3583082",
-      "daily_return_latest": 0.228746,
-      "daily_return_mean": 3.582958,
-      "daily_usd": 4.2775,
-      "max_spread_cents": 6.5,
-      "mid": 0.88,
-      "min_size": 20.0,
-      "observed_mid_range": 0.055,
-      "one_day_price_change": -0.04,
-      "qualifying_depth_shares": 212919.9,
-      "question": "Will the next governing coalition of New Zealand include National + ACT + NZF?",
-      "rate_per_day": 200.0,
-      "reward_cover_of_day_move": 5.347,
-      "reward_per_share": 0.213877,
-      "samples": 8,
-      "share": 0.02139,
-      "window_hours": 34.54
     }
   ]
 }

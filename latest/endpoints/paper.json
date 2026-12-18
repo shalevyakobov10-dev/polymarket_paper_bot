@@ -49,12 +49,12 @@
       "circuit_breaker_reason": "max_portfolio_drawdown_reached",
       "circuit_breaker_tripped": true,
       "closed_trades": 3,
-      "current_drawdown_pct": 0.19578495,
-      "current_drawdown_usd": 0.19590019,
+      "current_drawdown_pct": 0.18942031,
+      "current_drawdown_usd": 0.18953179,
       "daily_loss_limit_usd": 5.0,
       "daily_realized_pnl": 0.0,
       "drawdown_limit_reached": false,
-      "equity": 99.86295633,
+      "equity": 99.86932473,
       "equity_peak": 100.05885652,
       "max_drawdown_pct": 0.21274734,
       "max_drawdown_usd": 0.21287256,
@@ -63,10 +63,10 @@
       "open_exposure": 2.0,
       "open_positions": 1,
       "realized_pnl": -0.06078803,
-      "return_pct": -0.137,
+      "return_pct": -0.1307,
       "total_fees": 0.03903,
-      "total_pnl": -0.13704367,
-      "unrealized_pnl": -0.07625564,
+      "total_pnl": -0.13067527,
+      "unrealized_pnl": -0.06988724,
       "win_rate_pct": 33.3333
     },
     "mode": "PAPER_ONLY",
@@ -171,9 +171,9 @@
           "visible_depth_usd": null,
           "worst_price": 0.969
         },
-        "mark_price": 0.949,
+        "mark_price": 0.952,
         "mark_source": "clob_top5_depth_vwap",
-        "mark_updated_at": "2026-12-18T09:32:15.924572+00:00",
+        "mark_updated_at": "2026-12-18T15:24:24.732668+00:00",
         "market_id": "0x909659c9436228e2be56d5582ba6188166f2f8bf3c596335512c8f2e380d01ec",
         "opened_at": "2026-12-17T19:30:31.621757+00:00",
         "outcome": "No",
@@ -182,7 +182,7 @@
         "signal_delta": 0.041,
         "status": "OPEN",
         "token_id": "26930844951471612827925270830087046333229637930899178134435055616497220846773",
-        "unrealized_pnl": -0.07625564
+        "unrealized_pnl": -0.06988724
       }
     },
     "positions_list": [
@@ -286,9 +286,9 @@
           "visible_depth_usd": null,
           "worst_price": 0.969
         },
-        "mark_price": 0.949,
+        "mark_price": 0.952,
         "mark_source": "clob_top5_depth_vwap",
-        "mark_updated_at": "2026-12-18T09:32:15.924572+00:00",
+        "mark_updated_at": "2026-12-18T15:24:24.732668+00:00",
         "market_id": "0x909659c9436228e2be56d5582ba6188166f2f8bf3c596335512c8f2e380d01ec",
         "opened_at": "2026-12-17T19:30:31.621757+00:00",
         "outcome": "No",
@@ -297,7 +297,7 @@
         "signal_delta": 0.041,
         "status": "OPEN",
         "token_id": "26930844951471612827925270830087046333229637930899178134435055616497220846773",
-        "unrealized_pnl": -0.07625564
+        "unrealized_pnl": -0.06988724
       }
     ],
     "realized_pnl": -0.06078803,
@@ -1132,7 +1132,7 @@
     "schema_version": 1,
     "starting_cash": 100.0,
     "total_fees": 0.03903,
-    "updated_at": "2026-12-18T09:32:15.925444+00:00",
+    "updated_at": "2026-12-18T15:24:24.733266+00:00",
     "winning_trades": 1
   },
   "status": 200

@@ -4,16 +4,16 @@
   "headline_quote_distance": "0.5 x max spread from the midpoint",
   "interpretation": "A model-based upper bound on reward income for a minimum-size two-sided quote that rests all day: it ignores fills, inventory loss and adverse selection, and the competitor score is taken from the aggregated visible book (conservative for share, optimistic for uptime). It says where rewards are large relative to capital, not that quoting is profitable; that needs a paper simulation against the real trade flow.",
   "last_error": null,
-  "last_sample_at": "2026-12-18T15:24:19.236948+00:00",
+  "last_sample_at": "2026-12-18T21:10:30.498380+00:00",
   "markets_above_0_5_pct_per_day": 118,
   "markets_above_2_pct_per_day": 93,
   "markets_scored": 150,
-  "median_daily_return": 0.116514,
+  "median_daily_return": 0.11994,
   "rounds": 1427,
   "rounds_failed": 0,
   "skipped": {
     "book_unavailable": 1,
-    "one_sided_or_crossed_book": 39
+    "one_sided_or_crossed_book": 44
   },
   "status": "ok",
   "top": [
@@ -98,26 +98,6 @@
       "window_hours": 0.0
     },
     {
-      "capital_usd": 19.1,
-      "condition_id": "0x02800d2efc3c1b560f40528480755074f0000600000000000000000000000200",
-      "daily_return_latest": 10.26178,
-      "daily_return_mean": 10.26178,
-      "daily_usd": 196.0,
-      "max_spread_cents": 4.5,
-      "mid": 0.431,
-      "min_size": 20.0,
-      "observed_mid_range": 0.0,
-      "one_day_price_change": 0.0,
-      "qualifying_depth_shares": 2576.8,
-      "question": "Will the US national average gas price be between $3.3600 and $3.3699 on December 18?",
-      "rate_per_day": 196.0,
-      "reward_cover_of_day_move": 3920.0,
-      "reward_per_share": 9.8,
-      "samples": 1,
-      "share": 1.0,
-      "window_hours": 0.0
-    },
-    {
       "capital_usd": 18.7,
       "condition_id": "0x02df49ff428d0fced7943e8588e921e447008000000000000000000000000100",
       "daily_return_latest": 0.621103,
@@ -179,6 +159,26 @@
     },
     {
       "capital_usd": 18.7,
+      "condition_id": "0x02cf0cceb2709f12a77ed2d2dadb8dcef9008000000000000000000000000600",
+      "daily_return_latest": 10.695187,
+      "daily_return_mean": 7.167934,
+      "daily_usd": 200.0,
+      "max_spread_cents": 6.5,
+      "mid": 0.1435,
+      "min_size": 20.0,
+      "observed_mid_range": 0.102,
+      "one_day_price_change": 0.109,
+      "qualifying_depth_shares": 316146.5,
+      "question": "Will \"Unaccustomed Earth: Season 1\" be the top global Netflix show this week?",
+      "rate_per_day": 200.0,
+      "reward_cover_of_day_move": 91.743,
+      "reward_per_share": 10.0,
+      "samples": 5,
+      "share": 1.0,
+      "window_hours": 29.97
+    },
+    {
+      "capital_usd": 18.7,
       "condition_id": "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000100",
       "daily_return_latest": 1.368271,
       "daily_return_mean": 4.940391,
@@ -201,21 +201,21 @@
       "capital_usd": 46.75,
       "condition_id": "0x64f5ebfccfa16fb4754389244a351a62c20eb2f1bf7e26761ada707df2e302ef",
       "daily_return_latest": 4.278075,
-      "daily_return_mean": 4.253738,
+      "daily_return_mean": 4.278075,
       "daily_usd": 200.0,
       "max_spread_cents": 6.5,
-      "mid": 0.4705,
+      "mid": 0.381,
       "min_size": 50.0,
-      "observed_mid_range": 0.078,
-      "one_day_price_change": 0.0685,
-      "qualifying_depth_shares": 140692.4,
+      "observed_mid_range": 0.1135,
+      "one_day_price_change": -0.002,
+      "qualifying_depth_shares": 51375.6,
       "question": "Will Professor X die in Avengers: Doomsday?",
       "rate_per_day": 200.0,
-      "reward_cover_of_day_move": 58.394,
+      "reward_cover_of_day_move": 1600.0,
       "reward_per_share": 4.0,
-      "samples": 19,
+      "samples": 27,
       "share": 1.0,
-      "window_hours": 6.36
+      "window_hours": 10.79
     }
   ]
 }

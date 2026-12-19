@@ -52,6 +52,53 @@ class FundingStudyConfig:
     max_signal_snapshot_delay_seconds: float = MAX_SIGNAL_SNAPSHOT_DELAY_SECONDS
     max_snapshot_age_seconds: float = MAX_SNAPSHOT_AGE_SECONDS
 
+    def __post_init__(self) -> None:
+        for name, value, minimum in (
+            ("min_funding_observations", self.min_funding_observations, 1),
+            ("min_forward_observations", self.min_forward_observations, 3),
+        ):
+            if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
+                raise ValueError(f"{name} must be an integer >= {minimum}")
+
+        if (
+            not isinstance(self.forward_horizons_min, tuple)
+            or not self.forward_horizons_min
+            or any(
+                isinstance(value, bool) or not isinstance(value, int) or value <= 0
+                for value in self.forward_horizons_min
+            )
+            or len(set(self.forward_horizons_min)) != len(self.forward_horizons_min)
+        ):
+            raise ValueError("forward_horizons_min must be a non-empty tuple of unique positive integers")
+
+        if (
+            not isinstance(self.round_trip_cost_bps, tuple)
+            or not self.round_trip_cost_bps
+        ):
+            raise ValueError("round_trip_cost_bps must be a non-empty tuple")
+        for value in self.round_trip_cost_bps:
+            if isinstance(value, bool):
+                raise ValueError("round_trip_cost_bps values must be finite nonnegative numbers")
+            try:
+                cost = float(value)
+            except (TypeError, ValueError, OverflowError):
+                raise ValueError("round_trip_cost_bps values must be finite nonnegative numbers") from None
+            if not math.isfinite(cost) or cost < 0:
+                raise ValueError("round_trip_cost_bps values must be finite nonnegative numbers")
+
+        for name, value in (
+            ("max_signal_snapshot_delay_seconds", self.max_signal_snapshot_delay_seconds),
+            ("max_snapshot_age_seconds", self.max_snapshot_age_seconds),
+        ):
+            if isinstance(value, bool):
+                raise ValueError(f"{name} must be a finite positive number")
+            try:
+                seconds = float(value)
+            except (TypeError, ValueError, OverflowError):
+                raise ValueError(f"{name} must be a finite positive number") from None
+            if not math.isfinite(seconds) or seconds <= 0:
+                raise ValueError(f"{name} must be a finite positive number")
+
 
 def _parse_utc(value: Any, field: str) -> datetime:
     if not isinstance(value, str) or not value.strip():

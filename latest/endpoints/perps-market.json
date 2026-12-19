@@ -10,43 +10,181 @@
     "consecutive_failures": 0,
     "enabled": true,
     "execution": "none",
-    "expired_rows_pruned_total": 39,
-    "heartbeat_timeout_seconds": 330,
+    "expired_rows_pruned_total": 8196,
+    "fee_coverage_by_category": {
+      "commodity": {
+        "markets": 2,
+        "missing": 2,
+        "verified": 0
+      },
+      "crypto": {
+        "markets": 17,
+        "missing": 17,
+        "verified": 0
+      },
+      "equity": {
+        "markets": 4,
+        "missing": 0,
+        "verified": 4
+      }
+    },
+    "funding_research": {
+      "enabled": true,
+      "execution": "none",
+      "instruments_attempted": 23,
+      "instruments_failed": 23,
+      "instruments_succeeded": 0,
+      "instruments_with_settlements": 0,
+      "instruments_without_settlements": 0,
+      "last_attempt_at": "2026-12-19T19:57:10.791980+00:00",
+      "last_error": "SILVER-USD:PerpsAPIError; MU-USD:PerpsAPIError; NVDA-USD:PerpsAPIError; PUMP-USD:PerpsAPIError; XRP-USD:PerpsAPIError",
+      "last_success_at": null,
+      "lookback_days": 14,
+      "poll_interval_seconds": 3600,
+      "research_only": true,
+      "settlements_conflicts_last_run": 0,
+      "settlements_duplicates_last_run": 0,
+      "settlements_inserted_last_run": 0,
+      "settlements_received_last_run": 0,
+      "status": "unavailable"
+    },
+    "heartbeat_timeout_seconds": 420,
     "history_retention_days": 14,
-    "history_rows": 457756,
-    "last_backup_at": "2026-12-19T09:07:02.620805+00:00",
-    "last_backup_manifest_name": "paper-backup-manifest-20261219T090702.620805Z.json",
+    "history_rows": 462576,
+    "last_backup_at": "2026-12-19T14:55:31.368604+00:00",
+    "last_backup_manifest_name": "paper-backup-manifest-20261219T145531.368604Z.json",
     "last_error": null,
-    "last_heartbeat_at": "2026-12-19T14:34:50.304516+00:00",
-    "last_success_at": "2026-12-19T14:34:50.300825+00:00",
+    "last_heartbeat_at": "2026-12-19T20:25:24.609246+00:00",
+    "last_success_at": "2026-12-19T20:25:24.605986+00:00",
     "live_execution_enabled": false,
-    "markets_in_last_snapshot": 12,
-    "markets_with_fee_schedule": 3,
+    "market_activity": {
+      "markets_missing_any": 23,
+      "markets_scanned": 23,
+      "markets_with_both": 0,
+      "markets_with_open_interest": 23,
+      "markets_with_volume_24h": 0,
+      "open_interest": {
+        "count": 23,
+        "max": "39752665",
+        "median": "61038.06",
+        "min": "718.2346"
+      },
+      "source_units": "venue_reported_units; not normalized across instruments",
+      "volume_24h": {
+        "count": 0,
+        "max": null,
+        "median": null,
+        "min": null
+      }
+    },
+    "markets_in_last_snapshot": 23,
+    "markets_missing_fee_schedule": [
+      {
+        "category": "commodity",
+        "symbol": "H100-USD"
+      },
+      {
+        "category": "commodity",
+        "symbol": "SILVER-USD"
+      },
+      {
+        "category": "crypto",
+        "symbol": "ARB-USD"
+      },
+      {
+        "category": "crypto",
+        "symbol": "AVAX-USD"
+      },
+      {
+        "category": "crypto",
+        "symbol": "CASHCAT-USD"
+      },
+      {
+        "category": "crypto",
+        "symbol": "DOGE-USD"
+      },
+      {
+        "category": "crypto",
+        "symbol": "ENA-USD"
+      },
+      {
+        "category": "crypto",
+        "symbol": "FARTCOIN-USD"
+      },
+      {
+        "category": "crypto",
+        "symbol": "JUP-USD"
+      },
+      {
+        "category": "crypto",
+        "symbol": "KPEPE-USD"
+      },
+      {
+        "category": "crypto",
+        "symbol": "LIT-USD"
+      },
+      {
+        "category": "crypto",
+        "symbol": "MORPHO-USD"
+      },
+      {
+        "category": "crypto",
+        "symbol": "NEAR-USD"
+      },
+      {
+        "category": "crypto",
+        "symbol": "PONS-USD"
+      },
+      {
+        "category": "crypto",
+        "symbol": "PUMP-USD"
+      },
+      {
+        "category": "crypto",
+        "symbol": "UNI-USD"
+      },
+      {
+        "category": "crypto",
+        "symbol": "WLD-USD"
+      },
+      {
+        "category": "crypto",
+        "symbol": "XRP-USD"
+      },
+      {
+        "category": "crypto",
+        "symbol": "ZRO-USD"
+      }
+    ],
+    "markets_with_fee_schedule": 4,
     "mode": "POLYMARKET_PERPS_PUBLIC_MARKET_DATA",
     "open_position_instruments_missing": [],
     "order_submission_allowed": false,
     "paper_engine": {
-      "cash": "975.0092542200",
-      "closed_net_pnl": "0",
-      "closed_positions": 0,
+      "cash": "962.29599117431250",
+      "closed_net_pnl": "-0.22744369968750",
+      "closed_positions": 1,
       "cross_margin_supported": false,
-      "daily_pnl_pct": "-0.0186",
+      "daily_pnl_pct": "-0.0325",
       "daily_start_equity": "1000",
-      "effective_leverage": "0.05001316113753512237271574555",
+      "effective_leverage": "0.07471404389609812884035959002",
       "entry_blocked_reasons": {
-        "current_public_taker_fee_schedule_missing_or_stale": 5472
+        "current_public_taker_fee_schedule_missing_or_stale": 15379,
+        "max_open_positions": 21,
+        "spread_too_wide": 997
       },
-      "equity": "999.81374627551524",
+      "equity": "999.67548408794675",
       "event_counts": {
-        "ENTRY_BLOCKED": 5472,
-        "FUNDING_SETTLED": 6,
-        "NO_SIGNAL": 605,
-        "PAPER_POSITION_OPENED": 2
+        "CLOSED": 1,
+        "ENTRY_BLOCKED": 16397,
+        "FUNDING_SETTLED": 21,
+        "NO_SIGNAL": 1155,
+        "PAPER_POSITION_OPENED": 4
       },
       "execution": "none",
       "halt_reason": null,
       "halted": false,
-      "isolated_margin_reserved": "24.96609805551524",
+      "isolated_margin_reserved": "37.43867091363425",
       "liquidation_is_venue_exact": false,
       "liquidation_model_limitations": "no insurance-fund backstop or auto-deleveraging simulation",
       "live_execution_enabled": false,
@@ -57,33 +195,33 @@
       "max_position_notional": "25",
       "max_total_notional": "75",
       "mode": "POLYMARKET_PERPS_ISOLATED_MARGIN_PAPER",
-      "open_notional": "50.003846",
-      "open_positions": 2,
+      "open_notional": "74.689798",
+      "open_positions": 3,
       "order_submission_allowed": false,
-      "peak_drawdown_pct": "0.0186",
+      "peak_drawdown_pct": "0.0325",
       "peak_equity": "1000",
       "performance": {
         "breakeven_trades": 0,
-        "closed_trades": 0,
+        "closed_trades": 1,
         "descriptive_only": true,
-        "entry_fees_paid": "0",
-        "exit_fees_paid": "0",
-        "funding_paid": "0",
-        "gross_closed_pnl": "0",
+        "entry_fees_paid": "0.0124923960",
+        "exit_fees_paid": "0.0125941230",
+        "funding_paid": "-0.00109681931250",
+        "gross_closed_pnl": "-0.203454",
         "liquidation_fees_paid": "0",
         "live_execution_eligible": false,
-        "losing_trades": 0,
-        "net_closed_pnl_after_fees_and_funding": "0",
-        "net_expectancy_per_closed_trade": null,
+        "losing_trades": 1,
+        "net_closed_pnl_after_fees_and_funding": "-0.22744369968750",
+        "net_expectancy_per_closed_trade": "-0.227444",
         "out_of_sample_validated": false,
-        "profit_factor": null,
-        "profit_factor_status": "no_closed_trades",
-        "total_fees_paid": "0",
-        "win_rate_pct": null,
+        "profit_factor": "0.0000",
+        "profit_factor_status": "calculated",
+        "total_fees_paid": "0.0250865190",
+        "win_rate_pct": "0.00",
         "winning_trades": 0
       },
       "research_only": true,
-      "unrealized_pnl": "-0.161606",
+      "unrealized_pnl": "-0.059178",
       "utc_day": "2026-12-19"
     },
     "paper_engine_degraded_reason": null,
@@ -94,8 +232,8 @@
     "poll_interval_seconds": 30,
     "research_only": true,
     "schema_version": 1,
-    "seconds_since_heartbeat": 13.3,
-    "snapshots_inserted_total": 6815,
+    "seconds_since_heartbeat": 16.5,
+    "snapshots_inserted_total": 13001,
     "supervisor_worker_state": "running",
     "worker_state": "healthy"
   },

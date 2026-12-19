@@ -77,12 +77,9 @@ class FundingStudyConfig:
         ):
             raise ValueError("round_trip_cost_bps must be a non-empty tuple")
         for value in self.round_trip_cost_bps:
-            if isinstance(value, bool):
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
                 raise ValueError("round_trip_cost_bps values must be finite nonnegative numbers")
-            try:
-                cost = float(value)
-            except (TypeError, ValueError, OverflowError):
-                raise ValueError("round_trip_cost_bps values must be finite nonnegative numbers") from None
+            cost = float(value)
             if not math.isfinite(cost) or cost < 0:
                 raise ValueError("round_trip_cost_bps values must be finite nonnegative numbers")
 
@@ -90,12 +87,9 @@ class FundingStudyConfig:
             ("max_signal_snapshot_delay_seconds", self.max_signal_snapshot_delay_seconds),
             ("max_snapshot_age_seconds", self.max_snapshot_age_seconds),
         ):
-            if isinstance(value, bool):
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
                 raise ValueError(f"{name} must be a finite positive number")
-            try:
-                seconds = float(value)
-            except (TypeError, ValueError, OverflowError):
-                raise ValueError(f"{name} must be a finite positive number") from None
+            seconds = float(value)
             if not math.isfinite(seconds) or seconds <= 0:
                 raise ValueError(f"{name} must be a finite positive number")
 

@@ -660,6 +660,32 @@ def _cmd_structure_study(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_funding_study(args: argparse.Namespace) -> int:
+    """Append a read-only Perps funding carry/directionality study; never fails the Paper session."""
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    try:
+        import perps_funding_study as study
+
+        digest = study.run(args.db)
+        lines = study.render(digest)
+    except Exception as exc:  # noqa: BLE001 - a research diagnostic cannot fail the session
+        digest = {
+            "status": "not_available",
+            "reason": f"{type(exc).__name__}: {str(exc)[:200]}",
+            "instruments": [],
+        }
+        lines = [
+            "",
+            "## Perps funding carry and directionality study (read-only)",
+            f"- not_available: {digest['reason']}",
+        ]
+    (out / "funding_study.json").write_text(
+        json.dumps(digest, indent=2, sort_keys=True), encoding="utf-8"
+    )
+    print(_append_section(out, "funding_study", digest, lines))
+    return 0
+
 def _cmd_walk_forward(args: argparse.Namespace) -> int:
     """Run the existing frozen-policy walk-forward diagnostic over the archived market history.
 
@@ -779,6 +805,10 @@ def main(argv: list[str] | None = None) -> int:
     ss.add_argument("--out", required=True)
     ss.add_argument("--max-rows", type=int, default=200_000, help="most recent N archived rows to read")
     ss.set_defaults(func=_cmd_structure_study)
+    fs = sub.add_parser("funding-study")
+    fs.add_argument("--db", required=True, help="Perps market-history SQLite archive (opened read-only)")
+    fs.add_argument("--out", required=True)
+    fs.set_defaults(func=_cmd_funding_study)
     wf = sub.add_parser("walk-forward")
     wf.add_argument("--db", required=True)
     wf.add_argument("--out", required=True)

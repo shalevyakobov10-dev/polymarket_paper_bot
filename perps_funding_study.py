@@ -52,6 +52,47 @@ class FundingStudyConfig:
     max_signal_snapshot_delay_seconds: float = MAX_SIGNAL_SNAPSHOT_DELAY_SECONDS
     max_snapshot_age_seconds: float = MAX_SNAPSHOT_AGE_SECONDS
 
+    def __post_init__(self) -> None:
+        for name, value, minimum in (
+            ("min_funding_observations", self.min_funding_observations, 1),
+            ("min_forward_observations", self.min_forward_observations, 3),
+        ):
+            if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
+                raise ValueError(f"{name} must be an integer >= {minimum}")
+
+        if (
+            not isinstance(self.forward_horizons_min, tuple)
+            or not self.forward_horizons_min
+            or any(
+                isinstance(value, bool) or not isinstance(value, int) or value <= 0
+                for value in self.forward_horizons_min
+            )
+            or len(set(self.forward_horizons_min)) != len(self.forward_horizons_min)
+        ):
+            raise ValueError("forward_horizons_min must be a non-empty tuple of unique positive integers")
+
+        if (
+            not isinstance(self.round_trip_cost_bps, tuple)
+            or not self.round_trip_cost_bps
+        ):
+            raise ValueError("round_trip_cost_bps must be a non-empty tuple")
+        for value in self.round_trip_cost_bps:
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise ValueError("round_trip_cost_bps values must be finite nonnegative numbers")
+            cost = float(value)
+            if not math.isfinite(cost) or cost < 0:
+                raise ValueError("round_trip_cost_bps values must be finite nonnegative numbers")
+
+        for name, value in (
+            ("max_signal_snapshot_delay_seconds", self.max_signal_snapshot_delay_seconds),
+            ("max_snapshot_age_seconds", self.max_snapshot_age_seconds),
+        ):
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise ValueError(f"{name} must be a finite positive number")
+            seconds = float(value)
+            if not math.isfinite(seconds) or seconds <= 0:
+                raise ValueError(f"{name} must be a finite positive number")
+
 
 def _parse_utc(value: Any, field: str) -> datetime:
     if not isinstance(value, str) or not value.strip():
@@ -628,6 +669,7 @@ def analyze(
         "instruments": instruments,
         "summary": {
             "instruments_with_funding": len(instruments),
+            "funding_universe_scope": "bounded_discovered_market_sample_not_full_venue_census",
             "instruments_meeting_minimum_sample": len(sufficient),
             "total_unconflicted_funding_observations": sum(
                 row["funding_observations"] for row in instruments
@@ -641,8 +683,8 @@ def analyze(
             "multiple_testing_adjustment": "not_applied_descriptive_only",
         },
         "interpretation": (
-            "Funding coverage is selection-biased: the worker requests settlement history for instruments with "
-            "open Paper positions, not a complete point-in-time universe. Annualized rates are simple estimates "
+            "Funding coverage reflects the worker's bounded discovered-market sample, not a complete "
+            "point-in-time census of the venue's Perps universe. Annualized rates are simple estimates "
             "using instrument metadata when available, otherwise the median observed settlement interval; they "
             "are not compounded returns and do not include price PnL, execution costs, margin, liquidation or "
             "capital constraints. Cost coverage uses absolute funding and assumes the receiving side can be held "
@@ -696,7 +738,7 @@ def render(digest: Mapping[str, Any]) -> list[str]:
     summary = digest.get("summary", {})
     lines.append(
         "- scope: public published settlements and archived Mark Price; "
-        "funding rows are selection-biased toward instruments with open Paper positions."
+        "funding rows follow the worker's bounded discovered-market sample, not the full venue universe."
     )
     lines.append(
         f"- instruments: {summary.get('instruments_with_funding', 0)}; "

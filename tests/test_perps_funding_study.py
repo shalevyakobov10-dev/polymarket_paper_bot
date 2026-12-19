@@ -162,6 +162,10 @@ class FundingStudyTests(unittest.TestCase):
         self.assertEqual(before, after)
         self.assertEqual(digest["status"], "ok")
         self.assertEqual(digest["summary"]["instruments_with_funding"], 1)
+        self.assertEqual(
+            digest["summary"]["funding_universe_scope"],
+            "bounded_discovered_market_sample_not_full_venue_census",
+        )
         row = digest["instruments"][0]
         self.assertEqual(row["status"], "ok")
         self.assertEqual(row["funding_observations"], 32)
@@ -325,6 +329,44 @@ class FundingStudyTests(unittest.TestCase):
         self.assertEqual(study._funding_interval_seconds("PT8H"), 28_800.0)
         self.assertIsNone(study._funding_interval_seconds("unknown"))
 
+    def test_funding_study_config_rejects_invalid_thresholds_and_timing(self):
+        invalid_configs = (
+            {"min_funding_observations": 0},
+            {"min_funding_observations": True},
+            {"min_forward_observations": 2},
+            {"min_forward_observations": False},
+            {"forward_horizons_min": ()},
+            {"forward_horizons_min": (60, 60)},
+            {"forward_horizons_min": (60, 0)},
+            {"forward_horizons_min": (True,)},
+            {"round_trip_cost_bps": ()},
+            {"round_trip_cost_bps": (float("nan"),)},
+            {"round_trip_cost_bps": (-1.0,)},
+            {"round_trip_cost_bps": (True,)},
+            {"round_trip_cost_bps": ("9",)},
+            {"max_signal_snapshot_delay_seconds": "90"},
+            {"max_signal_snapshot_delay_seconds": float("inf")},
+            {"max_signal_snapshot_delay_seconds": 0},
+            {"max_snapshot_age_seconds": float("nan")},
+            {"max_snapshot_age_seconds": False},
+        )
+        for values in invalid_configs:
+            with self.subTest(values=values):
+                with self.assertRaises(ValueError):
+                    study.FundingStudyConfig(**values)
+
+    def test_funding_study_config_accepts_valid_custom_thresholds(self):
+        config = study.FundingStudyConfig(
+            min_funding_observations=45,
+            min_forward_observations=8,
+            round_trip_cost_bps=(5.0, 12.5),
+            forward_horizons_min=(30, 120, 1440),
+            max_signal_snapshot_delay_seconds=90.0,
+            max_snapshot_age_seconds=120.0,
+        )
+        self.assertEqual(config.min_funding_observations, 45)
+        self.assertEqual(config.forward_horizons_min, (30, 120, 1440))
+
     def test_render_calls_results_descriptive_not_significant(self):
         connection = create_archive(self.path)
         try:
@@ -335,7 +377,7 @@ class FundingStudyTests(unittest.TestCase):
         digest = study.run(self.path)
         rendered = "\n".join(study.render(digest))
         self.assertIn("not multiplicity-adjusted", rendered)
-        self.assertIn("funding rows are selection-biased", rendered)
+        self.assertIn("funding rows follow the worker's bounded discovered-market sample", rendered)
         self.assertIn("BTC-PERP#7", rendered)
         self.assertNotIn("statistically significant", rendered.lower())
 

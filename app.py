@@ -1650,6 +1650,8 @@ class Handler(BaseHTTPRequestHandler):
                         ),
                         "markets_in_last_snapshot": perps_snapshot.get("markets_in_last_snapshot", 0),
                         "markets_with_verified_fee_schedule": perps_snapshot.get("markets_with_fee_schedule", 0),
+                        "fee_coverage_by_category": perps_snapshot.get("fee_coverage_by_category", {}),
+                        "markets_missing_fee_schedule": perps_snapshot.get("markets_missing_fee_schedule", []),
                         "fee_coverage_status": (
                             "unavailable" if perps_snapshot.get("markets_with_fee_schedule", 0) == 0
                             else "complete" if perps_snapshot.get("markets_with_fee_schedule", 0)

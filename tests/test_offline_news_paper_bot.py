@@ -131,6 +131,59 @@ class OfflineNewsPaperBotTests(unittest.TestCase):
         }
         return patch.dict(os.environ, env, clear=True)
 
+    def test_event_auto_tuning_is_disabled_by_default_in_secondary_profile(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with self._make_config(folder):
+                self.assertFalse(PaperConfig().auto_tune_enabled)
+
+    def test_event_paper_defaults_are_bounded_to_a_small_equity_allocation(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with self._make_config(folder):
+                config = PaperConfig()
+                self.assertEqual(config.max_open_positions, 2)
+                self.assertEqual(config.entry_limits(100.0), (1.0, 2.5))
+                self.assertEqual(config.entry_limits(40.0), (1.0, 2.0))
+                self.assertEqual(config.max_position_equity_pct, 0.025)
+                self.assertEqual(config.max_open_exposure_equity_pct, 0.05)
+                self.assertEqual(config.risk_per_trade_pct, 0.0025)
+                self.assertEqual(config.max_daily_drawdown_pct, 0.02)
+                self.assertEqual(config.max_portfolio_drawdown_pct, 0.05)
+
+    def test_event_paper_rejects_position_budget_larger_than_total_budget(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with self._make_config(folder), patch.dict(os.environ, {
+                "PAPER_MAX_POSITION_EQUITY_PCT": "0.05",
+                "PAPER_MAX_OPEN_EXPOSURE_EQUITY_PCT": "0.02",
+            }):
+                with self.assertRaisesRegex(
+                    ValueError, "must not exceed PAPER_MAX_OPEN_EXPOSURE_EQUITY_PCT"
+                ):
+                    PaperConfig()
+
+    def test_event_daily_loss_limit_is_the_lower_of_percent_and_absolute_cap(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with self._make_config(folder):
+                config = PaperConfig()
+                self.assertEqual(config.daily_loss_limit_usd, 1.25)
+                self.assertEqual(config.max_daily_drawdown_pct, 0.02)
+                effective_daily_limit = min(
+                    config.daily_loss_limit_usd,
+                    config.starting_cash * config.max_daily_drawdown_pct,
+                )
+                self.assertEqual(effective_daily_limit, 0.5)
+
+    def test_event_paper_entry_limits_fail_closed_for_invalid_equity(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with self._make_config(folder):
+                config = PaperConfig()
+                for equity in (0.0, -1.0):
+                    with self.subTest(equity=equity):
+                        self.assertEqual(config.entry_limits(equity), (0.0, 0.0))
+                for equity in (float("nan"), float("inf")):
+                    with self.subTest(equity=equity):
+                        with self.assertRaisesRegex(ValueError, "finite"):
+                            config.entry_limits(equity)
+
     def test_event_evidence_threshold_defaults_to_consensus_floor(self):
         with tempfile.TemporaryDirectory() as folder:
             with self._make_config(folder):
@@ -272,11 +325,11 @@ class OfflineNewsPaperBotTests(unittest.TestCase):
         row = {
             "market_id": "depth-market", "question": "Will the example energy bill pass?",
             "yes_token_id": "yes-token", "no_token_id": "no-token",
-            "observed_at": now.isoformat(), "yes_price": 0.41, "no_price": 0.59,
-            "yes_bid": 0.40, "yes_ask": 0.42, "no_bid": 0.58, "no_ask": 0.60,
+            "observed_at": now.isoformat(), "yes_price": 0.4175, "no_price": 0.595,
+            "yes_bid": 0.415, "yes_ask": 0.42, "no_bid": 0.59, "no_ask": 0.60,
             "yes_book": {
-                "asks_top5": [{"price": 0.42, "size": 2}, {"price": 0.44, "size": 20}],
-                "bids_top5": [{"price": 0.40, "size": 20}],
+                "asks_top5": [{"price": 0.42, "size": 0.5}, {"price": 0.44, "size": 20}],
+                "bids_top5": [{"price": 0.415, "size": 20}],
             },
         }
         signal = {
@@ -315,8 +368,8 @@ class OfflineNewsPaperBotTests(unittest.TestCase):
         row = {
             "market_id": "independent-risk-market", "question": "Will the example energy bill pass?",
             "yes_token_id": "yes-token", "no_token_id": "no-token",
-            "observed_at": now.isoformat(), "yes_price": 0.41, "no_price": 0.59,
-            "yes_bid": 0.40, "yes_ask": 0.42, "no_bid": 0.58, "no_ask": 0.60,
+            "observed_at": now.isoformat(), "yes_price": 0.4175, "no_price": 0.595,
+            "yes_bid": 0.415, "yes_ask": 0.42, "no_bid": 0.59, "no_ask": 0.60,
             "yes_book": {
                 "asks_top5": [{"price": 0.42, "size": 100}],
                 "bids_top5": [{"price": 0.40, "size": 100}],
@@ -349,11 +402,11 @@ class OfflineNewsPaperBotTests(unittest.TestCase):
         row = {
             "market_id": "exit-depth-market", "question": "Will the example energy bill pass?",
             "yes_token_id": "yes-token", "no_token_id": "no-token",
-            "observed_at": now.isoformat(), "yes_price": 0.41, "no_price": 0.59,
-            "yes_bid": 0.40, "yes_ask": 0.42, "no_bid": 0.58, "no_ask": 0.60,
+            "observed_at": now.isoformat(), "yes_price": 0.4175, "no_price": 0.595,
+            "yes_bid": 0.415, "yes_ask": 0.42, "no_bid": 0.59, "no_ask": 0.60,
             "yes_book": {
-                "asks_top5": [{"price": 0.42, "size": 2}, {"price": 0.44, "size": 20}],
-                "bids_top5": [{"price": 0.40, "size": 20}],
+                "asks_top5": [{"price": 0.42, "size": 0.5}, {"price": 0.44, "size": 20}],
+                "bids_top5": [{"price": 0.415, "size": 20}],
             },
         }
         signal = {
@@ -369,10 +422,10 @@ class OfflineNewsPaperBotTests(unittest.TestCase):
                     self.assertEqual(reason, "")
                     shares = opened["shares"]
                     exit_row = {
-                        **row, "yes_price": 0.38, "yes_bid": 0.38, "yes_ask": 0.40,
+                        **row, "yes_price": 0.3825, "yes_bid": 0.38, "yes_ask": 0.385,
                         "yes_book": {
-                            "bids_top5": [{"price": 0.38, "size": 2}, {"price": 0.36, "size": 20}],
-                            "asks_top5": [{"price": 0.40, "size": 20}],
+                            "bids_top5": [{"price": 0.38, "size": 0.5}, {"price": 0.36, "size": 20}],
+                            "asks_top5": [{"price": 0.385, "size": 20}],
                         },
                     }
                     closed, blocked = bot._close_due_trades(
@@ -393,7 +446,7 @@ class OfflineNewsPaperBotTests(unittest.TestCase):
                         **exit_row, "market_id": "thin-exit-market",
                         "yes_book": {
                             "bids_top5": [{"price": 0.38, "size": max(0.001, opened2["shares"] / 10)}],
-                            "asks_top5": [{"price": 0.40, "size": 20}],
+                            "asks_top5": [{"price": 0.385, "size": 20}],
                         },
                     }
                     closed2, blocked2 = bot._close_due_trades(
@@ -409,11 +462,11 @@ class OfflineNewsPaperBotTests(unittest.TestCase):
         row = {
             "market_id": "high-impact-market", "question": "Will the example energy bill pass?",
             "yes_token_id": "yes-token", "no_token_id": "no-token",
-            "observed_at": now.isoformat(), "yes_price": 0.46, "no_price": 0.54,
-            "yes_bid": 0.41, "yes_ask": 0.42, "no_bid": 0.58, "no_ask": 0.59,
+            "observed_at": now.isoformat(), "yes_price": 0.4175, "no_price": 0.595,
+            "yes_bid": 0.415, "yes_ask": 0.42, "no_bid": 0.59, "no_ask": 0.60,
             "yes_book": {
                 "asks_top5": [{"price": 0.42, "size": 0.1}, {"price": 0.55, "size": 20}],
-                "bids_top5": [{"price": 0.41, "size": 20}],
+                "bids_top5": [{"price": 0.415, "size": 20}],
             },
         }
         signal = {
@@ -855,9 +908,11 @@ class OfflineNewsPaperBotTests(unittest.TestCase):
                     self.assertTrue(result["dry_run"])
                     self.assertFalse(result["live_execution_enabled"])
                     self.assertEqual(result["portfolio"]["open_positions"], 0)
-                    self.assertEqual(result["portfolio"]["cash"], 100.0)
+                    self.assertEqual(result["portfolio"]["cash"], 25.0)
                     self.assertEqual(result["market_history"]["inserted"], 1)
                     self.assertEqual(result["market_history"]["total_snapshots"], 1)
+                    self.assertEqual(result["portfolio"]["risk_policy"]["capital_focus"], "event_secondary")
+                    self.assertEqual(result["portfolio"]["risk_policy"]["max_open_exposure_usd"], 1.25)
 
                     repeated = bot.run_once(now=now, fetch_news=False)
                     self.assertEqual(repeated["market_history"]["inserted"], 0)

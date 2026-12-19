@@ -11,6 +11,32 @@ class ControlCenterReadinessTests(unittest.TestCase):
         self.assertIn("Live execution readiness", CONTROL_CENTER_HTML)
         self.assertIn("Perps live release gates", CONTROL_CENTER_HTML)
 
+    def test_perps_first_profile_and_net_performance_are_visible(self):
+        self.assertIn("Perps-first", CONTROL_CENTER_HTML)
+        self.assertIn("Perps market data · Primary", CONTROL_CENTER_HTML)
+        self.assertIn("Perps Paper engine · Primary", CONTROL_CENTER_HTML)
+        self.assertIn("Event Paper engine · Secondary", CONTROL_CENTER_HTML)
+        self.assertIn("Net expectancy per closed trade (USD)", CONTROL_CENTER_HTML)
+        self.assertIn("Net closed PnL after fees and funding (USD)", CONTROL_CENTER_HTML)
+        self.assertIn("Profit factor", CONTROL_CENTER_HTML)
+        self.assertIn("Funding paid (USD)", CONTROL_CENTER_HTML)
+
+    def test_perps_market_panel_displays_activity_and_fee_coverage_diagnostics(self):
+        self.assertIn("24h volume / Open Interest coverage", CONTROL_CENTER_HTML)
+        self.assertIn("Markets selected", CONTROL_CENTER_HTML)
+        self.assertIn("Fee coverage by category", CONTROL_CENTER_HTML)
+        self.assertIn("Markets without a verified fee schedule", CONTROL_CENTER_HTML)
+        self.assertIn("d.markets_missing_fee_schedule", CONTROL_CENTER_HTML)
+
+    def test_dashboard_displays_perps_funding_research_and_secondary_event_caps(self):
+        self.assertIn("Funding research status", CONTROL_CENTER_HTML)
+        self.assertIn("Funding instruments succeeded / sampled", CONTROL_CENTER_HTML)
+        self.assertIn("Contracts with / without settlement history", CONTROL_CENTER_HTML)
+        self.assertIn("Funding settlements received / inserted", CONTROL_CENTER_HTML)
+        self.assertIn("Funding duplicates / conflicts", CONTROL_CENTER_HTML)
+        self.assertIn("Event max position (USD)", CONTROL_CENTER_HTML)
+        self.assertIn("Event max open exposure (USD)", CONTROL_CENTER_HTML)
+
     def test_dashboard_displays_adapter_and_shared_risk_blockers(self):
         self.assertIn("Event gateway present / integrated", CONTROL_CENTER_HTML)
         self.assertIn("Perps gateway present / integrated", CONTROL_CENTER_HTML)

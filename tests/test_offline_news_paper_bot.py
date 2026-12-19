@@ -325,11 +325,11 @@ class OfflineNewsPaperBotTests(unittest.TestCase):
         row = {
             "market_id": "depth-market", "question": "Will the example energy bill pass?",
             "yes_token_id": "yes-token", "no_token_id": "no-token",
-            "observed_at": now.isoformat(), "yes_price": 0.41, "no_price": 0.59,
-            "yes_bid": 0.40, "yes_ask": 0.42, "no_bid": 0.58, "no_ask": 0.60,
+            "observed_at": now.isoformat(), "yes_price": 0.4175, "no_price": 0.595,
+            "yes_bid": 0.415, "yes_ask": 0.42, "no_bid": 0.59, "no_ask": 0.60,
             "yes_book": {
                 "asks_top5": [{"price": 0.42, "size": 2}, {"price": 0.44, "size": 20}],
-                "bids_top5": [{"price": 0.40, "size": 20}],
+                "bids_top5": [{"price": 0.415, "size": 20}],
             },
         }
         signal = {
@@ -368,8 +368,8 @@ class OfflineNewsPaperBotTests(unittest.TestCase):
         row = {
             "market_id": "independent-risk-market", "question": "Will the example energy bill pass?",
             "yes_token_id": "yes-token", "no_token_id": "no-token",
-            "observed_at": now.isoformat(), "yes_price": 0.41, "no_price": 0.59,
-            "yes_bid": 0.40, "yes_ask": 0.42, "no_bid": 0.58, "no_ask": 0.60,
+            "observed_at": now.isoformat(), "yes_price": 0.4175, "no_price": 0.595,
+            "yes_bid": 0.415, "yes_ask": 0.42, "no_bid": 0.59, "no_ask": 0.60,
             "yes_book": {
                 "asks_top5": [{"price": 0.42, "size": 100}],
                 "bids_top5": [{"price": 0.40, "size": 100}],
@@ -402,11 +402,11 @@ class OfflineNewsPaperBotTests(unittest.TestCase):
         row = {
             "market_id": "exit-depth-market", "question": "Will the example energy bill pass?",
             "yes_token_id": "yes-token", "no_token_id": "no-token",
-            "observed_at": now.isoformat(), "yes_price": 0.41, "no_price": 0.59,
-            "yes_bid": 0.40, "yes_ask": 0.42, "no_bid": 0.58, "no_ask": 0.60,
+            "observed_at": now.isoformat(), "yes_price": 0.4175, "no_price": 0.595,
+            "yes_bid": 0.415, "yes_ask": 0.42, "no_bid": 0.59, "no_ask": 0.60,
             "yes_book": {
                 "asks_top5": [{"price": 0.42, "size": 2}, {"price": 0.44, "size": 20}],
-                "bids_top5": [{"price": 0.40, "size": 20}],
+                "bids_top5": [{"price": 0.415, "size": 20}],
             },
         }
         signal = {
@@ -422,10 +422,10 @@ class OfflineNewsPaperBotTests(unittest.TestCase):
                     self.assertEqual(reason, "")
                     shares = opened["shares"]
                     exit_row = {
-                        **row, "yes_price": 0.38, "yes_bid": 0.38, "yes_ask": 0.40,
+                        **row, "yes_price": 0.3825, "yes_bid": 0.38, "yes_ask": 0.385,
                         "yes_book": {
                             "bids_top5": [{"price": 0.38, "size": 2}, {"price": 0.36, "size": 20}],
-                            "asks_top5": [{"price": 0.40, "size": 20}],
+                            "asks_top5": [{"price": 0.385, "size": 20}],
                         },
                     }
                     closed, blocked = bot._close_due_trades(
@@ -446,7 +446,7 @@ class OfflineNewsPaperBotTests(unittest.TestCase):
                         **exit_row, "market_id": "thin-exit-market",
                         "yes_book": {
                             "bids_top5": [{"price": 0.38, "size": max(0.001, opened2["shares"] / 10)}],
-                            "asks_top5": [{"price": 0.40, "size": 20}],
+                            "asks_top5": [{"price": 0.385, "size": 20}],
                         },
                     }
                     closed2, blocked2 = bot._close_due_trades(
@@ -462,11 +462,11 @@ class OfflineNewsPaperBotTests(unittest.TestCase):
         row = {
             "market_id": "high-impact-market", "question": "Will the example energy bill pass?",
             "yes_token_id": "yes-token", "no_token_id": "no-token",
-            "observed_at": now.isoformat(), "yes_price": 0.46, "no_price": 0.54,
-            "yes_bid": 0.41, "yes_ask": 0.42, "no_bid": 0.58, "no_ask": 0.59,
+            "observed_at": now.isoformat(), "yes_price": 0.4175, "no_price": 0.595,
+            "yes_bid": 0.415, "yes_ask": 0.42, "no_bid": 0.59, "no_ask": 0.60,
             "yes_book": {
                 "asks_top5": [{"price": 0.42, "size": 0.1}, {"price": 0.55, "size": 20}],
-                "bids_top5": [{"price": 0.41, "size": 20}],
+                "bids_top5": [{"price": 0.415, "size": 20}],
             },
         }
         signal = {
@@ -908,7 +908,7 @@ class OfflineNewsPaperBotTests(unittest.TestCase):
                     self.assertTrue(result["dry_run"])
                     self.assertFalse(result["live_execution_enabled"])
                     self.assertEqual(result["portfolio"]["open_positions"], 0)
-                    self.assertEqual(result["portfolio"]["cash"], 100.0)
+                    self.assertEqual(result["portfolio"]["cash"], 25.0)
                     self.assertEqual(result["market_history"]["inserted"], 1)
                     self.assertEqual(result["market_history"]["total_snapshots"], 1)
                     self.assertEqual(result["portfolio"]["risk_policy"]["capital_focus"], "event_secondary")

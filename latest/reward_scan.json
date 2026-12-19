@@ -4,17 +4,17 @@
   "headline_quote_distance": "0.5 x max spread from the midpoint",
   "interpretation": "A model-based upper bound on reward income for a minimum-size two-sided quote that rests all day: it ignores fills, inventory loss and adverse selection, and the competitor score is taken from the aggregated visible book (conservative for share, optimistic for uptime). It says where rewards are large relative to capital, not that quoting is profitable; that needs a paper simulation against the real trade flow.",
   "last_error": null,
-  "last_sample_at": "2026-12-19T08:48:21.934110+00:00",
-  "markets_above_0_5_pct_per_day": 114,
-  "markets_above_2_pct_per_day": 90,
+  "last_sample_at": "2026-12-19T14:34:58.935971+00:00",
+  "markets_above_0_5_pct_per_day": 113,
+  "markets_above_2_pct_per_day": 94,
   "markets_scored": 150,
-  "median_daily_return": 0.082956,
-  "rounds": 1495,
+  "median_daily_return": 0.127321,
+  "rounds": 1529,
   "rounds_failed": 0,
   "skipped": {
     "book_unavailable": 1,
     "complement_mids_inconsistent": 1,
-    "one_sided_or_crossed_book": 44
+    "one_sided_or_crossed_book": 51
   },
   "status": "ok",
   "top": [

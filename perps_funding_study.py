@@ -669,6 +669,7 @@ def analyze(
         "instruments": instruments,
         "summary": {
             "instruments_with_funding": len(instruments),
+            "funding_universe_scope": "bounded_discovered_market_sample_not_full_venue_census",
             "instruments_meeting_minimum_sample": len(sufficient),
             "total_unconflicted_funding_observations": sum(
                 row["funding_observations"] for row in instruments
@@ -682,8 +683,8 @@ def analyze(
             "multiple_testing_adjustment": "not_applied_descriptive_only",
         },
         "interpretation": (
-            "Funding coverage is selection-biased: the worker requests settlement history for instruments with "
-            "open Paper positions, not a complete point-in-time universe. Annualized rates are simple estimates "
+            "Funding coverage reflects the worker's bounded discovered-market sample, not a complete "
+            "point-in-time census of the venue's Perps universe. Annualized rates are simple estimates "
             "using instrument metadata when available, otherwise the median observed settlement interval; they "
             "are not compounded returns and do not include price PnL, execution costs, margin, liquidation or "
             "capital constraints. Cost coverage uses absolute funding and assumes the receiving side can be held "
@@ -737,7 +738,7 @@ def render(digest: Mapping[str, Any]) -> list[str]:
     summary = digest.get("summary", {})
     lines.append(
         "- scope: public published settlements and archived Mark Price; "
-        "funding rows are selection-biased toward instruments with open Paper positions."
+        "funding rows follow the worker's bounded discovered-market sample, not the full venue universe."
     )
     lines.append(
         f"- instruments: {summary.get('instruments_with_funding', 0)}; "

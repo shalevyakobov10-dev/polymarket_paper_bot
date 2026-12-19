@@ -328,7 +328,7 @@ class OfflineNewsPaperBotTests(unittest.TestCase):
             "observed_at": now.isoformat(), "yes_price": 0.4175, "no_price": 0.595,
             "yes_bid": 0.415, "yes_ask": 0.42, "no_bid": 0.59, "no_ask": 0.60,
             "yes_book": {
-                "asks_top5": [{"price": 0.42, "size": 2}, {"price": 0.44, "size": 20}],
+                "asks_top5": [{"price": 0.42, "size": 0.5}, {"price": 0.44, "size": 20}],
                 "bids_top5": [{"price": 0.415, "size": 20}],
             },
         }
@@ -405,7 +405,7 @@ class OfflineNewsPaperBotTests(unittest.TestCase):
             "observed_at": now.isoformat(), "yes_price": 0.4175, "no_price": 0.595,
             "yes_bid": 0.415, "yes_ask": 0.42, "no_bid": 0.59, "no_ask": 0.60,
             "yes_book": {
-                "asks_top5": [{"price": 0.42, "size": 2}, {"price": 0.44, "size": 20}],
+                "asks_top5": [{"price": 0.42, "size": 0.5}, {"price": 0.44, "size": 20}],
                 "bids_top5": [{"price": 0.415, "size": 20}],
             },
         }
@@ -424,7 +424,7 @@ class OfflineNewsPaperBotTests(unittest.TestCase):
                     exit_row = {
                         **row, "yes_price": 0.3825, "yes_bid": 0.38, "yes_ask": 0.385,
                         "yes_book": {
-                            "bids_top5": [{"price": 0.38, "size": 2}, {"price": 0.36, "size": 20}],
+                            "bids_top5": [{"price": 0.38, "size": 0.5}, {"price": 0.36, "size": 20}],
                             "asks_top5": [{"price": 0.385, "size": 20}],
                         },
                     }
@@ -912,7 +912,7 @@ class OfflineNewsPaperBotTests(unittest.TestCase):
                     self.assertEqual(result["market_history"]["inserted"], 1)
                     self.assertEqual(result["market_history"]["total_snapshots"], 1)
                     self.assertEqual(result["portfolio"]["risk_policy"]["capital_focus"], "event_secondary")
-                    self.assertEqual(result["portfolio"]["risk_policy"]["max_open_exposure_usd"], 2.5)
+                    self.assertEqual(result["portfolio"]["risk_policy"]["max_open_exposure_usd"], 1.25)
 
                     repeated = bot.run_once(now=now, fetch_news=False)
                     self.assertEqual(repeated["market_history"]["inserted"], 0)

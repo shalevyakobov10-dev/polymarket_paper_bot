@@ -339,6 +339,8 @@ class FundingStudyTests(unittest.TestCase):
             {"round_trip_cost_bps": (float("nan"),)},
             {"round_trip_cost_bps": (-1.0,)},
             {"round_trip_cost_bps": (True,)},
+            {"round_trip_cost_bps": ("9",)},
+            {"max_signal_snapshot_delay_seconds": "90"},
             {"max_signal_snapshot_delay_seconds": float("inf")},
             {"max_signal_snapshot_delay_seconds": 0},
             {"max_snapshot_age_seconds": float("nan")},

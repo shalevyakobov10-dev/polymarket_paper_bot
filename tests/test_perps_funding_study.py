@@ -162,6 +162,10 @@ class FundingStudyTests(unittest.TestCase):
         self.assertEqual(before, after)
         self.assertEqual(digest["status"], "ok")
         self.assertEqual(digest["summary"]["instruments_with_funding"], 1)
+        self.assertEqual(
+            digest["summary"]["funding_universe_scope"],
+            "bounded_discovered_market_sample_not_full_venue_census",
+        )
         row = digest["instruments"][0]
         self.assertEqual(row["status"], "ok")
         self.assertEqual(row["funding_observations"], 32)
@@ -373,7 +377,7 @@ class FundingStudyTests(unittest.TestCase):
         digest = study.run(self.path)
         rendered = "\n".join(study.render(digest))
         self.assertIn("not multiplicity-adjusted", rendered)
-        self.assertIn("funding rows are selection-biased", rendered)
+        self.assertIn("funding rows follow the worker's bounded discovered-market sample", rendered)
         self.assertIn("BTC-PERP#7", rendered)
         self.assertNotIn("statistically significant", rendered.lower())
 

@@ -410,5 +410,5 @@ This remains a safety scaffold only. The repository has a read-only authenticate
 ## 19 בדצמבר 2026 — תיקוני PR #89 ומחקר Perps Funding
 - ב־`tests/test_offline_news_paper_bot.py` תוקנו fixtures של עומק ספרי הפקודות כך שהבדיקות אכן מדמות מילוי במספר רמות תחת תקרת הסיכון הקיימת. ציפיית החשיפה עודכנה ל־$1.25, שהיא 5% מהון Paper התחלתי של $25; מגבלות הסיכון עצמן לא הוגדלו.
 - ב־`perps_funding_study.py` הובהר שמדגם ה־funding מגיע מיקום השווקים המוגבל שנחשף ל־worker, ולא מכל יקום החוזים של הפלטפורמה. נוסף שדה `funding_universe_scope` מפורש, ונוספו בדיקות לוודא שההסתייגות מופיעה בדוח.
-- ב־commit `d66a64187b45b8bc2a7f72008b9343370e1761c2`: קומפילציה, בדיקת `limits.lock.json` וכל 1,493 בדיקות היחידה עברו. בניית Docker, בדיקת HTTP וסשן Paper עדיין בביצוע/המתנה בזמן עדכון זה.
-- PR #89 נשאר פתוח כטיוטה ולא מוזג. מצב Paper/read-only נשמר; לא שונו שערי Live, דגלי ביצוע או תקרות סיכון.
+- ב־commit `d66a64187b45b8bc2a7f72008b9343370e1761c2`: קומפילציה, בדיקת `limits.lock.json`, כל 1,493 בדיקות היחידה, בניית Docker ובדיקת HTTP למכולה עברו. בדיקות Perps public market-data, Public API ו־Railway IaC עברו גם הן.
+- סשן Paper ב־GitHub בוטל לפני שנרשם job; אין לייחס לו הצלחה או כשל. PR #89 נשאר פתוח כטיוטה ולא מוזג. מצב Paper/read-only נשמר; לא שונו שערי Live, דגלי ביצוע או תקרות סיכון.

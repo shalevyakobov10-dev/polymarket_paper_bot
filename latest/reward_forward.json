@@ -1,0 +1,324 @@
+{
+  "cohort": [
+    {
+      "capital_usd": 95.5,
+      "end_date": "2028-01-01T05:00:00+00:00",
+      "mid": 0.48,
+      "question": "Predict.fun FDV above $800M one day after launch?",
+      "rate_per_day": 50.0,
+      "reward_daily_usd": 37.0014
+    },
+    {
+      "capital_usd": 95.5,
+      "end_date": "2028-01-01T05:00:00+00:00",
+      "mid": 0.48,
+      "question": "Predict.fun FDV above $800M one day after launch?",
+      "rate_per_day": 50.0,
+      "reward_daily_usd": 37.0014
+    },
+    {
+      "capital_usd": 93.5,
+      "end_date": "2028-07-01T03:59:00+00:00",
+      "mid": 0.151,
+      "question": "Will Vesna Spasojevi\u0107 Brki\u0107 be the next Prime Minister of Serbia?",
+      "rate_per_day": 75.0,
+      "reward_daily_usd": 1.6834
+    },
+    {
+      "capital_usd": 193.0,
+      "end_date": "2028-01-01T04:59:00+00:00",
+      "mid": 0.415,
+      "question": "Jensen Huang announced resignation or removal again by December 31, 2027?",
+      "rate_per_day": 100.0,
+      "reward_daily_usd": 2.3807
+    },
+    {
+      "capital_usd": 19.1,
+      "end_date": "2027-07-01T03:59:00+00:00",
+      "mid": 0.51,
+      "question": "Pete Hegseth out as Secretary of Defense by June 30, 2027?",
+      "rate_per_day": 50.0,
+      "reward_daily_usd": 0.2278
+    },
+    {
+      "capital_usd": 95.5,
+      "end_date": "2027-03-17T23:59:00+00:00",
+      "mid": 0.335,
+      "question": "Will the Fed hike-hike-pause in the next three decisions (Dec-Jan-Mar)?",
+      "rate_per_day": 35.0,
+      "reward_daily_usd": 0.8119
+    },
+    {
+      "capital_usd": 46.75,
+      "end_date": "2027-05-01T03:59:00+00:00",
+      "mid": 0.515,
+      "question": "Will Anthropic (ANT) guide 2027 revenue above $110B?",
+      "rate_per_day": 50.0,
+      "reward_daily_usd": 0.2948
+    },
+    {
+      "capital_usd": 18.7,
+      "end_date": "2027-04-01T03:59:00+00:00",
+      "mid": 0.495,
+      "question": "Howard Lutnick out as Secretary of Commerce by March 31, 2027?",
+      "rate_per_day": 100.0,
+      "reward_daily_usd": 0.1117
+    },
+    {
+      "capital_usd": 191.0,
+      "end_date": "2027-04-01T03:59:00+00:00",
+      "mid": 0.545,
+      "question": "Will the average Ornn H100 rental price in March 2027 be above $2.80?",
+      "rate_per_day": 105.0,
+      "reward_daily_usd": 0.9921
+    },
+    {
+      "capital_usd": 191.0,
+      "end_date": "2027-02-01T04:59:00+00:00",
+      "mid": 0.18,
+      "question": "Will the average Ornn B300 rental price in January 2027 be above $12.50?",
+      "rate_per_day": 142.5,
+      "reward_daily_usd": 0.912
+    }
+  ],
+  "days": 8,
+  "fetch": {
+    "errors": 0,
+    "last_error": null,
+    "markets_with_trades": 10,
+    "requests": 10,
+    "truncated_markets": 0
+  },
+  "generated_at": "2026-12-20T13:55:03.713885+00:00",
+  "markets": 10,
+  "modes": {
+    "strict": {
+      "markets_net_positive": 7,
+      "net": {
+        "days": 8,
+        "mean": 52.131295,
+        "sd": 73.705766,
+        "t": 2.0,
+        "worst": -126.310391
+      },
+      "trading": {
+        "days": 8,
+        "mean": -29.285905,
+        "sd": 73.705766,
+        "t": -1.12,
+        "worst": -207.727591
+      }
+    },
+    "touch": {
+      "markets_net_positive": 6,
+      "net": {
+        "days": 8,
+        "mean": 49.868952,
+        "sd": 73.599653,
+        "t": 1.92,
+        "worst": -126.310391
+      },
+      "trading": {
+        "days": 8,
+        "mean": -31.548248,
+        "sd": 73.599653,
+        "t": -1.21,
+        "worst": -207.727591
+      }
+    }
+  },
+  "newly_selected": false,
+  "per_market": [
+    {
+      "condition_id": "0x4a5969c9ea3edaca58bce54c2d2bda9208802ce4672dd71bdab22a46b66753c3",
+      "events": 395,
+      "question": "Predict.fun FDV above $800M one day after launch?",
+      "reward_daily_usd": 37.0014,
+      "strict": {
+        "inventory_end": 274.2107,
+        "trading_daily_mean_usd": -12.7624,
+        "worst_day_usd": -102.0991
+      },
+      "touch": {
+        "inventory_end": 274.2107,
+        "trading_daily_mean_usd": -12.7624,
+        "worst_day_usd": -102.0991
+      }
+    },
+    {
+      "condition_id": "0x4a5969c9ea3edaca58bce54c2d2bda9208802ce4672dd71bdab22a46b66753c3",
+      "events": 395,
+      "question": "Predict.fun FDV above $800M one day after launch?",
+      "reward_daily_usd": 37.0014,
+      "strict": {
+        "inventory_end": 274.2107,
+        "trading_daily_mean_usd": -12.7624,
+        "worst_day_usd": -102.0991
+      },
+      "touch": {
+        "inventory_end": 274.2107,
+        "trading_daily_mean_usd": -12.7624,
+        "worst_day_usd": -102.0991
+      }
+    },
+    {
+      "condition_id": "0xfaa4ebb4d59570d553b9bf42fe48bde93db3bcda30e19308235e743f2e9d0636",
+      "events": 379,
+      "question": "Will Vesna Spasojevi\u0107 Brki\u0107 be the next Prime Minister of Serbia?",
+      "reward_daily_usd": 1.6834,
+      "strict": {
+        "inventory_end": 22.7633,
+        "trading_daily_mean_usd": 1.4757,
+        "worst_day_usd": -10.9127
+      },
+      "touch": {
+        "inventory_end": 42.7433,
+        "trading_daily_mean_usd": 1.3925,
+        "worst_day_usd": -10.9127
+      }
+    },
+    {
+      "condition_id": "0x648d2923c599233086a8b4aebf7755212c2c97a715e7994d88afc91c1d47fd7a",
+      "events": 471,
+      "question": "Jensen Huang announced resignation or removal again by December 31, 2027?",
+      "reward_daily_usd": 2.3807,
+      "strict": {
+        "inventory_end": 404.1626,
+        "trading_daily_mean_usd": -5.8309,
+        "worst_day_usd": -31.87
+      },
+      "touch": {
+        "inventory_end": 430.0226,
+        "trading_daily_mean_usd": -6.5865,
+        "worst_day_usd": -36.7245
+      }
+    },
+    {
+      "condition_id": "0xd98363a45b90fa855bb23355885be5ef0f525d72ce035ed85d20675f900d4215",
+      "events": 426,
+      "question": "Pete Hegseth out as Secretary of Defense by June 30, 2027?",
+      "reward_daily_usd": 0.2278,
+      "strict": {
+        "inventory_end": 40.0,
+        "trading_daily_mean_usd": 0.1317,
+        "worst_day_usd": -0.6129
+      },
+      "touch": {
+        "inventory_end": 20.0,
+        "trading_daily_mean_usd": 0.0957,
+        "worst_day_usd": -0.6129
+      }
+    },
+    {
+      "condition_id": "0x279208e845b9601db9b4aef96ef3f709b6a89af9445e1cb040307b6f2f378130",
+      "events": 130,
+      "question": "Will the Fed hike-hike-pause in the next three decisions (Dec-Jan-Mar)?",
+      "reward_daily_usd": 0.8119,
+      "strict": {
+        "inventory_end": 111.8376,
+        "trading_daily_mean_usd": 0.6961,
+        "worst_day_usd": -0.0538
+      },
+      "touch": {
+        "inventory_end": 111.8376,
+        "trading_daily_mean_usd": 0.6961,
+        "worst_day_usd": -0.0538
+      }
+    },
+    {
+      "condition_id": "0x01ef44d1ad176de7d729f28bff062e2a3e000000000000000000000000000000",
+      "events": 29,
+      "question": "Will Anthropic (ANT) guide 2027 revenue above $110B?",
+      "reward_daily_usd": 0.2948,
+      "strict": {
+        "inventory_end": 70.01,
+        "trading_daily_mean_usd": -0.3304,
+        "worst_day_usd": -2.9561
+      },
+      "touch": {
+        "inventory_end": 70.01,
+        "trading_daily_mean_usd": -0.3304,
+        "worst_day_usd": -2.9561
+      }
+    },
+    {
+      "condition_id": "0x5d0adcceef0930057e2c661ed75450cb44a2a2e165bb5979472d631ae4c91a30",
+      "events": 766,
+      "question": "Howard Lutnick out as Secretary of Commerce by March 31, 2027?",
+      "reward_daily_usd": 0.1117,
+      "strict": {
+        "inventory_end": 28.33,
+        "trading_daily_mean_usd": -0.582,
+        "worst_day_usd": -4.3903
+      },
+      "touch": {
+        "inventory_end": 28.33,
+        "trading_daily_mean_usd": -0.582,
+        "worst_day_usd": -4.3903
+      }
+    },
+    {
+      "condition_id": "0xa099d73e7bc898b6694315460e69c9014158e19e6d1248d017ba2cdef9b11aaa",
+      "events": 185,
+      "question": "Will the average Ornn H100 rental price in March 2027 be above $2.80?",
+      "reward_daily_usd": 0.9921,
+      "strict": {
+        "inventory_end": 244.3,
+        "trading_daily_mean_usd": 0.8637,
+        "worst_day_usd": -12.5622
+      },
+      "touch": {
+        "inventory_end": 244.3,
+        "trading_daily_mean_usd": 0.8637,
+        "worst_day_usd": -12.5622
+      }
+    },
+    {
+      "condition_id": "0xc872c235b6b218d1c441d03e9db0c5fdb38019fda5f7aab5bdf6e89371ebd673",
+      "events": 92,
+      "question": "Will the average Ornn B300 rental price in January 2027 be above $12.50?",
+      "reward_daily_usd": 0.912,
+      "strict": {
+        "inventory_end": 200.0,
+        "trading_daily_mean_usd": -0.185,
+        "worst_day_usd": -7.7652
+      },
+      "touch": {
+        "inventory_end": 200.0,
+        "trading_daily_mean_usd": -1.5725,
+        "worst_day_usd": -15.2426
+      }
+    }
+  ],
+  "replay": false,
+  "reward_daily_usd": 81.4172,
+  "rule": {
+    "decision_days": 14,
+    "decision_t": 3.0,
+    "fraction": 0.5,
+    "max_abs_day_change": 0.03,
+    "max_markets": 10,
+    "mid_max": 0.9,
+    "mid_min": 0.1,
+    "min_days_to_end": 45,
+    "min_volume_24hr_usd": 500.0,
+    "pool_max_usd_per_day": 200.0,
+    "pool_min_usd_per_day": 5.0
+  },
+  "selected_at": "2026-12-11T03:44:21.083239+00:00",
+  "skipped_at_selection": {
+    "beyond_prefilter_cap": 99,
+    "ends_soon": 18,
+    "low_volume": 247,
+    "mid_out_of_range": 9,
+    "not_in_top": 23,
+    "pool_out_of_range": 45,
+    "volatile_or_unknown_day_change": 149
+  },
+  "status": "ok",
+  "verdict": "collecting (8/14 full days)",
+  "window": [
+    1797033600,
+    1797724800
+  ]
+}

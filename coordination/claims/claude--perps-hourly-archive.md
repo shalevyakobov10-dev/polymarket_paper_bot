@@ -5,5 +5,5 @@
 - קבצים: `perps_hourly_archive.py` (חדש), `tests/test_perps_hourly_archive.py` (חדש), `perps_horizon_study.py` (`--archive`, שדה `source`), `paper_session_tools.py` (פקודה `hourly-archive`, `--archive` ב-`horizon-study`), `tests/test_paper_session_tools.py`, `.github/workflows/paper-session.yml` (צעד אחד + פילטר נתיבים + `--archive`), `.github/workflows/tests.yml` (רשימת compile), `PAPER_SESSION_HE.md`.
 - ענף: `claude/perps-hourly-archive`
 - בטיחות: המקור נפתח `mode=ro` ולא נכתב; הכתיבה היא רק לקובץ המחקר החדש ב-`$DATA_DIR`; אידמפוטנטי (`INSERT OR IGNORE`), בלי אינטרפולציה ובלי גישור על פערים; בלי רשת, מפתחות, חתימה או פקודות; הצעד `continue-on-error`.
-- סטטוס: in-progress
+- סטטוס: done (#96; הגיבוי הראשון ב-CI: 4231 שורות, 35 מכשירים, 13.75 ימים)
 - עודכן לאחרונה: 2026-12-20

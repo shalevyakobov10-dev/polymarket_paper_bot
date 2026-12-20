@@ -29,6 +29,7 @@ on:
       - "perps_structure_study.py"
       - "perps_funding_study.py"
       - "tests/test_perps_funding_study.py"
+      - "reward_forward.py"
 
 permissions:
   contents: write   # publish the small summary branch `paper-data`
@@ -167,8 +168,42 @@ jobs:
           TMPDIR: /dev/shm   # the replay writes a throw-away SQLite ledger per fold; RAM disk roughly halves its run time
         run: python paper_session_tools.py walk-forward --db "$PERPS_MARKET_HISTORY_DB" --out summary --max-rows 50000
 
-      # Event-market structure/reward scans remain available as opt-in research tools, but are
-      # deliberately excluded from the recurring run so resources stay focused on Perps.
+      # Perps is the owner's main focus, so its research steps run in every session (all read-only, none can fail it).
+      # Read-only study of the archived perps snapshots: does the momentum rule (or its mirror) beat the zero-edge
+      # take rate once spread, book impact and fees are paid, per instrument and category. In-sample and descriptive.
+      - name: Perps market structure study (read-only)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 8
+        run: python paper_session_tools.py structure-study --db "$PERPS_MARKET_HISTORY_DB" --out summary --max-rows 200000
+
+      # Read-only published-funding carry and point-in-time Mark-price direction study (H8).
+      # Low sample counts suppress estimates; t statistics are descriptive and not a trading signal.
+      - name: Perps funding carry and directionality study (read-only)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 3
+        run: python paper_session_tools.py funding-study --db "$PERPS_MARKET_HISTORY_DB" --out summary
+
+      # Event-market structure/reward sampling and backtests stay out of the recurring run (owner: very little on bets).
+      # The one exception is the pre-registered forward test of reward quoting (H7), started 2026-12-11 and decided at
+      # 14 full days (about 2026-12-26): stopping it half way would throw away the data collected so far. One cheap
+      # read-only step; its cohort is kept in $DATA_DIR/reward_forward.json and only whole days after the selection count.
+      # Remove this step once the verdict is `candidate` or `no edge under this rule`.
+      - name: CLOB reward-quoting forward test (pre-registered, read-only)
+        if: always() && github.event_name != 'pull_request'
+        continue-on-error: true
+        timeout-minutes: 8
+        run: python paper_session_tools.py reward-forward --state "$DATA_DIR/reward_forward.json" --out summary
+
+      # Pull requests never store a cohort: this only checks the whole pipeline against the real APIs, with a pretend
+      # selection three days ago (so it is not a forward test).
+      - name: CLOB reward-quoting forward test, pipeline check (pull requests only)
+        if: always() && github.event_name == 'pull_request'
+        continue-on-error: true
+        timeout-minutes: 8
+        run: python paper_session_tools.py reward-forward --state "$RUNNER_TEMP/reward_forward_replay.json" --out summary --replay-days 3
+
       - name: Add summary to the job page
         if: always()
         run: |

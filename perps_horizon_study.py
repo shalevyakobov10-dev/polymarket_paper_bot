@@ -273,8 +273,22 @@ def load_series(db_path: str | Path, *, max_rows: int | None = None) -> list[Ser
     return [by_id[k] for k in sorted(by_id)]
 
 
-def run(db_path: str | Path, config: Config | None = None, *, max_rows: int | None = 1_500_000) -> dict[str, Any]:
-    return study(load_series(db_path, max_rows=max_rows), config)
+def run(db_path: str | Path, config: Config | None = None, *, max_rows: int | None = 1_500_000,
+        archive_db: str | Path | None = None) -> dict[str, Any]:
+    """Study the compact hourly archive when one is given and has rows (it outlives the 14-day snapshot retention),
+    otherwise the snapshot archive. Hour-aligned windows read the same prices from both."""
+    series: list[Series] = []
+    source = "snapshot_history"
+    if archive_db:
+        import perps_hourly_archive
+
+        series = perps_hourly_archive.load_series(archive_db)
+        source = "hourly_archive"
+    if not series:
+        series, source = load_series(db_path, max_rows=max_rows), "snapshot_history"
+    digest = study(series, config)
+    digest["source"] = source
+    return digest
 
 
 def _fmt(cell: Mapping[str, Any]) -> str:
@@ -290,7 +304,8 @@ def render(digest: Mapping[str, Any]) -> list[str]:
         return lines
     span = digest["span"]
     rule = digest["rule"]
-    lines.append(f"- data: {digest['instruments']} instruments, {span['first']} .. {span['last']} ({span['days']} days)")
+    lines.append(f"- data: {digest['instruments']} instruments, {span['first']} .. {span['last']} ({span['days']} days); "
+                 f"source: {digest.get('source', 'snapshot_history')}")
     lines.append(f"- rule (frozen): UTC-aligned non-overlapping windows of {rule['horizons_h']} h; signal = sign of the previous "
                  f"window's mark return; momentum follows it, contrarian fades it; equal-weighted portfolio per window "
                  f"(>= {rule['min_instruments_per_window']} instruments); round trip {rule['round_trip_cost_bps']} bps")
@@ -327,9 +342,10 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Read-only hour-scale study of the archived Perps market history (H11)")
     parser.add_argument("--db", required=True)
     parser.add_argument("--max-rows", type=int, default=1_500_000)
+    parser.add_argument("--archive", default="", help="compact hourly archive (perps_hourly_archive.py); used when it has rows")
     parser.add_argument("--out", default="")
     args = parser.parse_args(argv)
-    digest = run(args.db, max_rows=args.max_rows)
+    digest = run(args.db, max_rows=args.max_rows, archive_db=args.archive or None)
     if args.out:
         Path(args.out).write_text(json.dumps(digest, indent=2, sort_keys=True), encoding="utf-8")
     print("\n".join(render(digest)))

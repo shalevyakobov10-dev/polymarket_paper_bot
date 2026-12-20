@@ -660,6 +660,24 @@ def _cmd_structure_study(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_hourly_archive(args: argparse.Namespace) -> int:
+    """Extend the compact hourly Perps archive from the snapshot history (read-only source). Never fails the session."""
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    try:
+        import perps_hourly_archive as archive
+
+        digest = archive.update(args.db, args.archive)
+        lines = archive.render(digest)
+    except Exception as exc:  # noqa: BLE001 - a data-keeping step must never fail the paper session
+        digest = {"status": "not_available", "reason": f"{type(exc).__name__}: {str(exc)[:200]}"}
+        lines = ["", "## Perps hourly archive (compact, kept beyond the 14-day snapshot retention; read-only source)",
+                 f"- not_available: {digest['reason']}"]
+    (out / "hourly_archive.json").write_text(json.dumps(digest, indent=2, sort_keys=True), encoding="utf-8")
+    print(_append_section(out, "hourly_archive", digest, lines))
+    return 0
+
+
 def _cmd_horizon_study(args: argparse.Namespace) -> int:
     """Append the read-only hour-scale predictability study (H11) of the archived perps history. Never fails the session."""
     out = Path(args.out)
@@ -667,7 +685,7 @@ def _cmd_horizon_study(args: argparse.Namespace) -> int:
     try:
         import perps_horizon_study as study
 
-        digest = study.run(args.db, max_rows=args.max_rows)
+        digest = study.run(args.db, max_rows=args.max_rows, archive_db=args.archive or None)
         lines = study.render(digest)
     except Exception as exc:  # noqa: BLE001 - a diagnostic must never fail the paper session
         digest = {"status": "not_available", "reason": f"{type(exc).__name__}: {str(exc)[:200]}"}
@@ -823,10 +841,16 @@ def main(argv: list[str] | None = None) -> int:
     ss.add_argument("--out", required=True)
     ss.add_argument("--max-rows", type=int, default=200_000, help="most recent N archived rows to read")
     ss.set_defaults(func=_cmd_structure_study)
+    ha = sub.add_parser("hourly-archive")
+    ha.add_argument("--db", required=True, help="archived perps market history (opened read-only)")
+    ha.add_argument("--archive", required=True, help="compact hourly archive file to create or extend")
+    ha.add_argument("--out", required=True)
+    ha.set_defaults(func=_cmd_hourly_archive)
     hs = sub.add_parser("horizon-study")
     hs.add_argument("--db", required=True, help="archived perps market history (opened read-only)")
     hs.add_argument("--out", required=True)
     hs.add_argument("--max-rows", type=int, default=1_500_000, help="most recent N archived rows to read")
+    hs.add_argument("--archive", default="", help="compact hourly archive; the study uses it when it has rows")
     hs.set_defaults(func=_cmd_horizon_study)
     fs = sub.add_parser("funding-study")
     fs.add_argument("--db", required=True, help="Perps market-history SQLite archive (opened read-only)")

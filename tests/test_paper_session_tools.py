@@ -621,6 +621,52 @@ class HorizonStudySectionTests(unittest.TestCase):
             self.assertIn("RuntimeError", json.loads((out / "horizon_study.json").read_text())["reason"])
 
 
+class HourlyArchiveSectionTests(unittest.TestCase):
+    def test_cli_extends_the_archive_and_appends_the_section(self):
+        import sys
+
+        sys_path = str(Path(__file__).parent)
+        if sys_path not in sys.path:
+            sys.path.insert(0, sys_path)
+        from perps_market_history_store import PerpsMarketHistoryStore
+        from test_perps_market_history_store import sample_snapshot
+
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "summary"
+            out.mkdir()
+            (out / "latest.md").write_text("# s\n", encoding="utf-8")
+            (out / "latest.json").write_text("{}", encoding="utf-8")
+            db = Path(directory) / "history.sqlite3"
+            with PerpsMarketHistoryStore(db) as store:
+                store.record_snapshots([sample_snapshot(1)])
+            archive = Path(directory) / "perps_hourly.sqlite3"
+            self.assertEqual(tools.main(["hourly-archive", "--db", str(db), "--archive", str(archive), "--out", str(out)]), 0)
+            self.assertTrue(archive.is_file())
+            self.assertIn("## Perps hourly archive", (out / "latest.md").read_text())
+            self.assertIn(json.loads((out / "latest.json").read_text())["hourly_archive"]["status"], {"ok", "empty"})
+            # the study accepts the archive path too (falls back to the history when the archive has no rows)
+            self.assertEqual(tools.main(["horizon-study", "--db", str(db), "--archive", str(archive), "--out", str(out)]), 0)
+            self.assertIn(json.loads((out / "horizon_study.json").read_text())["status"], {"ok", "no_data"})
+
+    def test_a_missing_source_or_a_failure_never_fails_the_session(self):
+        import sys
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "summary"
+            out.mkdir()
+            (out / "latest.md").write_text("# s\n", encoding="utf-8")
+            self.assertEqual(tools.main(["hourly-archive", "--db", str(Path(directory) / "none.sqlite3"),
+                                         "--archive", str(Path(directory) / "a.sqlite3"), "--out", str(out)]), 0)
+            self.assertEqual(json.loads((out / "hourly_archive.json").read_text())["status"], "not_available")
+            self.assertIn("not_available", (out / "latest.md").read_text())
+            boom = mock.Mock()
+            boom.update.side_effect = RuntimeError("boom")
+            with mock.patch.dict(sys.modules, {"perps_hourly_archive": boom}):
+                self.assertEqual(tools.main(["hourly-archive", "--db", "x", "--archive", "y", "--out", str(out)]), 0)
+            self.assertIn("RuntimeError", json.loads((out / "hourly_archive.json").read_text())["reason"])
+
+
 class RewardScanSectionTests(unittest.TestCase):
     def state_file(self, directory):
         import reward_scan as rewards

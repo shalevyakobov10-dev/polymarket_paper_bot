@@ -29,6 +29,8 @@ on:
       - "perps_structure_study.py"
       - "perps_funding_study.py"
       - "tests/test_perps_funding_study.py"
+      - "perps_horizon_study.py"
+      - "tests/test_perps_horizon_study.py"
       - "reward_forward.py"
 
 permissions:
@@ -184,6 +186,14 @@ jobs:
         continue-on-error: true
         timeout-minutes: 3
         run: python paper_session_tools.py funding-study --db "$PERPS_MARKET_HISTORY_DB" --out summary
+
+      # Hour-scale (1h/4h/12h) momentum/contrarian on the archived marks, net of the round-trip cost, plus the hit rate a
+      # sign rule needs just to pay that cost (H11). Frozen rule, non-overlapping windows, in-sample and descriptive.
+      - name: Perps hour-scale predictability study (read-only)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 8
+        run: python paper_session_tools.py horizon-study --db "$PERPS_MARKET_HISTORY_DB" --out summary
 
       # Event-market structure/reward sampling and backtests stay out of the recurring run (owner: very little on bets).
       # The one exception is the pre-registered forward test of reward quoting (H7), started 2026-12-11 and decided at

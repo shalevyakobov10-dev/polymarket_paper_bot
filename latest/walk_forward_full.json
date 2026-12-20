@@ -12,7 +12,7 @@
   "distinct_capture_timestamps": 50000,
   "entry_policy_frozen_across_folds": true,
   "execution": "none",
-  "first_capture_at": "2026-12-18T03:41:23.453215+00:00",
+  "first_capture_at": "2026-12-18T20:09:55.455882+00:00",
   "fold_count": 3,
   "fold_reports": [
     {
@@ -30,16 +30,16 @@
       "net_expectancy_per_closed_trade": null,
       "open_positions_at_test_end": 1,
       "paper_entry_events": 1,
-      "peak_drawdown_pct": "0.0106",
+      "peak_drawdown_pct": "0.0165",
       "pending_exit_positions_at_test_end": 0,
       "profit_factor": null,
       "snapshots_replayed_including_warmup": 26666,
       "strategy_parameters_changed": false,
-      "test_end": "2026-12-19T06:24:40.353124+00:00",
+      "test_end": "2026-12-19T15:59:27.161619+00:00",
       "test_snapshots": 11666,
-      "test_start": "2026-12-18T22:06:06.146121+00:00",
+      "test_start": "2026-12-19T07:10:39.017100+00:00",
       "warmup_snapshots": 15000,
-      "warmup_start": "2026-12-18T03:41:23.453215+00:00"
+      "warmup_start": "2026-12-18T20:09:55.455882+00:00"
     },
     {
       "blocked_reasons": [
@@ -56,16 +56,16 @@
       "net_expectancy_per_closed_trade": null,
       "open_positions_at_test_end": 1,
       "paper_entry_events": 1,
-      "peak_drawdown_pct": "0.0157",
+      "peak_drawdown_pct": "0.0131",
       "pending_exit_positions_at_test_end": 0,
       "profit_factor": null,
       "snapshots_replayed_including_warmup": 38333,
       "strategy_parameters_changed": false,
-      "test_end": "2026-12-19T15:29:55.918147+00:00",
+      "test_end": "2026-12-19T21:14:09.989574+00:00",
       "test_snapshots": 11667,
-      "test_start": "2026-12-19T06:24:40.509861+00:00",
+      "test_start": "2026-12-19T15:59:27.334155+00:00",
       "warmup_snapshots": 26666,
-      "warmup_start": "2026-12-18T03:41:23.453215+00:00"
+      "warmup_start": "2026-12-18T20:09:55.455882+00:00"
     },
     {
       "blocked_reasons": [
@@ -82,21 +82,21 @@
       "net_expectancy_per_closed_trade": null,
       "open_positions_at_test_end": 1,
       "paper_entry_events": 1,
-      "peak_drawdown_pct": "0.0083",
+      "peak_drawdown_pct": "0.0026",
       "pending_exit_positions_at_test_end": 0,
       "profit_factor": null,
       "snapshots_replayed_including_warmup": 50000,
       "strategy_parameters_changed": false,
-      "test_end": "2026-12-19T20:25:24.560555+00:00",
+      "test_end": "2026-12-20T02:14:58.897939+00:00",
       "test_snapshots": 11667,
-      "test_start": "2026-12-19T15:29:56.103410+00:00",
+      "test_start": "2026-12-19T21:14:10.148824+00:00",
       "warmup_snapshots": 38333,
-      "warmup_start": "2026-12-18T03:41:23.453215+00:00"
+      "warmup_start": "2026-12-18T20:09:55.455882+00:00"
     }
   ],
   "folds_use_fresh_paper_ledgers": true,
   "interpretation": "Exploratory chronological consistency diagnostic of a frozen policy. Closed-trade PnL includes modeled taker fees and published funding; positions remaining open at a fold boundary are reported, not force-closed. A consistency pass is not independent statistical proof or a profitability guarantee.",
-  "last_capture_at": "2026-12-19T20:25:24.560555+00:00",
+  "last_capture_at": "2026-12-20T02:14:58.897939+00:00",
   "live_execution_eligible": false,
   "live_execution_enabled": false,
   "maximum_peak_drawdown_pct": "10",

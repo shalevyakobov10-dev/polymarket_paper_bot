@@ -8,7 +8,7 @@
     "profit_factor": null
   },
   "distinct_capture_timestamps": 50000,
-  "first_capture_at": "2026-12-18T03:41:23.453215+00:00",
+  "first_capture_at": "2026-12-18T20:09:55.455882+00:00",
   "fold_count": 3,
   "folds": [
     {
@@ -24,10 +24,10 @@
       "net_closed_pnl_after_fees_and_funding": "0",
       "open_positions_at_test_end": 1,
       "paper_entry_events": 1,
-      "peak_drawdown_pct": "0.0106",
+      "peak_drawdown_pct": "0.0165",
       "profit_factor": null,
-      "test_end": "2026-12-19T06:24:40.353124+00:00",
-      "test_start": "2026-12-18T22:06:06.146121+00:00"
+      "test_end": "2026-12-19T15:59:27.161619+00:00",
+      "test_start": "2026-12-19T07:10:39.017100+00:00"
     },
     {
       "blocked_reasons": [
@@ -42,10 +42,10 @@
       "net_closed_pnl_after_fees_and_funding": "0",
       "open_positions_at_test_end": 1,
       "paper_entry_events": 1,
-      "peak_drawdown_pct": "0.0157",
+      "peak_drawdown_pct": "0.0131",
       "profit_factor": null,
-      "test_end": "2026-12-19T15:29:55.918147+00:00",
-      "test_start": "2026-12-19T06:24:40.509861+00:00"
+      "test_end": "2026-12-19T21:14:09.989574+00:00",
+      "test_start": "2026-12-19T15:59:27.334155+00:00"
     },
     {
       "blocked_reasons": [
@@ -60,14 +60,14 @@
       "net_closed_pnl_after_fees_and_funding": "0",
       "open_positions_at_test_end": 1,
       "paper_entry_events": 1,
-      "peak_drawdown_pct": "0.0083",
+      "peak_drawdown_pct": "0.0026",
       "profit_factor": null,
-      "test_end": "2026-12-19T20:25:24.560555+00:00",
-      "test_start": "2026-12-19T15:29:56.103410+00:00"
+      "test_end": "2026-12-20T02:14:58.897939+00:00",
+      "test_start": "2026-12-19T21:14:10.148824+00:00"
     }
   ],
   "interpretation": "exploratory consistency diagnostic of a frozen policy; not validation, not approval",
-  "last_capture_at": "2026-12-19T20:25:24.560555+00:00",
+  "last_capture_at": "2026-12-20T02:14:58.897939+00:00",
   "out_of_sample_validated": false,
   "snapshots_in_requested_window": 50000,
   "status": "ok",

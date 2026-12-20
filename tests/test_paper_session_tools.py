@@ -577,6 +577,50 @@ class StructureStudySectionTests(unittest.TestCase):
             self.assertEqual(json.loads((out / "structure_study.json").read_text())["status"], "not_available")
 
 
+class HorizonStudySectionTests(unittest.TestCase):
+    def test_cli_appends_the_section_and_the_digest(self):
+        import sys
+
+        sys_path = str(Path(__file__).parent)
+        if sys_path not in sys.path:
+            sys.path.insert(0, sys_path)
+        from perps_market_history_store import PerpsMarketHistoryStore
+        from test_perps_market_history_store import sample_snapshot
+
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "summary"
+            out.mkdir()
+            (out / "latest.md").write_text("# s\n", encoding="utf-8")
+            (out / "latest.json").write_text("{}", encoding="utf-8")
+            db = Path(directory) / "history.sqlite3"
+            with PerpsMarketHistoryStore(db) as store:
+                store.record_snapshots([sample_snapshot(1)])
+            self.assertEqual(tools.main(["horizon-study", "--db", str(db), "--out", str(out)]), 0)
+            self.assertIn("## Perps hour-scale predictability study", (out / "latest.md").read_text())
+            document = json.loads((out / "latest.json").read_text())
+            self.assertIn(document["horizon_study"]["status"], {"ok", "no_data"})
+            self.assertTrue((out / "horizon_study.json").exists())
+
+    def test_missing_database_and_unexpected_failures_never_fail_the_session(self):
+        import sys
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "summary"
+            out.mkdir()
+            (out / "latest.md").write_text("# s\n", encoding="utf-8")
+            self.assertEqual(tools.main(["horizon-study", "--db", str(Path(directory) / "none.sqlite3"),
+                                         "--out", str(out)]), 0)
+            digest = json.loads((out / "horizon_study.json").read_text())
+            self.assertEqual(digest["status"], "not_available")
+            self.assertIn("not_available", (out / "latest.md").read_text())
+            boom = mock.Mock()
+            boom.run.side_effect = RuntimeError("boom")
+            with mock.patch.dict(sys.modules, {"perps_horizon_study": boom}):
+                self.assertEqual(tools.main(["horizon-study", "--db", "x", "--out", str(out)]), 0)
+            self.assertIn("RuntimeError", json.loads((out / "horizon_study.json").read_text())["reason"])
+
+
 class RewardScanSectionTests(unittest.TestCase):
     def state_file(self, directory):
         import reward_scan as rewards

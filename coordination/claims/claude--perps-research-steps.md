@@ -5,5 +5,5 @@
 - קבצים: `.github/workflows/paper-session.yml` בלבד (שלושה צעדים חוזרים, פילטר נתיבים ל-`reward_forward.py`).
 - ענף: `claude/perps-research-steps`
 - בטיחות: קריאה בלבד; בלי מפתחות, חתימה או פקודות; כל הצעדים `continue-on-error` ולא יכולים להפיל סשן.
-- סטטוס: in-progress
-- עודכן לאחרונה: 2026-12-19
+- סטטוס: done (#93)
+- עודכן לאחרונה: 2026-12-20

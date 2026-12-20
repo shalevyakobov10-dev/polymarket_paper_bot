@@ -5,5 +5,5 @@
 - קבצים: `perps_horizon_study.py` (חדש), `tests/test_perps_horizon_study.py` (חדש), `paper_session_tools.py` (פקודה `horizon-study`), `tests/test_paper_session_tools.py`, `.github/workflows/paper-session.yml` (צעד אחד + פילטר נתיבים), `.github/workflows/tests.yml` (רשימת compile), `PAPER_SESSION_HE.md`, `research/hypotheses-registry-he.md`.
 - ענף: `claude/perps-horizon-study`
 - בטיחות: קריאה בלבד מקובץ SQLite (`mode=ro`); בלי רשת, מפתחות, חתימה או פקודות; לא נוגע במנועי המסחר. הצעד ב-workflow הוא `continue-on-error` ולא יכול להפיל סשן.
-- סטטוס: in-progress
+- סטטוס: done (#94)
 - עודכן לאחרונה: 2026-12-20

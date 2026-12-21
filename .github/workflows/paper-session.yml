@@ -34,6 +34,9 @@ on:
       - "perps_hourly_archive.py"
       - "tests/test_perps_hourly_archive.py"
       - "reward_forward.py"
+      - "perps_market_data.py"
+      - "perps_market_worker.py"
+      - "perps_market_history_store.py"
 
 permissions:
   contents: write   # publish the small summary branch `paper-data`

@@ -3,6 +3,8 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 from perps_market_data import (
+    FUNDING_CHUNK_MS,
+    FUNDING_MAX_WINDOW_MS,
     PerpsAPIError,
     PerpsNoUsableMarkets,
     PerpsPublicMarketDataProvider,
@@ -109,6 +111,29 @@ class FakePerpsProvider(PerpsPublicMarketDataProvider):
         if path == "/v1/info/book":
             return self.books_payload[params["instrument_id"]]
         raise AssertionError(f"unexpected endpoint {path}")
+
+
+class HourlyFundingProvider(FakePerpsProvider):
+    """Real-API shape: hourly settlements, at most ``cap`` rows per response and ``more`` when a window is cut."""
+
+    def __init__(self, *, cap=100, rate=lambda stamp_s: "0.0001", boundary_rows_in_both_chunks=True, **kwargs):
+        super().__init__([instrument()], [ticker()], {7: book()}, **kwargs)
+        self.cap = cap
+        self.rate = rate
+        self.inclusive = boundary_rows_in_both_chunks
+        self.funding_requests = []
+
+    def _get_json(self, path, params=None):
+        if path != "/v1/info/funding":
+            return super()._get_json(path, params)
+        self.funding_requests.append((params["start_timestamp"], params["end_timestamp"]))
+        first = -(-params["start_timestamp"] // 3_600_000)  # first hour boundary at or after start
+        stamps = [hour * 3600 for hour in range(first, params["end_timestamp"] // 3_600_000 + 1)]
+        if not self.inclusive:
+            stamps = [stamp for stamp in stamps if stamp * 1000 != params["end_timestamp"]]
+        rows = [{"timestamp": stamp, "funding_rate": self.rate(stamp)} for stamp in stamps]
+        more = len(rows) > self.cap
+        return {"data": rows[: self.cap], "more": more}
 
 
 class PerpsMarketDataTests(unittest.TestCase):
@@ -476,6 +501,137 @@ class PerpsMarketDataTests(unittest.TestCase):
                 start_timestamp_ms=1795334400000,
                 end_timestamp_ms=1795338000000,
             )
+
+    def test_funding_window_up_to_one_chunk_is_a_single_request(self):
+        provider = HourlyFundingProvider()
+        start = 1795334400000
+        rows = provider.load_funding_history(7, start_timestamp_ms=start, end_timestamp_ms=start + FUNDING_CHUNK_MS)
+        self.assertEqual(provider.funding_requests, [(start, start + FUNDING_CHUNK_MS)])
+        self.assertEqual(len(rows), 73)  # 72 hours inclusive of both boundary settlements
+        degenerate = HourlyFundingProvider()
+        degenerate.load_funding_history(7, start_timestamp_ms=start, end_timestamp_ms=start)
+        self.assertEqual(degenerate.funding_requests, [(start, start)])
+
+    def test_funding_window_just_over_one_chunk_needs_two_requests(self):
+        provider = HourlyFundingProvider()
+        start = 1795334400000
+        provider.load_funding_history(7, start_timestamp_ms=start, end_timestamp_ms=start + FUNDING_CHUNK_MS + 1)
+        self.assertEqual(len(provider.funding_requests), 2)
+
+    def test_fourteen_day_window_is_fetched_in_contiguous_chunks_and_merged(self):
+        # The real endpoint cuts one 14-day request at 100 rows (more=true); chunking returns every hourly settlement.
+        start = 1795334400000
+        end = start + 14 * 86_400_000
+        single = HourlyFundingProvider()
+        with self.assertRaisesRegex(PerpsAPIError, "truncated"):
+            single._load_funding_chunk(7, start, end)  # what the old single request did
+        provider = HourlyFundingProvider()
+        rows = provider.load_funding_history(7, start_timestamp_ms=start, end_timestamp_ms=end)
+        self.assertEqual(len(rows), 14 * 24 + 1)
+        stamps = [row["timestamp_ms"] for row in rows]
+        self.assertEqual(stamps, sorted(set(stamps)))  # sorted, boundary settlements not duplicated
+        self.assertEqual(stamps[0], start)
+        self.assertEqual(stamps[-1], end)
+        self.assertEqual(len(provider.funding_requests), 5)
+        self.assertEqual(provider.funding_requests[0][0], start)
+        self.assertEqual(provider.funding_requests[-1][1], end)
+        for (_, previous_end), (next_start, _) in zip(provider.funding_requests, provider.funding_requests[1:]):
+            self.assertEqual(previous_end, next_start)  # no gap and no overlap between chunks
+        for chunk_start, chunk_end in provider.funding_requests:
+            self.assertLessEqual(chunk_end - chunk_start, FUNDING_CHUNK_MS)
+        self.assertTrue(all(row["instrument_id"] == 7 for row in rows))
+
+    def test_chunking_also_works_when_the_endpoint_excludes_the_chunk_end(self):
+        provider = HourlyFundingProvider(boundary_rows_in_both_chunks=False)
+        start = 1795334400000
+        rows = provider.load_funding_history(7, start_timestamp_ms=start, end_timestamp_ms=start + 10 * 86_400_000)
+        stamps = [row["timestamp_ms"] for row in rows]
+        self.assertEqual(stamps, [start + hour * 3_600_000 for hour in range(10 * 24)] + [])  # each hour exactly once
+
+    def test_a_truncated_chunk_still_fails_the_whole_call(self):
+        provider = HourlyFundingProvider(cap=50)  # a 72 h chunk has 73 rows -> more=true
+        start = 1795334400000
+        with self.assertRaisesRegex(PerpsAPIError, "truncated"):
+            provider.load_funding_history(7, start_timestamp_ms=start, end_timestamp_ms=start + 14 * 86_400_000)
+        self.assertEqual(len(provider.funding_requests), 1)  # stops at the first incomplete chunk
+
+    def test_chunks_that_disagree_about_one_settlement_fail(self):
+        calls = []
+
+        def rate(stamp_s):
+            calls.append(stamp_s)
+            return "0.0001" if len(calls) <= 73 else "0.0002"  # the boundary settlement is repeated with another rate
+
+        provider = HourlyFundingProvider(rate=rate)
+        start = 1795334400000
+        with self.assertRaisesRegex(PerpsAPIError, "conflicting"):
+            provider.load_funding_history(7, start_timestamp_ms=start, end_timestamp_ms=start + 5 * 86_400_000)
+
+    def test_funding_window_is_bounded(self):
+        provider = HourlyFundingProvider()
+        start = 1795334400000
+        with self.assertRaisesRegex(ValueError, "60 days"):
+            provider.load_funding_history(7, start_timestamp_ms=start, end_timestamp_ms=start + FUNDING_MAX_WINDOW_MS + 1)
+        rows = provider.load_funding_history(7, start_timestamp_ms=start, end_timestamp_ms=start + FUNDING_MAX_WINDOW_MS)
+        self.assertEqual(len(rows), 60 * 24 + 1)
+        self.assertEqual(len(provider.funding_requests), 20)  # 60 days / 72 h
+        with self.assertRaisesRegex(ValueError, "start must not exceed end"):
+            provider.load_funding_history(7, start_timestamp_ms=start + 1, end_timestamp_ms=start)
+
+    def test_rows_outside_a_chunk_window_are_ignored(self):
+        class StrayRowProvider(HourlyFundingProvider):
+            def _get_json(self, path, params=None):
+                payload = super()._get_json(path, params)
+                if path == "/v1/info/funding":
+                    payload["data"].append({"timestamp": (params["end_timestamp"] // 1000) + 7200, "funding_rate": "9"})
+                return payload
+
+        provider = StrayRowProvider()
+        start = 1795334400000
+        rows = provider.load_funding_history(7, start_timestamp_ms=start, end_timestamp_ms=start + 6 * 3_600_000)
+        self.assertNotIn("9", {row["funding_rate"] for row in rows})
+        self.assertEqual(len(rows), 7)
+
+    def test_funding_arguments_and_response_shape_are_validated(self):
+        start = 1795334400000
+        provider = HourlyFundingProvider()
+        self.assertEqual(len(provider.load_funding_history(0, start_timestamp_ms=start, end_timestamp_ms=start)), 1)  # id 0 is valid
+        for bad in (True, -1, "7", 1.5, None):
+            with self.assertRaisesRegex(ValueError, "instrument_id"):
+                provider.load_funding_history(bad, start_timestamp_ms=start, end_timestamp_ms=start)
+
+        class Shaped(HourlyFundingProvider):
+            payload = None
+
+            def _get_json(self, path, params=None):
+                return self.payload if path == "/v1/info/funding" else super()._get_json(path, params)
+
+        for payload in ([], {"more": False}, {"data": {}}, {"data": [], "more": "no"}, {"data": ["junk"]}):
+            shaped = Shaped()
+            shaped.payload = payload
+            with self.assertRaises(PerpsAPIError, msg=payload):
+                shaped.load_funding_history(7, start_timestamp_ms=start, end_timestamp_ms=start + 1000)
+        missing_more = Shaped()
+        missing_more.payload = {"data": [{"timestamp": start // 1000, "funding_rate": "0.0001"}]}  # no `more` key = complete
+        self.assertEqual(len(missing_more.load_funding_history(7, start_timestamp_ms=start, end_timestamp_ms=start + 1000)), 1)
+
+    def test_funding_rows_within_one_second_of_the_window_are_kept_and_others_dropped(self):
+        start = 1795334400000
+        end = start + 10_000
+
+        class Edges(HourlyFundingProvider):
+            def _get_json(self, path, params=None):
+                if path != "/v1/info/funding":
+                    return super()._get_json(path, params)
+                return {"data": [
+                    {"timestamp": start - 1001, "funding_rate": "1"},
+                    {"timestamp": start - 1000, "funding_rate": "2"},
+                    {"timestamp": end + 1000, "funding_rate": "3"},
+                    {"timestamp": end + 1001, "funding_rate": "4"},
+                ], "more": False}
+
+        rows = Edges().load_funding_history(7, start_timestamp_ms=start, end_timestamp_ms=end)
+        self.assertEqual([row["funding_rate"] for row in rows], ["2", "3"])
 
     def test_ticker_requires_nonempty_symbol(self):
         invalid = ticker()

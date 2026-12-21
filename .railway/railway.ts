@@ -39,10 +39,13 @@ export default defineRailway(() => {
       PERPS_MARKET_WORKER_STATUS_FILE: "/app/data/perps_market_worker_status.json",
       // Perps are the primary research market: scan a wider active universe while prioritizing open positions.
       PERPS_MARKET_LIMIT: "20",
+      // Extra contracts sampled in rotation (equity, pre-IPO, commodity, index, the rest of crypto) so every
+      // instrument accumulates history, not only the 20 most active ones.
+      PERPS_ROTATING_SLOTS: "10",
       PERPS_BACKUP_DIRECTORY: "/app/data/perps_backups",
       PERPS_BACKUP_INTERVAL_HOURS: "6",
       PERPS_WORKER_MAX_CONSECUTIVE_FAILURES: "10",
-      PERPS_WORKER_HEARTBEAT_TIMEOUT_SECONDS: "420",
+      PERPS_WORKER_HEARTBEAT_TIMEOUT_SECONDS: "500",
       PERPS_BACKUP_RETAIN: "30",
       PERPS_POLL_INTERVAL_SECONDS: "30",
       PERPS_HISTORY_RETENTION_DAYS: "14",

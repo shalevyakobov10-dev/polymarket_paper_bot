@@ -234,10 +234,11 @@ class SupervisorTests(unittest.TestCase):
 
         poll_seconds = configured_integer("PERPS_POLL_INTERVAL_SECONDS")
         market_limit = configured_integer("PERPS_MARKET_LIMIT")
+        rotating_slots = configured_integer("PERPS_ROTATING_SLOTS")
         heartbeat_timeout = configured_integer("PERPS_WORKER_HEARTBEAT_TIMEOUT_SECONDS")
         required_timeout = max(
             180,
-            poll_seconds * 3 + (market_limit + 10) * 8 + 80,
+            poll_seconds * 3 + (market_limit + rotating_slots + 10) * 8 + 80,
         )
         self.assertGreaterEqual(heartbeat_timeout, required_timeout)
 
@@ -246,12 +247,62 @@ class SupervisorTests(unittest.TestCase):
             "ENABLE_PERPS_PAPER_ENGINE": "true",
             "PERPS_POLL_INTERVAL_SECONDS": str(poll_seconds),
             "PERPS_MARKET_LIMIT": str(market_limit),
+            "PERPS_ROTATING_SLOTS": str(rotating_slots),
             "PERPS_WORKER_HEARTBEAT_TIMEOUT_SECONDS": str(heartbeat_timeout),
         })
         self.assertEqual(
             config.perps_worker_heartbeat_timeout_seconds,
             float(heartbeat_timeout),
         )
+
+    def test_perps_rotating_slots_default_to_off_and_do_not_change_the_watchdog_budget(self):
+        config = build_supervisor_config({
+            "ENABLE_PERPS_MARKET_DATA_WORKER": "true",
+            "PERPS_POLL_INTERVAL_SECONDS": "45",
+            "PERPS_MARKET_LIMIT": "8",
+        })
+        self.assertEqual(config.perps_worker_env["PERPS_ROTATING_SLOTS"], "0")
+        self.assertEqual(config.perps_worker_heartbeat_timeout_seconds, 359.0)
+
+    def test_perps_rotating_slots_are_forwarded_and_extend_the_watchdog_budget(self):
+        # 45 s x 3 + (8 stable + 12 rotating + 10 open positions) x 8 + 80.
+        config = build_supervisor_config({
+            "ENABLE_PERPS_MARKET_DATA_WORKER": "true",
+            "PERPS_POLL_INTERVAL_SECONDS": "45",
+            "PERPS_MARKET_LIMIT": "8",
+            "PERPS_ROTATING_SLOTS": "12",
+        })
+        self.assertEqual(config.perps_worker_env["PERPS_ROTATING_SLOTS"], "12")
+        self.assertEqual(config.perps_worker_heartbeat_timeout_seconds, 455.0)
+        with self.assertRaisesRegex(ValueError, "between 455 and 7200"):
+            build_supervisor_config({
+                "ENABLE_PERPS_MARKET_DATA_WORKER": "true",
+                "PERPS_POLL_INTERVAL_SECONDS": "45",
+                "PERPS_MARKET_LIMIT": "8",
+                "PERPS_ROTATING_SLOTS": "12",
+                "PERPS_WORKER_HEARTBEAT_TIMEOUT_SECONDS": "454",
+            })
+
+    def test_perps_rotating_slots_are_bounded(self):
+        for value in ("-1", "31", "x", "1.5", ""):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(ValueError, "PERPS_ROTATING_SLOTS"):
+                    build_supervisor_config({
+                        "ENABLE_PERPS_MARKET_DATA_WORKER": "true",
+                        "PERPS_ROTATING_SLOTS": value,
+                    })
+        with self.assertRaisesRegex(ValueError, "must not exceed 50"):
+            build_supervisor_config({
+                "ENABLE_PERPS_MARKET_DATA_WORKER": "true",
+                "PERPS_MARKET_LIMIT": "30",
+                "PERPS_ROTATING_SLOTS": "21",
+            })
+        config = build_supervisor_config({
+            "ENABLE_PERPS_MARKET_DATA_WORKER": "true",
+            "PERPS_MARKET_LIMIT": "30",
+            "PERPS_ROTATING_SLOTS": "20",
+        })
+        self.assertEqual(config.perps_worker_env["PERPS_ROTATING_SLOTS"], "20")
 
     def test_perps_heartbeat_timeout_cannot_be_shorter_than_market_poll_budget(self):
         with self.assertRaisesRegex(ValueError, "between 359 and 7200"):

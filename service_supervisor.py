@@ -273,14 +273,24 @@ def build_supervisor_config(
         minimum=1,
         maximum=50,
     )
+    # Extra contracts sampled in rotation on top of the stable slice; 0 keeps the historical behaviour.
+    perps_rotating_slots = _bounded_integer(
+        source.get("PERPS_ROTATING_SLOTS", "0"),
+        "PERPS_ROTATING_SLOTS",
+        minimum=0,
+        maximum=30,
+    )
+    if perps_market_limit + perps_rotating_slots > 50:
+        raise ValueError("PERPS_MARKET_LIMIT plus PERPS_ROTATING_SLOTS must not exceed 50")
     # Existing open positions are fetched before the ordinary discovery slice.
     # Reserve the maximum ten priority instruments in addition to market_limit
-    # when calculating the watchdog lease so a healthy poll is not killed early.
+    # and the rotating slots when calculating the watchdog lease so a healthy
+    # poll is not killed early.
     maximum_prioritized_open_positions = 10
     minimum_heartbeat_timeout = max(
         180,
         perps_poll_interval * 3
-        + (perps_market_limit + maximum_prioritized_open_positions) * 8
+        + (perps_market_limit + perps_rotating_slots + maximum_prioritized_open_positions) * 8
         + 80,
     )
     configured_heartbeat_timeout = source.get("PERPS_WORKER_HEARTBEAT_TIMEOUT_SECONDS")
@@ -296,6 +306,7 @@ def build_supervisor_config(
     )
     perps_worker_env["PERPS_POLL_INTERVAL_SECONDS"] = str(perps_poll_interval)
     perps_worker_env["PERPS_MARKET_LIMIT"] = str(perps_market_limit)
+    perps_worker_env["PERPS_ROTATING_SLOTS"] = str(perps_rotating_slots)
     perps_worker_env["PERPS_WORKER_HEARTBEAT_TIMEOUT_SECONDS"] = str(perps_heartbeat_timeout)
     perps_worker_env["ENABLE_PERPS_PAPER_ENGINE"] = "true" if perps_paper_enabled else "false"
     perps_worker_env["PERPS_PAPER_DB"] = str(

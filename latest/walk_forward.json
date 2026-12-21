@@ -1,72 +1,66 @@
 {
   "aggregate": {
     "all_folds_consistent": false,
-    "closed_trades": 2,
+    "closed_trades": 7,
     "minimum_sample_passed": false,
-    "net_closed_pnl_after_fees_and_funding": "0.1280596350187500000000000018",
-    "paper_entry_events": 5,
-    "profit_factor": "1.540394039799007023026858847"
+    "net_closed_pnl_after_fees_and_funding": "-0.2199534242777699999999999977",
+    "paper_entry_events": 7,
+    "profit_factor": "0.8238820703747584915081279865"
   },
   "distinct_capture_timestamps": 50000,
-  "first_capture_at": "2026-12-20T14:16:20.968810+00:00",
+  "first_capture_at": "2026-12-20T19:56:31.416180+00:00",
   "fold_count": 3,
   "folds": [
     {
       "blocked_reasons": [
-        "insufficient_closed_trades",
-        "nonpositive_net_pnl_after_fees_and_funding",
-        "profit_factor_not_above_one",
-        "positions_unresolved_at_test_window_end"
+        "insufficient_closed_trades"
       ],
-      "closed_trades": 0,
+      "closed_trades": 2,
       "fold": 1,
       "fold_consistency_passed": false,
-      "net_closed_pnl_after_fees_and_funding": "0",
-      "open_positions_at_test_end": 1,
-      "paper_entry_events": 1,
-      "peak_drawdown_pct": "0.0174",
-      "profit_factor": null,
-      "test_end": "2026-12-21T02:42:42.550028+00:00",
-      "test_start": "2026-12-20T21:07:58.444665+00:00"
-    },
-    {
-      "blocked_reasons": [
-        "insufficient_closed_trades",
-        "profit_factor_not_above_one",
-        "positions_unresolved_at_test_window_end"
-      ],
-      "closed_trades": 1,
-      "fold": 2,
-      "fold_consistency_passed": false,
-      "net_closed_pnl_after_fees_and_funding": "0.3650341861562500000000000018",
-      "open_positions_at_test_end": 1,
+      "net_closed_pnl_after_fees_and_funding": "0.1680473201319000000000000023",
+      "open_positions_at_test_end": 0,
       "paper_entry_events": 2,
-      "peak_drawdown_pct": "0.0306",
-      "profit_factor": null,
-      "test_end": "2026-12-21T08:09:20.827618+00:00",
-      "test_start": "2026-12-21T02:42:42.733930+00:00"
+      "peak_drawdown_pct": "0.0000",
+      "profit_factor": "1.7196",
+      "test_end": "2026-12-21T08:30:21.014362+00:00",
+      "test_start": "2026-12-21T03:03:35.384433+00:00"
     },
     {
       "blocked_reasons": [
         "insufficient_closed_trades",
         "nonpositive_net_pnl_after_fees_and_funding",
-        "profit_factor_not_above_one",
-        "positions_unresolved_at_test_window_end"
+        "profit_factor_not_above_one"
       ],
-      "closed_trades": 1,
+      "closed_trades": 2,
+      "fold": 2,
+      "fold_consistency_passed": false,
+      "net_closed_pnl_after_fees_and_funding": "-0.52143168497800",
+      "open_positions_at_test_end": 0,
+      "paper_entry_events": 2,
+      "peak_drawdown_pct": "0.0577",
+      "profit_factor": "0.0000",
+      "test_end": "2026-12-21T13:42:02.493710+00:00",
+      "test_start": "2026-12-21T08:30:21.181255+00:00"
+    },
+    {
+      "blocked_reasons": [
+        "insufficient_closed_trades"
+      ],
+      "closed_trades": 3,
       "fold": 3,
       "fold_consistency_passed": false,
-      "net_closed_pnl_after_fees_and_funding": "-0.23697455113750",
-      "open_positions_at_test_end": 1,
-      "paper_entry_events": 2,
-      "peak_drawdown_pct": "0.0113",
-      "profit_factor": "0.0000",
-      "test_end": "2026-12-21T13:03:57.755719+00:00",
-      "test_start": "2026-12-21T08:09:51.290386+00:00"
+      "net_closed_pnl_after_fees_and_funding": "0.13343094056833",
+      "open_positions_at_test_end": 0,
+      "paper_entry_events": 3,
+      "peak_drawdown_pct": "0.0000",
+      "profit_factor": "1.2701",
+      "test_end": "2026-12-21T18:52:07.448010+00:00",
+      "test_start": "2026-12-21T13:42:02.737689+00:00"
     }
   ],
   "interpretation": "exploratory consistency diagnostic of a frozen policy; not validation, not approval",
-  "last_capture_at": "2026-12-21T13:03:57.755719+00:00",
+  "last_capture_at": "2026-12-21T18:52:07.448010+00:00",
   "out_of_sample_validated": false,
   "snapshots_in_requested_window": 50000,
   "status": "ok",

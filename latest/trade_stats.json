@@ -1,34 +1,34 @@
 {
-  "avg_loss": -0.3014,
-  "avg_win": 0.3702,
+  "avg_loss": -0.3,
+  "avg_win": 0.3701,
   "by_close_reason": {
     "stop_loss": {
-      "net": -93.293,
-      "trades": 371,
+      "net": -94.8766,
+      "trades": 378,
       "win_rate_pct": 0.0
     },
     "take_profit": {
-      "net": 48.7632,
-      "trades": 189,
+      "net": 49.1039,
+      "trades": 190,
       "win_rate_pct": 97.9
     }
   },
   "by_side": {
     "LONG": {
-      "net": -31.5321,
-      "trades": 288,
-      "win_rate_pct": 33.7
+      "net": -31.8638,
+      "trades": 292,
+      "win_rate_pct": 33.6
     },
     "SHORT": {
-      "net": -12.9976,
-      "trades": 272,
-      "win_rate_pct": 32.4
+      "net": -13.9088,
+      "trades": 276,
+      "win_rate_pct": 31.9
     }
   },
   "by_symbol": {
     "ANT-USD": {
-      "net": -1.0066,
-      "trades": 4,
+      "net": -2.3717,
+      "trades": 10,
       "win_rate_pct": 0.0
     },
     "CRCL-USD": {
@@ -42,9 +42,9 @@
       "win_rate_pct": 35.2
     },
     "NVDA-USD": {
-      "net": -0.2193,
-      "trades": 1,
-      "win_rate_pct": 0.0
+      "net": -0.0971,
+      "trades": 3,
+      "win_rate_pct": 33.3
     },
     "SKHY-USD": {
       "net": -5.7238,
@@ -63,23 +63,23 @@
     }
   },
   "ci95_lower_above_zero": false,
-  "closed_trades": 560,
+  "closed_trades": 568,
   "databases_read": 19,
-  "entry_fees_total": 6.9825,
-  "funding_total": 0.2911,
-  "gross_pnl_total": -30.2825,
+  "entry_fees_total": 7.0822,
+  "funding_total": 0.2898,
+  "gross_pnl_total": -31.327,
   "interpretation": "descriptive, in-sample; a mean whose 95% interval includes zero is not evidence of an edge, and slicing by symbol/reason multiplies false positives",
-  "max_drawdown_of_closed_sequence": 44.6536,
+  "max_drawdown_of_closed_sequence": 46.2372,
   "mean_net_ci95_approx": [
-    -0.13198,
-    -0.02705
+    -0.13235,
+    -0.02882
   ],
-  "mean_net_per_trade": -0.07952,
-  "median_hold_minutes": 48.5,
-  "net_pnl_total": -44.5297,
-  "payoff_ratio": 1.228,
+  "mean_net_per_trade": -0.08059,
+  "median_hold_minutes": 48.9,
+  "net_pnl_total": -45.7726,
+  "payoff_ratio": 1.234,
   "status": "ok",
-  "stdev_net_per_trade": 0.63343,
-  "t_stat_mean_net": -2.971,
-  "win_rate_pct": 33.04
+  "stdev_net_per_trade": 0.62941,
+  "t_stat_mean_net": -3.051,
+  "win_rate_pct": 32.75
 }

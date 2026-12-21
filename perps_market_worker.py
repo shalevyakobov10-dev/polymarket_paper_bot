@@ -602,12 +602,18 @@ def run_worker(
     if isinstance(failure_limit, bool) or not isinstance(failure_limit, int) or not 1 <= failure_limit <= 50:
         raise ValueError("max_consecutive_failures must be an integer between 1 and 50")
     market_limit = _positive_int_env("PERPS_MARKET_LIMIT", 20, 1, 50)
+    # Extra contracts sampled in rotation on top of the stable, activity-ranked slice (0 = off).
+    rotating_slots = _positive_int_env("PERPS_ROTATING_SLOTS", 0, 0, 30)
+    if market_limit + rotating_slots > 50:
+        raise ValueError("PERPS_MARKET_LIMIT plus PERPS_ROTATING_SLOTS must not exceed 50")
     # Open positions are polled in addition to the regular discovery slice.
     # Reserve the provider's maximum of ten prioritized open instruments.
     maximum_prioritized_open_positions = 10
     minimum_heartbeat_timeout = max(
         180,
-        interval * 3 + (market_limit + maximum_prioritized_open_positions) * 8 + 80,
+        interval * 3
+        + (market_limit + rotating_slots + maximum_prioritized_open_positions) * 8
+        + 80,
     )
     heartbeat_timeout = _positive_int_env(
         "PERPS_WORKER_HEARTBEAT_TIMEOUT_SECONDS",
@@ -617,6 +623,7 @@ def run_worker(
     )
     current_provider = provider or PerpsPublicMarketDataProvider(
         market_limit=market_limit,
+        rotating_slots=rotating_slots,
         max_age_seconds=10.0,
         depth=10,
     )
@@ -680,7 +687,7 @@ def run_worker(
         "discovery_offset": discovery_offset,
         "discovery_next_offset": discovery_offset,
         "discovery_selected_instrument_ids": [],
-        "discovery_rotation_enabled": previous_discovery_pool_size > market_limit,
+        "discovery_rotation_enabled": rotating_slots > 0 and previous_discovery_pool_size > 0,
         "discovery_selection_order": "volume_24h_then_open_interest",
         "historical_instruments_covered": 0,
         "universe_coverage_pct": None,
@@ -820,8 +827,8 @@ def run_worker(
                     })
                 else:
                     discovery_offset = (
-                        (discovery_offset + market_limit) % previous_discovery_pool_size
-                        if previous_discovery_pool_size else min(1_000_000_000, discovery_offset + market_limit)
+                        (discovery_offset + rotating_slots) % previous_discovery_pool_size
+                        if previous_discovery_pool_size else min(1_000_000_000, discovery_offset + rotating_slots)
                     )
                     state["discovery_offset"] = state["discovery_next_offset"] = discovery_offset
                     state["discovery_selected_instrument_ids"] = []
@@ -1156,8 +1163,8 @@ def run_worker(
                     break
             except Exception as exc:
                 discovery_offset = (
-                    (discovery_offset + market_limit) % previous_discovery_pool_size
-                    if previous_discovery_pool_size else min(1_000_000_000, discovery_offset + market_limit)
+                    (discovery_offset + rotating_slots) % previous_discovery_pool_size
+                    if previous_discovery_pool_size else min(1_000_000_000, discovery_offset + rotating_slots)
                 )
                 state["discovery_next_offset"] = discovery_offset
                 failures = int(state["consecutive_failures"]) + 1

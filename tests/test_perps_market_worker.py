@@ -195,6 +195,103 @@ class PerpsMarketWorkerTests(unittest.TestCase):
             self.assertEqual(raw_second["discovery_offset"], 1)
             self.assertEqual(raw_second["discovery_next_offset"], 2)
 
+    def _run_one_cycle(self, provider, *, rotating_slots, previous_status=None):
+        env = {"PERPS_ROTATING_SLOTS": str(rotating_slots)}
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "status.json"
+            if previous_status is not None:
+                target.write_text(json.dumps(previous_status), encoding="utf-8")
+            with patch.dict(os.environ, env):
+                for name in ("PERPS_MARKET_LIMIT", "PERPS_WORKER_HEARTBEAT_TIMEOUT_SECONDS"):
+                    os.environ.pop(name, None)
+                result = run_worker(
+                    provider=provider, store=FakeStore(), stop_event=FakeStopEvent(),
+                    status_path=target, poll_interval_seconds=15, max_cycles=1,
+                    backup_function=None,
+                )
+            return result, json.loads(target.read_text(encoding="utf-8"))
+
+    def test_worker_heartbeat_budget_includes_the_rotating_slots(self):
+        # 15 s interval x 3 + (20 stable + 10 open positions + 30 rotating) x 8 + 80.
+        _, raw = self._run_one_cycle(FakeProvider(), rotating_slots=30)
+        self.assertEqual(raw["heartbeat_timeout_seconds"], 605)
+        _, raw = self._run_one_cycle(FakeProvider(), rotating_slots=0)
+        self.assertEqual(raw["heartbeat_timeout_seconds"], 365)
+
+    def test_worker_builds_the_default_provider_with_the_rotating_slots_setting(self):
+        built = []
+
+        class RecordingProvider:
+            def __init__(self, **kwargs):
+                built.append(kwargs)
+
+            def load(self, *, priority_instrument_ids=None, discovery_offset=0):
+                return FakeProvider().load()
+
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.dict(os.environ, {"PERPS_ROTATING_SLOTS": "5", "PERPS_MARKET_LIMIT": "12"}):
+                with patch("perps_market_worker.PerpsPublicMarketDataProvider", RecordingProvider):
+                    run_worker(
+                        store=FakeStore(), stop_event=FakeStopEvent(),
+                        status_path=Path(directory) / "status.json",
+                        poll_interval_seconds=15, max_cycles=1, backup_function=None,
+                    )
+        self.assertEqual(len(built), 1)
+        self.assertEqual(built[0]["market_limit"], 12)
+        self.assertEqual(built[0]["rotating_slots"], 5)
+
+    def test_worker_advances_a_missing_metadata_cursor_by_the_rotating_slots_only(self):
+        class NoMetadataProvider:
+            def load(self, *, priority_instrument_ids=None, discovery_offset=0):
+                return [
+                    {key: value for key, value in row.items() if key != "discovery"}
+                    for row in FakeProvider().load()
+                ]
+
+        for slots in (0, 3):
+            with self.subTest(slots=slots):
+                _, raw = self._run_one_cycle(NoMetadataProvider(), rotating_slots=slots)
+                self.assertEqual(raw["discovery_next_offset"], slots)
+
+    def test_worker_advances_the_cursor_by_the_rotating_slots_after_a_failed_poll(self):
+        for slots in (0, 3):
+            with self.subTest(slots=slots):
+                result, raw = self._run_one_cycle(
+                    FakeProvider(error=RuntimeError("public feed unavailable")),
+                    rotating_slots=slots,
+                )
+                self.assertEqual(result, 1)
+                self.assertEqual(raw["discovery_next_offset"], slots)
+
+    def test_worker_rejects_more_than_fifty_contracts_per_poll_but_accepts_exactly_fifty(self):
+        def run_with(limit, slots):
+            with tempfile.TemporaryDirectory() as directory:
+                env = {"PERPS_MARKET_LIMIT": str(limit), "PERPS_ROTATING_SLOTS": str(slots)}
+                with patch.dict(os.environ, env):
+                    os.environ.pop("PERPS_WORKER_HEARTBEAT_TIMEOUT_SECONDS", None)
+                    return run_worker(
+                        provider=FakeProvider(), store=FakeStore(), stop_event=FakeStopEvent(),
+                        status_path=Path(directory) / "status.json",
+                        poll_interval_seconds=15, max_cycles=1, backup_function=None,
+                    )
+
+        self.assertEqual(run_with(30, 20), 0)
+        with self.assertRaisesRegex(ValueError, "must not exceed 50"):
+            run_with(30, 21)
+
+    def test_worker_reports_rotation_as_disabled_when_no_rotating_slots_are_configured(self):
+        provider = FakeProvider(error=RuntimeError("public feed unavailable"))
+        previous = {
+            "schema_version": 1, "discovery_next_offset": 2, "discovery_pool_size": 40,
+        }
+        _, raw = self._run_one_cycle(provider, rotating_slots=0, previous_status=previous)
+        self.assertFalse(raw["discovery_rotation_enabled"])
+        _, raw = self._run_one_cycle(
+            FakeProvider(error=RuntimeError("public feed unavailable")),
+            rotating_slots=4, previous_status=previous,
+        )
+        self.assertTrue(raw["discovery_rotation_enabled"])
+
     def test_status_reader_rejects_malformed_discovery_metadata(self):
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / "status.json"

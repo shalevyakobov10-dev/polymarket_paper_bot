@@ -337,6 +337,7 @@ class PerpsPublicMarketDataProvider:
         *,
         base_url: str = PERPS_API_BASE_URL,
         market_limit: int | None = None,
+        rotating_slots: int | None = None,
         max_age_seconds: float = 10.0,
         depth: int = 10,
         timeout_seconds: float = 8.0,
@@ -349,6 +350,14 @@ class PerpsPublicMarketDataProvider:
         self.market_limit = market_limit or _bounded_int_env("PERPS_MARKET_LIMIT", 10, 1, 50)
         if not 1 <= self.market_limit <= 50:
             raise ValueError("market_limit must be between 1 and 50")
+        # Extra, rotating slots on top of the stable activity-ranked slice. 0 keeps the historical behaviour.
+        self.rotating_slots = (
+            _bounded_int_env("PERPS_ROTATING_SLOTS", 0, 0, 30) if rotating_slots is None else rotating_slots
+        )
+        if isinstance(self.rotating_slots, bool) or not isinstance(self.rotating_slots, int) or not 0 <= self.rotating_slots <= 30:
+            raise ValueError("rotating_slots must be an integer between 0 and 30")
+        if self.market_limit + self.rotating_slots > 50:
+            raise ValueError("market_limit plus rotating_slots must not exceed 50")
         self.max_age_seconds = float(max_age_seconds)
         self.depth = depth
         self.timeout_seconds = max(2.0, min(20.0, float(timeout_seconds)))
@@ -517,9 +526,10 @@ class PerpsPublicMarketDataProvider:
                 open_interest = ZERO
             return (-volume, -open_interest, instrument["instrument_id"])
 
-        # Rank the full discovery pool by activity, then rotate the bounded
-        # window on each poll so lower-ranked contracts also receive history.
-        # Existing positions remain first and are excluded from this rotation.
+        # The stable slice is the top ``market_limit`` contracts by activity, sampled on every poll exactly as before
+        # (the paper engine's and the studies' 30-second cadence must not change). ``rotating_slots`` extra contracts
+        # come from the remaining pool through a cursor that advances each poll, so every other contract is sampled
+        # periodically and all of them accumulate history. Open positions stay first and outside both.
         discovery_pool = sorted(
             (
                 row for row in instruments
@@ -527,26 +537,31 @@ class PerpsPublicMarketDataProvider:
             ),
             key=activity_rank,
         )
-        pool_size = len(discovery_pool)
-        normalized_offset = discovery_offset % pool_size if pool_size else 0
-        discovery_count = min(self.market_limit, pool_size)
-        discovery_instruments = [
-            discovery_pool[(normalized_offset + index) % pool_size]
-            for index in range(discovery_count)
-        ] if pool_size else []
+        stable_instruments = discovery_pool[: self.market_limit]
+        rotation_pool = discovery_pool[self.market_limit:]
+        rotation_size = len(rotation_pool)
+        rotating_count = min(self.rotating_slots, rotation_size)
+        normalized_offset = discovery_offset % rotation_size if rotation_size else 0
+        rotating_instruments = [
+            rotation_pool[(normalized_offset + index) % rotation_size]
+            for index in range(rotating_count)
+        ] if rotation_size else []
         next_discovery_offset = (
-            (normalized_offset + discovery_count) % pool_size
-            if pool_size else 0
+            (normalized_offset + rotating_count) % rotation_size
+            if rotation_size else 0
         )
+        discovery_instruments = stable_instruments + rotating_instruments
         discovery_metadata = {
             "universe_instrument_count": len(instruments),
-            "discovery_pool_size": pool_size,
+            "discovery_pool_size": rotation_size,
             "discovery_offset": normalized_offset,
             "discovery_next_offset": next_discovery_offset,
             "discovery_selected_instrument_ids": [
-                int(row["instrument_id"]) for row in discovery_instruments
+                int(row["instrument_id"]) for row in rotating_instruments
             ],
-            "rotation_enabled": pool_size > self.market_limit,
+            "rotation_enabled": rotating_count > 0,
+            "rotating_slots": self.rotating_slots,
+            "stable_limit": self.market_limit,
             "selection_order": "volume_24h_then_open_interest",
         }
         candidates = priority_instruments + discovery_instruments

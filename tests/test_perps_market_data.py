@@ -1,4 +1,6 @@
+import os
 import unittest
+from unittest import mock
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
@@ -340,7 +342,8 @@ class PerpsMarketDataTests(unittest.TestCase):
             [2, 3],
         )
 
-    def test_provider_rotates_activity_ranked_discovery_across_full_universe(self):
+    def _five_coin_provider(self, **kwargs):
+        # Activity rank (volume, then open interest): 3, 2, 1, 4, 5.
         instruments = [
             {**instrument(i), "symbol": f"COIN{i}-PERP"}
             for i in range(1, 6)
@@ -352,26 +355,62 @@ class PerpsMarketDataTests(unittest.TestCase):
             {**ticker(4), "symbol": "COIN4-PERP", "volume_24h": "5", "open_interest": "5000"},
             {**ticker(5), "symbol": "COIN5-PERP", "volume_24h": "0", "open_interest": "0"},
         ]
-        provider = FakePerpsProvider(
-            instruments, tickers, {i: book(i) for i in range(1, 6)}, market_limit=2
+        return FakePerpsProvider(
+            instruments, tickers, {i: book(i) for i in range(1, 6)}, **kwargs
         )
+
+    def test_provider_without_rotating_slots_keeps_the_historical_selection(self):
+        provider = self._five_coin_provider(market_limit=2)
+        ids = lambda rows: [row["instrument"]["instrument_id"] for row in rows]
+        for offset in (0, 1, 2, 4):
+            with self.subTest(offset=offset):
+                result = provider.load(now=NOW, discovery_offset=offset)
+                self.assertEqual(ids(result), [3, 2])
+                self.assertFalse(result[0]["discovery"]["rotation_enabled"])
+                self.assertEqual(result[0]["discovery"]["discovery_selected_instrument_ids"], [])
+
+    def test_provider_keeps_the_stable_slice_and_rotates_extra_slots_through_the_rest(self):
+        provider = self._five_coin_provider(market_limit=2, rotating_slots=2)
+        ids = lambda rows: [row["instrument"]["instrument_id"] for row in rows]
 
         first = provider.load(now=NOW, discovery_offset=0)
         second = provider.load(now=NOW, discovery_offset=2)
-        third = provider.load(now=NOW, discovery_offset=4)
+        third = provider.load(now=NOW, discovery_offset=1)
 
-        ids = lambda rows: [row["instrument"]["instrument_id"] for row in rows]
-        self.assertEqual(ids(first), [3, 2])
-        self.assertEqual(ids(second), [4, 1])
-        self.assertEqual(ids(third), [5, 3])
-        self.assertEqual(first[0]["discovery"]["universe_instrument_count"], 5)
-        self.assertEqual(first[0]["discovery"]["discovery_pool_size"], 5)
-        self.assertEqual(first[0]["discovery"]["discovery_offset"], 0)
-        self.assertEqual(first[0]["discovery"]["discovery_next_offset"], 2)
-        self.assertEqual(first[0]["discovery"]["discovery_selected_instrument_ids"], [3, 2])
-        self.assertEqual(first[0]["discovery"]["selection_order"], "volume_24h_then_open_interest")
-        self.assertEqual(third[0]["discovery"]["discovery_next_offset"], 1)
-        self.assertTrue(first[0]["discovery"]["rotation_enabled"])
+        # The two most active contracts are sampled on every poll; the rest rotate.
+        self.assertEqual(ids(first), [3, 2, 1, 4])
+        self.assertEqual(ids(second), [3, 2, 5, 1])
+        self.assertEqual(ids(third), [3, 2, 4, 5])
+        meta = first[0]["discovery"]
+        self.assertEqual(meta["universe_instrument_count"], 5)
+        self.assertEqual(meta["discovery_pool_size"], 3)
+        self.assertEqual(meta["discovery_offset"], 0)
+        self.assertEqual(meta["discovery_next_offset"], 2)
+        self.assertEqual(meta["discovery_selected_instrument_ids"], [1, 4])
+        self.assertEqual(meta["rotating_slots"], 2)
+        self.assertEqual(meta["stable_limit"], 2)
+        self.assertEqual(meta["selection_order"], "volume_24h_then_open_interest")
+        self.assertTrue(meta["rotation_enabled"])
+        self.assertEqual(second[0]["discovery"]["discovery_next_offset"], 1)
+        self.assertEqual(third[0]["discovery"]["discovery_next_offset"], 0)
+
+    def test_provider_rotation_visits_every_contract_over_enough_polls(self):
+        provider = self._five_coin_provider(market_limit=2, rotating_slots=2)
+        offset = 0
+        seen = set()
+        for _ in range(2):
+            rows = provider.load(now=NOW, discovery_offset=offset)
+            seen.update(row["instrument"]["instrument_id"] for row in rows)
+            offset = rows[0]["discovery"]["discovery_next_offset"]
+        self.assertEqual(seen, {1, 2, 3, 4, 5})
+
+    def test_provider_rotating_slots_never_exceed_the_remaining_pool(self):
+        provider = self._five_coin_provider(market_limit=2, rotating_slots=10)
+        result = provider.load(now=NOW)
+        self.assertEqual(
+            [row["instrument"]["instrument_id"] for row in result], [3, 2, 1, 4, 5]
+        )
+        self.assertEqual(result[0]["discovery"]["discovery_next_offset"], 0)
 
     def test_provider_rotating_discovery_keeps_open_positions_first(self):
         instruments = [
@@ -386,15 +425,43 @@ class PerpsMarketDataTests(unittest.TestCase):
             {**ticker(5), "symbol": "COIN5-PERP", "volume_24h": "0"},
         ]
         provider = FakePerpsProvider(
-            instruments, tickers, {i: book(i) for i in range(1, 6)}, market_limit=2
+            instruments, tickers, {i: book(i) for i in range(1, 6)},
+            market_limit=2, rotating_slots=1,
         )
-        result = provider.load(now=NOW, priority_instrument_ids=[5], discovery_offset=2)
+        result = provider.load(now=NOW, priority_instrument_ids=[5], discovery_offset=1)
+        # Open position 5 first, stable slice 3 and 2, then the rotating slot (pool 1, 4 at offset 1).
         self.assertEqual(
             [row["instrument"]["instrument_id"] for row in result],
-            [5, 4, 1],
+            [5, 3, 2, 4],
         )
-        self.assertEqual(result[0]["discovery"]["discovery_selected_instrument_ids"], [4, 1])
-        self.assertEqual(result[0]["discovery"]["discovery_pool_size"], 4)
+        self.assertEqual(result[0]["discovery"]["discovery_selected_instrument_ids"], [4])
+        self.assertEqual(result[0]["discovery"]["discovery_pool_size"], 2)
+
+    def test_provider_validates_rotating_slots(self):
+        for value in (True, -1, 31, 1.5, "2"):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(ValueError, "rotating_slots"):
+                    FakePerpsProvider([instrument()], [ticker()], {7: book()}, rotating_slots=value)
+        with self.assertRaisesRegex(ValueError, "must not exceed 50"):
+            FakePerpsProvider([instrument()], [ticker()], {7: book()}, market_limit=30, rotating_slots=21)
+        provider = FakePerpsProvider(
+            [instrument()], [ticker()], {7: book()}, market_limit=20, rotating_slots=30
+        )
+        self.assertEqual(provider.rotating_slots, 30)
+
+    def test_provider_reads_rotating_slots_from_the_environment(self):
+        with mock.patch.dict(os.environ, {"PERPS_ROTATING_SLOTS": "7"}):
+            self.assertEqual(
+                FakePerpsProvider([instrument()], [ticker()], {7: book()}).rotating_slots, 7
+            )
+        with mock.patch.dict(os.environ, {"PERPS_ROTATING_SLOTS": "31"}):
+            with self.assertRaisesRegex(ValueError, "PERPS_ROTATING_SLOTS"):
+                FakePerpsProvider([instrument()], [ticker()], {7: book()})
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("PERPS_ROTATING_SLOTS", None)
+            self.assertEqual(
+                FakePerpsProvider([instrument()], [ticker()], {7: book()}).rotating_slots, 0
+            )
 
     def test_provider_rejects_invalid_discovery_offsets(self):
         provider = FakePerpsProvider([instrument()], [ticker()], {7: book()})

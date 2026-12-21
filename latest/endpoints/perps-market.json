@@ -10,7 +10,7 @@
     "consecutive_failures": 0,
     "enabled": true,
     "execution": "none",
-    "expired_rows_pruned_total": 8159,
+    "expired_rows_pruned_total": 8286,
     "fee_coverage_by_category": {
       "commodity": {
         "markets": 2,
@@ -23,21 +23,21 @@
         "verified": 0
       },
       "equity": {
-        "markets": 2,
+        "markets": 3,
         "missing": 0,
-        "verified": 2
+        "verified": 3
       }
     },
     "funding_research": {
       "enabled": true,
       "execution": "none",
-      "instruments_attempted": 22,
-      "instruments_failed": 22,
+      "instruments_attempted": 23,
+      "instruments_failed": 23,
       "instruments_succeeded": 0,
       "instruments_with_settlements": 0,
       "instruments_without_settlements": 0,
-      "last_attempt_at": "2026-12-21T06:44:33.426728+00:00",
-      "last_error": "SILVER-USD:PerpsAPIError; SOL-USD:PerpsAPIError; NVDA-USD:PerpsAPIError; PUMP-USD:PerpsAPIError; XRP-USD:PerpsAPIError",
+      "last_attempt_at": "2026-12-21T12:35:51.286852+00:00",
+      "last_error": "SILVER-USD:PerpsAPIError; NVDA-USD:PerpsAPIError; PUMP-USD:PerpsAPIError; XRP-USD:PerpsAPIError; LIT-USD:PerpsAPIError",
       "last_success_at": null,
       "lookback_days": 14,
       "poll_interval_seconds": 3600,
@@ -50,24 +50,24 @@
     },
     "heartbeat_timeout_seconds": 420,
     "history_retention_days": 14,
-    "history_rows": 490291,
-    "last_backup_at": "2026-12-21T01:43:09.845476+00:00",
-    "last_backup_manifest_name": "paper-backup-manifest-20261221T014309.845476Z.json",
+    "history_rows": 495076,
+    "last_backup_at": "2026-12-21T07:33:58.366195+00:00",
+    "last_backup_manifest_name": "paper-backup-manifest-20261221T073358.366195Z.json",
     "last_error": null,
-    "last_heartbeat_at": "2026-12-21T07:12:49.371898+00:00",
-    "last_success_at": "2026-12-21T07:12:49.367745+00:00",
+    "last_heartbeat_at": "2026-12-21T13:03:57.836619+00:00",
+    "last_success_at": "2026-12-21T13:03:57.833170+00:00",
     "live_execution_enabled": false,
     "market_activity": {
-      "markets_missing_any": 22,
-      "markets_scanned": 22,
+      "markets_missing_any": 23,
+      "markets_scanned": 23,
       "markets_with_both": 0,
-      "markets_with_open_interest": 22,
+      "markets_with_open_interest": 23,
       "markets_with_volume_24h": 0,
       "open_interest": {
-        "count": 22,
-        "max": "40852783",
-        "median": "81065.975",
-        "min": "10547.423"
+        "count": 23,
+        "max": "42213385",
+        "median": "40543.997",
+        "min": "8304.312"
       },
       "source_units": "venue_reported_units; not normalized across instruments",
       "volume_24h": {
@@ -77,7 +77,7 @@
         "min": null
       }
     },
-    "markets_in_last_snapshot": 22,
+    "markets_in_last_snapshot": 23,
     "markets_missing_fee_schedule": [
       {
         "category": "commodity",
@@ -160,34 +160,34 @@
         "symbol": "ZRO-USD"
       }
     ],
-    "markets_with_fee_schedule": 2,
+    "markets_with_fee_schedule": 3,
     "mode": "POLYMARKET_PERPS_PUBLIC_MARKET_DATA",
     "open_position_instruments_missing": [],
     "order_submission_allowed": false,
     "paper_engine": {
-      "cash": "972.57791037519293",
-      "closed_net_pnl": "-2.46878224580707",
-      "closed_positions": 13,
+      "cash": "959.96869631001939",
+      "closed_net_pnl": "-2.57660390748061",
+      "closed_positions": 16,
       "cross_margin_supported": false,
-      "daily_pnl_pct": "-0.1702",
+      "daily_pnl_pct": "-0.1421",
       "daily_start_equity": "999.20593589022550",
-      "effective_leverage": "0.04998040203082554440101397778",
+      "effective_leverage": "0.07502195044474295449050614232",
       "entry_blocked_reasons": {
-        "current_public_taker_fee_schedule_missing_or_stale": 31582,
-        "spread_too_wide": 2183
+        "current_public_taker_fee_schedule_missing_or_stale": 42734,
+        "spread_too_wide": 2599
       },
-      "equity": "997.50576174339978",
+      "equity": "997.78624197640289",
       "event_counts": {
-        "CLOSED": 13,
-        "ENTRY_BLOCKED": 33765,
-        "FUNDING_SETTLED": 33,
-        "NO_SIGNAL": 97,
-        "PAPER_POSITION_OPENED": 15
+        "CLOSED": 16,
+        "ENTRY_BLOCKED": 45333,
+        "FUNDING_SETTLED": 48,
+        "NO_SIGNAL": 123,
+        "PAPER_POSITION_OPENED": 19
       },
       "execution": "none",
       "halt_reason": null,
       "halted": false,
-      "isolated_margin_reserved": "24.92887036820685",
+      "isolated_margin_reserved": "37.42404066638350",
       "liquidation_is_venue_exact": false,
       "liquidation_model_limitations": "no insurance-fund backstop or auto-deleveraging simulation",
       "live_execution_enabled": false,
@@ -198,33 +198,33 @@
       "max_position_notional": "25",
       "max_total_notional": "75",
       "mode": "POLYMARKET_PERPS_ISOLATED_MARGIN_PAPER",
-      "open_notional": "49.855739",
-      "open_positions": 2,
+      "open_notional": "74.855870",
+      "open_positions": 3,
       "order_submission_allowed": false,
-      "peak_drawdown_pct": "0.2751",
+      "peak_drawdown_pct": "0.2470",
       "peak_equity": "1000.2572330100",
       "performance": {
         "breakeven_trades": 0,
-        "closed_trades": 13,
+        "closed_trades": 16,
         "descriptive_only": true,
-        "entry_fees_paid": "0.1620676120",
-        "exit_fees_paid": "0.1624519960",
-        "funding_paid": "0.01692063780707",
-        "gross_closed_pnl": "-2.127342",
+        "entry_fees_paid": "0.1995556760",
+        "exit_fees_paid": "0.1999242150",
+        "funding_paid": "0.01809201648061",
+        "gross_closed_pnl": "-2.159032",
         "liquidation_fees_paid": "0",
         "live_execution_eligible": false,
-        "losing_trades": 12,
-        "net_closed_pnl_after_fees_and_funding": "-2.46878224580707",
-        "net_expectancy_per_closed_trade": "-0.189906",
+        "losing_trades": 14,
+        "net_closed_pnl_after_fees_and_funding": "-2.57660390748061",
+        "net_expectancy_per_closed_trade": "-0.161038",
         "out_of_sample_validated": false,
-        "profit_factor": "0.1213",
+        "profit_factor": "0.2080",
         "profit_factor_status": "calculated",
-        "total_fees_paid": "0.3245196080",
-        "win_rate_pct": "7.69",
-        "winning_trades": 1
+        "total_fees_paid": "0.3994798910",
+        "win_rate_pct": "12.50",
+        "winning_trades": 2
       },
       "research_only": true,
-      "unrealized_pnl": "-0.001019",
+      "unrealized_pnl": "0.393505",
       "utc_day": "2026-12-21"
     },
     "paper_engine_degraded_reason": null,
@@ -235,8 +235,8 @@
     "poll_interval_seconds": 30,
     "research_only": true,
     "schema_version": 1,
-    "seconds_since_heartbeat": 25.6,
-    "snapshots_inserted_total": 12549,
+    "seconds_since_heartbeat": 11.2,
+    "snapshots_inserted_total": 13053,
     "supervisor_worker_state": "running",
     "worker_state": "healthy"
   },

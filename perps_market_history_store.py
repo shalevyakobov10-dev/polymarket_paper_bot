@@ -477,6 +477,16 @@ class PerpsMarketHistoryStore:
             "conflicts": conflicts,
         }
 
+    def latest_funding_timestamp_ms(self, instrument_id: int) -> int | None:
+        """Timestamp of the newest stored settlement for an instrument, or None when nothing is stored."""
+        if isinstance(instrument_id, bool) or not isinstance(instrument_id, int) or instrument_id < 0:
+            raise ValueError("instrument_id must be a nonnegative integer")
+        row = self.db.execute(
+            "SELECT MAX(funding_timestamp_ms) AS latest FROM perps_funding_history WHERE instrument_id=?",
+            (instrument_id,),
+        ).fetchone()
+        return int(row["latest"]) if row is not None and row["latest"] is not None else None
+
     def funding_conflict_at(
         self,
         instrument_id: int,

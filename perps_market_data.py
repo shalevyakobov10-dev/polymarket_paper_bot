@@ -19,6 +19,10 @@ from urllib.request import Request, urlopen
 PERPS_API_BASE_URL = "https://api.perpetuals.polymarket.com"
 USER_AGENT = "PolymarketResearchBot/1.0"
 MAX_RESPONSE_BYTES = 5_000_000
+# /v1/info/funding returns at most 100 rows per response (then `more: true`) and every instrument settles hourly
+# (measured on the real API, 21.12.2026), so a request must span well under 100 hours.
+FUNDING_CHUNK_MS = 72 * 3_600_000
+FUNDING_MAX_WINDOW_MS = 60 * 86_400_000
 ZERO = Decimal("0")
 
 
@@ -560,13 +564,39 @@ class PerpsPublicMarketDataProvider:
         start_timestamp_ms: int,
         end_timestamp_ms: int,
     ) -> list[dict[str, Any]]:
-        """Fetch exact published settlement rates for one bounded time range."""
+        """Fetch exact published settlement rates for one bounded time range.
+
+        The endpoint returns at most ``FUNDING_PAGE_ROWS`` (100) rows per response and sets ``more`` when it cuts the
+        window; every instrument settles hourly, so a window longer than ~4 days is always cut (measured on the real
+        API, 21.12.2026: 24 h and 72 h complete, 336 h truncated for every sampled instrument). A long window is
+        therefore requested as consecutive chunks of at most ``FUNDING_CHUNK_MS`` and merged. Each chunk must be
+        complete: a chunk with ``more`` set, or two chunks that disagree about one settlement, still fails the whole
+        call rather than returning partial or ambiguous data. A window of at most one chunk is one request, exactly as
+        before.
+        """
         if isinstance(instrument_id, bool) or not isinstance(instrument_id, int) or instrument_id < 0:
             raise ValueError("instrument_id must be a nonnegative integer")
         start_ms = _epoch_ms(start_timestamp_ms, "start_timestamp_ms")
         end_ms = _epoch_ms(end_timestamp_ms, "end_timestamp_ms")
         if start_ms > end_ms:
             raise ValueError("funding history start must not exceed end")
+        if end_ms - start_ms > FUNDING_MAX_WINDOW_MS:
+            raise ValueError("funding history window must not exceed 60 days")
+        merged: dict[int, dict[str, Any]] = {}
+        cursor = start_ms
+        while True:
+            chunk_end = min(cursor + FUNDING_CHUNK_MS, end_ms)
+            for row in self._load_funding_chunk(instrument_id, cursor, chunk_end):
+                existing = merged.get(row["timestamp_ms"])
+                if existing is not None and existing["funding_rate"] != row["funding_rate"]:
+                    raise PerpsAPIError("conflicting Perps funding settlement across request chunks")
+                merged[row["timestamp_ms"]] = row
+            if chunk_end >= end_ms:
+                break
+            cursor = chunk_end
+        return [merged[key] for key in sorted(merged)]
+
+    def _load_funding_chunk(self, instrument_id: int, start_ms: int, end_ms: int) -> list[dict[str, Any]]:
         payload = self._get_json("/v1/info/funding", {
             "instrument_id": instrument_id,
             # Official Perps SDK sends epoch milliseconds for this window.

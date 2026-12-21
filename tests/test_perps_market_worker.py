@@ -1,11 +1,14 @@
+import itertools
 import json
 import os
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from perps_market_worker import read_perps_worker_status, run_worker
+from perps_market_data import PerpsAPIError
+from perps_market_worker import FUNDING_RESUME_OVERLAP_MS, read_perps_worker_status, run_worker
 
 
 class FakeStopEvent:
@@ -18,6 +21,14 @@ class FakeStopEvent:
     def wait(self, seconds):
         self.waits.append(seconds)
         return True
+
+
+class RunningStopEvent(FakeStopEvent):
+    """Never stops by itself: run_worker ends only through ``max_cycles``."""
+
+    def wait(self, seconds):
+        self.waits.append(seconds)
+        return False
 
 
 class FakeProvider:
@@ -962,6 +973,105 @@ class PerpsMarketWorkerTests(unittest.TestCase):
             self.assertEqual(research["settlements_conflicts_last_run"], 0)
             self.assertIsNotNone(research["last_success_at"])
             self.assertFalse(status["live_execution_enabled"])
+
+    def _funding_cycles(self, *, latest_ms=None, cycles=3, store_has_lookup=True, lookback_days="14"):
+        """Run several research cycles (monotonic clock jumps 400 s per call, interval 300 s) and return the windows asked."""
+        class ResearchProvider(FakeProvider):
+            def __init__(self):
+                super().__init__()
+                self.funding_calls = []
+
+            def load_funding_history(self, instrument_id, *, start_timestamp_ms, end_timestamp_ms):
+                self.funding_calls.append((instrument_id, start_timestamp_ms, end_timestamp_ms))
+                return []
+
+        class LookupStore(FakeStore):
+            def record_funding_history(self, instrument_id, entries, *, received_at=None):
+                return {"received": 0, "inserted": 0, "duplicates": 0, "conflicts": 0}
+
+            def latest_funding_timestamp_ms(self, instrument_id):
+                return latest_ms
+
+        class PlainStore(FakeStore):
+            def record_funding_history(self, instrument_id, entries, *, received_at=None):
+                return {"received": 0, "inserted": 0, "duplicates": 0, "conflicts": 0}
+
+        provider = ResearchProvider()
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {
+            "PERPS_FUNDING_RESEARCH_ENABLED": "true",
+            "PERPS_FUNDING_RESEARCH_INTERVAL_SECONDS": "300",
+            "PERPS_FUNDING_RESEARCH_LOOKBACK_DAYS": lookback_days,
+        }, clear=True), patch("perps_market_worker.time.monotonic", side_effect=itertools.count(1000, 400)):
+            run_worker(
+                provider=provider,
+                store=(LookupStore() if store_has_lookup else PlainStore()),
+                paper_engine_enabled=False,
+                stop_event=RunningStopEvent(),
+                status_path=Path(directory) / "status.json",
+                poll_interval_seconds=15,
+                max_cycles=cycles,
+                backup_function=None,
+            )
+        return provider.funding_calls
+
+    def test_funding_research_backfills_first_then_resumes_before_the_newest_stored_settlement(self):
+        latest = int(time.time() * 1000) - 5 * 3_600_000
+        calls = self._funding_cycles(latest_ms=latest)
+        self.assertEqual(len(calls), 3)
+        first_id, first_start, first_end = calls[0]
+        self.assertEqual(first_end - first_start, 14 * 86_400_000)  # full lookback after a start
+        for _, start_ms, end_ms in calls[1:]:
+            self.assertEqual(start_ms, latest - FUNDING_RESUME_OVERLAP_MS)  # incremental afterwards
+            self.assertGreater(end_ms, start_ms)
+
+    def test_funding_research_never_resumes_before_the_lookback_or_after_now(self):
+        old = self._funding_cycles(latest_ms=int(time.time() * 1000) - 40 * 86_400_000, cycles=2, lookback_days="7")
+        self.assertEqual(len(old), 2)
+        self.assertEqual(old[1][2] - old[1][1], 7 * 86_400_000)  # clamped to the lookback window
+        future = self._funding_cycles(latest_ms=int(time.time() * 1000) + 86_400_000, cycles=2)
+        self.assertEqual(len(future), 2)
+        self.assertEqual(future[1][1], future[1][2])  # never starts after the end of the window
+
+    def test_funding_research_without_stored_settlements_or_lookup_keeps_the_full_lookback(self):
+        for kwargs in ({"latest_ms": None}, {"store_has_lookup": False}):
+            calls = self._funding_cycles(cycles=2, **kwargs)
+            self.assertEqual(len(calls), 2, kwargs)
+            for _, start_ms, end_ms in calls:
+                self.assertEqual(end_ms - start_ms, 14 * 86_400_000, kwargs)
+
+    def test_funding_research_failure_text_keeps_public_api_messages_but_not_other_details(self):
+        first = FakeProvider().snapshots[0]
+        second = {
+            **first,
+            "instrument": {**first["instrument"], "instrument_id": 2, "symbol": "ETH-PERP"},
+            "ticker": {**first["ticker"], "instrument_id": 2},
+            "book": {**first["book"], "instrument_id": 2, "sequence": 2},
+        }
+
+        class FailingProvider(FakeProvider):
+            def __init__(self):
+                super().__init__(snapshots=[first, second])
+
+            def load_funding_history(self, instrument_id, *, start_timestamp_ms, end_timestamp_ms):
+                if instrument_id == 1:
+                    raise PerpsAPIError("Perps funding history was truncated; refusing incomplete settlement data" + "x" * 80)
+                raise RuntimeError("private details must not be copied into status")
+
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {
+            "PERPS_FUNDING_RESEARCH_ENABLED": "true",
+            "PERPS_FUNDING_RESEARCH_INTERVAL_SECONDS": "300",
+        }, clear=True):
+            status_path = Path(directory) / "status.json"
+            run_worker(
+                provider=FailingProvider(), store=FakeStore(), paper_engine_enabled=False,
+                stop_event=FakeStopEvent(), status_path=status_path, poll_interval_seconds=15,
+                max_cycles=1, backup_function=None,
+            )
+            error = read_perps_worker_status(status_path)["funding_research"]["last_error"]
+        self.assertIn("BTC-PERP:PerpsAPIError:Perps funding history was truncated; refusing in;", error + ";")  # bounded to 48 characters
+        self.assertNotIn("incomplete", error)
+        self.assertIn("ETH-PERP:RuntimeError", error)
+        self.assertNotIn("private details", error)
 
     def test_funding_research_partial_failures_and_conflicts_do_not_stop_market_worker(self):
         first = FakeProvider().snapshots[0]

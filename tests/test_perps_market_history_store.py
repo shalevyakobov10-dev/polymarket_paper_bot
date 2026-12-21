@@ -324,6 +324,26 @@ class PerpsMarketHistoryStoreTests(unittest.TestCase):
                 )
                 self.assertIsNone(store.funding_rate_at(11, 1795335000000, tolerance_ms=1000))
 
+    def test_latest_funding_timestamp_is_per_instrument_and_none_when_empty(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with PerpsMarketHistoryStore(Path(directory) / "perps.sqlite3") as store:
+                self.assertIsNone(store.latest_funding_timestamp_ms(11))
+                store.record_funding_history(11, [
+                    {"instrument_id": 11, "timestamp_ms": 1795334400000, "funding_rate": "0.0001"},
+                    {"instrument_id": 11, "timestamp_ms": 1795341600000, "funding_rate": "0.0002"},
+                    {"instrument_id": 11, "timestamp_ms": 1795338000000, "funding_rate": "0.0003"},
+                ])
+                store.record_funding_history(12, [
+                    {"instrument_id": 12, "timestamp_ms": 1795999999000, "funding_rate": "0.0001"},
+                ])
+                self.assertEqual(store.latest_funding_timestamp_ms(11), 1795341600000)
+                self.assertEqual(store.latest_funding_timestamp_ms(12), 1795999999000)
+                self.assertIsNone(store.latest_funding_timestamp_ms(13))
+                self.assertIsNone(store.latest_funding_timestamp_ms(0))
+                for bad in (True, -1, "11", 1.5, None):
+                    with self.assertRaises(ValueError):
+                        store.latest_funding_timestamp_ms(bad)
+
     def test_conflicting_funding_revision_is_quarantined_from_engine_reads(self):
         with tempfile.TemporaryDirectory() as directory:
             with PerpsMarketHistoryStore(Path(directory) / "perps.sqlite3") as store:

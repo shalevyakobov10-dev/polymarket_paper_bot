@@ -15,10 +15,13 @@ from pathlib import Path
 from typing import Any
 
 from backup_paper_data import create_paper_data_backups
-from perps_market_data import PerpsPublicMarketDataProvider
+from perps_market_data import PerpsAPIError, PerpsPublicMarketDataProvider
 from perps_market_history_store import PerpsMarketHistoryStore
 from perps_paper_config import perps_engine_options_from_env
 from perps_paper_engine import PerpsPaperEngine
+
+# Resume an incremental funding-research fetch this long before the newest stored settlement (late rows, clock skew).
+FUNDING_RESUME_OVERLAP_MS = 3 * 3_600_000
 
 
 def _utc_now() -> str:
@@ -655,6 +658,7 @@ def run_worker(
     cycles = 0
     last_prune_monotonic: float | None = None
     last_funding_research_monotonic: float | None = None
+    last_funding_research_started = False
     last_backup_attempt_at: datetime | None = None
     last_backup_monotonic: float | None = None
     try:
@@ -774,12 +778,25 @@ def run_worker(
                     # Stamp the attempt before I/O so an upstream outage cannot
                     # turn the 30-second market poll into a funding API hammer.
                     last_funding_research_monotonic = research_now_monotonic
+                    # The first run after a start re-reads the whole lookback (fills any gap); later runs resume a few
+                    # hours before the newest stored settlement, so an hourly run is one request per instrument.
+                    full_backfill = last_funding_research_started is False
+                    last_funding_research_started = True
+                    latest_funding_lookup = getattr(current_store, "latest_funding_timestamp_ms", None)
                     for instrument_id, symbol in sorted(funding_instruments.items()):
                         attempted += 1
                         try:
+                            request_start_ms = funding_start_ms
+                            if not full_backfill and callable(latest_funding_lookup):
+                                latest_ms = latest_funding_lookup(instrument_id)
+                                if isinstance(latest_ms, int) and not isinstance(latest_ms, bool):
+                                    request_start_ms = min(
+                                        funding_end_ms,
+                                        max(funding_start_ms, latest_ms - FUNDING_RESUME_OVERLAP_MS),
+                                    )
                             settlements = current_provider.load_funding_history(
                                 instrument_id,
-                                start_timestamp_ms=funding_start_ms,
+                                start_timestamp_ms=request_start_ms,
                                 end_timestamp_ms=funding_end_ms,
                             )
                             persisted = current_store.record_funding_history(
@@ -800,7 +817,13 @@ def run_worker(
                         except Exception as funding_error:
                             failed += 1
                             if len(failures) < 5:
-                                failures.append(f"{symbol}:{type(funding_error).__name__}")
+                                # Only the public-API error class carries our own fixed messages (HTTP status,
+                                # "truncated", ...); any other exception stays type-only so no detail leaks.
+                                detail = (
+                                    ":" + str(funding_error)[:48]
+                                    if isinstance(funding_error, PerpsAPIError) else ""
+                                )
+                                failures.append(f"{symbol}:{type(funding_error).__name__}{detail}")
                     funding_error_parts = list(failures)
                     if conflicts_count:
                         funding_error_parts.append(f"funding_conflicts:{conflicts_count}")

@@ -5,5 +5,5 @@
 - קבצים: `perps_paper_engine.py`, `perps_market_worker.py`, `.github/workflows/paper-session.yml`, `tests/test_perps_paper_engine.py`, `tests/test_perps_market_worker.py`, `PAPER_SESSION_HE.md`.
 - ענף: `claude/perps-paper-session-flatten`
 - בטיחות: מצמצם חשיפה בלבד; לא נוגע בשום מגבלת סיכון, ב-`limits.lock.json` או בשערי ה-live. המנוע נשאר מחמיר בדיוק כמו קודם (לא מעריך funding חסר). חוזה התצורה המשותף ל-replay (`perps_paper_config.py`) לא משתנה: ברירת המחדל של הדגל כבויה והוא מופעל רק על ידי הוורקר. נחתמת סגירת סשן אחת לכל גבול, תוויות הסיבה נפרדות כדי שסטטיסטיקת TP/SL לא תתערבב.
-- סטטוס: review
+- סטטוס: done (מוזג ב-#106)
 - עודכן לאחרונה: 2026-12-22

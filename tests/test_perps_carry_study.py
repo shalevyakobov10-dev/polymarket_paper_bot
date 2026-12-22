@@ -5,6 +5,7 @@ import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import perps_carry_study as carry
 import perps_funding_backfill
@@ -150,6 +151,21 @@ class StudyTests(unittest.TestCase):
         self.assertAlmostEqual(hedged["net_bps"]["mean"], 24.0 - 26.0 / 68, places=2)
         self.assertAlmostEqual(hedged["annual_pct"], (24.0 - 26.0 / 68) * 3.65, places=1)
         self.assertEqual((hedged["verdict"], [row["symbol"] for row in hedged["by_instrument"]]), ("worth_a_paper_model", ["NVDA-USD"]))
+
+    def test_days_after_the_first_reading_are_reported_and_never_change_the_verdict(self):
+        self.assertEqual(carry.SAMPLE_END_DAY * DAY, 1_797_984_000)  # 2026-12-23T00:00:00Z, the day after the rule was read
+        paid_then_not = funding(80, lambda hour: 1.0 if hour <= 70 * 24 else -9.0)
+        path = self.archive([("NVDA-USD", marks(80), paid_then_not)])
+        with mock.patch.object(carry, "SAMPLE_END_DAY", D0 // DAY + 70):
+            digest = carry.run(path)
+        self.assertEqual([(cell["days"], cell["later"]["days"]) for cell in digest["cells"]], [(68, 10), (68, 10)])
+        self.assertEqual((digest["cells"][0]["verdict"], digest["hedged"]["verdict"]), ("candidate", "worth_a_paper_model"))
+        # two days on the wrong side (-216 each) until the median turns, then eight paid days and one more round trip
+        self.assertAlmostEqual(digest["cells"][0]["later"]["net_bps"]["mean"], (-2 * 216 + 8 * 216 - 16) / 10, places=2)
+        self.assertAlmostEqual(digest["hedged"]["later"]["net_bps"]["mean"], -216.0, places=2)
+        text = "\n".join(carry.render(digest))
+        self.assertIn("days after the first reading, for information only", text)
+        self.assertIn(">= 0.25 bps/h: 10 days", text)
 
     def test_the_table_reports_the_yearly_rate_longs_paid(self):
         digest = carry.run(self.archive([("NVDA-USD", marks(40), funding(40, lambda hour: 0.5 if hour > 10 * 24 else -0.5))]))

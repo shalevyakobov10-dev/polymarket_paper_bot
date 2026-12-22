@@ -90,17 +90,27 @@ class FundingBackfillTests(unittest.TestCase):
         self.run_backfill(api, T0 + 2 * HOUR + 60)  # one minute after the hour: too early to rely on it
         self.assertEqual(sorted(self.stored()), [T0, T0 + HOUR])
 
-    def test_the_next_run_asks_only_for_the_recent_hours_and_picks_up_a_late_settlement(self):
+    def test_the_next_day_asks_only_for_the_recent_hours_and_picks_up_a_late_settlement(self):
         self.marks({1: T0})
         rates = hourly(200)
         late = rates.pop(T0 + 197 * HOUR)
         self.run_backfill(StubApi({1: rates}), T0 + 199 * HOUR + 600)
-        rates.update(hourly(205))
+        rates.update(hourly(230))
         rates[T0 + 197 * HOUR] = late
         api = StubApi({1: rates})
-        digest = self.run_backfill(api, T0 + 204 * HOUR + 600)
-        self.assertEqual(api.asked, [(1, (T0 + 194 * HOUR) * 1000 - 60_000, (T0 + 204 * HOUR) * 1000 + 60_000)])
-        self.assertEqual((digest["rows_added"], len(self.stored())), (6, 205))
+        digest = self.run_backfill(api, T0 + 229 * HOUR + 600)
+        self.assertEqual(api.asked, [(1, (T0 + 194 * HOUR) * 1000 - 60_000, (T0 + 229 * HOUR) * 1000 + 60_000)])
+        self.assertEqual((digest["rows_added"], len(self.stored())), (31, 230))
+
+    def test_an_instrument_that_is_less_than_a_day_behind_is_not_asked(self):
+        self.marks({1: T0})
+        rates = {1: hourly(300)}
+        self.run_backfill(StubApi(rates), T0 + 199 * HOUR + 600)
+        api = StubApi(rates)
+        digest = self.run_backfill(api, T0 + 222 * HOUR + 600)
+        self.assertEqual((api.asked, digest["status"], digest["complete"]), ([], "ok", 1))
+        self.run_backfill(api, T0 + 223 * HOUR + 600)
+        self.assertEqual((len(api.asked), len(self.stored())), (1, 224))
 
     def test_the_time_budget_stops_between_requests_and_the_next_run_continues(self):
         self.marks({1: T0})
@@ -123,7 +133,7 @@ class FundingBackfillTests(unittest.TestCase):
         rates = {1: hourly(10, start=T0 + 490 * HOUR)}
         self.run_backfill(StubApi(rates), T0 + 499 * HOUR + 600)
         api = StubApi(rates)
-        self.run_backfill(api, T0 + 499 * HOUR + 600)
+        self.run_backfill(api, T0 + 530 * HOUR + 600)
         self.assertEqual((len(api.asked), len(self.stored())), (1, 10))
 
     def test_one_failing_instrument_is_reported_and_the_others_are_kept(self):

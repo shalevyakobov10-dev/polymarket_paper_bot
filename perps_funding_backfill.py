@@ -11,8 +11,8 @@ Rules (all tested):
 * A request spans at most ``CHUNK_HOURS``, because the endpoint cuts a response at 100 rows. The provider rejects a cut
   response, so a missing settlement is never hidden.
 * A settlement is stored at the hour it belongs to; one that is more than a minute off any hour is counted, not stored.
-* Progress is committed per request. The next run re-asks the last ``OVERLAP_HOURS`` (a settlement can be published
-  late) and never asks again for old hours the API no longer has.
+* Progress is committed per request. An instrument is asked again once ``REFRESH_HOURS`` new hours have ended, together
+  with its last ``OVERLAP_HOURS`` (a settlement can be published late), and never for old hours the API no longer has.
 
 Public GET requests only, bounded by a time budget. It has no credential or order code and writes two research tables.
 """
@@ -30,6 +30,7 @@ from perps_market_data import PerpsAPIError, PerpsPublicMarketDataProvider
 HOUR = 3600
 CHUNK_HOURS = 96
 OVERLAP_HOURS = 6
+REFRESH_HOURS = 24  # a request takes about half a second, so 89 instruments per session would use up most of the budget
 PUBLISH_DELAY_S = 300  # an hour counts as settled this long after it ends
 TOLERANCE_MS = 60_000
 MAX_SECONDS = 120.0
@@ -86,7 +87,11 @@ def backfill(provider: Any, archive_db: str | Path, *, now_s: float | None = Non
         before = conn.execute("SELECT COUNT(*) FROM perps_hourly_funding").fetchone()[0]
         out_of_time = False
         for instrument_id, symbol, first_hour in targets:
-            start = max(first_hour, cursors.get(instrument_id, first_hour) - OVERLAP_HOURS * HOUR)
+            cursor = cursors.get(instrument_id, first_hour)
+            if instrument_id in cursors and last_hour + HOUR - cursor < REFRESH_HOURS * HOUR:
+                complete += 1
+                continue
+            start = max(first_hour, cursor - OVERLAP_HOURS * HOUR)
             try:
                 while start <= last_hour:
                     if clock() - started > max_seconds:

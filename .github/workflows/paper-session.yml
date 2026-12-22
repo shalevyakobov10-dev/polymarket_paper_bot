@@ -229,13 +229,13 @@ jobs:
         timeout-minutes: 7
         run: python paper_session_tools.py mark-backfill --archive "$DATA_DIR/perps_hourly.sqlite3" --out summary
 
-      # Every hourly funding settlement since launch: about 2,700 GET requests once, then one per instrument. The main chain takes two
-      # minutes per session until it is complete; a pull request runs the service for only 3 minutes, so it fetches everything at once.
+      # Every hourly funding settlement since launch: about 2,700 GET requests of half a second each. Two minutes per session, so the
+      # first fill takes about three days of the main chain (youngest contracts first); afterwards one request a day per contract.
       - name: Perps hourly funding backfill (public settlements since launch)
         if: always()
         continue-on-error: true
-        timeout-minutes: 25
-        run: python paper_session_tools.py funding-backfill --archive "$DATA_DIR/perps_hourly.sqlite3" --max-seconds "${{ github.event_name == 'pull_request' && '1200' || '120' }}" --out summary
+        timeout-minutes: 5
+        run: python paper_session_tools.py funding-backfill --archive "$DATA_DIR/perps_hourly.sqlite3" --max-seconds 120 --out summary
 
       # Does the side that is paid funding still earn after the price has moved? Rule registered as H14 before the history was read.
       - name: Perps funding carry since launch (H14, read-only)

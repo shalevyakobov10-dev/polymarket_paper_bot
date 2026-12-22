@@ -10,6 +10,8 @@ was downloaded, and the constants below must match it (a test checks that). In s
   payment is often just the price of a move the market expects.
 * One equal-weighted portfolio return per day. Candidate: at least 60 days, net t >= 3, and positive in both the first
   60% and the last 40% of the days.
+* The verdicts use the days up to the first reading (2026-12-22). Later days are reported beside them and never change
+  them, so a borderline result cannot turn into a candidate just because the study is run again every few hours.
 * The hedged version keeps only shorts of assets that can be bought outside Polymarket and assumes a perfect hedge, so
   it earns the settlements minus the cost of both legs. It says whether a paper model with real quotes of the outside
   leg is worth building. It needs a second venue and the owner's decision, and does not model liquidation of the short
@@ -46,6 +48,7 @@ HEDGEABLE = frozenset(f"{name}-USD" for name in (
 TABLE_LINES = 12
 HOUR = 3600
 DAY = 24 * HOUR
+SAMPLE_END_DAY = 1_797_984_000 // DAY  # 2026-12-23T00:00:00Z
 BPS = 1e4
 YEAR_PCT_PER_DAILY_BPS = 365 / 100
 YEAR_PCT_PER_HOURLY_RATE = 24 * 365 * 100
@@ -158,21 +161,26 @@ def load(archive_db: str | Path) -> list[tuple[str, str, dict[int, float], dict[
     return sorted(out.values(), key=lambda item: item[0])
 
 
+def _judged(held: Mapping[str, Mapping[int, Mapping[str, Any]]], net, judge) -> dict[str, Any]:
+    """The registered verdict on the days of the first reading, with the days since then beside it."""
+    part = lambda keep: _portfolio({symbol: {day: row for day, row in days.items() if keep(day)} for symbol, days in held.items()}, net)  # noqa: E731
+    sample, later = part(lambda day: day < SAMPLE_END_DAY), part(lambda day: day >= SAMPLE_END_DAY)
+    values = sample.pop("values")
+    return {**sample, "verdict": judge(values), "annual_pct": round(statistics.fmean(values) * YEAR_PCT_PER_DAILY_BPS, 1) if values else None,
+            "later": {key: later[key] for key in ("days", "price_bps", "funding_bps", "net_bps")}}
+
+
 def run(archive_db: str | Path) -> dict[str, Any]:
     data = load(archive_db)
     if not data:
         return {"status": "no_data", "reason": "no backfilled funding yet"}
-    cells = []
-    for threshold in THRESHOLDS_BPS_H:
-        cell = _portfolio({symbol: position_days(marks, funding, threshold) for symbol, _, marks, funding in data}, net_bps)
-        cells.append({"threshold_bps_h": threshold, "verdict": verdict(cell.pop("values")), **cell})
+    cells = [{"threshold_bps_h": threshold,
+              **_judged({symbol: position_days(marks, funding, threshold) for symbol, _, marks, funding in data}, net_bps, verdict)}
+             for threshold in THRESHOLDS_BPS_H]
     shorts = {symbol: {day: row for day, row in position_days(marks, funding, HEDGED_THRESHOLD_BPS_H).items() if row["side"] < 0}
               for symbol, _, marks, funding in data if symbol in HEDGEABLE}
-    hedged = _portfolio(shorts, hedged_net_bps)
-    values = hedged.pop("values")
-    hedged.update(threshold_bps_h=HEDGED_THRESHOLD_BPS_H, verdict=hedged_verdict(values),
-                  annual_pct=round(statistics.fmean(values) * YEAR_PCT_PER_DAILY_BPS, 1) if values else None)
-    return {"status": "ok", "hypothesis": "H14", "registered": "2026-12-22", "cells": cells, "hedged": hedged,
+    return {"status": "ok", "hypothesis": "H14", "registered": "2026-12-22", "cells": cells,
+            "hedged": {"threshold_bps_h": HEDGED_THRESHOLD_BPS_H, **_judged(shorts, hedged_net_bps, hedged_verdict)},
             "instruments": sorted((_table_row(symbol, category, funding) for symbol, category, _, funding in data),
                                   key=lambda row: -abs(row["annual_pct"]))}
 
@@ -201,5 +209,10 @@ def render(digest: Mapping[str, Any]) -> list[str]:
                  f"{hedged['annual_pct']}% a year of the position; first 60% {_fmt(hedged['first_part_bps'])}; last 40% "
                  f"{_fmt(hedged['last_part_bps'])} -> {hedged['verdict']}")
     lines.extend(_contributors(hedged))
+    if any(part["later"]["days"] for part in (*digest["cells"], hedged)):
+        lines.append("- days after the first reading, for information only (they never change the verdicts above):")
+        lines.extend(f"  - {name}: {part['later']['days']} days; funding {_fmt(part['later']['funding_bps'])}; price {_fmt(part['later']['price_bps'])}; "
+                     f"net {_fmt(part['later']['net_bps'])}" for name, part in
+                     [*((f"median funding >= {cell['threshold_bps_h']:g} bps/h", cell) for cell in digest["cells"]), ("hedged shorts", hedged)])
     lines.append("- note: the hedged line ignores price moves by assumption, needs a second venue and the owner's decision; nothing here is approval to trade")
     return lines

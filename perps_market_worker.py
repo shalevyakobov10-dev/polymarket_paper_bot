@@ -666,6 +666,10 @@ def run_worker(
         if not isinstance(paper_engine_enabled, bool):
             raise ValueError("paper_engine_enabled must be a boolean")
         engine_enabled = paper_engine_enabled
+    # A planned shutdown (the end of a CI session) creates this file a few minutes ahead: the paper engine
+    # then closes its positions and stops opening new ones, so none is held across the restart gap.
+    flatten_request_value = str(os.getenv("PERPS_PAPER_FLATTEN_REQUEST_FILE", "")).strip()
+    flatten_request_file = Path(flatten_request_value).expanduser() if flatten_request_value else None
     current_engine = paper_engine
     engine_created = False
     if engine_enabled and current_engine is None:
@@ -865,6 +869,10 @@ def run_worker(
                             # The engine detects missing/ambiguous published
                             # settlements and halts new entries; exits still run.
                             continue
+                    if flatten_request_file is not None:
+                        set_flatten = getattr(current_engine, "set_flatten_requested", None)
+                        if callable(set_flatten):
+                            set_flatten(flatten_request_file.is_file())
                     for market_snapshot in snapshots:
                         current_engine.process_snapshot(
                             market_snapshot,

@@ -90,6 +90,7 @@ class PerpsPaperEngine:
         funding_schedule_grace_seconds: int = 60,
         max_post_funding_mark_delay_seconds: int = 90,
     ) -> None:
+        self._flatten_requested = False
         self.initial_equity = _decimal(initial_equity, "initial_equity", positive=True)
         self.max_position_notional = _decimal(max_position_notional, "max_position_notional", positive=True)
         self.max_total_notional = _decimal(max_total_notional, "max_total_notional", positive=True)
@@ -265,6 +266,21 @@ class PerpsPaperEngine:
             ),
         )
         self.db.commit()
+
+    @property
+    def flatten_requested(self) -> bool:
+        return self._flatten_requested
+
+    def set_flatten_requested(self, requested: bool) -> None:
+        """Ask the engine to close every open position and stop opening new ones.
+
+        Used before a planned shutdown so no position is held across a gap in which a funding
+        settlement could be missed. It only reduces exposure and never relaxes a limit; stop and
+        take-profit exits keep priority, and an exit that cannot fill stays latched until it can.
+        """
+        if not isinstance(requested, bool):
+            raise ValueError("flatten_requested must be a boolean")
+        self._flatten_requested = requested
 
     def _account(self) -> sqlite3.Row:
         row = self.db.execute("SELECT * FROM perps_paper_account WHERE account_id=1").fetchone()
@@ -957,6 +973,8 @@ class PerpsPaperEngine:
                         reason = "take_profit"
                     elif current["side"] == "SHORT" and mark <= Decimal(current["take_profit_price"]):
                         reason = "take_profit"
+                    elif self._flatten_requested:
+                        reason = "session_end_flatten"
                     if reason:
                         self.db.execute(
                             """
@@ -985,6 +1003,11 @@ class PerpsPaperEngine:
                     self._event(
                         snapshot_key, instrument_id, "ENTRY_BLOCKED", captured_now,
                         {"reason": "instrument_close_only"},
+                    )
+                elif self._flatten_requested:
+                    self._event(
+                        snapshot_key, instrument_id, "ENTRY_BLOCKED", captured_now,
+                        {"reason": "session_ending"},
                     )
                 elif not allow_new_entries:
                     self._event(

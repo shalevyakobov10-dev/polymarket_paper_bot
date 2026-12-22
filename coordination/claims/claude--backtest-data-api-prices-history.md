@@ -6,5 +6,5 @@
 - ענף: `claude/backtest-data-api-prices-history`
 - בסיס: `main`
 - בטיחות: קריאת נתונים ציבוריים בלבד; בלי מפתחות, בלי שינוי במגבלות או ב-`limits.lock.json`.
-- סטטוס: review
+- סטטוס: done
 - עודכן לאחרונה: 2026-12-22

@@ -37,6 +37,7 @@ on:
       - "perps_market_data.py"
       - "perps_market_worker.py"
       - "perps_market_history_store.py"
+      - "perps_paper_engine.py"
 
 permissions:
   contents: write   # publish the small summary branch `paper-data`
@@ -127,8 +128,18 @@ jobs:
             kill -KILL "$PID" 2>/dev/null || true
           }
 
+          # A few minutes before the session ends the paper engine is asked to close its positions and stop
+          # opening new ones: the gap until the next session usually contains a funding settlement, which the
+          # engine (by design) refuses to estimate. The flag lives outside DATA_DIR so it is never carried over.
+          FLATTEN_FILE="${RUNNER_TEMP:-/tmp}/perps-paper-flatten-request"
+          rm -f "$FLATTEN_FILE"
+          export PERPS_PAPER_FLATTEN_REQUEST_FILE="$FLATTEN_FILE"
+          FLATTEN_LEAD=$((SESSION_MINUTES * 60 / 4))
+          if [ "$FLATTEN_LEAD" -gt 480 ]; then FLATTEN_LEAD=480; fi
+
           start_service
           END=$((SECONDS + SESSION_MINUTES * 60))
+          FLATTEN_AT=$((END - FLATTEN_LEAD))
           EARLY_EXIT=0
           RESTARTS=0
           TICK=0
@@ -136,6 +147,10 @@ jobs:
             if ! kill -0 "$PID" 2>/dev/null; then EARLY_EXIT=1; echo "::error::service exited before the session ended"; break; fi
             sleep 20
             TICK=$((TICK + 1))
+            if [ ! -e "$FLATTEN_FILE" ] && [ "$SECONDS" -ge "$FLATTEN_AT" ]; then
+              : > "$FLATTEN_FILE"
+              echo "asked the paper engine to flatten ($((END - SECONDS)) s before the session ends)"
+            fi
             # every ~2 minutes: has the paper account been halted by a funding-observation gap?
             if [ $((TICK % 6)) -eq 0 ] && [ "$RESTARTS" -lt 3 ]; then
               HALT=$(python paper_session_tools.py halt-check) && RC=0 || RC=$?

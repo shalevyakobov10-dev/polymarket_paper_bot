@@ -106,6 +106,11 @@ class FakePaperEngine:
         self.processed = []
         self.entry_permissions = []
         self.open_ids = list(open_ids or [])
+        self.flatten_log = []  # ("flatten", bool) and ("process", id), in call order
+        self.on_process = None
+
+    def set_flatten_requested(self, requested):
+        self.flatten_log.append(("flatten", requested))
 
     def open_instrument_ids(self):
         return list(self.open_ids)
@@ -116,6 +121,9 @@ class FakePaperEngine:
     def process_snapshot(self, snapshot, history_store, *, allow_new_entries=True):
         self.processed.append(snapshot["instrument"]["instrument_id"])
         self.entry_permissions.append(allow_new_entries)
+        self.flatten_log.append(("process", snapshot["instrument"]["instrument_id"]))
+        if self.on_process is not None:
+            self.on_process()
 
     def summary(self):
         return {
@@ -278,6 +286,75 @@ class PerpsMarketWorkerTests(unittest.TestCase):
         self.assertEqual(run_with(30, 20), 0)
         with self.assertRaisesRegex(ValueError, "must not exceed 50"):
             run_with(30, 21)
+
+    def _run_engine_cycles(self, engine, *, flatten_file, cycles=1):
+        env = {}
+        if flatten_file is not None:
+            env["PERPS_PAPER_FLATTEN_REQUEST_FILE"] = str(flatten_file)
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.dict(os.environ, env):
+                if flatten_file is None:
+                    os.environ.pop("PERPS_PAPER_FLATTEN_REQUEST_FILE", None)
+                return run_worker(
+                    provider=FakeProvider(), store=FakeStore(), paper_engine=engine,
+                    paper_engine_enabled=True,
+                    stop_event=RunningStopEvent() if cycles > 1 else FakeStopEvent(),
+                    status_path=Path(directory) / "status.json",
+                    poll_interval_seconds=15, max_cycles=cycles, backup_function=None,
+                )
+
+    def test_worker_passes_the_flatten_request_file_state_to_the_engine_before_processing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            flag = Path(directory) / "flatten"
+            engine = FakePaperEngine()
+            self._run_engine_cycles(engine, flatten_file=flag)
+            self.assertEqual(engine.flatten_log[0], ("flatten", False))
+            self.assertIn(("process", 1), engine.flatten_log)
+            flag.write_text("", encoding="utf-8")
+            engine = FakePaperEngine()
+            self._run_engine_cycles(engine, flatten_file=flag)
+            self.assertEqual(engine.flatten_log[0], ("flatten", True))
+            self.assertLess(
+                engine.flatten_log.index(("flatten", True)), engine.flatten_log.index(("process", 1))
+            )
+
+    def test_worker_follows_the_flatten_request_file_as_it_appears_and_is_withdrawn(self):
+        with tempfile.TemporaryDirectory() as directory:
+            flag = Path(directory) / "flatten"
+            engine = FakePaperEngine()
+            cycle = {"n": 0}
+
+            def toggle():
+                cycle["n"] += 1
+                if cycle["n"] == 1:
+                    flag.write_text("", encoding="utf-8")
+                elif cycle["n"] == 2:
+                    flag.unlink()
+
+            engine.on_process = toggle
+            self._run_engine_cycles(engine, flatten_file=flag, cycles=3)
+            requests = [value for kind, value in engine.flatten_log if kind == "flatten"]
+            self.assertEqual(requests, [False, True, False])
+
+    def test_worker_without_a_flatten_request_file_never_touches_the_engine_flag(self):
+        engine = FakePaperEngine()
+        self._run_engine_cycles(engine, flatten_file=None)
+        self.assertEqual([kind for kind, _ in engine.flatten_log], ["process"])
+
+    def test_worker_ignores_a_flatten_path_that_is_not_a_file_and_old_engines_without_the_method(self):
+        with tempfile.TemporaryDirectory() as directory:
+            engine = FakePaperEngine()
+            self._run_engine_cycles(engine, flatten_file=Path(directory))  # a directory, not a file
+            self.assertEqual(engine.flatten_log[0], ("flatten", False))
+
+            class LegacyEngine(FakePaperEngine):
+                set_flatten_requested = None
+
+            legacy = LegacyEngine()
+            flag = Path(directory) / "flatten"
+            flag.write_text("", encoding="utf-8")
+            self.assertEqual(self._run_engine_cycles(legacy, flatten_file=flag), 0)
+            self.assertEqual(legacy.processed, [1])
 
     def test_worker_reports_rotation_as_disabled_when_no_rotating_slots_are_configured(self):
         provider = FakeProvider(error=RuntimeError("public feed unavailable"))

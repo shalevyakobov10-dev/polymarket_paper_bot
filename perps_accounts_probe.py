@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import re
 import time
+from decimal import Decimal, InvalidOperation
 from typing import Any, Callable, Mapping
 from urllib.error import HTTPError
 from urllib.parse import urlencode
@@ -72,6 +73,28 @@ def describe(payload: Any, *, now_ms: int) -> dict[str, Any]:
     return {"fields": sorted(payload), "nested_fields": nested}
 
 
+def fill_semantics(rows: Any) -> dict[str, Any]:
+    """Is ``previous_size`` signed? Each fill's size before it must equal the size after the fill that came before."""
+    kept = [row for row in rows if isinstance(row, dict)] if isinstance(rows, list) else []
+    parsed = []
+    for row in kept:
+        try:
+            quantity = Decimal(row["quantity"]) * (1 if row["side"] in ("long", "buy") else -1)
+            parsed.append((row["instrument_id"], int(row["timestamp"]), int(row["trade_id"]), Decimal(row["previous_size"]), quantity))
+        except (KeyError, TypeError, ValueError, InvalidOperation):
+            continue
+    parsed.sort()
+    pairs = [(older, newer) for older, newer in zip(parsed, parsed[1:]) if older[0] == newer[0]]
+    signed = sum(1 for older, newer in pairs if newer[3] == older[3] + older[4])
+    absolute = sum(1 for older, newer in pairs if newer[3] in (older[3] + abs(older[4]), abs(older[3] - abs(older[4]))))
+    return {
+        "pairs": len(pairs), "signed_share": round(signed / len(pairs), 3) if pairs else None,
+        "absolute_share": round(absolute / len(pairs), 3) if pairs else None, "negative_sizes": any(row[3] < 0 for row in parsed),
+        "sides": sorted({str(row.get("side"))[:12] for row in kept}),
+        "types": {key: sorted({type(row.get(key)).__name__ for row in kept}) for key in ("adl", "liquidation", "settlement", "taker")},
+    }
+
+
 def probe(get: Get | None = None, *, now_ms: int | None = None, sleep: Callable[[float], None] | None = None) -> dict[str, Any]:
     """The digest, with anything that looks like an address masked wherever the API put it."""
     return json.loads(ADDRESS.sub("<address>", json.dumps(_collect(get, now_ms, sleep))))
@@ -107,9 +130,27 @@ def _collect(get: Get | None, now_ms: int | None, sleep: Callable[[float], None]
         "total_pnl_1d": ("/v2/info/pnl", {"interval": "1d", **window}),
         "equity_1d": ("/v1/info/equity", {"interval": "1d", **window}),
         "fills_latest": ("/v1/info/fills", {}),
-        "fills_since_launch": ("/v1/info/fills", window),
         "portfolio": ("/v1/info/portfolio", {}),
     }
+
+    def fills(address: str) -> dict[str, Any]:
+        """The first page since launch, what its size field means, and how the page before it is asked for."""
+        def page(**extra: Any) -> list[Any]:
+            return request("/v1/info/fills", {"address": address, **window, **extra})["data"]
+
+        first = request("/v1/info/fills", {"address": address, **window})
+        facts = {"fills_since_launch": describe(first, now_ms=now), "fill_semantics": fill_semantics(first["data"])}
+        if first["data"]:
+            seen = {row["trade_id"] for row in first["data"]}
+            second = page(end_timestamp=min(row["timestamp"] for row in first["data"]))
+            paging: dict[str, Any] = {"second_page_rows": len(second), "repeated_rows": sum(row["trade_id"] in seen for row in second)}
+            try:
+                paging["rows_at_limit_1000"] = len(page(limit=1000))
+            except ProbeError as exc:
+                paging["rows_at_limit_1000"] = str(exc)
+            facts["fills_paging"] = paging
+        return facts
+
     for rank, address in picked:
         facts: dict[str, Any] = {}
         for name, (path, params) in endpoints.items():
@@ -117,6 +158,12 @@ def _collect(get: Get | None, now_ms: int | None, sleep: Callable[[float], None]
                 facts[name] = describe(request(path, {"address": address, **params}), now_ms=now)
             except ProbeError as exc:
                 facts[name] = {"error": str(exc)}
+        try:
+            facts.update(fills(address))
+        except ProbeError as exc:
+            facts["fills_since_launch"] = {"error": str(exc)}
+        except (KeyError, TypeError) as exc:
+            facts["fills_since_launch"] = {"error": f"unexpected shape: {type(exc).__name__}"}
         digest["accounts"].append({"volume_rank": rank, "endpoints": facts})
     return digest
 

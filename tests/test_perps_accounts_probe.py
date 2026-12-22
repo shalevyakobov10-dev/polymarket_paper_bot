@@ -108,11 +108,71 @@ class ProbeTests(unittest.TestCase):
         self.assertEqual(facts["total_pnl_1d"], {"error": "HTTP 404: not found"})
         self.assertEqual(facts["pnl_1d"]["rows"], 30)
 
+    def test_closed_or_odd_fills_are_reported_per_account(self):
+        closed = run(StubApi(errors={"/v1/info/fills": "HTTP 403: private"}))["accounts"][0]["endpoints"]
+        self.assertEqual((closed["fills_latest"], closed["fills_since_launch"]), ({"error": "HTTP 403: private"},) * 2)
+        self.assertEqual(closed["pnl_1d"]["rows"], 30)
+        for payload, expected in (([], {"error": "unexpected shape: TypeError"}), ({"data": [], "more": False}, None)):
+            api = StubApi()
+            digest = probe.probe(lambda path, params: payload if path == "/v1/info/fills" else api(path, params),
+                                 now_ms=NOW, sleep=lambda _seconds: None)
+            facts = digest["accounts"][0]["endpoints"]
+            self.assertEqual(facts["fills_since_launch"] if expected else facts.get("fills_paging"), expected)
+
     def test_no_leaderboard_is_reported_and_asks_nothing_else(self):
         api = StubApi(errors={"/v1/info/leaderboard": "HTTP 503: warming"})
         digest = run(api)
         self.assertEqual((digest["leaderboard"], digest["accounts"]), ({"error": "HTTP 503: warming"}, []))
         self.assertEqual({path for path, _ in api.calls}, {"/v1/info/leaderboard"})
+
+
+def fill(trade_id, side, quantity, previous_size, *, instrument_id=1, timestamp=None, **extra):
+    return {"trade_id": trade_id, "instrument_id": instrument_id, "side": side, "quantity": str(quantity),
+            "previous_size": str(previous_size), "timestamp": timestamp or NOW + trade_id, "taker": True, "adl": None, **extra}
+
+
+class FillSemanticsTests(unittest.TestCase):
+    def test_signed_sizes_chain_from_one_fill_to_the_next(self):
+        fills = [fill(1, "long", 5, 0), fill(2, "short", 8, 5), fill(3, "short", 1, -3), fill(9, "long", 2, 7, instrument_id=2)]
+        facts = probe.fill_semantics(fills[::-1])
+        self.assertEqual({key: facts[key] for key in ("pairs", "signed_share", "absolute_share", "negative_sizes")},
+                         {"pairs": 2, "signed_share": 1.0, "absolute_share": 0.5, "negative_sizes": True})
+
+    def test_absolute_sizes_are_told_apart_from_signed_ones(self):
+        fills = [fill(1, "short", 5, 0), fill(2, "short", 1, 5), fill(3, "long", 2, 6)]
+        facts = probe.fill_semantics(fills)
+        self.assertEqual((facts["signed_share"], facts["absolute_share"], facts["negative_sizes"]), (0.0, 1.0, False))
+
+    def test_only_enum_names_and_type_names_are_reported(self):
+        facts = probe.fill_semantics([fill(1, "long", 5, 0, liquidation={"x": 1}), fill(2, "short", 5, 5)])
+        self.assertEqual(facts["sides"], ["long", "short"])
+        self.assertEqual(facts["types"], {"adl": ["NoneType"], "liquidation": ["NoneType", "dict"], "settlement": ["NoneType"],
+                                          "taker": ["bool"]})
+
+    def test_malformed_fills_are_left_out(self):
+        facts = probe.fill_semantics([{"trade_id": 1}, fill(2, "long", "x", 0), fill(3, "long", 1, 0)])
+        self.assertEqual((facts["pairs"], facts["signed_share"]), (0, None))
+
+
+class PagingTests(unittest.TestCase):
+    def pages(self, *, inclusive):
+        """120 fills one second apart, newest first, at most 100 per page."""
+        fills = [fill(index, "long", 1, index, timestamp=NOW - DAY + index * 1000) for index in range(120)]
+
+        def ask(path, params):
+            if path != "/v1/info/fills":
+                return StubApi()(path, params)
+            end = params.get("end_timestamp", NOW)
+            rows = [row for row in fills if (row["timestamp"] <= end if inclusive else row["timestamp"] < end)][::-1]
+            return {"data": rows[:100], "more": len(rows) > 100}
+
+        return probe.probe(ask, now_ms=NOW, sleep=lambda _seconds: None)["accounts"][0]["endpoints"]["fills_paging"]
+
+    def test_the_next_page_starts_at_the_last_row_when_the_end_is_inclusive(self):
+        self.assertEqual(self.pages(inclusive=True), {"second_page_rows": 21, "repeated_rows": 1, "rows_at_limit_1000": 100})
+
+    def test_an_exclusive_end_repeats_nothing(self):
+        self.assertEqual(self.pages(inclusive=False), {"second_page_rows": 20, "repeated_rows": 0, "rows_at_limit_1000": 100})
 
 
 class FetchTests(unittest.TestCase):

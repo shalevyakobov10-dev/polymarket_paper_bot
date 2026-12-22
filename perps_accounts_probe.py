@@ -13,6 +13,7 @@ A few dozen public GET requests, no state, no credentials, no order or signing c
 """
 from __future__ import annotations
 
+import itertools
 import json
 import re
 import time
@@ -73,6 +74,13 @@ def describe(payload: Any, *, now_ms: int) -> dict[str, Any]:
     return {"fields": sorted(payload), "nested_fields": nested}
 
 
+def _moment(fills: list[tuple]) -> tuple[Decimal, Decimal]:
+    """Size before and after all fills of one instrument in one millisecond; their order within it is not published."""
+    total = sum(row[4] for row in fills)
+    before = (min if total >= 0 else max)(row[3] for row in fills)
+    return before, before + total
+
+
 def fill_semantics(rows: Any) -> dict[str, Any]:
     """Is ``previous_size`` signed? Each fill's size before it must equal the size after the fill that came before."""
     kept = [row for row in rows if isinstance(row, dict)] if isinstance(rows, list) else []
@@ -85,10 +93,14 @@ def fill_semantics(rows: Any) -> dict[str, Any]:
             continue
     parsed.sort()
     pairs = [(older, newer) for older, newer in zip(parsed, parsed[1:]) if older[0] == newer[0]]
+    moments = [(key[0], *_moment(list(group))) for key, group in itertools.groupby(parsed, key=lambda row: row[:2])]
+    steps = [(older, newer) for older, newer in zip(moments, moments[1:]) if older[0] == newer[0]]
+    chained = sum(1 for older, newer in steps if newer[1] == older[2])
     signed = sum(1 for older, newer in pairs if newer[3] == older[3] + older[4])
     absolute = sum(1 for older, newer in pairs if newer[3] in (older[3] + abs(older[4]), abs(older[3] - abs(older[4]))))
     return {
         "pairs": len(pairs), "signed_share": round(signed / len(pairs), 3) if pairs else None,
+        "moment_pairs": len(steps), "moment_share": round(chained / len(steps), 3) if steps else None,
         "absolute_share": round(absolute / len(pairs), 3) if pairs else None, "negative_sizes": any(row[3] < 0 for row in parsed),
         "sides": sorted({str(row.get("side"))[:12] for row in kept}),
         "types": {key: sorted({type(row.get(key)).__name__ for row in kept}) for key in ("adl", "liquidation", "settlement", "taker")},

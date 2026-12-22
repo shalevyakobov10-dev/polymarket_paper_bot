@@ -143,6 +143,21 @@ class FillSemanticsTests(unittest.TestCase):
         facts = probe.fill_semantics(fills)
         self.assertEqual((facts["signed_share"], facts["absolute_share"], facts["negative_sizes"]), (0.0, 1.0, False))
 
+    def test_fills_of_one_moment_are_read_as_one_step_whatever_their_order(self):
+        shared = NOW + 500
+        chained = [fill(1, "long", 2, 0), fill(7, "long", 3, 2, timestamp=shared), fill(6, "long", 4, 5, timestamp=shared),
+                   fill(9, "short", 9, 9, timestamp=shared + 1), fill(10, "long", 1, 0, timestamp=shared + 2)]
+        same_base = [fill(1, "short", 2, 0), fill(7, "short", 3, -2, timestamp=shared), fill(6, "short", 4, -2, timestamp=shared),
+                     fill(9, "long", 9, -9, timestamp=shared + 1)]
+        for fills in (chained, same_base):
+            facts = probe.fill_semantics(fills)
+            self.assertLess(facts["signed_share"], 1.0)
+            self.assertEqual(facts["moment_share"], 1.0)
+
+    def test_a_missing_fill_breaks_the_chain_of_moments(self):
+        facts = probe.fill_semantics([fill(1, "long", 2, 0), fill(3, "long", 1, 4), fill(4, "long", 1, 5)])
+        self.assertEqual((facts["moment_pairs"], facts["moment_share"]), (2, 0.5))
+
     def test_only_enum_names_and_type_names_are_reported(self):
         facts = probe.fill_semantics([fill(1, "long", 5, 0, liquidation={"x": 1}), fill(2, "short", 5, 5)])
         self.assertEqual(facts["sides"], ["long", "short"])

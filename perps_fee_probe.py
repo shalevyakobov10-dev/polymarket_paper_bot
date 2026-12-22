@@ -4,7 +4,8 @@ Why it exists: the paper engine only opens a position when the instrument carrie
 and the real API has been seen to publish a schedule for only a few categories (a CI poll had 2 of 22 markets
 covered: equity yes, crypto 0/18, commodity 0/2), so ~98 % of entry attempts are blocked. Before anyone decides how to
 treat the missing categories, this probe prints what ``/v1/info/fees`` really returns and which instrument categories
-it leaves uncovered:
+have no row of their own (since 2026-12-22 the collector applies the single published schedule to all of them, as the
+docs require, so "partial" here no longer means that entries are blocked):
 
 * which fee rows exist (instrument type, category, base taker/maker rate, number of tiers, the keys of the row);
 * how many perpetual instruments exist per category, and which categories have no perpetual fee row at all;

@@ -255,6 +255,31 @@ class ArchiveTests(unittest.TestCase):
             series = study.load_series(db, max_rows=3)
         self.assertEqual(series[0].snapshot_ids, [8, 9, 10])
 
+    def test_run_prefers_the_backfilled_marks_when_there_are_any(self) -> None:
+        import perps_history_backfill as backfill
+
+        with tempfile.TemporaryDirectory() as directory:
+            archive = Path(directory) / "hourly.sqlite3"
+            with sqlite3.connect(archive) as conn:
+                conn.executescript(backfill.SCHEMA)
+                conn.executemany("INSERT INTO perps_hourly_marks VALUES (?,?,?,?,?)",
+                                 [(i, 3600 * h, f"S{i}", "crypto", str(100 + h)) for i in range(4) for h in range(1, 60)])
+            digest = study.run(Path(directory) / "unused.sqlite3", archive_db=archive)
+            self.assertEqual((digest["source"], digest["instruments"]), ("mark_backfill", 4))
+            self.assertEqual(digest["horizons"][0]["windows"], 57)
+
+    def test_render_lists_only_the_ten_strongest_instruments_per_horizon(self) -> None:
+        detail = [{"instrument_id": i, "symbol": f"S{i}", "category": "crypto", "windows": 50, "momentum_gross_bps": 1.0,
+                   "t": -float(i) if i % 2 else float(i)} for i in range(25)]
+        digest = {"status": "ok", "instruments": 25, "span": {"first": "a", "last": "b", "days": 1}, "flagged": [], "interpretation": "x",
+                  "rule": {"horizons_h": [1], "round_trip_cost_bps": [], "min_instruments_per_window": 3, "min_windows": 20},
+                  "horizons": [{"horizon_h": 1, "windows": 50, "instruments": 25, "sufficient": True, "flip_share": 0.5,
+                                "breakeven": {"n": 0}, "signals": {}, "instruments_detail": detail}]}
+        text = "\n".join(study.render(digest))
+        shown = [i for i in range(25) if f"1h S{i} [" in text]
+        self.assertEqual(shown, list(range(15, 25)))
+        self.assertIn("10 strongest of 25", text)
+
     def test_empty_archive_is_reported_not_raised(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             db = Path(tmp) / "history.sqlite3"

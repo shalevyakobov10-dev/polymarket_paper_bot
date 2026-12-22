@@ -13,6 +13,7 @@ This module has two jobs:
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
 import math
 import re
@@ -678,6 +679,32 @@ def _cmd_hourly_archive(args: argparse.Namespace) -> int:
     return 0
 
 
+def _archive_section(args: argparse.Namespace, module_name: str, key: str, title: str) -> int:
+    """Run ``module.run(archive)`` and append its section. A research step must never fail the paper session."""
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    try:
+        module = importlib.import_module(module_name)
+        digest = module.run(args.archive)
+        lines = module.render(digest)
+    except Exception as exc:  # noqa: BLE001 - recorded in the section instead of raised
+        digest = {"status": "not_available", "reason": f"{type(exc).__name__}: {str(exc)[:200]}"}
+        lines = ["", f"## {title}", f"- not_available: {digest['reason']}"]
+    (out / f"{key}.json").write_text(json.dumps(digest, indent=2, sort_keys=True), encoding="utf-8")
+    print(_append_section(out, key, digest, lines))
+    return 0
+
+
+def _cmd_mark_backfill(args: argparse.Namespace) -> int:
+    """Backfill/extend hourly public marks since launch (public GET requests, bounded in time)."""
+    return _archive_section(args, "perps_history_backfill", "mark_backfill", "Perps hourly mark backfill")
+
+
+def _cmd_slow_study(args: argparse.Namespace) -> int:
+    """Append the registered slow / cross-sectional momentum study (H12) over the backfilled marks."""
+    return _archive_section(args, "perps_slow_study", "slow_study", "Perps slow and cross-sectional momentum (H12)")
+
+
 def _cmd_horizon_study(args: argparse.Namespace) -> int:
     """Append the read-only hour-scale predictability study (H11) of the archived perps history. Never fails the session."""
     out = Path(args.out)
@@ -846,6 +873,11 @@ def main(argv: list[str] | None = None) -> int:
     ha.add_argument("--archive", required=True, help="compact hourly archive file to create or extend")
     ha.add_argument("--out", required=True)
     ha.set_defaults(func=_cmd_hourly_archive)
+    for command, handler in (("mark-backfill", _cmd_mark_backfill), ("slow-study", _cmd_slow_study)):
+        archive_command = sub.add_parser(command)
+        archive_command.add_argument("--archive", required=True, help="compact hourly archive file that holds the backfilled marks")
+        archive_command.add_argument("--out", required=True)
+        archive_command.set_defaults(func=handler)
     hs = sub.add_parser("horizon-study")
     hs.add_argument("--db", required=True, help="archived perps market history (opened read-only)")
     hs.add_argument("--out", required=True)

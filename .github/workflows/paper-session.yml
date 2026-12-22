@@ -32,6 +32,8 @@ on:
       - "perps_horizon_study.py"
       - "tests/test_perps_horizon_study.py"
       - "perps_hourly_archive.py"
+      - "perps_history_backfill.py"
+      - "perps_slow_study.py"
       - "tests/test_perps_hourly_archive.py"
       - "reward_forward.py"
       - "perps_market_data.py"
@@ -215,6 +217,21 @@ jobs:
         continue-on-error: true
         timeout-minutes: 8
         run: python paper_session_tools.py hourly-archive --db "$PERPS_MARKET_HISTORY_DB" --archive "$DATA_DIR/perps_hourly.sqlite3" --out summary
+
+      # Hourly marks since launch from the public /v1/info/mark-history (first run: a few hundred GET requests; afterwards about
+      # one per instrument). Bounded by its own time budget, commits per instrument, continues next session if cut short.
+      - name: Perps hourly mark backfill (public history since launch)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 7
+        run: python paper_session_tools.py mark-backfill --archive "$DATA_DIR/perps_hourly.sqlite3" --out summary
+
+      # Slow (up to a week) and cross-sectional momentum on the backfilled marks; rule registered as H12 before the data was read.
+      - name: Perps slow and cross-sectional momentum study (H12, read-only)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python paper_session_tools.py slow-study --archive "$DATA_DIR/perps_hourly.sqlite3" --out summary
 
       # Hour-scale (1h/4h/12h) momentum/contrarian on the archived marks, net of the round-trip cost, plus the hit rate a
       # sign rule needs just to pay that cost (H11). Frozen rule, non-overlapping windows, in-sample and descriptive.

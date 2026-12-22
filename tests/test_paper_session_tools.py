@@ -621,6 +621,51 @@ class HorizonStudySectionTests(unittest.TestCase):
             self.assertIn("RuntimeError", json.loads((out / "horizon_study.json").read_text())["reason"])
 
 
+class MarkBackfillSectionTests(unittest.TestCase):
+    """mark-backfill (network) and slow-study (H12) only ever add a section; neither can fail the session."""
+
+    def run_in(self, directory, argv):
+        out = Path(directory) / "summary"
+        out.mkdir(exist_ok=True)
+        if not (out / "latest.md").exists():
+            (out / "latest.md").write_text("# s\n", encoding="utf-8")
+            (out / "latest.json").write_text("{}", encoding="utf-8")
+        code = tools.main([*argv, "--archive", str(Path(directory) / "perps_hourly.sqlite3"), "--out", str(out)])
+        return code, (out / "latest.md").read_text(encoding="utf-8"), json.loads((out / "latest.json").read_text(encoding="utf-8"))
+
+    def test_backfill_then_study_append_their_sections(self):
+        import sys
+        from unittest import mock
+
+        import perps_history_backfill as backfill
+        if str(Path(__file__).parent) not in sys.path:
+            sys.path.insert(0, str(Path(__file__).parent))
+        from test_perps_history_backfill import HOUR, T0, StubApi
+
+        api = StubApi({i: [(T0 + k * HOUR, str(100 + k)) for k in range(60)] for i in range(12)})
+        with tempfile.TemporaryDirectory() as directory:
+            with mock.patch.object(backfill, "PerpsPublicMarketDataProvider", return_value=api), mock.patch.object(backfill.time, "sleep"):
+                code, text, document = self.run_in(directory, ["mark-backfill"])
+            self.assertEqual((code, document["mark_backfill"]["stored_instruments"]), (0, 12))
+            self.assertIn("## Perps hourly mark backfill", text)
+            code, text, document = self.run_in(directory, ["slow-study"])
+            self.assertEqual((code, document["slow_study"]["status"]), (0, "ok"))
+            self.assertIn("(H12;", text)
+
+    def test_failures_are_recorded_and_the_session_goes_on(self):
+        from unittest import mock
+
+        import perps_history_backfill as backfill
+
+        with tempfile.TemporaryDirectory() as directory:
+            with mock.patch.object(backfill, "PerpsPublicMarketDataProvider", side_effect=RuntimeError("boom")):
+                code, _, document = self.run_in(directory, ["mark-backfill"])
+            self.assertEqual((code, document["mark_backfill"]["status"]), (0, "not_available"))
+            self.assertIn("RuntimeError", document["mark_backfill"]["reason"])
+            code, _, document = self.run_in(directory, ["slow-study"])
+            self.assertEqual((code, document["slow_study"]["status"]), (0, "no_data"))
+
+
 class HourlyArchiveSectionTests(unittest.TestCase):
     def test_cli_extends_the_archive_and_appends_the_section(self):
         import sys

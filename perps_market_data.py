@@ -237,7 +237,7 @@ def _normalize_fee_schedule(raw: Any, retrieved_at: datetime) -> dict[str, dict[
     """Validate public perpetual fee schedules and choose a conservative base rate.
 
     The public endpoint does not disclose the user's authenticated 30-day tier.
-    Paper mode therefore uses the highest published taker rate for each category,
+    Paper mode therefore uses the highest published taker rate of each row,
     never an assumed volume discount.
     """
     if not isinstance(raw, dict) or not isinstance(raw.get("fee_schedule"), list):
@@ -287,6 +287,21 @@ def _normalize_fee_schedule(raw: Any, retrieved_at: datetime) -> dict[str, dict[
     if not result:
         raise PerpsAPIError("Perps fee schedule contains no perpetual categories")
     return result
+
+
+def _fees_for_category(fee_schedule: dict[str, dict[str, str]], category: str) -> dict[str, str]:
+    """The published fees of one instrument, or ``{}`` when they are not known.
+
+    The API publishes one perpetual schedule, labelled "equity". The docs (docs.polymarket.com/perps/trading) say it
+    applies to every perpetual market "regardless of the entry's legacy category value", so a category without its own
+    row uses it. Should rows with different rates ever appear, an unlisted category is ambiguous and gets nothing, and
+    the paper engine then refuses to open a position.
+    """
+    if category in fee_schedule:
+        return fee_schedule[category]
+    rows = list(fee_schedule.values())
+    rates = {(row["taker_fee_rate"], row["maker_fee_rate"]) for row in rows}
+    return rows[0] if len(rates) == 1 else {}
 
 
 def _funding_timestamp_ms(value: Any) -> int:
@@ -587,7 +602,7 @@ class PerpsPublicMarketDataProvider:
                 )
                 if ticker["symbol"] != instrument["symbol"]:
                     raise ValueError("ticker symbol does not match instrument metadata")
-                market_fees = fee_schedule.get(instrument["category"], {})
+                market_fees = _fees_for_category(fee_schedule, instrument["category"])
                 snapshots.append({
                     "instrument": instrument,
                     "ticker": ticker,

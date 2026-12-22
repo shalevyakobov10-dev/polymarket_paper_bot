@@ -560,6 +560,30 @@ class PerpsMarketDataTests(unittest.TestCase):
         self.assertEqual(fees["crypto"]["maker_fee_rate"], "0.0001")
         self.assertIn("highest_published_rate", fees["crypto"]["tier_assumption"])
 
+    def _fees_of_a_crypto_market(self, *rows):
+        """The fees attached to a crypto instrument when the API publishes ``(category, taker, maker)`` rows."""
+        payload = {"fee_schedule": [{"instrument_type": "perpetual", "category": category, "taker_fee_rate": taker, "maker_fee_rate": maker, "tiers": []}
+                                    for category, taker, maker in rows]}
+        provider = FakePerpsProvider([instrument()], [ticker()], {7: book()}, fees_payload=payload)
+        return provider.load(now=NOW)[0]["fees"]
+
+    def test_the_single_perpetual_schedule_applies_to_every_category(self):
+        # docs.polymarket.com/perps/trading: it applies "regardless of the entry's legacy category value"
+        fees = self._fees_of_a_crypto_market(("equity", "0.0005", "0.0002"))
+        self.assertEqual((fees["taker_fee_rate"], fees["maker_fee_rate"], fees["source"]), ("0.0005", "0.0002", "public_perps_fee_schedule"))
+
+    def test_schedules_that_agree_apply_to_an_unlisted_category(self):
+        fees = self._fees_of_a_crypto_market(("equity", "0.0005", "0.0002"), ("index", "0.0005", "0.0002"))
+        self.assertEqual(fees["taker_fee_rate"], "0.0005")
+
+    def test_schedules_that_differ_leave_an_unlisted_category_without_fees(self):
+        for other in (("index", "0.0004", "0.0002"), ("index", "0.0005", "0.0001")):
+            self.assertEqual(self._fees_of_a_crypto_market(("equity", "0.0005", "0.0002"), other), {})
+
+    def test_a_listed_category_keeps_its_own_schedule(self):
+        fees = self._fees_of_a_crypto_market(("equity", "0.0005", "0.0002"), ("crypto", "0.0007", "0.0003"))
+        self.assertEqual(fees["taker_fee_rate"], "0.0007")
+
     def test_fee_schedule_accepts_negative_top_tier_maker_rebate(self):
         fees = _normalize_fee_schedule({
             "fee_schedule": [{

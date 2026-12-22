@@ -22,7 +22,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compile Perps market data modules
-        run: python -m py_compile perps_market_data.py perps_market_history_store.py perps_market_worker.py perps_fee_probe.py perps_funding_probe.py perps_history_probe.py
+        run: python -m py_compile perps_market_data.py perps_market_history_store.py perps_market_worker.py perps_fee_probe.py perps_funding_probe.py perps_history_probe.py perps_accounts_probe.py
       - name: Fetch current public Perps instruments, tickers and books
         env:
           PERPS_MARKET_LIMIT: "10"
@@ -59,10 +59,10 @@ jobs:
       - name: Probe how the public Perps funding history pages per window length (diagnostic, never fails the job)
         continue-on-error: true
         run: python perps_funding_probe.py
-      - name: Probe how far back the public Perps klines, mark history and trade tape reach (diagnostic, never fails the job)
+      - name: Probe which account histories the public Perps API serves, without addresses or amounts (diagnostic, never fails the job)
         if: github.event_name != 'schedule'
         continue-on-error: true
-        run: python perps_history_probe.py
+        run: python perps_accounts_probe.py
       - name: Verify public Perps funding history window (epoch milliseconds)
         run: |
           python - <<'PY'

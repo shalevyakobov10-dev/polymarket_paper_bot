@@ -17,7 +17,7 @@ on:
       minutes:
         description: "Session length in minutes (1-340)"
         required: false
-        default: "330"
+        default: "325"
       chain:
         description: "Start the next session when this one ends (true/false)"
         required: false
@@ -35,6 +35,8 @@ on:
       - "perps_history_backfill.py"
       - "perps_slow_study.py"
       - "perps_gpu_momentum_study.py"
+      - "perps_funding_backfill.py"
+      - "perps_carry_study.py"
       - "tests/test_perps_hourly_archive.py"
       - "reward_forward.py"
       - "perps_market_data.py"
@@ -70,7 +72,7 @@ jobs:
           set -euo pipefail
           if [ "$EVENT" = "pull_request" ]; then M=3
           elif [ -n "${INPUT_MINUTES:-}" ]; then M="$INPUT_MINUTES"
-          else M=330; fi
+          else M=325; fi
           case "$M" in ''|*[!0-9]*) echo "minutes must be a whole number"; exit 1;; esac
           if [ "$M" -lt 1 ] || [ "$M" -gt 340 ]; then echo "minutes must be 1-340"; exit 1; fi
           echo "SESSION_MINUTES=$M" >> "$GITHUB_ENV"
@@ -227,6 +229,21 @@ jobs:
         timeout-minutes: 7
         run: python paper_session_tools.py mark-backfill --archive "$DATA_DIR/perps_hourly.sqlite3" --out summary
 
+      # Every hourly funding settlement since launch: about 2,700 GET requests once, then one per instrument. The main chain takes two
+      # minutes per session until it is complete; a pull request runs the service for only 3 minutes, so it fetches everything at once.
+      - name: Perps hourly funding backfill (public settlements since launch)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 25
+        run: python paper_session_tools.py funding-backfill --archive "$DATA_DIR/perps_hourly.sqlite3" --max-seconds "${{ github.event_name == 'pull_request' && '1200' || '120' }}" --out summary
+
+      # Does the side that is paid funding still earn after the price has moved? Rule registered as H14 before the history was read.
+      - name: Perps funding carry since launch (H14, read-only)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python paper_session_tools.py carry-study --archive "$DATA_DIR/perps_hourly.sqlite3" --out summary
+
       # Slow (up to a week) and cross-sectional momentum on the backfilled marks; rule registered as H12 before the data was read.
       - name: Perps slow and cross-sectional momentum study (H12, read-only)
         if: always()
@@ -329,5 +346,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh workflow run paper-session.yml --ref main -f minutes=330 -f chain=true
+          gh workflow run paper-session.yml --ref main -f minutes=325 -f chain=true
           echo "next session requested"

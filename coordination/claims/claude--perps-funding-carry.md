@@ -5,5 +5,5 @@
 - קבצים: `perps_funding_backfill.py`, `perps_carry_study.py`, `perps_gpu_momentum_study.py` (תנאי מחמיר בלבד), `perps_history_backfill.py` (חילוץ פונקציית ההמתנה ל-429), `paper_session_tools.py`, `.github/workflows/paper-session.yml`, `.github/workflows/tests.yml`, `PAPER_SESSION_HE.md`, `research/hypotheses-registry-he.md`, בדיקות
 - ענף: `claude/perps-funding-carry`
 - בטיחות: GET ציבוריים בלבד דרך הספק הקיים, מוגבל בזמן; כותב רק לטבלאות מחקר חדשות; בלי מפתחות או פקודות. לא נוגע במנוע, בשערים או במגבלות.
-- סטטוס: in progress
+- סטטוס: review
 - עודכן לאחרונה: 2026-12-22

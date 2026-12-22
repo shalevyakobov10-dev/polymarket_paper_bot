@@ -8,66 +8,84 @@
     "backup_interval_hours": 6,
     "backup_retry_delay_seconds": 0,
     "consecutive_failures": 0,
+    "discovery_next_offset": 20,
+    "discovery_offset": 10,
+    "discovery_pool_size": 66,
+    "discovery_rotation_enabled": true,
+    "discovery_selected_instrument_ids": [
+      46,
+      96,
+      41,
+      47,
+      100,
+      23,
+      17,
+      10,
+      43,
+      9
+    ],
+    "discovery_selection_order": "volume_24h_then_open_interest",
     "enabled": true,
     "execution": "none",
-    "expired_rows_pruned_total": 8202,
+    "expired_rows_pruned_total": 52,
     "fee_coverage_by_category": {
       "commodity": {
-        "markets": 2,
-        "missing": 2,
+        "markets": 4,
+        "missing": 4,
         "verified": 0
       },
       "crypto": {
-        "markets": 18,
-        "missing": 18,
+        "markets": 19,
+        "missing": 19,
         "verified": 0
       },
       "equity": {
-        "markets": 1,
+        "markets": 10,
         "missing": 0,
-        "verified": 1
+        "verified": 10
       }
     },
     "funding_research": {
       "enabled": true,
       "execution": "none",
-      "instruments_attempted": 21,
-      "instruments_failed": 21,
-      "instruments_succeeded": 0,
-      "instruments_with_settlements": 0,
+      "instruments_attempted": 33,
+      "instruments_failed": 4,
+      "instruments_succeeded": 29,
+      "instruments_with_settlements": 29,
       "instruments_without_settlements": 0,
-      "last_attempt_at": "2026-12-21T18:23:57.005601+00:00",
-      "last_error": "SILVER-USD:PerpsAPIError; SOL-USD:PerpsAPIError; NVDA-USD:PerpsAPIError; PUMP-USD:PerpsAPIError; XRP-USD:PerpsAPIError",
-      "last_success_at": null,
+      "last_attempt_at": "2026-12-22T00:13:23.951377+00:00",
+      "last_error": "ZM-USD:PerpsAPIError:Perps API returned HTTP 429; UNI-USD:PerpsAPIError:Perps API returned HTTP 429; DOGE-USD:PerpsAPIError:Perps API returned HTTP 429; BNB-USD:PerpsAPIError:Perps API returned HTTP 4",
+      "last_success_at": "2026-12-22T00:13:23.951377+00:00",
       "lookback_days": 14,
       "poll_interval_seconds": 3600,
       "research_only": true,
       "settlements_conflicts_last_run": 0,
-      "settlements_duplicates_last_run": 0,
-      "settlements_inserted_last_run": 0,
-      "settlements_received_last_run": 0,
-      "status": "unavailable"
+      "settlements_duplicates_last_run": 83,
+      "settlements_inserted_last_run": 1844,
+      "settlements_received_last_run": 1927,
+      "status": "partial"
     },
-    "heartbeat_timeout_seconds": 420,
+    "heartbeat_timeout_seconds": 500,
+    "historical_instruments_covered": 89,
     "history_retention_days": 14,
-    "history_rows": 499357,
-    "last_backup_at": "2026-12-21T13:22:12.653769+00:00",
-    "last_backup_manifest_name": "paper-backup-manifest-20261221T132212.653769Z.json",
+    "history_rows": 508557,
+    "last_backup_at": "2026-12-21T19:12:04.840984+00:00",
+    "last_backup_manifest_name": "paper-backup-manifest-20261221T191204.840984Z.json",
     "last_error": null,
-    "last_heartbeat_at": "2026-12-21T18:52:07.516405+00:00",
-    "last_success_at": "2026-12-21T18:52:07.512815+00:00",
+    "last_heartbeat_at": "2026-12-22T00:39:45.161088+00:00",
+    "last_success_at": "2026-12-22T00:39:45.148623+00:00",
     "live_execution_enabled": false,
     "market_activity": {
-      "markets_missing_any": 21,
-      "markets_scanned": 21,
+      "markets_missing_any": 33,
+      "markets_scanned": 33,
       "markets_with_both": 0,
-      "markets_with_open_interest": 21,
+      "markets_with_open_interest": 33,
       "markets_with_volume_24h": 0,
       "open_interest": {
-        "count": 21,
-        "max": "39854211",
-        "median": "106044.30",
-        "min": "9217.474"
+        "count": 33,
+        "max": "43308176",
+        "median": "21281.35",
+        "min": "42.7990"
       },
       "source_units": "venue_reported_units; not normalized across instruments",
       "volume_24h": {
@@ -77,8 +95,16 @@
         "min": null
       }
     },
-    "markets_in_last_snapshot": 21,
+    "markets_in_last_snapshot": 33,
     "markets_missing_fee_schedule": [
+      {
+        "category": "commodity",
+        "symbol": "B300-USD"
+      },
+      {
+        "category": "commodity",
+        "symbol": "BRENTOIL-USD"
+      },
       {
         "category": "commodity",
         "symbol": "H100-USD"
@@ -113,6 +139,10 @@
       },
       {
         "category": "crypto",
+        "symbol": "HYPE-USD"
+      },
+      {
+        "category": "crypto",
         "symbol": "JUP-USD"
       },
       {
@@ -137,57 +167,46 @@
       },
       {
         "category": "crypto",
+        "symbol": "PRL-USD"
+      },
+      {
+        "category": "crypto",
         "symbol": "PUMP-USD"
       },
       {
         "category": "crypto",
-        "symbol": "SOL-USD"
-      },
-      {
-        "category": "crypto",
         "symbol": "UNI-USD"
-      },
-      {
-        "category": "crypto",
-        "symbol": "WLD-USD"
-      },
-      {
-        "category": "crypto",
-        "symbol": "XRP-USD"
-      },
-      {
-        "category": "crypto",
-        "symbol": "ZRO-USD"
       }
     ],
-    "markets_with_fee_schedule": 1,
+    "markets_with_fee_schedule": 10,
     "mode": "POLYMARKET_PERPS_PUBLIC_MARKET_DATA",
     "open_position_instruments_missing": [],
     "order_submission_allowed": false,
     "paper_engine": {
-      "cash": "984.4094108834444200000000000",
-      "closed_net_pnl": "-3.082157180555579999999999999",
-      "closed_positions": 34,
+      "cash": "961.72799503683749",
+      "closed_net_pnl": "-0.99135705866251",
+      "closed_positions": 4,
       "cross_margin_supported": false,
-      "daily_pnl_pct": "-0.2269",
-      "daily_start_equity": "999.20593589022550",
-      "effective_leverage": "0.02503684912244302170825490239",
+      "daily_pnl_pct": "-0.0285",
+      "daily_start_equity": "999.65126140032393",
+      "effective_leverage": "0.07492027696051762906382265300",
       "entry_blocked_reasons": {
-        "current_public_taker_fee_schedule_missing_or_stale": 53598,
-        "spread_too_wide": 3199
+        "current_public_taker_fee_schedule_missing_or_stale": 11627,
+        "max_open_positions": 1335,
+        "spread_too_wide": 1188
       },
-      "equity": "996.9389469869704000000000000",
+      "equity": "999.36614008324268",
       "event_counts": {
-        "CLOSED": 34,
-        "ENTRY_BLOCKED": 56797,
-        "FUNDING_SETTLED": 57,
-        "NO_SIGNAL": 123,
-        "PAPER_POSITION_OPENED": 35
+        "CLOSED": 4,
+        "ENTRY_BLOCKED": 14150,
+        "FUNDING_SETTLED": 15,
+        "NO_SIGNAL": 1502,
+        "PAPER_POSITION_OPENED": 7
       },
       "execution": "none",
       "halt_reason": null,
       "halted": false,
-      "isolated_margin_reserved": "12.49787410352598",
+      "isolated_margin_reserved": "37.24158804640519",
       "liquidation_is_venue_exact": false,
       "liquidation_model_limitations": "no insurance-fund backstop or auto-deleveraging simulation",
       "live_execution_enabled": false,
@@ -198,34 +217,34 @@
       "max_position_notional": "25",
       "max_total_notional": "75",
       "mode": "POLYMARKET_PERPS_ISOLATED_MARGIN_PAPER",
-      "open_notional": "24.96021",
-      "open_positions": 1,
+      "open_notional": "74.872788",
+      "open_positions": 3,
       "order_submission_allowed": false,
-      "peak_drawdown_pct": "0.3317",
-      "peak_equity": "1000.2572330100",
+      "peak_drawdown_pct": "0.0743",
+      "peak_equity": "1000.10889615982587",
       "performance": {
         "breakeven_trades": 0,
-        "closed_trades": 34,
+        "closed_trades": 4,
         "descriptive_only": true,
-        "entry_fees_paid": "0.4240588240",
-        "exit_fees_paid": "0.4234208605",
-        "funding_paid": "0.00954449605558",
-        "gross_closed_pnl": "-2.225132999999999999999999999",
+        "entry_fees_paid": "0.0496847755",
+        "exit_fees_paid": "0.0499264590",
+        "funding_paid": "-0.00322117583749",
+        "gross_closed_pnl": "-0.894967",
         "liquidation_fees_paid": "0",
         "live_execution_eligible": false,
-        "losing_trades": 25,
-        "net_closed_pnl_after_fees_and_funding": "-3.082157180555579999999999999",
-        "net_expectancy_per_closed_trade": "-0.090652",
+        "losing_trades": 4,
+        "net_closed_pnl_after_fees_and_funding": "-0.99135705866251",
+        "net_expectancy_per_closed_trade": "-0.247839",
         "out_of_sample_validated": false,
-        "profit_factor": "0.5142",
+        "profit_factor": "0.0000",
         "profit_factor_status": "calculated",
-        "total_fees_paid": "0.8474796845",
-        "win_rate_pct": "26.47",
-        "winning_trades": 9
+        "total_fees_paid": "0.0996112345",
+        "win_rate_pct": "0.00",
+        "winning_trades": 0
       },
       "research_only": true,
-      "unrealized_pnl": "0.031662",
-      "utc_day": "2026-12-21"
+      "unrealized_pnl": "0.396557",
+      "utc_day": "2026-12-22"
     },
     "paper_engine_degraded_reason": null,
     "paper_engine_enabled": true,
@@ -235,9 +254,11 @@
     "poll_interval_seconds": 30,
     "research_only": true,
     "schema_version": 1,
-    "seconds_since_heartbeat": 13.8,
-    "snapshots_inserted_total": 12466,
+    "seconds_since_heartbeat": 4.5,
+    "snapshots_inserted_total": 17235,
     "supervisor_worker_state": "running",
+    "universe_coverage_pct": 100.0,
+    "universe_instrument_count": 89,
     "worker_state": "healthy"
   },
   "status": 200

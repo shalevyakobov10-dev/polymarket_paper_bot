@@ -24,6 +24,10 @@ from paper_trading import PaperConfig, PaperTrader
 
 GAMMA_BASE = "https://gamma-api.polymarket.com"
 CLOB_BASE = "https://clob.polymarket.com"
+DATA_API_BASE = "https://data-api.polymarket.com"
+# /v2/prices-history caps an explicit start/end window at 15 days; stay under it.
+PRICE_HISTORY_CHUNK_SECONDS = 14 * 24 * 3600
+PRICE_HISTORY_MAX_PAGES = 50
 USER_AGENT = "PolymarketPaperBacktest/1.0"
 MINIMUM_CLOSED_TRADES_FOR_DESCRIPTIVE_METRICS = 30
 MINIMUM_MARKET_CLUSTERS_FOR_BOOTSTRAP = 10
@@ -121,43 +125,58 @@ def discover_tokens(markets_limit: int) -> list[dict[str, str]]:
 
 
 def fetch_price_history(token: dict[str, str], start_ts: int, end_ts: int, fidelity_minutes: int) -> list[dict[str, Any]]:
-    # The current CLOB endpoint supports either an interval or explicit timestamp
-    # bounds. Use interval=max to avoid a 400 from mixed query validation, then
-    # apply the desired window locally. The requested fidelity limits data density.
-    params = urlencode({
-        "market": token["token_id"],
-        "interval": "max",
-        "fidelity": fidelity_minutes,
-    })
-    payload = get_json(f"{CLOB_BASE}/prices-history?{params}")
-    if not isinstance(payload, dict):
-        raise ValueError("CLOB price history response was not an object")
-    history = payload.get("history")
-    if not isinstance(history, list):
-        raise ValueError("CLOB price history response did not contain a history list")
+    # CLOB /prices-history was retired (HTTP 410). The Data API replacement
+    # takes token_id, an explicit start/end window (end exclusive, at most
+    # 15 days per request) and bucket_seconds, and pages with next_cursor.
+    bucket_seconds = max(60, min(86400, int(fidelity_minutes) * 60))
     parsed = []
-    for point in history:
-        if not isinstance(point, dict):
-            continue
-        try:
-            stamp = int(point["t"])
-        except (KeyError, ValueError, TypeError, OverflowError):
-            continue
-        price = number(point.get("p"))
-        if price is None or not 0.0 < price < 1.0:
-            continue
-        if stamp < start_ts or stamp > end_ts:
-            continue
-        parsed.append({
-            "timestamp": stamp,
-            "token_id": token["token_id"],
-            "market_id": token["market_id"],
-            "question": token["question"],
-            "outcome": token["outcome"],
-            "observed_price": price,
-        })
-    parsed.sort(key=lambda row: row["timestamp"])
-    return parsed
+    chunk_start = int(start_ts)
+    final_end = int(end_ts) + 1  # keep end_ts inclusive, as before
+    while chunk_start < final_end:
+        chunk_end = min(chunk_start + PRICE_HISTORY_CHUNK_SECONDS, final_end)
+        cursor = None
+        for _ in range(PRICE_HISTORY_MAX_PAGES):
+            query = {"cursor": cursor} if cursor else {
+                "token_id": token["token_id"],
+                "start": chunk_start,
+                "end": chunk_end,
+                "bucket_seconds": bucket_seconds,
+            }
+            payload = get_json(f"{DATA_API_BASE}/v2/prices-history?{urlencode(query)}")
+            if not isinstance(payload, dict):
+                raise ValueError("Price history response was not an object")
+            rows = payload.get("data")
+            if not isinstance(rows, list):
+                raise ValueError("Price history response did not contain a data list")
+            for point in rows:
+                if not isinstance(point, dict):
+                    continue
+                if point.get("resolution_seconds") == 0:
+                    continue  # on-chain settlement point, not a traded price
+                try:
+                    stamp = int(point["timestamp"])
+                except (KeyError, ValueError, TypeError, OverflowError):
+                    continue
+                price = number(point.get("price"))
+                if price is None or not 0.0 < price < 1.0:
+                    continue
+                if stamp < start_ts or stamp > end_ts:
+                    continue
+                parsed.append({
+                    "timestamp": stamp,
+                    "token_id": token["token_id"],
+                    "market_id": token["market_id"],
+                    "question": token["question"],
+                    "outcome": token["outcome"],
+                    "observed_price": price,
+                })
+            pagination = payload.get("pagination") or {}
+            cursor = pagination.get("next_cursor") if isinstance(pagination, dict) else None
+            if not cursor:
+                break
+        chunk_start = chunk_end
+    deduped = {row["timestamp"]: row for row in parsed}
+    return [deduped[stamp] for stamp in sorted(deduped)]
 
 
 def utc_from_timestamp(stamp: int) -> datetime:
@@ -994,7 +1013,7 @@ def main() -> int:
         fee_rate=args.fee_rate,
     )
     report = run_backtest(histories, config, args.train_ratio)
-    report["source"] = "public Gamma market discovery and public CLOB /prices-history endpoint"
+    report["source"] = "public Gamma market discovery and public Data API /v2/prices-history endpoint"
     report["data"]["market_universe_selection"] = (
         "explicit_token_ids" if args.tokens else
         "current_active_gamma_markets_ranked_by_current_reported_24h_volume"

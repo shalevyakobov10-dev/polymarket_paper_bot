@@ -39,26 +39,48 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(report["evaluation_quality"]["out_of_sample"]["status"], "BELOW_MINIMUM_SAMPLE")
         self.assertIn("does not guarantee future performance", " ".join(report["limitations"]).lower())
 
-    def test_fetch_price_history_uses_interval_and_filters_requested_window(self):
+    def test_fetch_price_history_uses_data_api_window_and_filters_requested_window(self):
         token = {"token_id": "token-123", "market_id": "m", "question": "q", "outcome": "Yes"}
         payload = {
-            "history": [
-                {"t": 99, "p": "0.4"},
-                {"t": 100, "p": "0.41"},
-                {"t": 150, "p": "0.5"},
-                {"t": 200, "p": "0.6"},
-                {"t": 201, "p": "0.7"},
-            ]
+            "data": [
+                {"timestamp": 99, "price": 0.4, "resolution_seconds": 3600},
+                {"timestamp": 100, "price": 0.41, "resolution_seconds": 3600},
+                {"timestamp": 150, "price": 0.5, "resolution_seconds": 3600},
+                {"timestamp": 200, "price": 0.6, "resolution_seconds": 3600},
+                {"timestamp": 201, "price": 0.7, "resolution_seconds": 3600},
+            ],
+            "pagination": {"has_more": False, "next_cursor": None},
         }
         with patch("backtest.get_json", return_value=payload) as mocked:
             rows = fetch_price_history(token, start_ts=100, end_ts=200, fidelity_minutes=60)
         self.assertEqual([row["timestamp"] for row in rows], [100, 150, 200])
-        query = parse_qs(urlparse(mocked.call_args.args[0]).query)
-        self.assertEqual(query["market"], ["token-123"])
-        self.assertEqual(query["interval"], ["max"])
-        self.assertEqual(query["fidelity"], ["60"])
-        self.assertNotIn("startTs", query)
-        self.assertNotIn("endTs", query)
+        url = mocked.call_args.args[0]
+        self.assertTrue(url.startswith("https://data-api.polymarket.com/v2/prices-history?"))
+        query = parse_qs(urlparse(url).query)
+        self.assertEqual(query["token_id"], ["token-123"])
+        self.assertEqual(query["start"], ["100"])
+        self.assertEqual(query["end"], ["201"])
+        self.assertEqual(query["bucket_seconds"], ["3600"])
+        self.assertNotIn("interval", query)
+
+    def test_fetch_price_history_chunks_long_windows_and_follows_cursor(self):
+        token = {"token_id": "t", "market_id": "m", "question": "q", "outcome": "Yes"}
+        day = 24 * 3600
+        pages = [
+            {"data": [{"timestamp": 10, "price": 0.5, "resolution_seconds": 300}], "pagination": {"next_cursor": "c1"}},
+            {"data": [{"timestamp": 20, "price": 0.6, "resolution_seconds": 300}], "pagination": {"next_cursor": None}},
+            {"data": [{"timestamp": 15 * day, "price": 0.7, "resolution_seconds": 300},
+                      {"timestamp": 15 * day + 5, "price": 1.0, "resolution_seconds": 0}],
+             "pagination": {"next_cursor": None}},
+        ]
+        with patch("backtest.get_json", side_effect=pages) as mocked:
+            rows = fetch_price_history(token, start_ts=0, end_ts=20 * day, fidelity_minutes=5)
+        self.assertEqual([row["timestamp"] for row in rows], [10, 20, 15 * day])
+        self.assertEqual(mocked.call_count, 3)
+        second = parse_qs(urlparse(mocked.call_args_list[1].args[0]).query)
+        self.assertEqual(second, {"cursor": ["c1"]})
+        third = parse_qs(urlparse(mocked.call_args_list[2].args[0]).query)
+        self.assertEqual(third["start"], [str(14 * day)])
 
     def test_price_change_diagnostics_count_threshold_crossings(self):
         history = [

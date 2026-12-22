@@ -1,0 +1,80 @@
+{
+  "forward": {
+    "always_long_mark_bps": {
+      "mean": -35.804,
+      "n": 1
+    },
+    "instrument_windows": 1,
+    "mark_gross_bps": {
+      "mean": -35.804,
+      "n": 1
+    },
+    "mid_gross_bps": {
+      "mean": -39.377,
+      "n": 1
+    },
+    "net_bps": {
+      "mean": -57.012,
+      "n": 1
+    },
+    "windows": 1
+  },
+  "forward_start": "2026-12-22T12:00:00+00:00",
+  "hypothesis": "H13",
+  "in_sample": {
+    "always_long_mark_bps": {
+      "ci95": [
+        21.806,
+        110.366
+      ],
+      "mean": 66.086,
+      "n": 16,
+      "sd": 90.367,
+      "se": 22.592,
+      "t": 2.93
+    },
+    "instrument_windows": 18,
+    "mark_gross_bps": {
+      "ci95": [
+        -24.272,
+        84.306
+      ],
+      "mean": 30.017,
+      "n": 16,
+      "sd": 110.795,
+      "se": 27.699,
+      "t": 1.08
+    },
+    "mid_gross_bps": {
+      "ci95": [
+        -23.581,
+        85.361
+      ],
+      "mean": 30.89,
+      "n": 16,
+      "sd": 111.166,
+      "se": 27.791,
+      "t": 1.11
+    },
+    "net_bps": {
+      "ci95": [
+        -38.708,
+        70.248
+      ],
+      "mean": 15.77,
+      "n": 16,
+      "sd": 111.179,
+      "se": 27.795,
+      "t": 0.57
+    },
+    "windows": 16
+  },
+  "status": "ok",
+  "symbols": [
+    "B200-USD",
+    "B300-USD",
+    "H100-USD",
+    "H200-USD"
+  ],
+  "verdict": "pending (1/126)"
+}

@@ -1,0 +1,21 @@
+{
+  "agreement": {
+    "max_abs_diff_bps": 100.319,
+    "median_abs_diff_bps": 1.455,
+    "n": 6467,
+    "p95_abs_diff_bps": 10.344
+  },
+  "complete": 89,
+  "days": 231.4,
+  "failures": [],
+  "first": "2026-05-05T09:00:00+00:00",
+  "instruments": 89,
+  "last": "2026-12-22T18:00:00+00:00",
+  "not_reached": 0,
+  "rows": 254319,
+  "rows_added": 254319,
+  "rows_skipped": 8,
+  "settled_instruments": 0,
+  "status": "ok",
+  "stored_instruments": 89
+}

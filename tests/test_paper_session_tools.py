@@ -652,6 +652,15 @@ class MarkBackfillSectionTests(unittest.TestCase):
             self.assertEqual((code, document["slow_study"]["status"]), (0, "ok"))
             self.assertIn("(H12;", text)
 
+    def test_funding_backfill_takes_its_time_budget_from_the_command_line(self):
+        from unittest import mock
+
+        import perps_funding_backfill
+
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(perps_funding_backfill, "backfill", return_value={"status": "no_marks"}) as call:
+            self.run_in(directory, ["funding-backfill", "--max-seconds", "900"])
+            self.assertEqual(call.call_args.kwargs["max_seconds"], 900.0)
+
     def test_failures_are_recorded_and_the_session_goes_on(self):
         from unittest import mock
 
@@ -667,6 +676,11 @@ class MarkBackfillSectionTests(unittest.TestCase):
             code, text, document = self.run_in(directory, ["gpu-study"])
             self.assertEqual((code, document["gpu_study"]["status"]), (0, "no_data"))
             self.assertIn("(H13;", text)
+            code, text, document = self.run_in(directory, ["carry-study"])
+            self.assertEqual((code, document["carry_study"]["status"]), (0, "no_data"))
+            self.assertIn("(H14;", text)
+            code, _, document = self.run_in(directory, ["funding-backfill", "--max-seconds", "5"])
+            self.assertEqual((code, document["funding_backfill"]["status"]), (0, "no_marks"))
 
 
 class HourlyArchiveSectionTests(unittest.TestCase):

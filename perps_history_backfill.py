@@ -71,15 +71,16 @@ def _bucket(row: Any) -> tuple[int, str] | None:
     return open_ms, str(row[1])
 
 
-def _get_waiting_out_rate_limits(provider: Any, params: Mapping[str, Any], sleep: Callable[[float], None]) -> Any:
+def wait_out_rate_limits(request: Callable[[], Any], sleep: Callable[[float], None]) -> Any:
+    """Repeat a request the API refused with HTTP 429 after each of ``RATE_LIMIT_WAITS``; other errors pass through."""
     for wait in RATE_LIMIT_WAITS:
         try:
-            return provider._get_json("/v1/info/mark-history", dict(params))
+            return request()
         except PerpsAPIError as exc:
             if "HTTP 429" not in str(exc):
                 raise
             sleep(wait)
-    return provider._get_json("/v1/info/mark-history", dict(params))
+    return request()
 
 
 def fetch_marks(provider: Any, instrument_id: int, start_ms: int, now_ms: int,
@@ -88,8 +89,8 @@ def fetch_marks(provider: Any, instrument_id: int, start_ms: int, now_ms: int,
     buckets: list[tuple[int, str]] = []
     skipped, cursor = 0, start_ms
     for _ in range(MAX_PAGES):
-        payload = _get_waiting_out_rate_limits(
-            provider, {"instrument_id": instrument_id, "interval": "1h", "start_timestamp": cursor}, sleep)
+        params = {"instrument_id": instrument_id, "interval": "1h", "start_timestamp": cursor}
+        payload = wait_out_rate_limits(lambda: provider._get_json("/v1/info/mark-history", params), sleep)
         rows = payload.get("data") if isinstance(payload, dict) else None
         if not isinstance(rows, list):
             raise PerpsAPIError("Perps mark-history response has no data list")

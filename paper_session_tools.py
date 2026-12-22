@@ -679,13 +679,13 @@ def _cmd_hourly_archive(args: argparse.Namespace) -> int:
     return 0
 
 
-def _archive_section(args: argparse.Namespace, module_name: str, key: str, title: str) -> int:
-    """Run ``module.run(archive)`` and append its section. A research step must never fail the paper session."""
+def _archive_section(args: argparse.Namespace, module_name: str, key: str, title: str, **options: Any) -> int:
+    """Run ``module.run(archive, **options)`` and append its section. A research step must never fail the paper session."""
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     try:
         module = importlib.import_module(module_name)
-        digest = module.run(args.archive)
+        digest = module.run(args.archive, **options)
         lines = module.render(digest)
     except Exception as exc:  # noqa: BLE001 - recorded in the section instead of raised
         digest = {"status": "not_available", "reason": f"{type(exc).__name__}: {str(exc)[:200]}"}
@@ -708,6 +708,16 @@ def _cmd_slow_study(args: argparse.Namespace) -> int:
 def _cmd_gpu_study(args: argparse.Namespace) -> int:
     """Append the registered forward test of GPU-rental momentum (H13) on our own hourly bid/ask."""
     return _archive_section(args, "perps_gpu_momentum_study", "gpu_study", "Perps GPU-rental momentum (H13)")
+
+
+def _cmd_funding_backfill(args: argparse.Namespace) -> int:
+    """Backfill/extend every hourly funding settlement since launch (public GET requests, bounded in time)."""
+    return _archive_section(args, "perps_funding_backfill", "funding_backfill", "Perps hourly funding backfill", max_seconds=args.max_seconds)
+
+
+def _cmd_carry_study(args: argparse.Namespace) -> int:
+    """Append the registered study of holding the side that is paid funding (H14)."""
+    return _archive_section(args, "perps_carry_study", "carry_study", "Perps funding carry since launch (H14)")
 
 
 def _cmd_horizon_study(args: argparse.Namespace) -> int:
@@ -878,10 +888,13 @@ def main(argv: list[str] | None = None) -> int:
     ha.add_argument("--archive", required=True, help="compact hourly archive file to create or extend")
     ha.add_argument("--out", required=True)
     ha.set_defaults(func=_cmd_hourly_archive)
-    for command, handler in (("mark-backfill", _cmd_mark_backfill), ("slow-study", _cmd_slow_study), ("gpu-study", _cmd_gpu_study)):
+    for command, handler in (("mark-backfill", _cmd_mark_backfill), ("slow-study", _cmd_slow_study), ("gpu-study", _cmd_gpu_study),
+                             ("carry-study", _cmd_carry_study), ("funding-backfill", _cmd_funding_backfill)):
         archive_command = sub.add_parser(command)
         archive_command.add_argument("--archive", required=True, help="compact hourly archive file that holds the backfilled marks")
         archive_command.add_argument("--out", required=True)
+        if command == "funding-backfill":
+            archive_command.add_argument("--max-seconds", type=float, default=120.0, help="stop asking after this long; the next session continues")
         archive_command.set_defaults(func=handler)
     hs = sub.add_parser("horizon-study")
     hs.add_argument("--db", required=True, help="archived perps market history (opened read-only)")

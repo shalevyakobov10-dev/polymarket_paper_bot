@@ -11,6 +11,9 @@ executable price was examined, and only windows entered from ``FORWARD_START_TS`
   0.125 bps/h funding on longs.
 * One equal-weighted return per window. The first 126 forward windows decide: net t >= 3 and positive in both halves.
 
+On 2026-12-22, after 1 forward window, the published settlements turned out to be tens of times larger than that funding
+assumption. The rule above stays, and a candidate must now pass the same test with the published settlements as well.
+
 The report also shows the same signal on mark and mid prices and an always-long position. If always-long does as well,
 the result is one trend and not momentum. Nothing here is approval to trade.
 """
@@ -22,6 +25,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
+import perps_funding_backfill
 from perps_horizon_study import _fmt
 from perps_structure_study import describe
 
@@ -34,7 +38,7 @@ FORWARD_WINDOWS = 126
 FLAG_T = 3.0
 BPS = 1e4
 STEP_S = HORIZON_H * 3600
-METRICS = ("mark_gross_bps", "mid_gross_bps", "net_bps", "always_long_mark_bps")
+METRICS = ("mark_gross_bps", "mid_gross_bps", "net_bps", "net_published_bps", "always_long_mark_bps")
 
 Quote = tuple[float, float, float]  # mark, bid, ask
 
@@ -58,53 +62,79 @@ def load_quotes(archive_db: str | Path) -> dict[str, dict[int, Quote]]:
     return quotes
 
 
-def window_result(before: Quote, now: Quote, after: Quote) -> dict[str, float] | None:
+def load_settlements(archive_db: str | Path) -> dict[str, dict[int, float]]:
+    """``{symbol: {hour_ts: bps a long paid at that hour}}`` from the published settlements."""
+    published = perps_funding_backfill.load_funding(archive_db)
+    if not published:
+        return {}
+    conn = sqlite3.connect(f"file:{Path(archive_db)}?mode=ro", uri=True)
+    try:
+        ids = conn.execute(f"SELECT DISTINCT symbol, instrument_id FROM perps_hourly WHERE symbol IN ({','.join('?' * len(SYMBOLS))})", SYMBOLS).fetchall()
+    finally:
+        conn.close()
+    return {symbol: {hour: rate * BPS for hour, rate in published.get(instrument_id, {}).items()} for symbol, instrument_id in ids}
+
+
+def window_result(before: Quote, now: Quote, after: Quote, paid_by_long_bps: float | None) -> dict[str, float | None] | None:
     """What the frozen rule earned in one window, in bps of the entry price."""
     side = (now[0] > before[0]) - (now[0] < before[0])
     if side == 0:
         return None
     mid_now, mid_after = (now[1] + now[2]) / 2, (after[1] + after[2]) / 2
     entry, exit_price = (now[2], after[1]) if side > 0 else (now[1], after[2])
-    funding = LONG_FUNDING_BPS_PER_H * HORIZON_H if side > 0 else 0.0
+    traded = side * (exit_price / entry - 1) * BPS - 2 * FEE_BPS
     return {
         "mark_gross_bps": side * (after[0] / now[0] - 1) * BPS,
         "mid_gross_bps": side * (mid_after / mid_now - 1) * BPS,
-        "net_bps": side * (exit_price / entry - 1) * BPS - 2 * FEE_BPS - funding,
+        "net_bps": traded - (LONG_FUNDING_BPS_PER_H * HORIZON_H if side > 0 else 0.0),
+        "net_published_bps": None if paid_by_long_bps is None else traded - side * paid_by_long_bps,
         "always_long_mark_bps": (after[0] / now[0] - 1) * BPS,
     }
 
 
-def verdict(net: Sequence[float]) -> str:
+def _passes(net: Sequence[float]) -> bool:
+    half = FORWARD_WINDOWS // 2
+    t = describe(net).get("t")
+    return t is not None and t >= FLAG_T and min(map(statistics.fmean, (net[:half], net[half:]))) > 0
+
+
+def verdict(net: Sequence[float], published: Sequence[float | None]) -> str:
     """The registered decision; windows after the first ``FORWARD_WINDOWS`` never change it."""
     if len(net) < FORWARD_WINDOWS:
         return f"pending ({len(net)}/{FORWARD_WINDOWS})"
-    decided = net[:FORWARD_WINDOWS]
-    half = FORWARD_WINDOWS // 2
-    t = describe(decided).get("t")
-    return "candidate" if t is not None and t >= FLAG_T and min(map(statistics.fmean, (decided[:half], decided[half:]))) > 0 else "not_supported"
+    if not _passes(net[:FORWARD_WINDOWS]):
+        return "not_supported"
+    known = [value for value in published[:FORWARD_WINDOWS] if value is not None]
+    if len(known) < FORWARD_WINDOWS:
+        return f"pending (published funding missing for {FORWARD_WINDOWS - len(known)} of {FORWARD_WINDOWS} windows)"
+    return "candidate" if _passes(known) else "not_supported"
 
 
 def run(archive_db: str | Path) -> dict[str, Any]:
-    quotes = load_quotes(archive_db)
-    windows: dict[int, list[dict[str, float]]] = {}
-    for by_hour in quotes.values():
+    quotes, settlements = load_quotes(archive_db), load_settlements(archive_db)
+    windows: dict[int, list[dict[str, float | None]]] = {}
+    for symbol, by_hour in quotes.items():
         for hour_ts, now in by_hour.items():
             before, after = by_hour.get(hour_ts - STEP_S), by_hour.get(hour_ts + STEP_S)
-            result = window_result(before, now, after) if before and after else None
+            if not before or not after:
+                continue
+            paid = [settlements.get(symbol, {}).get(hour_ts + k * 3600) for k in range(1, HORIZON_H + 1)]
+            result = window_result(before, now, after, None if None in paid else sum(paid))
             if result is not None:
                 windows.setdefault(hour_ts, []).append(result)
 
-    def segment(starts: list[int]) -> tuple[dict[str, Any], list[float]]:
-        series = {metric: [statistics.fmean(row[metric] for row in windows[start]) for start in starts] for metric in METRICS}
+    def segment(starts: list[int]) -> tuple[dict[str, Any], dict[str, list[float | None]]]:
+        series = {metric: [None if any(row[metric] is None for row in windows[start]) else statistics.fmean(row[metric] for row in windows[start])
+                           for start in starts] for metric in METRICS}
         facts = {"windows": len(starts), "instrument_windows": sum(len(windows[start]) for start in starts)}
-        return {**facts, **{metric: describe(values) for metric, values in series.items()}}, series["net_bps"]
+        return {**facts, **{metric: describe([value for value in values if value is not None]) for metric, values in series.items()}}, series
 
     ordered = sorted(windows)
     in_sample, _ = segment([start for start in ordered if start < FORWARD_START_TS])
-    forward, net = segment([start for start in ordered if start >= FORWARD_START_TS])
+    forward, series = segment([start for start in ordered if start >= FORWARD_START_TS])
     return {"status": "ok" if windows else "no_data", "hypothesis": "H13", "symbols": sorted(quotes),
             "forward_start": datetime.fromtimestamp(FORWARD_START_TS, timezone.utc).isoformat(),
-            "in_sample": in_sample, "forward": forward, "verdict": verdict(net)}
+            "in_sample": in_sample, "forward": forward, "verdict": verdict(series["net_bps"], series["net_published_bps"])}
 
 
 def render(digest: Mapping[str, Any]) -> list[str]:
@@ -112,10 +142,10 @@ def render(digest: Mapping[str, Any]) -> list[str]:
     if digest.get("status") != "ok":
         return lines + [f"- {digest.get('status', 'not_available')}: {digest.get('reason', 'no hourly quotes for these instruments')}"]
     lines.append(f"- {', '.join(digest['symbols'])}; {HORIZON_H}h windows; net = buy ask / sell bid, {FEE_BPS:g} bps assumed fee per side, "
-                 f"{LONG_FUNDING_BPS_PER_H} bps/h funding on longs")
+                 f"{LONG_FUNDING_BPS_PER_H} bps/h funding on longs; a candidate must also pass with the published funding")
     for name in ("in_sample", "forward"):
         part = digest[name]
-        lines.append(f"- {name.replace('_', '-')} ({part['windows']} windows): net {_fmt(part['net_bps'])}; mid gross {_fmt(part['mid_gross_bps'])}; "
+        lines.append(f"- {name.replace('_', '-')} ({part['windows']} windows): net {_fmt(part['net_bps'])}; with published funding {_fmt(part['net_published_bps'])}; mid gross {_fmt(part['mid_gross_bps'])}; "
                      f"mark gross {_fmt(part['mark_gross_bps'])}; always long {_fmt(part['always_long_mark_bps'])}")
     lines.append(f"- verdict: {digest['verdict']}; only windows entered from {digest['forward_start']} decide (in-sample led to the hypothesis)")
     return lines

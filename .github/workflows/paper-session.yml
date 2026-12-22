@@ -34,6 +34,7 @@ on:
       - "perps_hourly_archive.py"
       - "perps_history_backfill.py"
       - "perps_slow_study.py"
+      - "perps_gpu_momentum_study.py"
       - "tests/test_perps_hourly_archive.py"
       - "reward_forward.py"
       - "perps_market_data.py"
@@ -232,6 +233,14 @@ jobs:
         continue-on-error: true
         timeout-minutes: 5
         run: python paper_session_tools.py slow-study --archive "$DATA_DIR/perps_hourly.sqlite3" --out summary
+
+      # Pre-registered forward test (from 2026-12-22 12:00 UTC, decided after 126 four-hour windows, about 2027-01-12): 4h momentum
+      # in the GPU-rental perps at our own bid/ask. Remove this step once the verdict is `candidate` or `not_supported`.
+      - name: Perps GPU-rental momentum forward test (H13, read-only)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 3
+        run: python paper_session_tools.py gpu-study --archive "$DATA_DIR/perps_hourly.sqlite3" --out summary
 
       # Hour-scale (1h/4h/12h) momentum/contrarian on the archived marks, net of the round-trip cost, plus the hit rate a
       # sign rule needs just to pay that cost (H11). Frozen rule, non-overlapping windows, in-sample and descriptive.

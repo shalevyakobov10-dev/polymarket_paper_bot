@@ -705,6 +705,11 @@ def _cmd_slow_study(args: argparse.Namespace) -> int:
     return _archive_section(args, "perps_slow_study", "slow_study", "Perps slow and cross-sectional momentum (H12)")
 
 
+def _cmd_gpu_study(args: argparse.Namespace) -> int:
+    """Append the registered forward test of GPU-rental momentum (H13) on our own hourly bid/ask."""
+    return _archive_section(args, "perps_gpu_momentum_study", "gpu_study", "Perps GPU-rental momentum (H13)")
+
+
 def _cmd_horizon_study(args: argparse.Namespace) -> int:
     """Append the read-only hour-scale predictability study (H11) of the archived perps history. Never fails the session."""
     out = Path(args.out)
@@ -873,7 +878,7 @@ def main(argv: list[str] | None = None) -> int:
     ha.add_argument("--archive", required=True, help="compact hourly archive file to create or extend")
     ha.add_argument("--out", required=True)
     ha.set_defaults(func=_cmd_hourly_archive)
-    for command, handler in (("mark-backfill", _cmd_mark_backfill), ("slow-study", _cmd_slow_study)):
+    for command, handler in (("mark-backfill", _cmd_mark_backfill), ("slow-study", _cmd_slow_study), ("gpu-study", _cmd_gpu_study)):
         archive_command = sub.add_parser(command)
         archive_command.add_argument("--archive", required=True, help="compact hourly archive file that holds the backfilled marks")
         archive_command.add_argument("--out", required=True)

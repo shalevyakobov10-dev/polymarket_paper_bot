@@ -664,6 +664,9 @@ class MarkBackfillSectionTests(unittest.TestCase):
             self.assertIn("RuntimeError", document["mark_backfill"]["reason"])
             code, _, document = self.run_in(directory, ["slow-study"])
             self.assertEqual((code, document["slow_study"]["status"]), (0, "no_data"))
+            code, text, document = self.run_in(directory, ["gpu-study"])
+            self.assertEqual((code, document["gpu_study"]["status"]), (0, "no_data"))
+            self.assertIn("(H13;", text)
 
 
 class HourlyArchiveSectionTests(unittest.TestCase):

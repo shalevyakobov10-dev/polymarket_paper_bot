@@ -104,6 +104,38 @@ class BackfillTests(unittest.TestCase):
         self.assertEqual((digest["status"], digest["complete"]), ("partial", 1))
         self.assertEqual(digest["failures"], ["S1-USD: PerpsAPIError: Perps API returned HTTP 503"])
 
+    def test_rate_limiting_is_waited_out_and_the_same_page_is_asked_again(self):
+        class Limited(StubApi):
+            refusals = 2
+
+            def _get_json(self, path, params=None):
+                if params and self.refusals:
+                    self.refusals -= 1
+                    raise PerpsAPIError("Perps API returned HTTP 429")
+                return super()._get_json(path, params)
+
+        waits = []
+        digest = backfill.backfill(Limited({1: [(T0, "1")]}), self.path, now_ms=T0 + HOUR, sleep=waits.append)
+        self.assertEqual((digest["status"], digest["rows"], digest["failures"]), ("ok", 1, []))
+        self.assertEqual([w for w in waits if w >= 1], [5.0, 10.0])
+
+    def test_persistent_rate_limiting_gives_up_after_the_last_wait(self):
+        class Always(StubApi):
+            def _get_json(self, path, params=None):
+                if params:
+                    self.calls.append(params)
+                    raise PerpsAPIError("Perps API returned HTTP 429")
+                return super()._get_json(path, params)
+
+        api = Always({1: [(T0, "1")]})
+        digest = run(api, self.path, T0 + HOUR)
+        self.assertEqual((len(api.calls), digest["status"]), (4, "partial"))
+
+    def test_other_errors_are_not_retried(self):
+        api = StubApi({1: [(T0, "1")]}, fail_ids={1})
+        run(api, self.path, T0 + HOUR)
+        self.assertEqual(len(api.calls), 1)
+
     def test_the_time_budget_stops_between_instruments_and_says_so(self):
         clock = iter([0.0, 0.0, 999.0, 999.0, 999.0]).__next__
         api = StubApi({1: [(T0, "1")], 2: [(T0, "2")]})

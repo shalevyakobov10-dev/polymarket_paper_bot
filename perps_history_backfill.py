@@ -8,7 +8,8 @@ Rules (all tested):
 
 * A bucket ``[open_ms, last_mark_in_bucket]`` is stored at the hour it *closes*: that is the last mark at or before the
   boundary, the same meaning ``perps_hourly_archive`` gives its rows. The still-open hour is never stored.
-* Settled (closed) perpetuals are included, so slow studies are not biased towards the instruments that survived.
+* Settled (closed) perpetuals are included when the API lists them. On 2026-12-22 it listed none, so instruments that
+  were removed from the venue may still be missing and slow studies may carry survivorship bias.
 * Gaps stay gaps; malformed, unaligned or non-positive rows are skipped and counted.
 * Inserts are ``INSERT OR IGNORE`` and committed per instrument, so a run that is cut short continues next time.
 * ``agreement`` compares the overlap with the marks we recorded ourselves, so a unit or alignment error is visible.
@@ -32,7 +33,8 @@ HOUR_MS = 3_600_000
 FAR_BACK_MS = 730 * 24 * HOUR_MS
 MAX_PAGES = 24  # 1000 hourly buckets each: more than two years
 MAX_SECONDS = 300.0
-PAUSE_SECONDS = 0.05
+PAUSE_SECONDS = 0.15
+RATE_LIMIT_WAITS = (5.0, 10.0, 20.0)  # the first real run (0.05 s pause) lost 12 of 89 instruments to HTTP 429
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS perps_hourly_marks (
     instrument_id INTEGER NOT NULL,
@@ -69,14 +71,25 @@ def _bucket(row: Any) -> tuple[int, str] | None:
     return open_ms, str(row[1])
 
 
+def _get_waiting_out_rate_limits(provider: Any, params: Mapping[str, Any], sleep: Callable[[float], None]) -> Any:
+    for wait in RATE_LIMIT_WAITS:
+        try:
+            return provider._get_json("/v1/info/mark-history", dict(params))
+        except PerpsAPIError as exc:
+            if "HTTP 429" not in str(exc):
+                raise
+            sleep(wait)
+    return provider._get_json("/v1/info/mark-history", dict(params))
+
+
 def fetch_marks(provider: Any, instrument_id: int, start_ms: int, now_ms: int,
-                pause: Callable[[], None]) -> tuple[list[tuple[int, str]], int, bool]:
+                sleep: Callable[[float], None]) -> tuple[list[tuple[int, str]], int, bool]:
     """``(closed buckets, skipped rows, reached the end)`` from ``start_ms`` on, following truncated pages."""
     buckets: list[tuple[int, str]] = []
     skipped, cursor = 0, start_ms
     for _ in range(MAX_PAGES):
-        payload = provider._get_json("/v1/info/mark-history",
-                                     {"instrument_id": instrument_id, "interval": "1h", "start_timestamp": cursor})
+        payload = _get_waiting_out_rate_limits(
+            provider, {"instrument_id": instrument_id, "interval": "1h", "start_timestamp": cursor}, sleep)
         rows = payload.get("data") if isinstance(payload, dict) else None
         if not isinstance(rows, list):
             raise PerpsAPIError("Perps mark-history response has no data list")
@@ -89,7 +102,7 @@ def fetch_marks(provider: Any, instrument_id: int, start_ms: int, now_ms: int,
         if not page:
             break
         cursor = max(bucket[0] for bucket in page) + HOUR_MS
-        pause()
+        sleep(PAUSE_SECONDS)
     return buckets, skipped, False
 
 
@@ -114,7 +127,7 @@ def backfill(provider: Any, archive_db: str | Path, *, now_ms: int | None = None
                                 (target["instrument_id"],)).fetchone()[0]
             start_ms = int(last) * 1000 if last is not None else now - FAR_BACK_MS
             try:
-                buckets, bad, done = fetch_marks(provider, target["instrument_id"], start_ms, now, lambda: sleep(PAUSE_SECONDS))
+                buckets, bad, done = fetch_marks(provider, target["instrument_id"], start_ms, now, sleep)
             except (PerpsAPIError, ValueError, OSError) as exc:
                 failures.append(f"{target['symbol']}: {type(exc).__name__}: {str(exc)[:80]}")
                 continue

@@ -51,6 +51,7 @@ MIN_INSTRUMENTS = 3
 MIN_WINDOWS = 20  # below this a horizon is reported as insufficient (no t statistic is shown as evidence)
 MIN_INSTRUMENT_WINDOWS = 12
 FLAG_T = 3.0
+DETAIL_LINES = 10  # per horizon in the text report; the JSON digest keeps every instrument
 HOUR = 3600.0
 
 
@@ -275,15 +276,17 @@ def load_series(db_path: str | Path, *, max_rows: int | None = None) -> list[Ser
 
 def run(db_path: str | Path, config: Config | None = None, *, max_rows: int | None = 1_500_000,
         archive_db: str | Path | None = None) -> dict[str, Any]:
-    """Study the compact hourly archive when one is given and has rows (it outlives the 14-day snapshot retention),
-    otherwise the snapshot archive. Hour-aligned windows read the same prices from both."""
+    """Study the backfilled hourly marks (history since launch), else our own hourly archive, else the snapshots.
+    Hour-aligned windows read the last mark at or before the same hour from all three."""
     series: list[Series] = []
     source = "snapshot_history"
     if archive_db:
+        import perps_history_backfill
         import perps_hourly_archive
 
-        series = perps_hourly_archive.load_series(archive_db)
-        source = "hourly_archive"
+        series, source = perps_history_backfill.load_series(archive_db), "mark_backfill"
+        if not series:
+            series, source = perps_hourly_archive.load_series(archive_db), "hourly_archive"
     if not series:
         series, source = load_series(db_path, max_rows=max_rows), "snapshot_history"
     digest = study(series, config)
@@ -326,11 +329,14 @@ def render(digest: Mapping[str, Any]) -> list[str]:
     flagged = digest.get("flagged") or []
     lines.append("- flagged (|t| >= 3, positive net or any instrument cell): " + ("none" if not flagged else ""))
     lines.extend(f"  - {item}" for item in flagged)
-    detail = [(r["horizon_h"], i) for r in digest["horizons"] if r["sufficient"] for i in r["instruments_detail"]]
-    if detail:
-        lines.append("- per instrument, gross momentum (the mirror is its negative):")
-        for h, item in detail:
-            lines.append(f"  - {h}h {item['symbol']} [{item['category']}]: {item['momentum_gross_bps']:+} bps "
+    for report in digest["horizons"]:
+        detail = report["instruments_detail"] if report["sufficient"] else []
+        strongest = sorted(detail, key=lambda item: -abs(item["t"] or 0.0))[:DETAIL_LINES]
+        if strongest:
+            lines.append(f"- per instrument at {report['horizon_h']}h, gross momentum (the mirror is its negative), "
+                         f"{len(strongest)} strongest of {len(detail)}:")
+        for item in strongest:
+            lines.append(f"  - {report['horizon_h']}h {item['symbol']} [{item['category']}]: {item['momentum_gross_bps']:+} bps "
                          f"(t={item['t']}, n={item['windows']})")
     lines.append(f"- note: {digest['interpretation']} Funding is ignored (see the funding study).")
     return lines

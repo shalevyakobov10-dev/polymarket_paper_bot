@@ -5,5 +5,5 @@
 - קבצים: `perps_history_probe.py`, `tests/test_perps_history_probe.py`, `.github/workflows/perps-public-api-smoke.yml`, `.github/workflows/tests.yml` (Compile)
 - ענף: `claude/perps-history-probe`
 - בטיחות: כמה עשרות GET ציבוריים דרך הספק הקיים; בלי מפתחות, בלי כתיבת מצב, בלי קוד פקודות. לא מכשיל את ה-CI.
-- סטטוס: in progress
+- סטטוס: done (מוזג ב-#107)
 - עודכן לאחרונה: 2026-12-22

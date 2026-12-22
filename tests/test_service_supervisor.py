@@ -255,6 +255,15 @@ class SupervisorTests(unittest.TestCase):
             float(heartbeat_timeout),
         )
 
+    def test_perps_worker_receives_the_flatten_request_file_but_account_secrets_are_still_stripped(self):
+        config = build_supervisor_config({
+            "ENABLE_PERPS_MARKET_DATA_WORKER": "true",
+            "PERPS_PAPER_FLATTEN_REQUEST_FILE": "/tmp/flatten-request",
+            "POLYMARKET_PRIVATE_KEY": "must-not-leak",
+        })
+        self.assertEqual(config.perps_worker_env["PERPS_PAPER_FLATTEN_REQUEST_FILE"], "/tmp/flatten-request")
+        self.assertNotIn("POLYMARKET_PRIVATE_KEY", config.perps_worker_env)
+
     def test_perps_rotating_slots_default_to_off_and_do_not_change_the_watchdog_budget(self):
         config = build_supervisor_config({
             "ENABLE_PERPS_MARKET_DATA_WORKER": "true",

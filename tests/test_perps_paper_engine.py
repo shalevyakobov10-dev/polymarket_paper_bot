@@ -456,6 +456,106 @@ class PerpsPaperEngineTests(unittest.TestCase):
                 self.assertEqual(position["close_reason"], "stop_loss")
                 self.assertIsNone(position["pending_exit_reason"])
 
+    def _open_one_position(self, engine):
+        process_snapshot_at_capture(engine, make_snapshot(), FakeHistory())
+        self.assertEqual(engine.summary()["open_positions"], 1)
+
+    def _quiet_snapshot(self, sequence, offset_ms, **kwargs):
+        # Between the stop (99.25) and the take-profit (101.9) so only a flatten request can close it.
+        return make_snapshot(
+            mark="100.45", sequence=sequence, timestamp_ms=NOW_MS + offset_ms,
+            bid="100.44", ask="100.46", **kwargs,
+        )
+
+    def test_flatten_is_off_by_default_and_must_be_a_boolean(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with self.make_engine(directory) as engine:
+                self.assertIs(engine.flatten_requested, False)
+                for value in (1, "true", None):
+                    with self.subTest(value=value):
+                        with self.assertRaisesRegex(ValueError, "flatten_requested must be a boolean"):
+                            engine.set_flatten_requested(value)
+                engine.set_flatten_requested(True)
+                self.assertIs(engine.flatten_requested, True)
+                engine.set_flatten_requested(False)
+                self.assertIs(engine.flatten_requested, False)
+
+    def test_open_position_stays_open_when_flatten_was_never_requested_or_was_withdrawn(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with self.make_engine(directory) as engine:
+                self._open_one_position(engine)
+                engine.set_flatten_requested(True)
+                engine.set_flatten_requested(False)
+                result = process_snapshot_at_capture(engine, self._quiet_snapshot(4, 90_000), FakeHistory())
+                self.assertEqual(result["open_positions"], 1)
+
+    def test_flatten_request_closes_an_open_position_with_its_own_reason(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with self.make_engine(directory) as engine:
+                self._open_one_position(engine)
+                engine.set_flatten_requested(True)
+                result = process_snapshot_at_capture(engine, self._quiet_snapshot(4, 90_000), FakeHistory())
+                self.assertEqual(result["open_positions"], 0)
+                row = engine.db.execute(
+                    "SELECT status,close_reason,pending_exit_reason,exit_price FROM perps_paper_positions"
+                ).fetchone()
+                self.assertEqual(row["status"], "CLOSED")
+                self.assertEqual(row["close_reason"], "session_end_flatten")
+                self.assertIsNone(row["pending_exit_reason"])
+                # A long exits by selling into the visible bid and pays the taker fee on the way out.
+                self.assertEqual(Decimal(row["exit_price"]), Decimal("100.44"))
+                event = engine.db.execute(
+                    "SELECT details_json FROM perps_paper_events WHERE event_type='CLOSED'"
+                ).fetchone()
+                self.assertIn("exit_fee", event["details_json"])
+                self.assertEqual(engine.summary()["performance"]["closed_trades"], 1)
+
+    def test_a_stop_loss_outranks_the_flatten_request(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with self.make_engine(directory) as engine:
+                self._open_one_position(engine)
+                engine.set_flatten_requested(True)
+                stopped = make_snapshot(
+                    mark="99.50", sequence=4, timestamp_ms=NOW_MS + 90_000, bid="99.49", ask="99.51",
+                )
+                process_snapshot_at_capture(engine, stopped, FakeHistory())
+                row = engine.db.execute("SELECT close_reason FROM perps_paper_positions").fetchone()
+                self.assertEqual(row["close_reason"], "stop_loss")
+
+    def test_flatten_blocks_new_entries_with_a_distinct_reason(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with self.make_engine(directory) as engine:
+                engine.set_flatten_requested(True)
+                result = process_snapshot_at_capture(engine, make_snapshot(), FakeHistory())
+                self.assertEqual(result["open_positions"], 0)
+                self.assertEqual(engine.summary()["entry_blocked_reasons"], {"session_ending": 1})
+                self.assertEqual(
+                    engine.db.execute("SELECT COUNT(*) FROM perps_paper_positions").fetchone()[0], 0
+                )
+
+    def test_flatten_exit_without_depth_is_latched_and_completes_after_the_request_ends(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with self.make_engine(directory) as engine:
+                self._open_one_position(engine)
+                engine.set_flatten_requested(True)
+                thin = self._quiet_snapshot(4, 90_000, bid_quantity="0.0001")
+                result = process_snapshot_at_capture(engine, thin, FakeHistory())
+                self.assertEqual(result["open_positions"], 1)
+                position = engine.db.execute(
+                    "SELECT pending_exit_reason FROM perps_paper_positions WHERE status='OPEN'"
+                ).fetchone()
+                self.assertEqual(position["pending_exit_reason"], "session_end_flatten")
+                event = engine.db.execute(
+                    "SELECT details_json FROM perps_paper_events WHERE event_type='CLOSE_BLOCKED'"
+                ).fetchone()
+                self.assertIn("session_end_flatten", event["details_json"])
+                # The latch survives the request being withdrawn: the exit is still owed.
+                engine.set_flatten_requested(False)
+                result = process_snapshot_at_capture(engine, self._quiet_snapshot(5, 120_000), FakeHistory())
+                self.assertEqual(result["open_positions"], 0)
+                row = engine.db.execute("SELECT close_reason FROM perps_paper_positions").fetchone()
+                self.assertEqual(row["close_reason"], "session_end_flatten")
+
     def test_funding_uses_exact_published_settlement_not_previous_ticker_estimate(self):
         with tempfile.TemporaryDirectory() as directory:
             with self.make_engine(directory) as engine:

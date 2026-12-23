@@ -47,6 +47,7 @@ FIRST_SHARE = 0.6
 WEEK = 7
 WEEKS_A_YEAR = 52
 WILD = 3.0
+REVIEW_FROM = 20_332  # 2025-09-01: contracts on stocks and funds began after this day
 DAY = 86_400
 COST = COST_BPS / 1e4
 
@@ -316,7 +317,9 @@ def quality(prices: Prices, rates: Rates) -> dict[str, Any]:
     return {"coins": len(prices), "first": _date(min(map(min, prices.values()))), "last": _date(max(map(max, prices.values()))),
             "with_gaps": sum(1 for series in prices.values() if max(series) - min(series) + 1 != len(series)),
             "members": [{"symbol": name, "weeks": weeks, "since": _date(min(prices[name]))} for name, weeks in sorted(chosen.items(), key=lambda item: -item[1])],
-            "member_weeks": sum(chosen.values()), "member_weeks_without_funding": unpaid, "wild": wild}
+            "member_weeks": sum(chosen.values()), "member_weeks_without_funding": unpaid, "wild": wild,
+            "handed_over": [(name, _date(min(series))) for name, series in prices.items() if "#" in name],
+            "new_names": sorted(name for name, series in prices.items() if min(series) >= REVIEW_FROM)}
 
 
 def render_quality(facts: Mapping[str, Any]) -> list[str]:
@@ -324,6 +327,8 @@ def render_quality(facts: Mapping[str, Any]) -> list[str]:
              f"- {facts['coins']} coins, {facts['first']} .. {facts['last']}; {facts['with_gaps']} have missing days; "
              f"{facts['member_weeks_without_funding']} of {facts['member_weeks']} coin weeks have no settled funding",
              "- coins that were ever among the 30, weeks and first day: " + ", ".join(f"{row['symbol'].removesuffix('USDT')} {row['weeks']} ({row['since'][:7]})" for row in facts["members"]),
+             "- symbols handed to another contract: " + (", ".join(f"{name.replace('USDT', '')} ({day})" for name, day in facts["handed_over"]) or "none"),
+             f"- listed since {_date(REVIEW_FROM)}, to tell coins from stocks: " + " ".join(name.replace("USDT", "") for name in facts["new_names"]),
              f"- days on which a member moved {WILD:g} times or more: {len(facts['wild'])}"]
     return lines + [f"  - {row['symbol']} {row['date']}: x{row['ratio']:g}" for row in facts["wild"][:40]]
 
@@ -339,7 +344,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.stage == "collect":
         lines = ["", "## Binance public archive: daily candles and funding (H18 data)", f"- candles: {binance_history.collect_candles(binance_history.fetch, args.db)}"]
         prices, _ = binance_history.load(args.db)
-        lines.append(f"- funding: {binance_history.collect_funding(binance_history.fetch, args.db, sorted(members(prices).keys() | set(TREND_COINS)))}")
+        chosen = {name.split("#")[0] for name in members(prices)} | set(TREND_COINS)
+        lines.append(f"- funding: {binance_history.collect_funding(binance_history.fetch, args.db, sorted(chosen))}")
         lines += render_quality(quality(*binance_history.load(args.db)))
     else:
         lines = render(run(args.db))

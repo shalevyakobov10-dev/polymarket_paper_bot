@@ -31,12 +31,12 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: history
-          key: crypto-history-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: crypto-history-
+          key: crypto-history-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: crypto-history-v2-
       - name: Download the archive and judge its quality
         run: python -u crypto_factors_study.py collect --db history/binance.sqlite3 --summary "$GITHUB_STEP_SUMMARY"
       - uses: actions/cache/save@v4
         if: always()
         with:
           path: history
-          key: crypto-history-${{ github.run_id }}-${{ github.run_attempt }}
+          key: crypto-history-v2-${{ github.run_id }}-${{ github.run_attempt }}

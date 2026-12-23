@@ -5,7 +5,11 @@ and Binance publishes that history as monthly files for anyone to download (http
 coins that were delisted later included. This module lists the archive, downloads the daily candles of every such
 perpetual and the funding of the ones a study asks for, and stores them in SQLite.
 
-Left out by name, because H18 is about coins: stablecoins, index products, and tokens or contracts on metals and stocks.
+Left out by name, because H18 is about coins: stablecoins, index products, and contracts on metals, oil, stocks and funds,
+which became some of the largest perpetuals in 2026.
+
+A symbol can pass to another coin (LIT and PUMP in 2025) or change its unit. Trading never stops, so an open far from the
+last close is not a move of the market; what follows it, or a gap of more than a week, is loaded as a contract of its own.
 Public files only: no account, key or order code.
 """
 from __future__ import annotations
@@ -29,15 +33,22 @@ ROOT = "data/futures/um/monthly/"
 FIRST_MONTH, LAST_MONTH = "2020-01", "2026-11"
 STABLECOINS = {"USDC", "BUSD", "TUSD", "USDP", "FDUSD", "DAI", "USDE", "USD1", "EUR", "EURS", "USTC", "UST"}
 INDEXES = {"DEFI", "BTCDOM", "FOOTBALL", "BLUEBIRD"}
-METALS = {"PAXG", "XAUT", "XAU", "XAG", "XPT", "XPD"}
-EXCLUDED = {name + "USDT" for name in STABLECOINS | INDEXES | METALS}
+COMMODITIES = {"PAXG", "XAUT", "XAU", "XAG", "XPT", "XPD", "COPPER", "CL", "BZ", "NATGAS"}
+STOCKS = {  # and funds and companies before their listing
+    "AAPL", "AMD", "AMZN", "ANTHROPIC", "ARM", "ASML", "AVGO", "BABA", "COIN", "COST", "CRCL", "CRWV", "DRAM", "EWJ", "EWY", "EWZ", "FXI", "GOOGL", "HOOD", "IBM", "INTC",
+    "IWM", "KORU", "KWEB", "LLY", "META", "MRVL", "MSFT", "MSTR", "MU", "NFLX", "NVDA", "OPENAI", "ORCL", "PLTR", "QCOM", "QQQ", "RDDT", "SAMSUNG", "SKHY", "SKHYNIX", "SMCI",
+    "SNDK", "SNXX", "SOXL", "SOXS", "SPACEX", "SPCX", "SPY", "SQQQ", "TQQQ", "TSLA", "TSM", "UVXY", "WDC",
+}
+EXCLUDED = {name + "USDT" for name in STABLECOINS | INDEXES | COMMODITIES | STOCKS}
+NEW_CONTRACT_RATIO = 1.5
+NEW_CONTRACT_GAP = 7
 WORKERS = 16
 RETRY_WAITS = (1.0, 3.0, 10.0)  # the first run met a connection that timed out
 DAY = 86_400
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS files (name TEXT PRIMARY KEY, rows INTEGER NOT NULL, bad INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS candles (
-    symbol TEXT NOT NULL, day INTEGER NOT NULL, close REAL NOT NULL, vwap REAL NOT NULL, money REAL NOT NULL, PRIMARY KEY (symbol, day)
+    symbol TEXT NOT NULL, day INTEGER NOT NULL, open REAL NOT NULL, close REAL NOT NULL, vwap REAL NOT NULL, money REAL NOT NULL, PRIMARY KEY (symbol, day)
 );
 CREATE TABLE IF NOT EXISTS funding (symbol TEXT NOT NULL, ts INTEGER NOT NULL, rate REAL NOT NULL, PRIMARY KEY (symbol, ts));
 """
@@ -105,14 +116,14 @@ def _seconds(stamp: str) -> int:
     return value // (1_000_000 if value > 10 ** 14 else 1000)
 
 
-def parse_candles(content: bytes) -> tuple[list[tuple[int, float, float, float]], int]:
-    """``(day, close, vwap, money)`` per row, and how many rows made no sense."""
+def parse_candles(content: bytes) -> tuple[list[tuple[int, float, float, float, float]], int]:
+    """``(day, open, close, vwap, money)`` per row, and how many rows made no sense."""
     out, bad = [], 0
     for row in _csv(content):
-        high, low, close, volume, money = (float(row[index]) for index in (2, 3, 4, 5, 7))
+        opened, high, low, close, volume, money = (float(row[index]) for index in (1, 2, 3, 4, 5, 7))
         vwap = money / volume if volume > 0 else close
         if low > 0 and low * 0.999 <= vwap <= high * 1.001:
-            out.append((_seconds(row[0]) // DAY, close, vwap, money))
+            out.append((_seconds(row[0]) // DAY, opened, close, vwap, money))
         else:
             bad += 1
     return out, bad
@@ -169,7 +180,7 @@ def collect_candles(get: Get, db: str | Path, *, sleep: Callable[[float], None] 
         conn.executescript(SCHEMA)
         listing = _patient(get, sleep)
         listed = _names(listing, "klines", symbols(listing))
-        store = lambda symbol, rows: conn.executemany("INSERT OR REPLACE INTO candles VALUES (?,?,?,?,?)", [(symbol, *row) for row in rows])  # noqa: E731
+        store = lambda symbol, rows: conn.executemany("INSERT OR REPLACE INTO candles VALUES (?,?,?,?,?,?)", [(symbol, *row) for row in rows])  # noqa: E731
         failed = _download(get, _flat(listed), parse_candles, store, conn, sleep)
         return _digest(conn, "klines", listed, failed)
     finally:
@@ -189,18 +200,30 @@ def collect_funding(get: Get, db: str | Path, chosen: Iterable[str], *, sleep: C
 
 
 def load(db: str | Path) -> tuple[dict[str, dict[int, Candle]], dict[str, list[tuple[int, float]]]]:
-    """``({symbol: {day: Candle}}, {symbol: [(ts, rate)] in time order})``."""
+    """``({contract: {day: Candle}}, {contract: [(ts, rate)] in time order})``; a symbol's second contract is ``SYMBOL#2``."""
     path = Path(db)
     if not path.is_file():
         return {}, {}
     conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
     try:
         prices: dict[str, dict[int, Candle]] = {}
-        for symbol, day, close, vwap, money in conn.execute("SELECT symbol, day, close, vwap, money FROM candles ORDER BY symbol, day"):
-            prices.setdefault(symbol, {})[day] = Candle(close, vwap, money)
+        starts: dict[str, list[tuple[int, str]]] = {}  # per symbol: first day and name of each contract
+        last: tuple[str, int, float] | None = None
+        for symbol, day, opened, close, vwap, money in conn.execute("SELECT symbol, day, open, close, vwap, money FROM candles ORDER BY symbol, day"):
+            if symbol in EXCLUDED:
+                continue
+            if last is None or last[0] != symbol:
+                starts[symbol] = [(day, symbol)]
+            elif day - last[1] > NEW_CONTRACT_GAP or not 1 / NEW_CONTRACT_RATIO < opened / last[2] < NEW_CONTRACT_RATIO:
+                starts[symbol].append((day, f"{symbol}#{len(starts[symbol]) + 1}"))
+            prices.setdefault(starts[symbol][-1][1], {})[day] = Candle(close, vwap, money)
+            last = symbol, day, close
         rates: dict[str, list[tuple[int, float]]] = {}
         for symbol, ts, rate in conn.execute("SELECT symbol, ts, rate FROM funding ORDER BY symbol, ts"):
-            rates.setdefault(symbol, []).append((ts, rate))
+            for day, name in reversed(starts.get(symbol, [])):
+                if ts >= day * DAY:
+                    rates.setdefault(name, []).append((ts, rate))
+                    break
     finally:
         conn.close()
     return prices, rates

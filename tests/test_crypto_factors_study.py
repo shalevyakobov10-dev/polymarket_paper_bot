@@ -292,13 +292,20 @@ class StudyTests(unittest.TestCase):
         self.assertIn("x4", text)
         self.assertNotIn("net", text)
 
+    def test_quality_lists_new_names_so_that_stocks_can_be_told_from_coins(self):
+        prices = {"OLDUSDT": candles([1.0] * 40), "TSLAUSDT": candles([1.0] * 40, start=study.REVIEW_FROM), "LITUSDT#2": candles([1.0] * 40, start=study.REVIEW_FROM - 9)}
+        text = "\n".join(study.render_quality(study.quality(prices, {})))
+        self.assertIn("listed since 2025-09-01, to tell coins from stocks: TSLA", text)
+        self.assertIn("symbols handed to another contract: LIT#2 (2025-08-23)", text)
+
     def test_the_report_and_the_two_stages(self):
         prices, rates = world(momentum=0.004, days=700)
         with tempfile.TemporaryDirectory() as folder:
             db = Path(folder) / "history.sqlite3"
             with contextlib.closing(sqlite3.connect(db)) as conn, conn:
                 conn.executescript(binance_history.SCHEMA)
-                conn.executemany("INSERT INTO candles VALUES (?,?,?,?,?)", [(name, day, *candle) for name, series in prices.items() for day, candle in series.items()])
+                conn.executemany("INSERT INTO candles VALUES (?,?,?,?,?,?)",
+                                 [(name, day, series.get(day - 1, candle).close, *candle) for name, series in prices.items() for day, candle in series.items()])
                 conn.executemany("INSERT INTO funding VALUES (?,?,?)", [(name, ts, rate) for name, rows in rates.items() for ts, rate in rows])
             candle_digest = {"status": "ok", "symbols": 24, "files": 1, "rows": 1, "bad_rows": 0, "failed": 0, "without_files": []}
             with mock.patch.object(binance_history, "collect_candles", return_value=candle_digest), \

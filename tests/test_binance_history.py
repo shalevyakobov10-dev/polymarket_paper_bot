@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import contextlib
 import io
+import sqlite3
 import tempfile
 import unittest
 import zipfile
@@ -75,7 +77,7 @@ def funding_file(symbol, month):
 
 class ListingTests(unittest.TestCase):
     def test_only_perpetuals_in_usdt_that_are_not_excluded(self):
-        names = ["BTCUSDT", "BTCUSDT_240329", "ETHBUSD", "USDCUSDT", "BTCDOMUSDT", "PAXGUSDT", "1000PEPEUSDT", "LUNAUSDT"]
+        names = ["BTCUSDT", "BTCUSDT_240329", "ETHBUSD", "USDCUSDT", "BTCDOMUSDT", "PAXGUSDT", "1000PEPEUSDT", "LUNAUSDT", "MUUSDT", "CLUSDT", "QQQUSDT"]
         archive = Archive({candle_file(name, "2024-01"): b"" for name in names}, page=3)
         self.assertEqual(history.symbols(archive), ["1000PEPEUSDT", "BTCUSDT", "LUNAUSDT"])
 
@@ -91,8 +93,8 @@ class ParseTests(unittest.TestCase):
     def test_candles_with_and_without_a_header(self):
         for header in (True, False):
             rows, bad = history.parse_candles(zipped(candles(JAN, [100.0, 110.0], header=header)))
-            self.assertEqual(([(day, close, round(vwap, 6), round(money, 6)) for day, close, vwap, money in rows], bad),
-                             ([(JAN // DAY_MS, 100.0, 101.0, 1010.0), (JAN // DAY_MS + 1, 110.0, 111.1, 1111.0)], 0))
+            self.assertEqual(([(day, opened, close, round(vwap, 6), round(money, 6)) for day, opened, close, vwap, money in rows], bad),
+                             ([(JAN // DAY_MS, 100.0, 100.0, 101.0, 1010.0), (JAN // DAY_MS + 1, 110.0, 110.0, 111.1, 1111.0)], 0))
 
     def test_microseconds_are_read_as_the_same_day(self):
         rows, _ = history.parse_candles(zipped(candles(JAN, [100.0], unit=1000)))
@@ -100,7 +102,7 @@ class ParseTests(unittest.TestCase):
 
     def test_a_day_without_trades_keeps_its_close(self):
         rows, bad = history.parse_candles(zipped(candles(JAN, [100.0], volume=0.0)))
-        self.assertEqual((rows[0][1:], bad), ((100.0, 100.0, 0.0), 0))
+        self.assertEqual((rows[0][1:], bad), ((100.0, 100.0, 100.0, 0.0), 0))
 
     def test_an_average_outside_the_days_range_is_dropped(self):
         text = f"{JAN},100,105,95,100,10,{JAN + DAY_MS - 1},5000,5,1,1,0\n{JAN + DAY_MS},0,0,0,0,0,{JAN},0,0,0,0,0\n"
@@ -129,10 +131,38 @@ class CollectTests(unittest.TestCase):
         digest = history.collect_funding(archive, self.db, ["BTCUSDT", "LUNAUSDT"])
         self.assertEqual((digest["status"], digest["files"], digest["rows"], digest["without_files"]), ("ok", 1, 3, ["LUNAUSDT"]))
         prices, rates = history.load(self.db)
-        self.assertEqual(sorted(prices), ["BTCUSDT", "LUNAUSDT"])
-        self.assertEqual([prices["BTCUSDT"][JAN // DAY_MS + index].close for index in (0, 1, 2, 31)], [100.0, 101.0, 102.0, 103.0])
+        self.assertEqual(sorted(prices), ["BTCUSDT", "BTCUSDT#2", "LUNAUSDT"])  # January ends on the 3rd here: a gap of 28 days
+        self.assertEqual([prices["BTCUSDT"][JAN // DAY_MS + index].close for index in (0, 1, 2)], [100.0, 101.0, 102.0])
+        self.assertEqual(prices["BTCUSDT#2"][JAN // DAY_MS + 31].close, 103.0)
         self.assertAlmostEqual(prices["BTCUSDT"][JAN // DAY_MS].vwap, 101.0)
         self.assertEqual(rates, {"BTCUSDT": [(JAN // 1000 + index * 28_800, 0.0001) for index in range(3)]})
+
+    def store(self, symbol, opened_closed, *, first=0, gap_after=None, gap=0):
+        with contextlib.closing(sqlite3.connect(self.db)) as conn, conn:
+            conn.executescript(history.SCHEMA)
+            for index, (opened, close) in enumerate(opened_closed):
+                day = first + index + (gap if gap_after is not None and index > gap_after else 0)
+                conn.execute("INSERT INTO candles VALUES (?,?,?,?,?,?)", (symbol, day, opened, close, close, 1.0))
+                conn.execute("INSERT INTO funding VALUES (?,?,?)", (symbol, day * 86_400 + 28_800, 0.0001 * day))
+
+    def test_a_symbol_handed_to_another_coin_becomes_a_new_contract(self):
+        self.store("LITUSDT", [(1.0, 1.1), (1.1, 0.5), (3.1, 3.0), (3.0, 9.0)])  # trading never stops, so an open far from the last close is not a move
+        prices, rates = history.load(self.db)
+        self.assertEqual({name: sorted(series) for name, series in prices.items()}, {"LITUSDT": [0, 1], "LITUSDT#2": [2, 3]})
+        self.assertEqual({name: [ts // 86_400 for ts, _ in rows] for name, rows in rates.items()}, {"LITUSDT": [0, 1], "LITUSDT#2": [2, 3]})
+
+    def test_a_crash_inside_a_day_and_a_short_gap_stay_one_contract(self):
+        self.store("LUNAUSDT", [(80.0, 30.0), (30.0, 1.0), (1.0, 0.001)])
+        self.store("ADAUSDT", [(1.0, 1.0), (1.4, 1.4)], gap_after=0, gap=6)
+        self.assertEqual(sorted(history.load(self.db)[0]), ["ADAUSDT", "LUNAUSDT"])
+
+    def test_a_long_gap_starts_a_new_contract(self):
+        self.store("ANTUSDT", [(1.0, 1.0), (1.0, 1.0), (1.0, 1.0)], gap_after=0, gap=7)
+        self.assertEqual({name: sorted(series) for name, series in history.load(self.db)[0].items()}, {"ANTUSDT": [0], "ANTUSDT#2": [8, 9]})
+
+    def test_a_stored_symbol_that_is_excluded_later_is_not_loaded(self):
+        self.store("MUUSDT", [(1.0, 1.0)])
+        self.assertEqual(history.load(self.db), ({}, {}))
 
     def test_a_second_run_downloads_nothing_again(self):
         history.collect_candles(Archive(self.files), self.db)

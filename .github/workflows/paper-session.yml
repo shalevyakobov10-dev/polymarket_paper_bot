@@ -58,6 +58,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 355
     steps:
+      - name: Note when the job began
+        run: echo "JOB_STARTED=$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
@@ -92,15 +94,26 @@ jobs:
           set -uo pipefail
           # Newest completed session on main that left a state artifact. A session that failed (for example
           # because /health was unhealthy) still holds the newest state, so conclusion is not filtered.
+          # The state is one packed file (plain files in sessions before 2026-12-23). A file that cannot be unpacked is
+          # skipped for the session before it: an older state is far better than an empty one.
           RESTORED=""
           for RUN_ID in $(gh run list --workflow paper-session.yml --branch main --status completed --limit 10 \
               --json databaseId --jq '.[].databaseId' 2>/dev/null); do
-            if gh run download "$RUN_ID" --name paper-data --dir data > /dev/null 2>&1; then
-              RESTORED="$RUN_ID"; break
+            rm -rf data && mkdir -p data
+            gh run download "$RUN_ID" --name paper-data --dir data > /dev/null 2>&1 || continue
+            if [ -f data/state.tar.zst ]; then
+              mv data/state.tar.zst "$RUNNER_TEMP/state.tar.zst"
+              if ! tar -I zstd -xf "$RUNNER_TEMP/state.tar.zst"; then
+                echo "::warning::the state of run $RUN_ID could not be unpacked; trying the session before it"
+                rm -f "$RUNNER_TEMP/state.tar.zst"
+                continue
+              fi
+              rm -f "$RUNNER_TEMP/state.tar.zst"
             fi
+            RESTORED="$RUN_ID"; break
           done
           if [ -n "$RESTORED" ]; then echo "restored paper state from run $RESTORED"
-          else echo "no previous state artifact found; starting from an empty state"; fi
+          else rm -rf data && mkdir -p data; echo "no previous state artifact found; starting from an empty state"; fi
 
       - name: Reconcile a paper account halted by a funding-observation gap
         run: |
@@ -140,11 +153,14 @@ jobs:
           FLATTEN_FILE="${RUNNER_TEMP:-/tmp}/perps-paper-flatten-request"
           rm -f "$FLATTEN_FILE"
           export PERPS_PAPER_FLATTEN_REQUEST_FILE="$FLATTEN_FILE"
-          FLATTEN_LEAD=$((SESSION_MINUTES * 60 / 4))
+          # A slow restore shortens the service, so that the save at the end is never cut off by the job's limit.
+          LENGTH=$(python paper_session_tools.py service-seconds --minutes "$SESSION_MINUTES" --job-started "$JOB_STARTED")
+          echo "the service runs for $((LENGTH / 60)) of $SESSION_MINUTES planned minutes"
+          FLATTEN_LEAD=$((LENGTH / 4))
           if [ "$FLATTEN_LEAD" -gt 480 ]; then FLATTEN_LEAD=480; fi
 
           start_service
-          END=$((SECONDS + SESSION_MINUTES * 60))
+          END=$((SECONDS + LENGTH))
           FLATTEN_AT=$((END - FLATTEN_LEAD))
           EARLY_EXIT=0
           RESTARTS=0
@@ -302,14 +318,40 @@ jobs:
         run: |
           if [ -f summary/latest.md ]; then cat summary/latest.md >> "$GITHUB_STEP_SUMMARY"; fi
 
+      # One packed file on all cores: the upload action compresses on one core and needed 13 minutes for this state.
+      - name: Pack paper state
+        if: always()
+        run: |
+          set -euo pipefail
+          du -ah data | sort -rh | head -20
+          df -h . | tail -1
+          mkdir -p packed
+          tar -I 'zstd -T0 -3' -cf packed/state.tar.zst data
+          zstd -tq packed/state.tar.zst
+          ls -l packed
+
       - name: Save paper state for the next session
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ${{ github.event_name == 'pull_request' && 'paper-data-smoke' || 'paper-data' }}
-          path: data
-          retention-days: 30
-          if-no-files-found: warn
+          path: packed/state.tar.zst
+          compression-level: 0   # already packed
+          retention-days: ${{ github.event_name == 'pull_request' && 1 || 30 }}
+          if-no-files-found: error
+
+      # A pull request never leaves state behind; it checks that what a session saves can be restored, byte for byte.
+      - name: Check that the saved state can be restored (pull requests only)
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download "$GITHUB_RUN_ID" --name paper-data-smoke --dir "$RUNNER_TEMP/saved"
+          cmp packed/state.tar.zst "$RUNNER_TEMP/saved/state.tar.zst"
+          rm -f packed/state.tar.zst
+          tar -I zstd -df "$RUNNER_TEMP/saved/state.tar.zst"
+          echo "the saved state matches the session's files"
 
       - name: Save service log
         if: always()

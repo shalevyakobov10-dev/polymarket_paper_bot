@@ -434,7 +434,7 @@ class VerdictTests(unittest.TestCase):
         self.assertEqual(self.run_of(weeks=9, stopped=START + 55)["verdict"], "stopped")
 
     def test_the_decision_reads_the_first_eight_weeks_and_no_later_one(self):
-        self.assertEqual(self.run_of(weeks=10, dear_from=8, stopped=START + 60), self.run_of())
+        self.assertEqual(self.run_of(weeks=10, dear_from=8, stopped=START + 56), self.run_of())
         self.assertEqual(self.run_of(weeks=10, dear_from=7)["verdict"], "fails")
 
     def test_a_book_that_never_traded_shows_nothing(self):

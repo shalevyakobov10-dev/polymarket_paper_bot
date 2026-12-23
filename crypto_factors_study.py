@@ -14,6 +14,10 @@ of that archive was read; every parameter comes from published work and a test c
 * together: a third of the capital in each.
 * Candidate: at least 150 weeks, net t >= 3, and positive in both the first 60% and the last 40% of the weeks.
 
+The four together were the first candidate of this project (t = 3.43). ``stress`` holds the seven checks of H19, which were
+registered before any of them was computed and try to break it: ``Setup`` changes one thing at a time, and the rule stays
+as registered even if a variation looks better.
+
 A candidate is a lead for a forward test at our venue's own prices, never approval to trade.
 """
 from __future__ import annotations
@@ -47,12 +51,30 @@ FIRST_SHARE = 0.6
 WEEK = 7
 WEEKS_A_YEAR = 52
 WILD = 3.0
+STRESS_T = 2.0
+WEEKDAYS_NEEDED = 5
+STRESS_COST_BPS = 16.0
+STRESS_COINS = (20, 50)
+STRESS_CAP = 0.5
+AFTER_PAPER = 19_604  # Monday 2023-09-04: the sample of the paper behind trend and momentum ends in August 2023
+AFTER_PAPER_T = 1.5
 REVIEW_FROM = 20_332  # 2025-09-01: contracts on stocks and funds began after this day
 DAY = 86_400
-COST = COST_BPS / 1e4
 
 Prices = Mapping[str, Mapping[int, Candle]]
 Rates = Mapping[str, Sequence[tuple[int, float]]]
+
+
+class Setup(NamedTuple):
+    """The registered rule, and what a stress check changes in it."""
+    weekday: int = 4  # remainder of the day number: Monday
+    delay: int = 0  # days between the signal's midnight and the day of the trade
+    cost_bps: float = COST_BPS
+    coins: int = UNIVERSE
+    cap: float | None = None  # limit on what one coin moves in a week
+
+
+RULE = Setup()
 
 
 class Held(NamedTuple):
@@ -114,7 +136,7 @@ def tranches(signals: Mapping[int, bool]) -> dict[int, float]:
     return out
 
 
-def trend(prices: Prices, rates: Rates) -> dict[int, Held]:
+def trend(prices: Prices, rates: Rates, setup: Setup = RULE) -> dict[int, Held]:
     """By trading day: the position taken at that day's average price and what it earned until the next day's."""
     coins = [prices.get(name, {}) for name in TREND_COINS]
     days = sorted(set(coins[0]) & set(coins[1]))
@@ -129,18 +151,18 @@ def trend(prices: Prices, rates: Rates) -> dict[int, Held]:
     out: dict[int, Held] = {}
     before = 0.0
     for signal_day, weight in tranches({day: signal for day, signal in signals.items() if signal is not None}).items():
-        day = signal_day + 1
+        day = signal_day + 1 + setup.delay
         if not all(day in coin and day + 1 in coin for coin in coins):
             continue
         move = statistics.fmean(coin[day + 1].vwap / coin[day].vwap - 1 for coin in coins)
         paid = statistics.fmean(rate.between(_noon(day), _noon(day + 1)) or 0.0 for rate in funding)
-        out[day] = Held(weight, weight * move, weight * paid, abs(weight - before) * COST)
+        out[day] = Held(weight, weight * move, weight * paid, abs(weight - before) * setup.cost_bps / 1e4)
         before = weight
     return out
 
 
 # ------------------------------------------------------------------------------------------------ cross-section
-def universe(prices: Prices, day: int) -> list[str]:
+def universe(prices: Prices, day: int, size: int = UNIVERSE) -> list[str]:
     """The coins with the most volume over the 30 days before ``day``, among those that traded on all of them and on ``day``."""
     volume = {}
     for name, series in prices.items():
@@ -148,7 +170,7 @@ def universe(prices: Prices, day: int) -> list[str]:
             past = [series.get(day - back) for back in range(1, UNIVERSE_DAYS + 1)]
             if None not in past:
                 volume[name] = statistics.fmean(candle.money for candle in past)
-    return sorted(sorted(volume, key=lambda name: (-volume[name], name))[:UNIVERSE])
+    return sorted(sorted(volume, key=lambda name: (-volume[name], name))[:size])
 
 
 def momentum_scores(prices: Prices, coins: Iterable[str], day: int) -> dict[str, float]:
@@ -173,31 +195,38 @@ def terciles(scores: Mapping[str, float]) -> dict[str, float]:
     return {**{name: 0.5 / size for name in order[-size:]}, **{name: -0.5 / size for name in order[:size]}}
 
 
-def _mondays(prices: Prices) -> range:
+def _weeks(prices: Prices, weekday: int = RULE.weekday) -> range:
+    """The days on which a week of the rule starts: 30 days after the first price, up to a week before the last."""
     days = [day for series in prices.values() for day in (min(series), max(series))]
     if not days:
         return range(0)
     first = min(days) + UNIVERSE_DAYS
-    return range(first + (4 - first) % WEEK, max(days) - WEEK + 1, WEEK)
+    return range(first + (weekday - first) % WEEK, max(days) - WEEK + 1, WEEK)
 
 
-def cross_section(prices: Prices, rates: Rates, kind: str) -> dict[int, Held]:
-    """By Monday: the long-short portfolio of ``kind`` (``momentum`` or ``carry``) and what it earned until the next Monday."""
+def cross_section(prices: Prices, rates: Rates, kind: str, setup: Setup = RULE) -> dict[int, Held]:
+    """By trading day: the long-short portfolio of ``kind`` (``momentum`` or ``carry``) and what it earned in a week."""
     funding = {name: Funding(rows) for name, rows in rates.items()}
     out: dict[int, Held] = {}
     before: dict[str, float] = {}
-    for day in _mondays(prices):
-        coins = universe(prices, day)
+    last = max((max(series) for series in prices.values()), default=0)
+    for day in _weeks(prices, setup.weekday):
+        trade = day + setup.delay
+        if trade + WEEK > last:
+            break
+        coins = [name for name in universe(prices, day, setup.coins) if trade in prices[name]]
         scores = momentum_scores(prices, coins, day) if kind == "momentum" else carry_scores(funding, coins, day)
         if len(scores) < MIN_COINS:
             before = {}
             continue
         weights = terciles(scores)
-        moves = {name: _exit_price(prices[name], day) / prices[name][day].vwap - 1 for name in weights}
+        moves = {name: _exit_price(prices[name], trade) / prices[name][trade].vwap - 1 for name in weights}
+        if setup.cap is not None:
+            moves = {name: max(-setup.cap, min(setup.cap, move)) for name, move in moves.items()}
         gross = sum(weight * moves[name] for name, weight in weights.items())
-        paid = sum(weight * (funding[name].between(_noon(day), _noon(day + WEEK)) or 0.0) for name, weight in weights.items() if name in funding)
+        paid = sum(weight * (funding[name].between(_noon(trade), _noon(trade + WEEK)) or 0.0) for name, weight in weights.items() if name in funding)
         changed = sum(abs(weights.get(name, 0.0) - before.get(name, 0.0)) for name in weights.keys() | before.keys())
-        out[day] = Held(1.0, gross, paid, changed * COST)
+        out[trade] = Held(1.0, gross, paid, changed * setup.cost_bps / 1e4)
         before = {name: weight * (1 + moves[name]) / (1 + gross) for name, weight in weights.items()}
     return out
 
@@ -210,16 +239,16 @@ def _exit_price(series: Mapping[int, Candle], day: int) -> float:
 
 
 # ------------------------------------------------------------------------------------------------ report
-def _by_week(days: Mapping[int, float]) -> dict[int, float]:
-    return {monday: sum(days[monday + offset] for offset in range(WEEK)) for monday in days
-            if is_monday(monday) and all(monday + offset in days for offset in range(WEEK))}
+def _by_week(days: Mapping[int, float], weekday: int = RULE.weekday) -> dict[int, float]:
+    return {start: sum(days[start + offset] for offset in range(WEEK)) for start in days
+            if start % WEEK == weekday and all(start + offset in days for offset in range(WEEK))}
 
 
-def weekly_cells(prices: Prices, rates: Rates) -> dict[str, dict[int, float]]:
-    """Net return per week, by the Monday it starts on."""
-    cells = {"trend": _by_week({day: held.net for day, held in trend(prices, rates).items()})}
+def weekly_cells(prices: Prices, rates: Rates, setup: Setup = RULE) -> dict[str, dict[int, float]]:
+    """Net return per week, by the day it starts on."""
+    cells = {"trend": _by_week({day: held.net for day, held in trend(prices, rates, setup).items()}, (setup.weekday + setup.delay) % WEEK)}
     for kind in ("momentum", "carry"):
-        cells[kind] = {day: held.net for day, held in cross_section(prices, rates, kind).items()}
+        cells[kind] = {day: held.net for day, held in cross_section(prices, rates, kind, setup).items()}
     shared = cells["trend"].keys() & cells["momentum"].keys() & cells["carry"].keys()
     cells["together"] = {day: statistics.fmean(cells[name][day] for name in ("trend", "momentum", "carry")) for day in sorted(shared)}
     return cells
@@ -298,11 +327,61 @@ def render(digest: Mapping[str, Any]) -> list[str]:
     return lines
 
 
+# ------------------------------------------------------------------------------------------------ stress (H19)
+def passes(results: Sequence[Mapping[str, Any]], least_t: float) -> bool:
+    return all((facts.get("t") or 0.0) >= least_t and facts["annual_pct"] > 0 for facts in results)
+
+
+def passes_weekdays(results: Sequence[Mapping[str, Any]]) -> bool:
+    return all(facts.get("annual_pct", 0.0) > 0 for facts in results) and sum((facts.get("t") or 0.0) >= STRESS_T for facts in results) >= WEEKDAYS_NEEDED
+
+
+def since(weeks: Mapping[int, float], start: int) -> dict[int, float]:
+    return {day: value for day, value in weeks.items() if day >= start}
+
+
+def without_best_year(weeks: Mapping[int, float]) -> dict[int, float]:
+    years: dict[str, float] = {}
+    for day, value in weeks.items():
+        years[_date(day)[:4]] = years.get(_date(day)[:4], 0.0) + value
+    best = max(years, key=years.__getitem__) if years else ""
+    return {day: value for day, value in weeks.items() if _date(day)[:4] != best}
+
+
+def stress(prices: Prices, rates: Rates) -> dict[str, Any]:
+    """The seven registered checks on the three strategies together."""
+    def together(setup: Setup = RULE) -> dict[int, float]:
+        return weekly_cells(prices, rates, setup)["together"]
+
+    base = together()
+    weekdays = [statistics_of(together(Setup(weekday=weekday))) for weekday in range(WEEK)]
+    checks = [("each day of the week as trading day", weekdays, passes_weekdays(weekdays))]
+    for name, weeks in (("traded one day later", [together(Setup(delay=1))]),
+                        (f"{STRESS_COST_BPS:g} bps per weight changed", [together(Setup(cost_bps=STRESS_COST_BPS))]),
+                        (f"{STRESS_COINS[0]} and {STRESS_COINS[1]} coins", [together(Setup(coins=coins)) for coins in STRESS_COINS]),
+                        (f"weekly move of a coin limited to {STRESS_CAP:.0%}", [together(Setup(cap=STRESS_CAP))]),
+                        ("only weeks after the paper's sample", [since(base, AFTER_PAPER)]),
+                        ("without the best calendar year", [without_best_year(base)])):
+        results = [statistics_of(week) for week in weeks]
+        checks.append((name, results, passes(results, AFTER_PAPER_T if "after the paper" in name else STRESS_T)))
+    return {"base": statistics_of(base), "checks": [{"number": number, "name": name, "results": results, "passed": passed}
+                                                    for number, (name, results, passed) in enumerate(checks, 1)]}
+
+
+def render_stress(digest: Mapping[str, Any]) -> list[str]:
+    short = lambda facts: f"{facts['annual_pct']:+g}% a year, Sharpe {facts['sharpe']}, t={facts['t']}" if "t" in facts else "no weeks"  # noqa: E731
+    lines = ["", "## Trying to break the candidate: trend, momentum and carry together (H19; checks registered before any was computed)",
+             f"- the registered rule: {short(digest['base'])}"]
+    lines += [f"  - ({check['number']}) {check['name']}: {' | '.join(map(short, check['results']))} -> {'holds' if check['passed'] else 'FAILS'}" for check in digest["checks"]]
+    broken = [str(check["number"]) for check in digest["checks"] if not check["passed"]]
+    return lines + [f"- all seven must hold -> {'broken by check ' + ', '.join(broken) if broken else 'robust: next is a transfer test at our own venue, not a trade'}"]
+
+
 # ------------------------------------------------------------------------------------------------ data quality
 def members(prices: Prices) -> dict[str, int]:
     """How many Mondays each coin was among the 30."""
     count: dict[str, int] = {}
-    for day in _mondays(prices):
+    for day in _weeks(prices):
         for name in universe(prices, day):
             count[name] = count.get(name, 0) + 1
     return count
@@ -313,7 +392,7 @@ def quality(prices: Prices, rates: Rates) -> dict[str, Any]:
     funding = {name: Funding(rows) for name, rows in rates.items()}
     wild = [{"symbol": name, "date": _date(day + 1), "ratio": round(series[day + 1].vwap / series[day].vwap, 3)} for name, series in prices.items() if name in chosen
             for day in sorted(series) if day + 1 in series and not 1 / WILD < series[day + 1].vwap / series[day].vwap < WILD]
-    unpaid = sum(1 for day in _mondays(prices) for name in universe(prices, day) if name not in funding or funding[name].between(_noon(day), _noon(day + WEEK)) is None)
+    unpaid = sum(1 for day in _weeks(prices) for name in universe(prices, day) if name not in funding or funding[name].between(_noon(day), _noon(day + WEEK)) is None)
     return {"coins": len(prices), "first": _date(min(map(min, prices.values()))), "last": _date(max(map(max, prices.values()))),
             "with_gaps": sum(1 for series in prices.values() if max(series) - min(series) + 1 != len(series)),
             "members": [{"symbol": name, "weeks": weeks, "since": _date(min(prices[name]))} for name, weeks in sorted(chosen.items(), key=lambda item: -item[1])],
@@ -340,7 +419,7 @@ def main(argv: list[str] | None = None) -> int:
     import argparse
 
     parser = argparse.ArgumentParser(description="Download Binance's public perpetual history and read H18 (read-only)")
-    parser.add_argument("stage", choices=("collect", "study"), help="download and check the data, or read the rule")
+    parser.add_argument("stage", choices=("collect", "study", "stress"), help="download and check the data, read the rule, or try to break its candidate")
     parser.add_argument("--db", required=True)
     parser.add_argument("--summary", help="also append the report to this file")
     args = parser.parse_args(argv)
@@ -350,6 +429,8 @@ def main(argv: list[str] | None = None) -> int:
         chosen = {name.split("#")[0] for name in members(prices)} | set(TREND_COINS)
         lines.append(f"- funding: {binance_history.collect_funding(binance_history.fetch, args.db, sorted(chosen))}")
         lines += render_quality(quality(*binance_history.load(args.db)))
+    elif args.stage == "stress":
+        lines = render_stress(stress(*binance_history.load(args.db)))
     else:
         lines = render(run(args.db))
     report = "\n".join(lines)

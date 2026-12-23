@@ -269,6 +269,84 @@ def world(*, momentum: float, days=1300, coins=24, seed=5):
     return prices, rates
 
 
+class SetupTests(unittest.TestCase):
+    """The variations of H19 change one thing each; without one, the registered rule is untouched."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.prices, cls.rates = world(momentum=0.002, days=420)
+        cls.base = study.weekly_cells(cls.prices, cls.rates)
+
+    def test_the_default_is_the_registered_rule(self):
+        self.assertEqual(study.weekly_cells(self.prices, self.rates, study.Setup()), self.base)
+        self.assertEqual(study.Setup(), (4, 0, study.COST_BPS, study.UNIVERSE, None))
+
+    def test_another_weekday_moves_every_week(self):
+        cells = study.weekly_cells(self.prices, self.rates, study.Setup(weekday=0))
+        for name, weeks in cells.items():
+            self.assertEqual({day % 7 for day in weeks}, {0}, name)
+        self.assertGreater(len(cells["together"]), 20)
+
+    def test_a_delay_keeps_the_signal_and_trades_a_day_later(self):
+        plain = study.cross_section(self.prices, self.rates, "momentum")
+        late = study.cross_section(self.prices, self.rates, "momentum", study.Setup(delay=1))
+        self.assertEqual({day - 1 for day in late}, set(plain) - ({max(plain)} - {day - 1 for day in late}))
+        day = min(plain)
+        weights = study.terciles(study.momentum_scores(self.prices, study.universe(self.prices, day), day))
+        expected = sum(weight * (self.prices[name][day + 8].vwap / self.prices[name][day + 1].vwap - 1) for name, weight in weights.items())
+        self.assertAlmostEqual(late[day + 1].gross, expected)
+        trend, later = study.trend(self.prices, self.rates), study.trend(self.prices, self.rates, study.Setup(delay=1))
+        when = min(trend)
+        self.assertEqual(later[when + 1].weight, trend[when].weight)
+        together = study.weekly_cells(self.prices, self.rates, study.Setup(delay=1))["together"]
+        self.assertEqual({day % 7 for day in together}, {5})
+
+    def test_a_double_cost_doubles_only_the_cost(self):
+        for held, dear in ((study.cross_section(self.prices, self.rates, "carry"), study.cross_section(self.prices, self.rates, "carry", study.Setup(cost_bps=16.0))),
+                           (study.trend(self.prices, self.rates), study.trend(self.prices, self.rates, study.Setup(cost_bps=16.0)))):
+            for day, row in held.items():
+                self.assertAlmostEqual(dear[day].cost, 2 * row.cost)
+                self.assertAlmostEqual(dear[day].gross, row.gross)
+
+    def test_the_number_of_coins(self):
+        self.assertEqual(len(study.universe(self.prices, D0 + 100, 20)), 20)
+
+    def test_a_capped_move(self):
+        prices = market()
+        day = next(when for when in range(D0 + 30, D0 + 60) if study.is_monday(when))
+        prices["C17USDT"][day + 7] = Candle(1000.0, 1000.0, 1e6)  # ten times in a week, and C17 is long
+        self.assertAlmostEqual(study.cross_section(prices, {}, "momentum")[day].gross, 0.5 / 6 * 9)
+        self.assertAlmostEqual(study.cross_section(prices, {}, "momentum", study.Setup(cap=0.5))[day].gross, 0.5 / 6 * 0.5)
+
+
+class StressTests(unittest.TestCase):
+    good = {"annual_pct": 20.0, "t": 2.5, "weeks": 300}
+
+    def test_every_check_has_to_hold(self):
+        self.assertTrue(study.passes_weekdays([self.good] * 5 + [{**self.good, "t": 0.5}] * 2))
+        self.assertFalse(study.passes_weekdays([self.good] * 4 + [{**self.good, "t": 1.9}] * 3))
+        self.assertFalse(study.passes_weekdays([self.good] * 6 + [{**self.good, "annual_pct": -0.1}]))
+        self.assertTrue(study.passes([{**self.good, "t": 2.0}] * 2, study.STRESS_T))
+        self.assertFalse(study.passes([self.good, {**self.good, "t": 1.99}], study.STRESS_T))
+        self.assertFalse(study.passes([{"weeks": 1}], study.STRESS_T))
+
+    def test_the_best_year_is_the_one_with_the_largest_sum(self):
+        weeks = {MONDAY: 0.01, MONDAY + 7: 0.02, MONDAY + 7 * 60: 0.05, MONDAY + 7 * 61: -0.01, MONDAY + 7 * 120: 0.03}
+        self.assertEqual(study.without_best_year(weeks), {MONDAY: 0.01, MONDAY + 7: 0.02, MONDAY + 7 * 120: 0.03})
+
+    def test_weeks_after_the_papers_sample(self):
+        start = study.AFTER_PAPER
+        self.assertEqual(study.since({start - 7: 1.0, start: 2.0, start + 7: 3.0}, start), {start: 2.0, start + 7: 3.0})
+        self.assertEqual(study._date(start), "2023-09-04")
+        self.assertTrue(study.is_monday(start))
+
+    def test_the_constants_match_the_registered_checks(self):
+        row = next(line for line in Path("research/hypotheses-registry-he.md").read_text(encoding="utf-8").splitlines() if line.startswith("| H19 |"))
+        for text in ("יום אחד מאוחר יותר", f"{study.STRESS_COST_BPS:g} bps על כל שינוי במשקל", f"{study.STRESS_COINS[0]} ו-{study.STRESS_COINS[1]} מטבעות", f"±{study.STRESS_CAP:.0%}",
+                     "4.9.2023", f"t ≥ {study.STRESS_T:g} לפחות ב-{study.WEEKDAYS_NEEDED} מהם", f"נטו חיובי ו-t ≥ {study.AFTER_PAPER_T:g}"):
+            self.assertIn(text, row)
+
+
 class StudyTests(unittest.TestCase):
     def test_a_world_with_momentum_has_it_and_a_random_one_does_not(self):
         found = {cell["name"]: cell["verdict"] for cell in study.evaluate(*world(momentum=0.004))["cells"]}
@@ -325,6 +403,16 @@ class StudyTests(unittest.TestCase):
                 self.assertEqual(study.main(["study", "--db", str(db)]), 0)
         for text in ("trend", "momentum", "carry", "together", "buy and hold", "Sharpe", "2020"):
             self.assertIn(text, output.getvalue())
+
+    def test_the_stress_stage_prints_only_the_checks(self):
+        prices, rates = world(momentum=0.003, days=500)
+        with mock.patch.object(binance_history, "load", return_value=(prices, rates)), contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(study.main(["stress", "--db", "x"]), 0)
+        text = output.getvalue()
+        self.assertIn("H19", text)
+        for number in range(1, 8):
+            self.assertIn(f"({number})", text)
+        self.assertRegex(text, r"-> (robust|broken by check)")
 
     def test_no_data(self):
         self.assertEqual(study.run("/nonexistent/history.sqlite3")["status"], "no_data")

@@ -57,3 +57,5 @@ jobs:
           fail-on-cache-miss: true
       - name: Read H18
         run: python -u crypto_factors_study.py study --db history/binance.sqlite3 --summary "$GITHUB_STEP_SUMMARY"
+      - name: Try to break the candidate (H19)
+        run: python -u crypto_factors_study.py stress --db history/binance.sqlite3 --summary "$GITHUB_STEP_SUMMARY"

@@ -1,7 +1,7 @@
 name: Perps factor transfer study (H20, read-only)
 
 # Reads whether the candidate of H18 earns the same at our venue as on Binance's prices, for the pre-registered rule H20.
-# Collecting comes first and prints only the quality of the data. Public GET requests; no secrets, no orders, no paper state.
+# The data was collected and judged (run 51273613340) before the comparison was added. Public GET requests; no secrets, no orders, no paper state.
 
 on:
   workflow_dispatch:
@@ -52,3 +52,5 @@ jobs:
           key: factor-transfer-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Judge the data
         run: python -u perps_factor_transfer.py quality --archive venue/hourly.sqlite3 --history history/binance.sqlite3 --summary "$GITHUB_STEP_SUMMARY"
+      - name: Compare the same positions at both exchanges
+        run: python -u perps_factor_transfer.py study --archive venue/hourly.sqlite3 --history history/binance.sqlite3 --summary "$GITHUB_STEP_SUMMARY"

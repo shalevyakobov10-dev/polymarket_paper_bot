@@ -20,6 +20,7 @@ import re
 import sqlite3
 import statistics
 import sys
+import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -34,6 +35,9 @@ SAFETY_FLAGS = {
     "LIVE_TRADING_ARMED": "false",
     "ENABLE_USER_ORDER_MONITOR": "false",
 }
+# Every session's artifact is a full backup that is kept for 30 days, four times a day. Local copies travel inside it: on
+# 2026-12-23 thirty of them were 39 of the 45 GB that each session downloaded, packed and uploaded.
+SESSION_OVERRIDES = {"PERPS_BACKUP_RETAIN": "2", "PAPER_BACKUP_RETAIN": "2"}
 FORBIDDEN_ENV_NAMES = ("POLYMARKET_PRIVATE_KEY", "PRIVATE_KEY", "POLYMARKET_API_KEY", "POLYMARKET_API_SECRET")
 ENDPOINTS = (
     "/health",
@@ -86,7 +90,7 @@ def to_session_env(railway_env: Mapping[str, str], data_dir: str | Path) -> dict
             continue  # platform-specific, meaningless on a runner
         if value == RAILWAY_DATA_PREFIX or value.startswith(RAILWAY_DATA_PREFIX + "/"):
             value = target + value[len(RAILWAY_DATA_PREFIX):]
-        session[key] = value
+        session[key] = SESSION_OVERRIDES.get(key, value)
     session["DATA_DIR"] = target
     for flag, expected in SAFETY_FLAGS.items():
         if session.get(flag, "").lower() != expected:
@@ -802,6 +806,25 @@ def _cmd_env(args: argparse.Namespace) -> int:
     return 0
 
 
+JOB_LIMIT_MIN = 355  # timeout-minutes of the session job
+RESERVE_MIN = 25  # the studies and the save that follow the service
+
+
+def service_seconds(minutes: int, *, job_started: int, now: int) -> int:
+    """How long the service may run so that the save after it is never cut off.
+
+    On 2026-12-23 a session of 330 minutes ended with its save finishing at the job's limit; a restore a few minutes
+    slower would have lost six hours of paper state.
+    """
+    left = (JOB_LIMIT_MIN - RESERVE_MIN) * 60 - (now - job_started)
+    return max(60, min(minutes * 60, left))
+
+
+def _cmd_service_seconds(args: argparse.Namespace) -> int:
+    print(service_seconds(args.minutes, job_started=args.job_started, now=int(time.time())))
+    return 0
+
+
 def _cmd_halt_check(args: argparse.Namespace) -> int:
     """Exit 3 (and print the reason) when the running service's paper account needs a funding-gap reconciliation."""
     try:
@@ -919,6 +942,10 @@ def main(argv: list[str] | None = None) -> int:
     wf.add_argument("--max-rows", type=int, default=50_000,
                     help="rolling window: evaluate only the most recent N archived rows (bounds the run time)")
     wf.set_defaults(func=_cmd_walk_forward)
+    budget = sub.add_parser("service-seconds")
+    budget.add_argument("--minutes", type=int, required=True)
+    budget.add_argument("--job-started", type=int, required=True, help="Unix time at which the job began")
+    budget.set_defaults(func=_cmd_service_seconds)
     halt = sub.add_parser("halt-check")
     halt.add_argument("--base-url", default="http://127.0.0.1:8080")
     halt.set_defaults(func=_cmd_halt_check)

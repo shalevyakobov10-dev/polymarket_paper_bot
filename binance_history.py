@@ -126,15 +126,23 @@ def _seconds(stamp: str) -> int:
 
 
 def parse_candles(content: bytes) -> tuple[list[tuple[int, float, float, float, float]], int]:
-    """``(day, open, close, vwap, money)`` per row, and how many rows made no sense."""
+    """``(day, open, close, vwap, money)`` per row, and how many rows made no sense.
+
+    On a few days of 2023 the published volumes give an average outside the day's own range; the middle of the range and
+    the close stands in for it then. A day without a price is dropped.
+    """
     out, bad = [], 0
     for row in _csv(content):
         opened, high, low, close, volume, money = (float(row[index]) for index in (1, 2, 3, 4, 5, 7))
-        vwap = money / volume if volume > 0 else close
-        if low > 0 and low * 0.999 <= vwap <= high * 1.001:
-            out.append((_seconds(row[0]) // DAY, opened, close, vwap, money))
-        else:
+        if low <= 0:
             bad += 1
+            continue
+        vwap = money / volume if volume > 0 else close
+        if not low * 0.999 <= vwap <= high * 1.001:
+            bad += 1
+            vwap = (high + low + close) / 3
+            money = volume * vwap
+        out.append((_seconds(row[0]) // DAY, opened, close, vwap, money))
     return out, bad
 
 

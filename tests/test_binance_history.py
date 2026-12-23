@@ -113,9 +113,9 @@ class ParseTests(unittest.TestCase):
         rows, bad = history.parse_candles(zipped(candles(JAN, [100.0], volume=0.0)))
         self.assertEqual((rows[0][1:], bad), ((100.0, 100.0, 100.0, 0.0), 0))
 
-    def test_an_average_outside_the_days_range_is_dropped(self):
-        text = f"{JAN},100,105,95,100,10,{JAN + DAY_MS - 1},5000,5,1,1,0\n{JAN + DAY_MS},0,0,0,0,0,{JAN},0,0,0,0,0\n"
-        self.assertEqual(history.parse_candles(zipped(text)), ([], 2))
+    def test_an_average_outside_the_days_range_is_replaced_and_a_day_without_a_price_dropped(self):
+        text = f"{JAN},100,106,94,103,10,{JAN + DAY_MS - 1},5000,5,1,1,0\n{JAN + DAY_MS},0,0,0,0,0,{JAN},0,0,0,0,0\n"
+        self.assertEqual(history.parse_candles(zipped(text)), ([(JAN // DAY_MS, 100.0, 103.0, 101.0, 1010.0)], 2))
 
     def test_funding_keeps_time_and_rate(self):
         for header in (True, False):

@@ -2,7 +2,7 @@ name: Crypto factors study (H18, read-only)
 
 # Downloads daily candles and funding of crypto perpetuals from Binance's public archive (files published for download)
 # for the pre-registered rule H18. Collecting comes first and prints only the quality of the data; the rule is read in a
-# separate job that is added once the data has been judged. No secrets, no orders, no paper state.
+# separate job that was added once the data had been judged. No secrets, no orders, no paper state.
 
 on:
   workflow_dispatch:
@@ -31,12 +31,29 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: history
-          key: crypto-history-v2-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: crypto-history-v2-
+          key: crypto-history-v3-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: crypto-history-v3-
       - name: Download the archive and judge its quality
         run: python -u crypto_factors_study.py collect --db history/binance.sqlite3 --summary "$GITHUB_STEP_SUMMARY"
       - uses: actions/cache/save@v4
         if: always()
         with:
           path: history
-          key: crypto-history-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          key: crypto-history-v3-${{ github.run_id }}-${{ github.run_attempt }}
+
+  study:
+    needs: collect
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache/restore@v4
+        with:
+          path: history
+          key: crypto-history-v3-${{ github.run_id }}-${{ github.run_attempt }}
+          fail-on-cache-miss: true
+      - name: Read H18
+        run: python -u crypto_factors_study.py study --db history/binance.sqlite3 --summary "$GITHUB_STEP_SUMMARY"

@@ -35,6 +35,9 @@ SAFETY_FLAGS = {
     "LIVE_TRADING_ARMED": "false",
     "ENABLE_USER_ORDER_MONITOR": "false",
 }
+# Every session's artifact is a full backup that is kept for 30 days, four times a day. Local copies travel inside it: on
+# 2026-12-23 thirty of them were 39 of the 45 GB that each session downloaded, packed and uploaded.
+SESSION_OVERRIDES = {"PERPS_BACKUP_RETAIN": "2", "PAPER_BACKUP_RETAIN": "2"}
 FORBIDDEN_ENV_NAMES = ("POLYMARKET_PRIVATE_KEY", "PRIVATE_KEY", "POLYMARKET_API_KEY", "POLYMARKET_API_SECRET")
 ENDPOINTS = (
     "/health",
@@ -87,7 +90,7 @@ def to_session_env(railway_env: Mapping[str, str], data_dir: str | Path) -> dict
             continue  # platform-specific, meaningless on a runner
         if value == RAILWAY_DATA_PREFIX or value.startswith(RAILWAY_DATA_PREFIX + "/"):
             value = target + value[len(RAILWAY_DATA_PREFIX):]
-        session[key] = value
+        session[key] = SESSION_OVERRIDES.get(key, value)
     session["DATA_DIR"] = target
     for flag, expected in SAFETY_FLAGS.items():
         if session.get(flag, "").lower() != expected:

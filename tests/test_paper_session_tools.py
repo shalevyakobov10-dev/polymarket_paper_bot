@@ -91,6 +91,13 @@ class SessionEnvTests(unittest.TestCase):
         self.assertEqual(session["PAPER_DATABASE_PATH"], "/runner/data/paper.sqlite3")
         self.assertNotIn("RAILWAY_DEPLOYMENT_DRAINING_SECONDS", session)
 
+    def test_a_session_keeps_two_local_backups_because_its_artifact_is_one(self):
+        railway = tools.parse_railway_env(RAILWAY.read_text(encoding="utf-8"))
+        self.assertEqual((railway["PERPS_BACKUP_RETAIN"], railway["PAPER_BACKUP_RETAIN"]), ("30", "30"))  # a server keeps its own week
+        session = tools.to_session_env(railway, "/d")
+        self.assertEqual((session["PERPS_BACKUP_RETAIN"], session["PAPER_BACKUP_RETAIN"]), ("2", "2"))
+        self.assertNotIn("PERPS_BACKUP_RETAIN", tools.to_session_env(self.railway(), "/d"))
+
     def test_every_live_or_account_switch_must_be_off(self):
         for flag, bad in (("DRY_RUN", "false"), ("LIVE_EXECUTION_ENABLED", "true"),
                           ("LIVE_TRADING_ENABLED", "true"), ("LIVE_TRADING_ARMED", "true"),

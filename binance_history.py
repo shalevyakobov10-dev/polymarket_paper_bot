@@ -32,7 +32,7 @@ INDEXES = {"DEFI", "BTCDOM", "FOOTBALL", "BLUEBIRD"}
 METALS = {"PAXG", "XAUT", "XAU", "XAG", "XPT", "XPD"}
 EXCLUDED = {name + "USDT" for name in STABLECOINS | INDEXES | METALS}
 WORKERS = 16
-RETRY_WAITS = (1.0, 2.0)
+RETRY_WAITS = (1.0, 3.0, 10.0)  # the first run met a connection that timed out
 DAY = 86_400
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS files (name TEXT PRIMARY KEY, rows INTEGER NOT NULL, bad INTEGER NOT NULL);
@@ -54,6 +54,18 @@ class Candle(NamedTuple):
 def fetch(url: str) -> bytes:
     with urlopen(Request(url, headers={"User-Agent": "research-download/1.0"}), timeout=30) as response:
         return response.read()
+
+
+def _patient(get: Get, sleep: Callable[[float], None], read: Callable[[bytes], Any] = lambda content: content) -> Callable[[str], Any]:
+    """``read(get(url))``, asked again after a pause when the connection or the content fails; the last failure is raised."""
+    def ask(url: str) -> Any:
+        for wait in RETRY_WAITS:
+            try:
+                return read(get(url))
+            except (OSError, ValueError, IndexError, zipfile.BadZipFile):
+                sleep(wait)
+        return read(get(url))
+    return ask
 
 
 # ------------------------------------------------------------------------------------------------ listing
@@ -113,15 +125,13 @@ def parse_funding(content: bytes) -> tuple[list[tuple[int, float]], int]:
 def _download(get: Get, names: Iterable[str], parse, store, conn: sqlite3.Connection, sleep: Callable[[float], None]) -> int:
     """Fetch what is not stored yet in parallel and store each file whole; returns how many files failed."""
     known = {row[0] for row in conn.execute("SELECT name FROM files")}
+    ask = _patient(get, sleep, parse)
 
     def work(name: str):
-        for wait in (*RETRY_WAITS, None):
-            try:
-                return name, parse(get(FILES + name))
-            except (OSError, ValueError, IndexError, zipfile.BadZipFile):
-                if wait is None:
-                    return name, None
-                sleep(wait)
+        try:
+            return name, ask(FILES + name)
+        except (OSError, ValueError, IndexError, zipfile.BadZipFile):
+            return name, None
 
     failed = 0
     with ThreadPoolExecutor(WORKERS) as pool:
@@ -157,7 +167,8 @@ def collect_candles(get: Get, db: str | Path, *, sleep: Callable[[float], None] 
     conn = sqlite3.connect(path)
     try:
         conn.executescript(SCHEMA)
-        listed = _names(get, "klines", symbols(get))
+        listing = _patient(get, sleep)
+        listed = _names(listing, "klines", symbols(listing))
         store = lambda symbol, rows: conn.executemany("INSERT OR REPLACE INTO candles VALUES (?,?,?,?,?)", [(symbol, *row) for row in rows])  # noqa: E731
         failed = _download(get, _flat(listed), parse_candles, store, conn, sleep)
         return _digest(conn, "klines", listed, failed)
@@ -169,7 +180,7 @@ def collect_funding(get: Get, db: str | Path, chosen: Iterable[str], *, sleep: C
     conn = sqlite3.connect(db)
     try:
         conn.executescript(SCHEMA)
-        listed = _names(get, "fundingRate", sorted(chosen))
+        listed = _names(_patient(get, sleep), "fundingRate", sorted(chosen))
         store = lambda symbol, rows: conn.executemany("INSERT OR REPLACE INTO funding VALUES (?,?,?)", [(symbol, *row) for row in rows])  # noqa: E731
         failed = _download(get, _flat(listed), parse_funding, store, conn, sleep)
         return _digest(conn, "fundingRate", listed, failed)

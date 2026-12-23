@@ -145,8 +145,27 @@ class CollectTests(unittest.TestCase):
         broken = Archive(self.files, broken={candle_file("LUNAUSDT", "2024-01")})
         digest = history.collect_candles(broken, self.db, sleep=waits.append)
         self.assertEqual((digest["status"], digest["failed"], digest["files"]), ("partial", 1, 2))
-        self.assertEqual((broken.downloads().count(candle_file("LUNAUSDT", "2024-01")), waits), (3, [1.0, 2.0]))
+        self.assertEqual((broken.downloads().count(candle_file("LUNAUSDT", "2024-01")), waits), (len(history.RETRY_WAITS) + 1, list(history.RETRY_WAITS)))
         self.assertEqual(history.collect_candles(Archive(self.files), self.db)["status"], "ok")
+
+    def test_a_listing_that_times_out_is_asked_again(self):
+        archive, waits, failures = Archive(self.files), [], iter([TimeoutError(), OSError("reset")])
+
+        def shaky(url):
+            failure = next(failures, None) if url.startswith(history.LISTING) else None
+            if failure:
+                raise failure
+            return archive(url)
+
+        self.assertEqual(history.collect_candles(shaky, self.db, sleep=waits.append)["rows"], 5)
+        self.assertEqual(waits, list(history.RETRY_WAITS[:2]))
+
+    def test_a_listing_that_stays_down_is_an_error_not_an_empty_archive(self):
+        def down(_url):
+            raise TimeoutError
+
+        with self.assertRaises(TimeoutError):
+            history.collect_candles(down, self.db, sleep=lambda _seconds: None)
 
     def test_nothing_stored_is_empty(self):
         self.assertEqual(history.load(self.db), ({}, {}))

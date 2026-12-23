@@ -5,5 +5,5 @@
 - קבצים: `binance_history.py` (הורדה), `crypto_factors_study.py`, הבדיקות שלהם, `.github/workflows/crypto-factors-study.yml`, `.github/workflows/tests.yml` (Compile), `research/hypotheses-registry-he.md`
 - ענף: `claude/crypto-factors-long-history`
 - בטיחות: הורדת קבצים ציבוריים שמיועדים להורדה; בלי חשבון, מפתחות או קוד פקודות; בלי שינוי במנוע או במגבלות.
-- סטטוס: in progress
+- סטטוס: done (מוזג ב-#115; H18 מועמד, H19 עבר 7 מתוך 7)
 - עודכן לאחרונה: 2026-12-23

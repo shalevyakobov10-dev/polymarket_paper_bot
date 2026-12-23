@@ -1,0 +1,89 @@
+name: Perps accounts study (H17, read-only)
+
+# Rebuilds what the largest public Perps accounts held since launch, for the pre-registered rule H17.
+# Collecting and reading are separate jobs, so the quality of the data was judged before a result existed.
+# Public GET requests at the pace of the other studies. No secrets, no orders, no paper state.
+# The repository is public: addresses are never stored or printed, and the histories stay in the Actions cache (never an
+# artifact), so a rerun continues where the last one stopped.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/perps-accounts-study.yml"
+      - "perps_accounts_backfill.py"
+      - "perps_accounts_study.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: perps-accounts-study
+  cancel-in-progress: false
+
+jobs:
+  marks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache/restore@v4
+        with:
+          path: marks
+          key: perps-marks-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: perps-marks-
+      - name: Collect hourly marks and list suspicious moves
+        run: python -u perps_accounts_study.py marks --archive marks/marks.sqlite3 --accounts-db none --summary "$GITHUB_STEP_SUMMARY"
+      - uses: actions/cache/save@v4
+        with:
+          path: marks
+          key: perps-marks-${{ github.run_id }}-${{ github.run_attempt }}
+
+  accounts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache/restore@v4
+        with:
+          path: accounts
+          key: perps-accounts-${{ github.run_id }}-${{ github.run_attempt }}
+          # the sample of the registered reading: 1000 accounts as the board listed them on 2026-12-23 at 05:42 UTC
+          restore-keys: |
+            perps-accounts-51258572966-1
+            perps-accounts-
+      - name: Collect account histories and check that sizes chain
+        run: python -u perps_accounts_study.py accounts --accounts-db accounts/accounts.sqlite3 --archive none --max-seconds 5400 --summary "$GITHUB_STEP_SUMMARY"
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: accounts
+          key: perps-accounts-${{ github.run_id }}-${{ github.run_attempt }}
+
+  study:
+    needs: [marks, accounts]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache/restore@v4
+        with:
+          path: marks
+          key: perps-marks-${{ github.run_id }}-${{ github.run_attempt }}
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: accounts
+          key: perps-accounts-${{ github.run_id }}-${{ github.run_attempt }}
+          fail-on-cache-miss: true
+      - name: Read H17
+        run: python -u perps_accounts_study.py study --accounts-db accounts/accounts.sqlite3 --archive marks/marks.sqlite3 --summary "$GITHUB_STEP_SUMMARY"

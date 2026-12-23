@@ -18,13 +18,13 @@ a lead for a forward test at our own bid and ask, never approval to trade.
 from __future__ import annotations
 
 import math
-import sqlite3
 import statistics
 from collections import deque
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 import perps_funding_backfill
+import perps_history_backfill
 from perps_horizon_study import _fmt
 from perps_structure_study import describe
 
@@ -136,23 +136,10 @@ def verdict(values: Sequence[float], trades: int) -> str:
 
 def load(archive_db: str | Path) -> dict[str, tuple[dict[int, float], dict[int, float]]]:
     """``{symbol: (marks, funding)}`` for the contracts of the pairs that have stored marks."""
-    path = Path(archive_db)
-    if not path.is_file():
-        return {}
-    symbols = sorted({symbol for pair in PAIRS for symbol in pair})
-    conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
-    try:
-        rows = conn.execute(f"SELECT symbol, instrument_id, hour_ts, mark_price FROM perps_hourly_marks WHERE symbol IN ({','.join('?' * len(symbols))})",
-                            symbols).fetchall()
-    except sqlite3.OperationalError:
-        return {}
-    finally:
-        conn.close()
+    symbols = {symbol for pair in PAIRS for symbol in pair}
     funding = perps_funding_backfill.load_funding(archive_db)
-    out: dict[str, tuple[dict[int, float], dict[int, float]]] = {}
-    for symbol, instrument_id, hour, price in rows:
-        out.setdefault(symbol, ({}, funding.get(instrument_id, {})))[0][hour] = float(price)
-    return out
+    return {series.symbol: (dict(zip(map(int, series.t), series.mark)), funding.get(series.instrument_id, {}))
+            for series in perps_history_backfill.load_series(archive_db) if series.symbol in symbols}
 
 
 def _name(pair: tuple[str, str]) -> str:

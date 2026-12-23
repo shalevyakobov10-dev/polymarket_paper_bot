@@ -5,5 +5,5 @@
 - קבצים: `perps_accounts_probe.py`, `tests/test_perps_accounts_probe.py`, `.github/workflows/perps-public-api-smoke.yml` (מחליף את צעד בדיקת ההיסטוריה, שענה על השאלה ב-#107), `.github/workflows/tests.yml` (Compile)
 - ענף: `claude/perps-accounts-probe`
 - בטיחות: כ-40 GET ציבוריים; בלי מפתחות, מצב או קוד פקודות. פרטיות: הפלט מכיל שמות שדות, מספר שורות ותאריכים בלבד, בלי כתובת ובלי סכום של אף חשבון. לא מכשיל את ה-CI.
-- סטטוס: review
+- סטטוס: done (מוזג ב-#113)
 - עודכן לאחרונה: 2026-12-22

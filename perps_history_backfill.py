@@ -22,6 +22,7 @@ import math
 import sqlite3
 import statistics
 import time
+from bisect import bisect_right
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Mapping
@@ -35,6 +36,9 @@ MAX_PAGES = 24  # 1000 hourly buckets each: more than two years
 MAX_SECONDS = 300.0
 PAUSE_SECONDS = 0.15
 RATE_LIMIT_WAITS = (5.0, 10.0, 20.0)  # the first real run (0.05 s pause) lost 12 of 89 instruments to HTTP 429
+JUMP_RATIO = 1.25
+AGREE_RATIO = 1.05
+JUMPS_SHOWN = 20
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS perps_hourly_marks (
     instrument_id INTEGER NOT NULL,
@@ -155,7 +159,8 @@ def backfill(provider: Any, archive_db: str | Path, *, now_ms: int | None = None
         "complete": complete, "not_reached": len(targets) - reached, "failures": failures[:20],
         "rows_added": added, "rows_skipped": skipped, "rows": rows, "stored_instruments": stored,
         "first": iso(first), "last": iso(last_hour), "days": round((last_hour - first) / 86400.0, 1) if rows else 0.0,
-        "agreement": agreement(path),
+        "agreement": agreement(path), "jumps": jumps(path),
+        "wrong_marks": rows - sum(len(series.t) for series in load_series(path)),
     }
 
 
@@ -177,7 +182,29 @@ def agreement(archive_db: str | Path) -> dict[str, Any]:
 
 
 def load_series(archive_db: str | Path) -> list[Series]:
-    """Backfilled marks as study series (one point exactly on each stored hour); empty if there are none."""
+    """Backfilled marks as study series (one point exactly on each stored hour); empty if there are none.
+
+    A mark that is ``JUMP_RATIO`` or more away from both the hour before and the hour after, while those two agree within
+    ``AGREE_RATIO``, is left out. Of 255,298 marks up to 2026-12-23 that is one: SILVER at 2026-05-07T10:00Z carried the
+    price of gold. It alone made the 1-hour rule of H11 look 20 bps worse than it was.
+    """
+    return [_without_wrong_marks(series) for series in _stored_series(archive_db)]
+
+
+def _ratio(one: float, other: float) -> float:
+    return max(one / other, other / one)
+
+
+def _without_wrong_marks(series: Series) -> Series:
+    t, mark = series.t, series.mark
+    kept = [index for index in range(len(t)) if not (
+        0 < index < len(t) - 1 and t[index + 1] - t[index - 1] <= 2 * 3600 and _ratio(mark[index - 1], mark[index + 1]) < AGREE_RATIO
+        and min(_ratio(mark[index], mark[index - 1]), _ratio(mark[index], mark[index + 1])) >= JUMP_RATIO)]
+    return series if len(kept) == len(t) else Series(series.instrument_id, series.symbol, series.category, snapshot_ids=list(range(len(kept))),
+                                                    t=[t[index] for index in kept], mark=[mark[index] for index in kept])
+
+
+def _stored_series(archive_db: str | Path) -> list[Series]:
     path = Path(archive_db)
     if not path.is_file():
         return []
@@ -198,6 +225,24 @@ def load_series(archive_db: str | Path) -> list[Series]:
     return list(by_id.values())
 
 
+def jumps(archive_db: str | Path) -> list[dict[str, Any]]:
+    """Moves of ``JUMP_RATIO`` or more from one stored hour to the next, largest first.
+
+    H16 met one of 57 times in GOLD/SILVER. A wrong mark looks like this and so does real news, so everything the exchange
+    published is listed with what followed, the marks that ``load_series`` leaves out included.
+    """
+    found = []
+    for series in _stored_series(archive_db):
+        for index in range(1, len(series.t)):
+            before, after, when = series.mark[index - 1], series.mark[index], series.t[index]
+            ratio = _ratio(after, before)
+            if ratio >= JUMP_RATIO:
+                found.append({"symbol": series.symbol, "hour": datetime.fromtimestamp(when, timezone.utc).isoformat(), "ratio": round(ratio, 2),
+                              "hours_since_first": round((when - series.t[0]) / 3600), "hours_between": round((when - series.t[index - 1]) / 3600),
+                              "before": before, "after": after, "a_day_later": series.mark[bisect_right(series.t, when + 86400) - 1]})
+    return sorted(found, key=lambda row: -row["ratio"])
+
+
 def render(digest: Mapping[str, Any]) -> list[str]:
     lines = ["", "## Perps hourly mark backfill (public API history since launch, research data)"]
     if "rows" not in digest:
@@ -210,6 +255,10 @@ def render(digest: Mapping[str, Any]) -> list[str]:
     lines.append(f"- agreement with our own snapshots: n={agree['n']}" + ("" if not agree["n"] else
                  f", |difference| median {agree['median_abs_diff_bps']} / p95 {agree['p95_abs_diff_bps']} / max {agree['max_abs_diff_bps']} bps"))
     lines.extend(f"  - {failure}" for failure in digest["failures"])
+    lines.append(f"- moves of {JUMP_RATIO - 1:.0%} or more between two stored hours: {len(digest['jumps'])} (a wrong mark looks like this, and so does real news); "
+                 f"wrong marks left out of the studies: {digest['wrong_marks']}")
+    lines.extend(f"  - {row['symbol']} {row['hour']}, {row['hours_since_first']} h after its first mark: {row['before']:g} -> {row['after']:g} "
+                 f"(x{row['ratio']:g}, {row['hours_between']} h apart), a day later {row['a_day_later']:g}" for row in digest["jumps"][:JUMPS_SHOWN])
     return lines
 
 

@@ -5,5 +5,5 @@
 - קבצים: `.github/workflows/paper-session.yml`, `tests/test_paper_session_restore.py`, `PAPER_SESSION_HE.md`
 - ענף: `claude/paper-session-continuity`
 - בטיחות: אין שינוי במנוע, בשערים או במגבלות.
-- סטטוס: review
+- סטטוס: done (#118)
 - עודכן לאחרונה: 2026-12-23

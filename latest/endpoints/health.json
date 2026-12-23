@@ -6,7 +6,7 @@
         "backup_consecutive_failures": 0,
         "backup_error_type": null,
         "backup_files_last_run": 2,
-        "backup_manifest_name": "paper-backup-manifest-20261222T230159.935213Z.json",
+        "backup_manifest_name": "paper-backup-manifest-20261223T050934.042247Z.json",
         "backup_retry_delay_seconds": 0.0,
         "consecutive_failures": 0,
         "cycles": 22,
@@ -22,10 +22,10 @@
         "gdelt_topics_seen_in_archive_count": 7,
         "gdelt_topics_succeeded_last_cycle": 0,
         "heartbeat_fresh": true,
-        "last_backup_at": "2026-12-22T23:01:59.935213+00:00",
+        "last_backup_at": "2026-12-23T05:09:34.042247+00:00",
         "last_cycle_warning": null,
         "last_error": null,
-        "last_success_at": "2026-12-22T23:32:02.988111+00:00",
+        "last_success_at": "2026-12-23T05:24:38.068635+00:00",
         "name": "event_paper_worker",
         "news_feeds_configured_last_cycle": 28,
         "news_feeds_failed_last_cycle": 0,
@@ -113,7 +113,7 @@
           "nepal",
           "nicaragua"
         ],
-        "seconds_since_success": 894.0,
+        "seconds_since_success": 876.3,
         "stale_after_seconds": 2700,
         "status": "healthy",
         "total_failures": 0,
@@ -121,135 +121,39 @@
         "worker_state": "running"
       },
       "gdelt": {
-        "countries_seen": [
-          "albania",
-          "argentina",
-          "armenia",
-          "australia",
-          "austria",
-          "azerbaijan",
-          "belgium",
-          "brazil",
-          "bulgaria",
-          "canada",
-          "chile",
-          "china",
-          "colombia",
-          "cyprus",
-          "czech repu",
-          "denmark",
-          "egypt",
-          "finland",
-          "france",
-          "germany",
-          "ghana",
-          "greece",
-          "guatemala",
-          "hong kong",
-          "india",
-          "indonesia",
-          "israel",
-          "italy",
-          "japan",
-          "jordan",
-          "kazakhstan",
-          "lebanon",
-          "lithuania",
-          "malaysia",
-          "mexico",
-          "morocco",
-          "nepal",
-          "new zealan",
-          "nicaragua",
-          "nigeria",
-          "panama",
-          "paraguay",
-          "peru",
-          "philippine",
-          "poland",
-          "portugal",
-          "romania",
-          "russia",
-          "saudi arab",
-          "serbia",
-          "slovak rep",
-          "somalia",
-          "south afri",
-          "south kore",
-          "spain",
-          "sri lanka",
-          "sweden",
-          "switzerlan",
-          "taiwan",
-          "turkey",
-          "uganda",
-          "ukraine",
-          "united kin",
-          "united sta",
-          "venezuela",
-          "vietnam"
-        ],
-        "items_total_recent": 500,
-        "languages_seen": [
-          "ar",
-          "de",
-          "en",
-          "es",
-          "fr",
-          "hi",
-          "it",
-          "ja",
-          "ko",
-          "pt",
-          "ru",
-          "tr",
-          "und",
-          "vi",
-          "zh"
-        ],
-        "last_error": "Unexpected RuntimeError: All GDELT topic queries failed: geopolitics_security: ValueError: GDELT response is missing its articles list; macroeconomics_finance: HTTPError: HTTP Error 429: Too Many Requests; business_trade: HTTPError: HTTP Error 429: Too Many Request",
-        "last_success_at": "2026-12-22T19:10:35.286208+00:00",
+        "countries_seen": [],
+        "items_total_recent": 0,
+        "languages_seen": [],
+        "last_error": "Unexpected RuntimeError: All GDELT topic queries failed: science_space: HTTPError: HTTP Error 429: Too Many Requests; entertainment_culture: HTTPError: HTTP Error 429: Too Many Requests; law_regulation: HTTPError: HTTP Error 429: Too Many Requests",
+        "last_success_at": null,
         "name": "gdelt",
-        "non_english_items_total_recent": 320,
+        "non_english_items_total_recent": 0,
         "query_window": "1h",
-        "seconds_since_success": 16581.7,
+        "seconds_since_success": null,
         "stale_after_seconds": 900,
-        "status": "stale",
-        "topic_categories_seen": [
-          "climate_disasters",
-          "consumer_retail",
-          "education_policy",
-          "entertainment_culture",
-          "law_regulation",
-          "macroeconomics_finance",
-          "sports"
-        ],
-        "topics_attempted": [
-          "law_regulation",
-          "transport_logistics",
-          "agriculture_food",
-          "labor_employment"
-        ],
+        "status": "starting",
+        "topic_categories_seen": [],
+        "topics_attempted": [],
         "topics_configured": 18,
-        "topics_failed": 3,
-        "topics_succeeded": 1,
+        "topics_failed": 0,
+        "topics_succeeded": 0,
         "worker_running": true
       },
       "market_data": {
         "last_error": null,
-        "last_success_at": "2026-12-22T23:46:22.704408+00:00",
+        "last_success_at": "2026-12-23T05:39:04.807723+00:00",
         "name": "market_data",
-        "seconds_since_success": 34.3,
+        "seconds_since_success": 9.5,
         "stale_after_seconds": 180,
         "status": "healthy",
         "worker_running": true
       },
       "market_stream": {
         "last_error": null,
-        "last_message_at": "2026-12-22T23:46:44.967960+00:00",
-        "last_success_at": "2026-12-22T23:46:45.059852+00:00",
+        "last_message_at": "2026-12-23T05:38:42.677764+00:00",
+        "last_success_at": "2026-12-23T05:38:42.813491+00:00",
         "name": "market_stream",
-        "seconds_since_success": 12.0,
+        "seconds_since_success": 31.5,
         "stale_after_seconds": 180,
         "status": "healthy",
         "worker_running": true
@@ -257,10 +161,10 @@
       "model_learning": {
         "feedback_forecasts_scored_total": 0,
         "last_error": null,
-        "last_success_at": "2026-12-22T23:32:19.453894+00:00",
+        "last_success_at": "2026-12-23T05:24:34.721407+00:00",
         "model_status": "insufficient_data",
         "name": "model_learning",
-        "seconds_since_success": 877.6,
+        "seconds_since_success": 879.6,
         "stale_after_seconds": 2700,
         "status": "healthy",
         "training_markets": 0,
@@ -268,9 +172,9 @@
       },
       "news": {
         "last_error": null,
-        "last_success_at": "2026-12-22T23:45:54.049618+00:00",
+        "last_success_at": "2026-12-23T05:38:34.377690+00:00",
         "name": "news",
-        "seconds_since_success": 63.0,
+        "seconds_since_success": 39.9,
         "stale_after_seconds": 900,
         "status": "healthy",
         "worker_running": true
@@ -278,116 +182,35 @@
       "perps_market_data": {
         "fee_coverage_by_category": {
           "commodity": {
-            "markets": 2,
-            "missing": 2,
-            "verified": 0
+            "markets": 4,
+            "missing": 0,
+            "verified": 4
           },
           "crypto": {
-            "markets": 20,
-            "missing": 20,
-            "verified": 0
+            "markets": 19,
+            "missing": 0,
+            "verified": 19
           },
           "equity": {
             "markets": 6,
             "missing": 0,
             "verified": 6
           },
-          "pre_ipo": {
-            "markets": 2,
-            "missing": 2,
-            "verified": 0
+          "index": {
+            "markets": 1,
+            "missing": 0,
+            "verified": 1
           }
         },
-        "fee_coverage_status": "partial",
+        "fee_coverage_status": "complete",
         "last_error": null,
-        "last_heartbeat_at": "2026-12-22T23:46:36.563992+00:00",
-        "last_success_at": "2026-12-22T23:46:36.536347+00:00",
+        "last_heartbeat_at": "2026-12-23T05:39:01.104645+00:00",
+        "last_success_at": "2026-12-23T05:39:01.081704+00:00",
         "markets_in_last_snapshot": 30,
-        "markets_missing_fee_schedule": [
-          {
-            "category": "commodity",
-            "symbol": "H100-USD"
-          },
-          {
-            "category": "commodity",
-            "symbol": "SILVER-USD"
-          },
-          {
-            "category": "crypto",
-            "symbol": "AAVE-USD"
-          },
-          {
-            "category": "crypto",
-            "symbol": "ARB-USD"
-          },
-          {
-            "category": "crypto",
-            "symbol": "AVAX-USD"
-          },
-          {
-            "category": "crypto",
-            "symbol": "BNB-USD"
-          },
-          {
-            "category": "crypto",
-            "symbol": "CASHCAT-USD"
-          },
-          {
-            "category": "crypto",
-            "symbol": "DOGE-USD"
-          },
-          {
-            "category": "crypto",
-            "symbol": "ENA-USD"
-          },
-          {
-            "category": "crypto",
-            "symbol": "FARTCOIN-USD"
-          },
-          {
-            "category": "crypto",
-            "symbol": "JUP-USD"
-          },
-          {
-            "category": "crypto",
-            "symbol": "KPEPE-USD"
-          },
-          {
-            "category": "crypto",
-            "symbol": "LIT-USD"
-          },
-          {
-            "category": "crypto",
-            "symbol": "MORPHO-USD"
-          },
-          {
-            "category": "crypto",
-            "symbol": "NEAR-USD"
-          },
-          {
-            "category": "crypto",
-            "symbol": "PONS-USD"
-          },
-          {
-            "category": "crypto",
-            "symbol": "PUMP-USD"
-          },
-          {
-            "category": "crypto",
-            "symbol": "UNI-USD"
-          },
-          {
-            "category": "crypto",
-            "symbol": "WLD-USD"
-          },
-          {
-            "category": "crypto",
-            "symbol": "XMR-USD"
-          }
-        ],
-        "markets_with_verified_fee_schedule": 6,
+        "markets_missing_fee_schedule": [],
+        "markets_with_verified_fee_schedule": 30,
         "name": "perps_market_data",
-        "seconds_since_heartbeat": 20.5,
+        "seconds_since_heartbeat": 13.2,
         "stale_after_seconds": 500,
         "status": "healthy",
         "supervisor_worker_state": "running",
@@ -399,19 +222,19 @@
         "backup_files_expected_last_run": 2,
         "backup_files_last_run": 2,
         "backup_interval_hours": 6,
-        "backup_manifest_name": "paper-backup-manifest-20261222T181709.287266Z.json",
-        "last_backup_at": "2026-12-22T18:17:09.287266+00:00",
+        "backup_manifest_name": "paper-backup-manifest-20261223T000923.725675Z.json",
+        "last_backup_at": "2026-12-23T00:09:23.725675+00:00",
         "name": "perps_paper_backup",
         "perps_order_journal_backed_up": false,
         "perps_order_journal_present": false,
-        "seconds_since_backup": 19787.7,
+        "seconds_since_backup": 19790.6,
         "stale_after_seconds": 28800,
         "status": "healthy"
       },
       "perps_paper_engine": {
-        "closed_positions": 40,
+        "closed_positions": 62,
         "degraded_reason": null,
-        "fee_coverage_status": "partial",
+        "fee_coverage_status": "complete",
         "fee_verified_entry_path_available": true,
         "halt_reason": null,
         "live_execution_enabled": false,
@@ -420,14 +243,14 @@
         "order_submission_allowed": false,
         "status": "healthy",
         "supervisor_worker_state": "running",
-        "verified_fee_markets": 6,
+        "verified_fee_markets": 30,
         "worker_state": "healthy"
       },
       "resolutions": {
         "last_error": null,
-        "last_success_at": "2026-12-22T23:32:19.751565+00:00",
+        "last_success_at": "2026-12-23T05:24:35.355968+00:00",
         "name": "resolutions",
-        "seconds_since_success": 877.3,
+        "seconds_since_success": 879.0,
         "stale_after_seconds": 2700,
         "status": "healthy",
         "worker_running": true
@@ -439,7 +262,7 @@
     ],
     "health_policy": "market_data_is_required; event_paper_worker_is_required_when_enabled; perps_account_supervisor_is_required_when_enabled; news_gdelt_resolution_stream_and_model_learning_are_optional; perps_market_data_is_required_when_enabled; perps_paper_engine_is_required_when_enabled; recent_verified_perps_paper_and_market_history_backups_are_required_when_enabled",
     "last_error": null,
-    "last_success_at": "2026-12-22T23:46:22.704408+00:00",
+    "last_success_at": "2026-12-23T05:39:04.807723+00:00",
     "mode": "paper_only",
     "next_retry_at": null,
     "ok": true,
@@ -452,7 +275,7 @@
       "perps_paper_backup"
     ],
     "retry_delay_seconds": 0.0,
-    "seconds_since_success": 34.3,
+    "seconds_since_success": 9.5,
     "stale_after_seconds": 180,
     "status": "degraded",
     "worker_running": true

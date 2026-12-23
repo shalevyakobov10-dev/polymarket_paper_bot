@@ -59,3 +59,9 @@ jobs:
         run: python -u crypto_factors_study.py study --db history/binance.sqlite3 --summary "$GITHUB_STEP_SUMMARY"
       - name: Try to break the candidate (H19)
         run: python -u crypto_factors_study.py stress --db history/binance.sqlite3 --summary "$GITHUB_STEP_SUMMARY"
+      - name: Inputs of the forward paper book (H21)
+        run: |
+          python -u perps_factor_book.py limits
+          python -u perps_factor_book.py export --history history/binance.sqlite3 > closes.csv
+          cat closes.csv
+          cmp closes.csv research/btc_eth_daily_closes.csv && echo "the stored closes match the archive"

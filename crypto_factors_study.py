@@ -327,8 +327,11 @@ def statistics_of(weeks: Mapping[int, float]) -> dict[str, Any]:
 
 
 def evaluate(prices: Prices, rates: Rates) -> dict[str, Any]:
-    cells = weekly_cells(prices, rates)
-    return {"cells": [{"name": name, **statistics_of(weeks), "verdict": verdict([weeks[day] for day in sorted(weeks)])} for name, weeks in cells.items()],
+    held = strategies(prices, rates)
+    parts = {part: (sign, combine(held, part=part)) for part, sign in (("gross", 1), ("funding", -1), ("cost", -1))}
+    made_of = lambda name: {f"{label}_pct": round(sign * statistics.fmean(cells[name].values()) * WEEKS_A_YEAR * 100, 1) if cells[name] else None  # noqa: E731
+                            for label, (sign, cells) in zip(("price", "funding", "cost"), parts.values())}
+    return {"cells": [{"name": name, **statistics_of(weeks), **made_of(name), "verdict": verdict([weeks[day] for day in sorted(weeks)])} for name, weeks in combine(held).items()],
             "buy_and_hold": statistics_of(buy_and_hold(prices, rates))}
 
 
@@ -352,7 +355,8 @@ def render(digest: Mapping[str, Any]) -> list[str]:
     if digest.get("status") != "ok":
         return lines + [f"- {digest.get('status', 'not_available')}: {digest.get('reason', '')}"]
     lines.append(f"- {digest['coins']} coins of Binance's public archive, delisted ones included; net of {COST_BPS:g} bps per weight changed and of settled funding; returns are simple sums on constant capital:")
-    lines += [f"  - {cell['name']}: {_line(cell)} -> {cell['verdict']}" for cell in digest["cells"]]
+    lines += [f"  - {cell['name']}: {_line(cell)}" + (f"; made of price {cell['price_pct']:+g}%, funding {cell['funding_pct']:+g}%, cost {cell['cost_pct']:+g}% a year" if cell["weeks"] > 1 else "")
+              + f" -> {cell['verdict']}" for cell in digest["cells"]]
     lines.append(f"  - for comparison, buy and hold BTC and ETH with funding: {_line(digest['buy_and_hold'])}")
     lines.append("- note: another exchange's prices at our costs; a candidate is a lead for a forward test at our venue's own prices, never approval to trade")
     return lines

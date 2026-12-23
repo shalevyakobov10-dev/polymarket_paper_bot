@@ -409,6 +409,18 @@ class StudyTests(unittest.TestCase):
         week = max(shared)
         self.assertAlmostEqual(cells["together"][week], (cells["trend"][week] + cells["momentum"][week] + cells["carry"][week]) / 3)
 
+    def test_each_strategy_is_shown_as_price_funding_and_cost(self):
+        prices, rates = world(momentum=0.002, days=400)
+        digest = study.evaluate(prices, rates)
+        held = study.cross_section(prices, rates, "carry")
+        carry = next(cell for cell in digest["cells"] if cell["name"] == "carry")
+        self.assertAlmostEqual(carry["funding_pct"], -sum(row.funding for row in held.values()) / len(held) * study.WEEKS_A_YEAR * 100, delta=0.051)
+        self.assertGreater(carry["funding_pct"], 0)  # carry is paid for what it holds
+        for cell in digest["cells"]:
+            self.assertAlmostEqual(cell["price_pct"] + cell["funding_pct"] + cell["cost_pct"], cell["annual_pct"], delta=0.2)
+            self.assertLess(cell["cost_pct"], 0)
+        self.assertIn(f"price {carry['price_pct']:+g}%, funding {carry['funding_pct']:+g}%, cost {carry['cost_pct']:+g}%", "\n".join(study.render({"status": "ok", "coins": 24, **digest})))
+
     def test_quality_names_members_and_wild_days_but_no_result(self):
         prices, rates = world(momentum=0.0, days=120)
         prices["C05USDT"][D0 + 60] = Candle(100.0, prices["C05USDT"][D0 + 59].vwap * 4, 1e6)

@@ -1,0 +1,156 @@
+from __future__ import annotations
+
+import io
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+import binance_history as history
+
+DAY_MS = 86_400_000
+JAN = 1_704_067_200_000  # 2024-01-01T00:00:00Z
+HEADER = "open_time,open,high,low,close,volume,close_time,quote_volume,count,taker_buy_volume,taker_buy_quote_volume,ignore\n"
+
+
+def zipped(text: str) -> bytes:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("data.csv", text)
+    return buffer.getvalue()
+
+
+def candles(first_ms: int, closes, *, volume=10.0, header=True, unit=1) -> str:
+    rows = [f"{(first_ms + index * DAY_MS) * unit},{close},{close * 1.1},{close * 0.9},{close},{volume},{(first_ms + (index + 1) * DAY_MS) * unit - 1},"
+            f"{close * volume * 1.01},5,1,1,0" for index, close in enumerate(closes)]
+    return (HEADER if header else "") + "\n".join(rows) + "\n"
+
+
+def funding(first_ms: int, rates, *, header=True) -> str:
+    rows = [f"{first_ms + index * DAY_MS // 3},8,{rate}" for index, rate in enumerate(rates)]
+    return ("calc_time,funding_interval_hours,last_funding_rate\n" if header else "") + "\n".join(rows) + "\n"
+
+
+class Archive:
+    """The bucket: a listing that is cut at ``page`` names, and the files."""
+
+    def __init__(self, files: dict[str, bytes], *, page=1000, broken=()):
+        self.files, self.page, self.broken, self.asked = files, page, set(broken), []
+
+    def __call__(self, url: str) -> bytes:
+        self.asked.append(url)
+        if url.startswith(history.FILES):
+            name = url[len(history.FILES):]
+            if name in self.broken:
+                raise OSError("reset")
+            return self.files[name]
+        query = dict(part.split("=", 1) for part in url.split("?", 1)[1].split("&"))
+        prefix, marker = query["prefix"].replace("%2F", "/"), query.get("marker", "").replace("%2F", "/")
+        names, folders = [], []
+        for name in sorted(self.files):
+            if not name.startswith(prefix):
+                continue
+            rest = name[len(prefix):]
+            entry = prefix + rest.split("/")[0] + "/" if "/" in rest else name
+            if entry > marker and entry not in names + folders:
+                (folders if entry.endswith("/") else names).append(entry)
+        entries = sorted(names + folders)
+        shown = entries[:self.page]
+        more = len(entries) > self.page
+        body = "".join(f"<CommonPrefixes><Prefix>{entry}</Prefix></CommonPrefixes>" if entry.endswith("/") else f"<Contents><Key>{entry}</Key></Contents>" for entry in shown)
+        return (f'<?xml version="1.0"?><ListBucketResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><IsTruncated>{str(more).lower()}</IsTruncated>'
+                f"{f'<NextMarker>{shown[-1]}</NextMarker>' if more else ''}{body}</ListBucketResult>").encode()
+
+    def downloads(self):
+        return [url[len(history.FILES):] for url in self.asked if url.startswith(history.FILES)]
+
+
+def candle_file(symbol, month):
+    return f"data/futures/um/monthly/klines/{symbol}/1d/{symbol}-1d-{month}.zip"
+
+
+def funding_file(symbol, month):
+    return f"data/futures/um/monthly/fundingRate/{symbol}/{symbol}-fundingRate-{month}.zip"
+
+
+class ListingTests(unittest.TestCase):
+    def test_only_perpetuals_in_usdt_that_are_not_excluded(self):
+        names = ["BTCUSDT", "BTCUSDT_240329", "ETHBUSD", "USDCUSDT", "BTCDOMUSDT", "PAXGUSDT", "1000PEPEUSDT", "LUNAUSDT"]
+        archive = Archive({candle_file(name, "2024-01"): b"" for name in names}, page=3)
+        self.assertEqual(history.symbols(archive), ["1000PEPEUSDT", "BTCUSDT", "LUNAUSDT"])
+
+    def test_months_inside_the_sample_without_checksums(self):
+        months = ["2019-12", "2020-01", "2024-05", "2026-11", "2026-12"]
+        files = {candle_file("BTCUSDT", month): b"" for month in months}
+        files.update({name + ".CHECKSUM": b"" for name in list(files)})
+        found = history.monthly_files(Archive(files, page=2), "klines", "BTCUSDT")
+        self.assertEqual(found, [candle_file("BTCUSDT", month) for month in ("2020-01", "2024-05", "2026-11")])
+
+
+class ParseTests(unittest.TestCase):
+    def test_candles_with_and_without_a_header(self):
+        for header in (True, False):
+            rows, bad = history.parse_candles(zipped(candles(JAN, [100.0, 110.0], header=header)))
+            self.assertEqual(([(day, close, round(vwap, 6), round(money, 6)) for day, close, vwap, money in rows], bad),
+                             ([(JAN // DAY_MS, 100.0, 101.0, 1010.0), (JAN // DAY_MS + 1, 110.0, 111.1, 1111.0)], 0))
+
+    def test_microseconds_are_read_as_the_same_day(self):
+        rows, _ = history.parse_candles(zipped(candles(JAN, [100.0], unit=1000)))
+        self.assertEqual(rows[0][0], JAN // DAY_MS)
+
+    def test_a_day_without_trades_keeps_its_close(self):
+        rows, bad = history.parse_candles(zipped(candles(JAN, [100.0], volume=0.0)))
+        self.assertEqual((rows[0][1:], bad), ((100.0, 100.0, 0.0), 0))
+
+    def test_an_average_outside_the_days_range_is_dropped(self):
+        text = f"{JAN},100,105,95,100,10,{JAN + DAY_MS - 1},5000,5,1,1,0\n{JAN + DAY_MS},0,0,0,0,0,{JAN},0,0,0,0,0\n"
+        self.assertEqual(history.parse_candles(zipped(text)), ([], 2))
+
+    def test_funding_keeps_time_and_rate(self):
+        for header in (True, False):
+            self.assertEqual(history.parse_funding(zipped(funding(JAN, ["0.0001", "-0.0003"], header=header))),
+                             ([(JAN // 1000, 0.0001), (JAN // 1000 + 28_800, -0.0003)], 0))
+
+
+class CollectTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.db = Path(folder.name) / "history.sqlite3"
+        self.files = {candle_file("BTCUSDT", "2024-01"): zipped(candles(JAN, [100.0, 101.0, 102.0])),
+                      candle_file("BTCUSDT", "2024-02"): zipped(candles(JAN + 31 * DAY_MS, [103.0])),
+                      candle_file("LUNAUSDT", "2024-01"): zipped(candles(JAN, [5.0])),
+                      funding_file("BTCUSDT", "2024-01"): zipped(funding(JAN, ["0.0001"] * 3))}
+
+    def test_candles_of_every_symbol_then_funding_of_the_chosen(self):
+        archive = Archive(self.files)
+        digest = history.collect_candles(archive, self.db)
+        self.assertEqual((digest["status"], digest["symbols"], digest["files"], digest["rows"], digest["failed"]), ("ok", 2, 3, 5, 0))
+        digest = history.collect_funding(archive, self.db, ["BTCUSDT", "LUNAUSDT"])
+        self.assertEqual((digest["status"], digest["files"], digest["rows"], digest["without_files"]), ("ok", 1, 3, ["LUNAUSDT"]))
+        prices, rates = history.load(self.db)
+        self.assertEqual(sorted(prices), ["BTCUSDT", "LUNAUSDT"])
+        self.assertEqual([prices["BTCUSDT"][JAN // DAY_MS + index].close for index in (0, 1, 2, 31)], [100.0, 101.0, 102.0, 103.0])
+        self.assertAlmostEqual(prices["BTCUSDT"][JAN // DAY_MS].vwap, 101.0)
+        self.assertEqual(rates, {"BTCUSDT": [(JAN // 1000 + index * 28_800, 0.0001) for index in range(3)]})
+
+    def test_a_second_run_downloads_nothing_again(self):
+        history.collect_candles(Archive(self.files), self.db)
+        again = Archive(self.files)
+        digest = history.collect_candles(again, self.db)
+        self.assertEqual((again.downloads(), digest["files"], digest["rows"]), ([], 3, 5))
+
+    def test_a_broken_file_is_tried_again_reported_and_left_for_the_next_run(self):
+        waits = []
+        broken = Archive(self.files, broken={candle_file("LUNAUSDT", "2024-01")})
+        digest = history.collect_candles(broken, self.db, sleep=waits.append)
+        self.assertEqual((digest["status"], digest["failed"], digest["files"]), ("partial", 1, 2))
+        self.assertEqual((broken.downloads().count(candle_file("LUNAUSDT", "2024-01")), waits), (3, [1.0, 2.0]))
+        self.assertEqual(history.collect_candles(Archive(self.files), self.db)["status"], "ok")
+
+    def test_nothing_stored_is_empty(self):
+        self.assertEqual(history.load(self.db), ({}, {}))
+
+
+if __name__ == "__main__":
+    unittest.main()

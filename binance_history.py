@@ -1,0 +1,195 @@
+"""Daily candles and funding of crypto perpetuals from Binance's public archive (research data for H18).
+
+The venue we trade on has 231 days of history. The same coins trade as USDT-margined perpetuals on Binance since 2019,
+and Binance publishes that history as monthly files for anyone to download (https://github.com/binance/binance-public-data),
+coins that were delisted later included. This module lists the archive, downloads the daily candles of every such
+perpetual and the funding of the ones a study asks for, and stores them in SQLite.
+
+Left out by name, because H18 is about coins: stablecoins, index products, and tokens or contracts on metals and stocks.
+Public files only: no account, key or order code.
+"""
+from __future__ import annotations
+
+import csv
+import io
+import re
+import sqlite3
+import time
+import zipfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Any, Callable, Iterable, NamedTuple
+from urllib.parse import quote
+from urllib.request import Request, urlopen
+from xml.etree import ElementTree
+
+LISTING = "https://s3-ap-northeast-1.amazonaws.com/data.binance.vision"
+FILES = "https://data.binance.vision/"
+ROOT = "data/futures/um/monthly/"
+FIRST_MONTH, LAST_MONTH = "2020-01", "2026-11"
+STABLECOINS = {"USDC", "BUSD", "TUSD", "USDP", "FDUSD", "DAI", "USDE", "USD1", "EUR", "EURS", "USTC", "UST"}
+INDEXES = {"DEFI", "BTCDOM", "FOOTBALL", "BLUEBIRD"}
+METALS = {"PAXG", "XAUT", "XAU", "XAG", "XPT", "XPD"}
+EXCLUDED = {name + "USDT" for name in STABLECOINS | INDEXES | METALS}
+WORKERS = 16
+RETRY_WAITS = (1.0, 2.0)
+DAY = 86_400
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS files (name TEXT PRIMARY KEY, rows INTEGER NOT NULL, bad INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS candles (
+    symbol TEXT NOT NULL, day INTEGER NOT NULL, close REAL NOT NULL, vwap REAL NOT NULL, money REAL NOT NULL, PRIMARY KEY (symbol, day)
+);
+CREATE TABLE IF NOT EXISTS funding (symbol TEXT NOT NULL, ts INTEGER NOT NULL, rate REAL NOT NULL, PRIMARY KEY (symbol, ts));
+"""
+Get = Callable[[str], bytes]
+
+
+class Candle(NamedTuple):
+    """One UTC day: closing price, volume-weighted average price and traded USDT."""
+    close: float
+    vwap: float
+    money: float
+
+
+def fetch(url: str) -> bytes:
+    with urlopen(Request(url, headers={"User-Agent": "research-download/1.0"}), timeout=30) as response:
+        return response.read()
+
+
+# ------------------------------------------------------------------------------------------------ listing
+def _list(get: Get, prefix: str) -> list[str]:
+    """Names directly under ``prefix``; folders end with a slash."""
+    names: list[str] = []
+    marker = ""
+    while True:
+        page = ElementTree.fromstring(get(f"{LISTING}?delimiter=/&prefix={quote(prefix, safe='')}" + (f"&marker={quote(marker, safe='')}" if marker else "")))
+        found = [node.text or "" for node in page.iter() if node.tag.endswith("}Key") or (node.tag.endswith("}Prefix") and node.text != prefix)]
+        names.extend(found)
+        if (page.findtext("{*}IsTruncated") or "false") != "true" or not found:
+            return names
+        marker = page.findtext("{*}NextMarker") or max(found)
+
+
+def symbols(get: Get) -> list[str]:
+    names = (name.removesuffix("/").rsplit("/", 1)[-1] for name in _list(get, ROOT + "klines/"))
+    return sorted(name for name in names if name.endswith("USDT") and name not in EXCLUDED)
+
+
+def monthly_files(get: Get, kind: str, symbol: str) -> list[str]:
+    folder = f"{ROOT}{kind}/{symbol}/" + ("1d/" if kind == "klines" else "")
+    dated = ((re.search(r"-(\d{4}-\d{2})\.zip$", name), name) for name in _list(get, folder))
+    return sorted(name for month, name in dated if month and FIRST_MONTH <= month[1] <= LAST_MONTH)
+
+
+# ------------------------------------------------------------------------------------------------ files
+def _csv(content: bytes) -> list[list[str]]:
+    with zipfile.ZipFile(io.BytesIO(content)) as archive:
+        rows = list(csv.reader(io.StringIO(archive.read(archive.namelist()[0]).decode("utf-8"))))
+    return [row for row in rows if row and row[0].isdigit()]  # files up to 2021 have no header line
+
+
+def _seconds(stamp: str) -> int:
+    value = int(stamp)
+    return value // (1_000_000 if value > 10 ** 14 else 1000)
+
+
+def parse_candles(content: bytes) -> tuple[list[tuple[int, float, float, float]], int]:
+    """``(day, close, vwap, money)`` per row, and how many rows made no sense."""
+    out, bad = [], 0
+    for row in _csv(content):
+        high, low, close, volume, money = (float(row[index]) for index in (2, 3, 4, 5, 7))
+        vwap = money / volume if volume > 0 else close
+        if low > 0 and low * 0.999 <= vwap <= high * 1.001:
+            out.append((_seconds(row[0]) // DAY, close, vwap, money))
+        else:
+            bad += 1
+    return out, bad
+
+
+def parse_funding(content: bytes) -> tuple[list[tuple[int, float]], int]:
+    return [(_seconds(row[0]), float(row[-1])) for row in _csv(content)], 0
+
+
+def _download(get: Get, names: Iterable[str], parse, store, conn: sqlite3.Connection, sleep: Callable[[float], None]) -> int:
+    """Fetch what is not stored yet in parallel and store each file whole; returns how many files failed."""
+    known = {row[0] for row in conn.execute("SELECT name FROM files")}
+
+    def work(name: str):
+        for wait in (*RETRY_WAITS, None):
+            try:
+                return name, parse(get(FILES + name))
+            except (OSError, ValueError, IndexError, zipfile.BadZipFile):
+                if wait is None:
+                    return name, None
+                sleep(wait)
+
+    failed = 0
+    with ThreadPoolExecutor(WORKERS) as pool:
+        for name, parsed in pool.map(work, [name for name in names if name not in known]):
+            if parsed is None:
+                failed += 1
+                continue
+            rows, bad = parsed
+            with conn:
+                store(name.split("/")[5], rows)
+                conn.execute("INSERT INTO files VALUES (?,?,?)", (name, len(rows), bad))
+    return failed
+
+
+def _names(get: Get, kind: str, chosen: list[str]) -> dict[str, list[str]]:
+    with ThreadPoolExecutor(WORKERS) as pool:
+        return dict(zip(chosen, pool.map(lambda symbol: monthly_files(get, kind, symbol), chosen)))
+
+
+def _flat(listed: dict[str, list[str]]) -> list[str]:
+    return [name for names in listed.values() for name in names]
+
+
+def _digest(conn: sqlite3.Connection, kind: str, listed: dict[str, list[str]], failed: int) -> dict[str, Any]:
+    files, rows, bad = conn.execute("SELECT COUNT(*), COALESCE(SUM(rows), 0), COALESCE(SUM(bad), 0) FROM files WHERE name LIKE ?", (f"{ROOT}{kind}/%",)).fetchone()
+    return {"status": "partial" if failed or not files else "ok", "symbols": len(listed), "files": files, "rows": rows, "bad_rows": bad, "failed": failed,
+            "without_files": [symbol for symbol, names in listed.items() if not names]}
+
+
+def collect_candles(get: Get, db: str | Path, *, sleep: Callable[[float], None] = time.sleep) -> dict[str, Any]:
+    path = Path(db)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(path)
+    try:
+        conn.executescript(SCHEMA)
+        listed = _names(get, "klines", symbols(get))
+        store = lambda symbol, rows: conn.executemany("INSERT OR REPLACE INTO candles VALUES (?,?,?,?,?)", [(symbol, *row) for row in rows])  # noqa: E731
+        failed = _download(get, _flat(listed), parse_candles, store, conn, sleep)
+        return _digest(conn, "klines", listed, failed)
+    finally:
+        conn.close()
+
+
+def collect_funding(get: Get, db: str | Path, chosen: Iterable[str], *, sleep: Callable[[float], None] = time.sleep) -> dict[str, Any]:
+    conn = sqlite3.connect(db)
+    try:
+        conn.executescript(SCHEMA)
+        listed = _names(get, "fundingRate", sorted(chosen))
+        store = lambda symbol, rows: conn.executemany("INSERT OR REPLACE INTO funding VALUES (?,?,?)", [(symbol, *row) for row in rows])  # noqa: E731
+        failed = _download(get, _flat(listed), parse_funding, store, conn, sleep)
+        return _digest(conn, "fundingRate", listed, failed)
+    finally:
+        conn.close()
+
+
+def load(db: str | Path) -> tuple[dict[str, dict[int, Candle]], dict[str, list[tuple[int, float]]]]:
+    """``({symbol: {day: Candle}}, {symbol: [(ts, rate)] in time order})``."""
+    path = Path(db)
+    if not path.is_file():
+        return {}, {}
+    conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    try:
+        prices: dict[str, dict[int, Candle]] = {}
+        for symbol, day, close, vwap, money in conn.execute("SELECT symbol, day, close, vwap, money FROM candles ORDER BY symbol, day"):
+            prices.setdefault(symbol, {})[day] = Candle(close, vwap, money)
+        rates: dict[str, list[tuple[int, float]]] = {}
+        for symbol, ts, rate in conn.execute("SELECT symbol, ts, rate FROM funding ORDER BY symbol, ts"):
+            rates.setdefault(symbol, []).append((ts, rate))
+    finally:
+        conn.close()
+    return prices, rates

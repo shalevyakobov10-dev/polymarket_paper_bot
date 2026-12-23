@@ -34,12 +34,15 @@ FIRST_MONTH, LAST_MONTH = "2020-01", "2026-11"
 STABLECOINS = {"USDC", "BUSD", "TUSD", "USDP", "FDUSD", "DAI", "USDE", "USD1", "EUR", "EURS", "USTC", "UST"}
 INDEXES = {"DEFI", "BTCDOM", "FOOTBALL", "BLUEBIRD"}
 COMMODITIES = {"PAXG", "XAUT", "XAU", "XAG", "XPT", "XPD", "COPPER", "CL", "BZ", "NATGAS"}
-STOCKS = {  # and funds and companies before their listing
-    "AAPL", "AMD", "AMZN", "ANTHROPIC", "ARM", "ASML", "AVGO", "BABA", "COIN", "COST", "CRCL", "CRWV", "DRAM", "EWJ", "EWY", "EWZ", "FXI", "GOOGL", "HOOD", "IBM", "INTC",
-    "IWM", "KORU", "KWEB", "LLY", "META", "MRVL", "MSFT", "MSTR", "MU", "NFLX", "NVDA", "OPENAI", "ORCL", "PLTR", "QCOM", "QQQ", "RDDT", "SAMSUNG", "SKHY", "SKHYNIX", "SMCI",
-    "SNDK", "SNXX", "SOXL", "SOXS", "SPACEX", "SPCX", "SPY", "SQQQ", "TQQQ", "TSLA", "TSM", "UVXY", "WDC",
-}
+STOCKS = set("""AAOI AAPL ABBV ACN ADBE AKAM ALAB AMAT AMC AMD AMDL AMGN AMZN ANET ANTHROPIC APLD APP ARM ASML ASTS AVGO AXTI BABA BAC BE BITO BMNR BRKB BWET BX BYD CAT CBRS CCJ
+    CEG CIEN COHR COIN COST CRCL CRDO CRM CRML CRWD CRWV CSCO CSOPSAMSUNG2L CSOPSKHYNIX2L CVNA CXMT DDOG DELL DIS DJT DKNG DRAM EBAY EIDO EQT ETN EWJ EWT EWY EWZ EWZS FLEX FLNC FRHC
+    FWDI FXI GDX GEV GIGADEV GLW GME GOOGL GPRO GS HANMI HD HIMS HK0625 HK0700 HK0992 HK1810 HK1888 HOOD HPE HUT HYUNDAI IBIT IBKR IBM IGV INTC INTW IONQ IREN IWM JNJ JPM KLAC KO
+    KODEX200 KORU KSTR KUAISHOU KWEB LGELECTRONICS LITE LLY LRCX MARA MCD MDB MEITUAN MELI META MINIMAX MOONSHOT MP MRK MRNA MRVL MSFT MSTR MSTU MU MUU MVLL NAVER NBIS NET NFLX NIO
+    NKE NOK NOW NVDA NVDL NVO OKLO ONDS OPENAI ORCL OURA OXY PANW PATH PDD PFE PLTR POPMART PYPL QCOM QQQ RDDT RDW RIVN RKLB SAMSUNG SAMSUNGEM SHOP SKDD SKHY SKHYNIX SKUU SMCI SMH SMR
+    SNDK SNOW SNPS SNXX SOFI SONY SOXL SOXS SOXX SPACEX SPCX SPY SQQQ STM STRC STXX TBT TEAM TEM TENCENT TER TMF TQQQ TSLA TSLL TSM TTWO TWST TXN TZA UBER UNH UNITREE URNM USAR
+    USDBRL UVXY VKTX VRT VST WDC WEN WMT XBI XIAOMI XLE XOM ZHIPU ZHONGJI ZM ZS""".split())  # and funds and companies before their listing
 EXCLUDED = {name + "USDT" for name in STABLECOINS | INDEXES | COMMODITIES | STOCKS}
+EXCLUDED_CONTRACTS = {"ANTUSDT#2", "MDTUSDT#2", "NUUSDT#2"}  # symbols of old coins that passed to companies late in 2026
 NEW_CONTRACT_RATIO = 1.5
 NEW_CONTRACT_GAP = 7
 WORKERS = 16
@@ -133,22 +136,22 @@ def parse_funding(content: bytes) -> tuple[list[tuple[int, float]], int]:
     return [(_seconds(row[0]), float(row[-1])) for row in _csv(content)], 0
 
 
-def _download(get: Get, names: Iterable[str], parse, store, conn: sqlite3.Connection, sleep: Callable[[float], None]) -> int:
-    """Fetch what is not stored yet in parallel and store each file whole; returns how many files failed."""
+def _download(get: Get, names: Iterable[str], parse, store, conn: sqlite3.Connection, sleep: Callable[[float], None]) -> list[str]:
+    """Fetch what is not stored yet in parallel and store each file whole; returns the files that failed and why."""
     known = {row[0] for row in conn.execute("SELECT name FROM files")}
     ask = _patient(get, sleep, parse)
 
     def work(name: str):
         try:
             return name, ask(FILES + name)
-        except (OSError, ValueError, IndexError, zipfile.BadZipFile):
-            return name, None
+        except (OSError, ValueError, IndexError, zipfile.BadZipFile) as exc:
+            return name, f"{name.rsplit('/', 1)[-1]}: {type(exc).__name__}: {str(exc)[:80]}"
 
-    failed = 0
+    failed: list[str] = []
     with ThreadPoolExecutor(WORKERS) as pool:
         for name, parsed in pool.map(work, [name for name in names if name not in known]):
-            if parsed is None:
-                failed += 1
+            if isinstance(parsed, str):
+                failed.append(parsed)
                 continue
             rows, bad = parsed
             with conn:
@@ -166,7 +169,7 @@ def _flat(listed: dict[str, list[str]]) -> list[str]:
     return [name for names in listed.values() for name in names]
 
 
-def _digest(conn: sqlite3.Connection, kind: str, listed: dict[str, list[str]], failed: int) -> dict[str, Any]:
+def _digest(conn: sqlite3.Connection, kind: str, listed: dict[str, list[str]], failed: list[str]) -> dict[str, Any]:
     files, rows, bad = conn.execute("SELECT COUNT(*), COALESCE(SUM(rows), 0), COALESCE(SUM(bad), 0) FROM files WHERE name LIKE ?", (f"{ROOT}{kind}/%",)).fetchone()
     return {"status": "partial" if failed or not files else "ok", "symbols": len(listed), "files": files, "rows": rows, "bad_rows": bad, "failed": failed,
             "without_files": [symbol for symbol, names in listed.items() if not names]}
@@ -216,13 +219,15 @@ def load(db: str | Path) -> tuple[dict[str, dict[int, Candle]], dict[str, list[t
                 starts[symbol] = [(day, symbol)]
             elif day - last[1] > NEW_CONTRACT_GAP or not 1 / NEW_CONTRACT_RATIO < opened / last[2] < NEW_CONTRACT_RATIO:
                 starts[symbol].append((day, f"{symbol}#{len(starts[symbol]) + 1}"))
-            prices.setdefault(starts[symbol][-1][1], {})[day] = Candle(close, vwap, money)
+            if starts[symbol][-1][1] not in EXCLUDED_CONTRACTS:
+                prices.setdefault(starts[symbol][-1][1], {})[day] = Candle(close, vwap, money)
             last = symbol, day, close
         rates: dict[str, list[tuple[int, float]]] = {}
         for symbol, ts, rate in conn.execute("SELECT symbol, ts, rate FROM funding ORDER BY symbol, ts"):
             for day, name in reversed(starts.get(symbol, [])):
                 if ts >= day * DAY:
-                    rates.setdefault(name, []).append((ts, rate))
+                    if name in prices:
+                        rates.setdefault(name, []).append((ts, rate))
                     break
     finally:
         conn.close()

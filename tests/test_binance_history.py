@@ -127,7 +127,7 @@ class CollectTests(unittest.TestCase):
     def test_candles_of_every_symbol_then_funding_of_the_chosen(self):
         archive = Archive(self.files)
         digest = history.collect_candles(archive, self.db)
-        self.assertEqual((digest["status"], digest["symbols"], digest["files"], digest["rows"], digest["failed"]), ("ok", 2, 3, 5, 0))
+        self.assertEqual((digest["status"], digest["symbols"], digest["files"], digest["rows"], digest["failed"]), ("ok", 2, 3, 5, []))
         digest = history.collect_funding(archive, self.db, ["BTCUSDT", "LUNAUSDT"])
         self.assertEqual((digest["status"], digest["files"], digest["rows"], digest["without_files"]), ("ok", 1, 3, ["LUNAUSDT"]))
         prices, rates = history.load(self.db)
@@ -157,8 +157,13 @@ class CollectTests(unittest.TestCase):
         self.assertEqual(sorted(history.load(self.db)[0]), ["ADAUSDT", "LUNAUSDT"])
 
     def test_a_long_gap_starts_a_new_contract(self):
-        self.store("ANTUSDT", [(1.0, 1.0), (1.0, 1.0), (1.0, 1.0)], gap_after=0, gap=7)
-        self.assertEqual({name: sorted(series) for name, series in history.load(self.db)[0].items()}, {"ANTUSDT": [0], "ANTUSDT#2": [8, 9]})
+        self.store("CVXUSDT", [(1.0, 1.0), (1.0, 1.0), (1.0, 1.0)], gap_after=0, gap=7)
+        self.assertEqual({name: sorted(series) for name, series in history.load(self.db)[0].items()}, {"CVXUSDT": [0], "CVXUSDT#2": [8, 9]})
+
+    def test_an_old_coins_symbol_that_passed_to_a_company_keeps_only_the_coin(self):
+        self.store("ANTUSDT", [(1.0, 1.0), (1.0, 1.0)], gap_after=0, gap=900)
+        prices, rates = history.load(self.db)
+        self.assertEqual((sorted(prices), sorted(rates)), (["ANTUSDT"], ["ANTUSDT"]))
 
     def test_a_stored_symbol_that_is_excluded_later_is_not_loaded(self):
         self.store("MUUSDT", [(1.0, 1.0)])
@@ -174,7 +179,7 @@ class CollectTests(unittest.TestCase):
         waits = []
         broken = Archive(self.files, broken={candle_file("LUNAUSDT", "2024-01")})
         digest = history.collect_candles(broken, self.db, sleep=waits.append)
-        self.assertEqual((digest["status"], digest["failed"], digest["files"]), ("partial", 1, 2))
+        self.assertEqual((digest["status"], digest["failed"], digest["files"]), ("partial", ["LUNAUSDT-1d-2024-01.zip: OSError: reset"], 2))
         self.assertEqual((broken.downloads().count(candle_file("LUNAUSDT", "2024-01")), waits), (len(history.RETRY_WAITS) + 1, list(history.RETRY_WAITS)))
         self.assertEqual(history.collect_candles(Archive(self.files), self.db)["status"], "ok")
 

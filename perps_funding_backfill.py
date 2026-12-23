@@ -6,8 +6,8 @@ settlements that were actually published, over the whole life of the contract.
 
 Rules (all tested):
 
-* The start of each instrument is its first hour in ``perps_hourly_marks`` (run the mark backfill first). The youngest
-  instruments come first, so a run that is cut short completes most of them.
+* The start of each instrument is its first hour in ``perps_hourly_marks`` (run the mark backfill first). Contracts a
+  study is waiting for (``first``) come first, then the youngest, so a run that is cut short completes most of them.
 * A request spans at most ``CHUNK_HOURS``, because the endpoint cuts a response at 100 rows. The provider rejects a cut
   response, so a missing settlement is never hidden.
 * A settlement is stored at the hour it belongs to; one that is more than a minute off any hour is counted, not stored.
@@ -22,7 +22,7 @@ import sqlite3
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any, Callable, Mapping, Sequence
 
 from perps_history_backfill import PAUSE_SECONDS, wait_out_rate_limits
 from perps_market_data import PerpsAPIError, PerpsPublicMarketDataProvider
@@ -67,7 +67,7 @@ def _by_hour(rows: list[Mapping[str, Any]]) -> tuple[dict[int, str], int]:
     return out, irregular
 
 
-def backfill(provider: Any, archive_db: str | Path, *, now_s: float | None = None, max_seconds: float = MAX_SECONDS,
+def backfill(provider: Any, archive_db: str | Path, *, now_s: float | None = None, max_seconds: float = MAX_SECONDS, first: Sequence[str] = (),
              sleep: Callable[[float], None] = time.sleep, clock: Callable[[], float] = time.monotonic) -> dict[str, Any]:
     """Extend ``perps_hourly_funding`` for every instrument with marks; one failure never stops the others."""
     now = now_s if now_s is not None else time.time()
@@ -79,7 +79,7 @@ def backfill(provider: Any, archive_db: str | Path, *, now_s: float | None = Non
     failures: list[str] = []
     conn = sqlite3.connect(path, timeout=20)
     try:
-        targets = _targets(conn)
+        targets = sorted(_targets(conn), key=lambda target: target[1] not in first)
         if not targets:
             return {"status": "no_marks", "reason": "no hourly marks stored yet"}
         conn.executescript(SCHEMA)
@@ -154,5 +154,5 @@ def render(digest: Mapping[str, Any]) -> list[str]:
     return lines
 
 
-def run(archive_db: str | Path, *, max_seconds: float = MAX_SECONDS) -> dict[str, Any]:
-    return backfill(PerpsPublicMarketDataProvider(), archive_db, max_seconds=max_seconds)
+def run(archive_db: str | Path, *, max_seconds: float = MAX_SECONDS, first: Sequence[str] = ()) -> dict[str, Any]:
+    return backfill(PerpsPublicMarketDataProvider(), archive_db, max_seconds=max_seconds, first=first)

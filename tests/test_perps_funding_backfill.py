@@ -128,6 +128,12 @@ class FundingBackfillTests(unittest.TestCase):
         self.run_backfill(api, T0 + 95 * HOUR + 600)
         self.assertEqual([instrument_id for instrument_id, _, _ in api.asked], [2, 3, 1])
 
+    def test_contracts_a_study_is_waiting_for_come_before_the_rest(self):
+        self.marks({1: T0, 2: T0 + 90 * HOUR, 3: T0 + 50 * HOUR})
+        api = StubApi({i: hourly(100) for i in (1, 2, 3)})
+        self.run_backfill(api, T0 + 95 * HOUR + 600, first=("S1-USD", "S3-USD", "UNKNOWN-USD"))
+        self.assertEqual([instrument_id for instrument_id, _, _ in api.asked], [3, 1, 2])
+
     def test_hours_the_api_no_longer_has_are_not_asked_again(self):
         self.marks({1: T0})
         rates = {1: hourly(10, start=T0 + 490 * HOUR)}

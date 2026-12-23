@@ -659,7 +659,9 @@ class MarkBackfillSectionTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as directory, mock.patch.object(perps_funding_backfill, "backfill", return_value={"status": "no_marks"}) as call:
             self.run_in(directory, ["funding-backfill", "--max-seconds", "900"])
-            self.assertEqual(call.call_args.kwargs["max_seconds"], 900.0)
+            self.assertEqual((call.call_args.kwargs["max_seconds"], call.call_args.kwargs["first"]), (900.0, ()))
+            self.run_in(directory, ["funding-backfill", "--first", "H100-USD,SKHY-USD"])
+            self.assertEqual(call.call_args.kwargs["first"], ("H100-USD", "SKHY-USD"))
 
     def test_failures_are_recorded_and_the_session_goes_on(self):
         from unittest import mock
@@ -679,6 +681,9 @@ class MarkBackfillSectionTests(unittest.TestCase):
             code, text, document = self.run_in(directory, ["carry-study"])
             self.assertEqual((code, document["carry_study"]["status"]), (0, "no_data"))
             self.assertIn("(H14;", text)
+            code, text, document = self.run_in(directory, ["pairs-study"])
+            self.assertEqual((code, document["pairs_study"]["status"]), (0, "no_data"))
+            self.assertIn("(H16;", text)
             code, _, document = self.run_in(directory, ["funding-backfill", "--max-seconds", "5"])
             self.assertEqual((code, document["funding_backfill"]["status"]), (0, "no_marks"))
 

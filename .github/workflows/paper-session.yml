@@ -37,6 +37,7 @@ on:
       - "perps_gpu_momentum_study.py"
       - "perps_funding_backfill.py"
       - "perps_carry_study.py"
+      - "perps_pairs_study.py"
       - "tests/test_perps_hourly_archive.py"
       - "reward_forward.py"
       - "perps_market_data.py"
@@ -230,12 +231,15 @@ jobs:
         run: python paper_session_tools.py mark-backfill --archive "$DATA_DIR/perps_hourly.sqlite3" --out summary
 
       # Every hourly funding settlement since launch: about 2,700 GET requests of half a second each. Two minutes per session, so the
-      # first fill takes about three days of the main chain (youngest contracts first); afterwards one request a day per contract.
+      # first fill takes about three days of the main chain; afterwards one request a day per contract. The contracts of the open
+      # studies (H13, H16) come first. A pull request runs the service for only 3 minutes and can afford a longer turn.
       - name: Perps hourly funding backfill (public settlements since launch)
         if: always()
         continue-on-error: true
-        timeout-minutes: 5
-        run: python paper_session_tools.py funding-backfill --archive "$DATA_DIR/perps_hourly.sqlite3" --max-seconds 120 --out summary
+        timeout-minutes: 10
+        env:
+          FIRST: H100-USD,H200-USD,B200-USD,B300-USD,SKHYNIX-USD,SKHY-USD,SAMSUNG-USD,DRAM-USD,MU-USD,EWY-USD,WTIOIL-USD,BRENTOIL-USD,SP500-USD,NAS100-USD,GOLD-USD,SILVER-USD,BTC-USD,ETH-USD
+        run: python paper_session_tools.py funding-backfill --archive "$DATA_DIR/perps_hourly.sqlite3" --first "$FIRST" --max-seconds "${{ github.event_name == 'pull_request' && '480' || '120' }}" --out summary
 
       # Does the side that is paid funding still earn after the price has moved? Rule registered as H14 before the history was read.
       - name: Perps funding carry since launch (H14, read-only)
@@ -243,6 +247,13 @@ jobs:
         continue-on-error: true
         timeout-minutes: 5
         run: python paper_session_tools.py carry-study --archive "$DATA_DIR/perps_hourly.sqlite3" --out summary
+
+      # Do linked contracts come back together after they drift apart? Rule registered as H16 before any gap was read.
+      - name: Perps pairs of linked contracts (H16, read-only)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python paper_session_tools.py pairs-study --archive "$DATA_DIR/perps_hourly.sqlite3" --out summary
 
       # Slow (up to a week) and cross-sectional momentum on the backfilled marks; rule registered as H12 before the data was read.
       - name: Perps slow and cross-sectional momentum study (H12, read-only)

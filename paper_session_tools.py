@@ -712,7 +712,13 @@ def _cmd_gpu_study(args: argparse.Namespace) -> int:
 
 def _cmd_funding_backfill(args: argparse.Namespace) -> int:
     """Backfill/extend every hourly funding settlement since launch (public GET requests, bounded in time)."""
-    return _archive_section(args, "perps_funding_backfill", "funding_backfill", "Perps hourly funding backfill", max_seconds=args.max_seconds)
+    return _archive_section(args, "perps_funding_backfill", "funding_backfill", "Perps hourly funding backfill",
+                            max_seconds=args.max_seconds, first=tuple(symbol for symbol in args.first.split(",") if symbol))
+
+
+def _cmd_pairs_study(args: argparse.Namespace) -> int:
+    """Append the registered relative-value study of linked contracts (H16)."""
+    return _archive_section(args, "perps_pairs_study", "pairs_study", "Perps pairs of linked contracts (H16)")
 
 
 def _cmd_carry_study(args: argparse.Namespace) -> int:
@@ -889,12 +895,13 @@ def main(argv: list[str] | None = None) -> int:
     ha.add_argument("--out", required=True)
     ha.set_defaults(func=_cmd_hourly_archive)
     for command, handler in (("mark-backfill", _cmd_mark_backfill), ("slow-study", _cmd_slow_study), ("gpu-study", _cmd_gpu_study),
-                             ("carry-study", _cmd_carry_study), ("funding-backfill", _cmd_funding_backfill)):
+                             ("carry-study", _cmd_carry_study), ("funding-backfill", _cmd_funding_backfill), ("pairs-study", _cmd_pairs_study)):
         archive_command = sub.add_parser(command)
         archive_command.add_argument("--archive", required=True, help="compact hourly archive file that holds the backfilled marks")
         archive_command.add_argument("--out", required=True)
         if command == "funding-backfill":
             archive_command.add_argument("--max-seconds", type=float, default=120.0, help="stop asking after this long; the next session continues")
+            archive_command.add_argument("--first", default="", help="comma-separated symbols to complete before the others")
         archive_command.set_defaults(func=handler)
     hs = sub.add_parser("horizon-study")
     hs.add_argument("--db", required=True, help="archived perps market history (opened read-only)")

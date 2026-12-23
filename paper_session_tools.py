@@ -725,6 +725,14 @@ def _cmd_pairs_study(args: argparse.Namespace) -> int:
     return _archive_section(args, "perps_pairs_study", "pairs_study", "Perps pairs of linked contracts (H16)")
 
 
+def _cmd_factor_book(args: argparse.Namespace) -> int:
+    """Bring the registered forward paper book (H21) up to date; a rehearsal begins on a Monday some weeks ago and stores nothing."""
+    now = time.time()
+    today = int(now // 86_400)
+    start = today - (today - 4) % 7 - 7 * args.rehearse_weeks if args.rehearse_weeks else None
+    return _archive_section(args, "perps_factor_book", "factor_book" if start is None else "factor_book_rehearsal", "Perps factor paper book (H21)", now=now, start=start)
+
+
 def _cmd_carry_study(args: argparse.Namespace) -> int:
     """Append the registered study of holding the side that is paid funding (H14)."""
     return _archive_section(args, "perps_carry_study", "carry_study", "Perps funding carry since launch (H14)")
@@ -918,13 +926,16 @@ def main(argv: list[str] | None = None) -> int:
     ha.add_argument("--out", required=True)
     ha.set_defaults(func=_cmd_hourly_archive)
     for command, handler in (("mark-backfill", _cmd_mark_backfill), ("slow-study", _cmd_slow_study), ("gpu-study", _cmd_gpu_study),
-                             ("carry-study", _cmd_carry_study), ("funding-backfill", _cmd_funding_backfill), ("pairs-study", _cmd_pairs_study)):
+                             ("carry-study", _cmd_carry_study), ("funding-backfill", _cmd_funding_backfill), ("pairs-study", _cmd_pairs_study),
+                             ("factor-book", _cmd_factor_book)):
         archive_command = sub.add_parser(command)
         archive_command.add_argument("--archive", required=True, help="compact hourly archive file that holds the backfilled marks")
         archive_command.add_argument("--out", required=True)
         if command == "funding-backfill":
             archive_command.add_argument("--max-seconds", type=float, default=120.0, help="stop asking after this long; the next session continues")
             archive_command.add_argument("--first", default="", help="comma-separated symbols to complete before the others")
+        if command == "factor-book":
+            archive_command.add_argument("--rehearse-weeks", type=int, default=0, help="check the pipeline on the weeks since the Monday N weeks ago; stores nothing")
         archive_command.set_defaults(func=handler)
     hs = sub.add_parser("horizon-study")
     hs.add_argument("--db", required=True, help="archived perps market history (opened read-only)")

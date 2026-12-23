@@ -699,6 +699,19 @@ class MarkBackfillSectionTests(unittest.TestCase):
             self.run_in(directory, ["funding-backfill", "--first", "H100-USD,SKHY-USD"])
             self.assertEqual(call.call_args.kwargs["first"], ("H100-USD", "SKHY-USD"))
 
+    def test_a_rehearsal_of_the_factor_book_starts_on_the_monday_two_weeks_ago_and_has_its_own_section(self):
+        from unittest import mock
+
+        import perps_factor_book
+
+        now = 20_825 * 86_400 + 5  # Thursday 2027-01-07
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(tools.time, "time", return_value=now), \
+                mock.patch.object(perps_factor_book, "run", return_value={"status": "no_data", "reason": "x"}) as call:
+            _, _, document = self.run_in(directory, ["factor-book"])
+            self.assertEqual((call.call_args.kwargs, "factor_book" in document), ({"now": now, "start": None}, True))
+            _, _, document = self.run_in(directory, ["factor-book", "--rehearse-weeks", "2"])
+            self.assertEqual((call.call_args.kwargs, "factor_book_rehearsal" in document), ({"now": now, "start": 20_822 - 14}, True))
+
     def test_failures_are_recorded_and_the_session_goes_on(self):
         from unittest import mock
 
@@ -720,6 +733,9 @@ class MarkBackfillSectionTests(unittest.TestCase):
             code, text, document = self.run_in(directory, ["pairs-study"])
             self.assertEqual((code, document["pairs_study"]["status"]), (0, "no_data"))
             self.assertIn("(H16;", text)
+            code, text, document = self.run_in(directory, ["factor-book"])
+            self.assertEqual((code, document["factor_book"]["status"]), (0, "no_data"))
+            self.assertIn("(H21;", text)
             code, _, document = self.run_in(directory, ["funding-backfill", "--max-seconds", "5"])
             self.assertEqual((code, document["funding_backfill"]["status"]), (0, "no_marks"))
 

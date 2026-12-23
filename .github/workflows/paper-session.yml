@@ -42,6 +42,8 @@ on:
       - "perps_funding_backfill.py"
       - "perps_carry_study.py"
       - "perps_pairs_study.py"
+      - "perps_factor_book.py"
+      - "crypto_factors_study.py"
       - "tests/test_perps_hourly_archive.py"
       - "reward_forward.py"
       - "perps_market_data.py"
@@ -270,16 +272,16 @@ jobs:
         timeout-minutes: 7
         run: python paper_session_tools.py mark-backfill --archive "$DATA_DIR/perps_hourly.sqlite3" --out summary
 
-      # Every hourly funding settlement since launch: about 2,700 GET requests of half a second each. Two minutes per session, so the
-      # first fill takes about three days of the main chain; afterwards one request a day per contract. The contracts of the open
-      # studies (H13, H16) come first. A pull request runs the service for only 3 minutes and can afford a longer turn.
+      # Every hourly funding settlement since launch: about 2,700 GET requests of half a second each. Five minutes per session, so the
+      # first fill takes about a day of the main chain; afterwards one request a day per contract. Crypto comes first, because the
+      # forward book (H21) needs its funding from 2026-12-28 on, then the contracts of the other open studies.
       - name: Perps hourly funding backfill (public settlements since launch)
         if: always()
         continue-on-error: true
         timeout-minutes: 10
         env:
-          FIRST: H100-USD,H200-USD,B200-USD,B300-USD,SKHYNIX-USD,SKHY-USD,SAMSUNG-USD,DRAM-USD,MU-USD,EWY-USD,WTIOIL-USD,BRENTOIL-USD,SP500-USD,NAS100-USD,GOLD-USD,SILVER-USD,BTC-USD,ETH-USD
-        run: python paper_session_tools.py funding-backfill --archive "$DATA_DIR/perps_hourly.sqlite3" --first "$FIRST" --max-seconds "${{ github.event_name == 'pull_request' && '480' || '120' }}" --out summary
+          FIRST: BTC-USD,ETH-USD,SOL-USD,HYPE-USD,PUMP-USD,ZEC-USD,XRP-USD,LIT-USD,KPEPE-USD,AAVE-USD,UNI-USD,WLD-USD,NEAR-USD,FARTCOIN-USD,DOGE-USD,ENA-USD,VVV-USD,ZRO-USD,BNB-USD,PONS-USD,CASHCAT-USD,ARB-USD,AVAX-USD,XMR-USD,LINK-USD,JUP-USD,MORPHO-USD,PRL-USD,H100-USD,H200-USD,B200-USD,B300-USD,SKHYNIX-USD,SKHY-USD,SAMSUNG-USD,DRAM-USD,MU-USD,EWY-USD,WTIOIL-USD,BRENTOIL-USD,SP500-USD,NAS100-USD,GOLD-USD,SILVER-USD
+        run: python paper_session_tools.py funding-backfill --archive "$DATA_DIR/perps_hourly.sqlite3" --first "$FIRST" --max-seconds "${{ github.event_name == 'pull_request' && '480' || '300' }}" --out summary
 
       # Does the side that is paid funding still earn after the price has moved? Rule registered as H14 before the history was read.
       - name: Perps funding carry since launch (H14, read-only)
@@ -294,6 +296,19 @@ jobs:
         continue-on-error: true
         timeout-minutes: 5
         run: python paper_session_tools.py pairs-study --archive "$DATA_DIR/perps_hourly.sqlite3" --out summary
+
+      # The candidate of H18 followed forward at our own recorded quotes from Monday 2026-12-28. Rule registered as H21 before it began.
+      - name: Perps factor paper book (H21, forward, no orders)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python paper_session_tools.py factor-book --archive "$DATA_DIR/perps_hourly.sqlite3" --out summary
+
+      - name: Perps factor paper book, rehearsal on past weeks (pull requests only)
+        if: always() && github.event_name == 'pull_request'
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python paper_session_tools.py factor-book --rehearse-weeks 1 --archive "$DATA_DIR/perps_hourly.sqlite3" --out summary
 
       # Slow (up to a week) and cross-sectional momentum on the backfilled marks; rule registered as H12 before the data was read.
       - name: Perps slow and cross-sectional momentum study (H12, read-only)

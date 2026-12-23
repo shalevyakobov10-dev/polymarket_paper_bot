@@ -356,7 +356,7 @@ class EngineTests(unittest.TestCase):
 
 
 class VerdictTests(unittest.TestCase):
-    def run_of(self, *, weeks=8, half_spread_bps=2.0, thin=0, stopped=None):
+    def run_of(self, *, weeks=8, half_spread_bps=2.0, thin=0, stopped=None, dear_from=None):
         where = venue(flat=True, days=weeks * 7 + 1, half_spread_bps=half_spread_bps)
         decisions = decided({"C04USDT": 0.5}, days=weeks * 7 + 1)
         for week in range(weeks):
@@ -365,6 +365,11 @@ class VerdictTests(unittest.TestCase):
             for name in ("C04USDT", "C05USDT"):
                 for hour in range(1, 25):
                     del where.quotes[name][(START + 7 * week) * DAY + hour * HOUR]
+        if dear_from is not None:
+            for name in ("C04USDT", "C05USDT"):
+                for when, (bid, ask) in where.quotes[name].items():
+                    if when > (START + 7 * dear_from) * DAY:
+                        where.quotes[name][when] = (bid * 0.99, ask * 1.01)
         run = book.simulate(where, decisions, end=START + weeks * 7)
         if stopped:
             run["stopped_on"] = stopped
@@ -397,6 +402,16 @@ class VerdictTests(unittest.TestCase):
 
     def test_a_stopped_book(self):
         self.assertEqual(self.run_of(stopped=START + 3)["verdict"], "stopped")
+        self.assertEqual(self.run_of(weeks=9, stopped=START + 55)["verdict"], "stopped")
+
+    def test_the_decision_reads_the_first_eight_weeks_and_no_later_one(self):
+        self.assertEqual(self.run_of(weeks=10, dear_from=8, stopped=START + 60), self.run_of())
+        self.assertEqual(self.run_of(weeks=10, dear_from=7)["verdict"], "fails")
+
+    def test_a_book_that_never_traded_shows_nothing(self):
+        for weeks, expected in ((7, "running"), (8, "insufficient")):
+            run = book.simulate(venue(flat=True, days=weeks * 7 + 1), decided(days=weeks * 7 + 1), end=START + weeks * 7)
+            self.assertEqual((book.judge(run)["verdict"], run["trades"]), (expected, []))
 
     def test_the_constants_match_the_registered_rule(self):
         row = next(line for line in Path("research/hypotheses-registry-he.md").read_text(encoding="utf-8").splitlines() if line.startswith("| H21 |"))
@@ -452,11 +467,35 @@ class ArchiveTests(unittest.TestCase):
         for word in ("H21", "2026-12-28", "1 of 8", "equity", "never approval"):
             self.assertIn(word, text)
 
+    def test_the_report_says_which_coins_could_be_chosen(self):
+        where = venue(days=9, coins=20)
+        where.quotes["C15USDT"] = {when: (bid * 0.99, ask * 1.01) for when, (bid, ask) in where.quotes["C15USDT"].items()}
+        where.quotes["C16USDT"] = {when: quote for when, quote in where.quotes["C16USDT"].items() if when > (START + 6) * DAY + 4 * HOUR}
+        where.marks["C17USDT"] = {when: mark for when, mark in where.marks["C17USDT"].items() if when > (START - 20) * DAY}
+        where.rates["C18USDT"] = {when: rate for when, rate in where.rates["C18USDT"].items() if when < (START + 6) * DAY}
+        self.store(where)
+        digest = book.run(self.path, history=history(), now=(START + 9) * DAY + HOUR)
+        self.assertEqual(digest["weekly"], [{"week": "2026-12-28", "return_pct": digest["weekly"][0]["return_pct"]}])
+        self.assertEqual(digest["coins"], {"day": "2027-01-04", "eligible": 16, "too_dear": ["C15"], "cost_unknown": ["C16"], "too_young": ["C17"], "late": ["C18"]})
+        text = "\n".join(book.render(digest))
+        self.assertIn("2027-01-04: 16 coins could be chosen; too dear: C15; cost not known: C16; less than 30 days of prices: C17; data late: C18", text)
+
     def test_a_day_counts_when_its_last_hour_was_recorded(self):
         self.store(venue(days=9))
         with contextlib.closing(sqlite3.connect(self.path)) as conn, conn:
             conn.execute("DELETE FROM perps_hourly WHERE hour_ts > ?", ((START + 8) * DAY + 5 * HOUR,))
         self.assertEqual(book.run(self.path, history=history(), now=(START + 9) * DAY + HOUR)["days"], 8)
+
+    def test_every_full_week_is_listed_also_after_the_decision(self):
+        with mock.patch.object(book, "MIN_WEEKS", 1):
+            self.store(venue(days=15))
+            digest = book.run(self.path, history=history(), now=(START + 15) * DAY + HOUR)
+        self.assertEqual((digest["weeks"], [week["week"] for week in digest["weekly"]]), (1, ["2026-12-28", "2027-01-04"]))
+        days = book.simulate(book.load(self.path), book.load_decisions(self.path), end=START + 15)["days"]
+        self.assertAlmostEqual(digest["weekly"][1]["return_pct"], (days[13]["equity"] / days[6]["equity"] - 1) * 100, places=2)
+
+    def test_coins_are_called_by_their_names_at_our_venue(self):
+        self.assertEqual([book.coin(name) for name in ("BTCUSDT", "1000PEPEUSDT", "LITUSDT#2", "PUMPUSDT#2")], ["BTC", "KPEPE", "LIT", "PUMP"])
 
     def test_before_the_start(self):
         self.store(book.Venue(*({name: {when: value for when, value in by_hour.items() if when <= START * DAY - 5 * HOUR} for name, by_hour in part.items()} for part in venue(days=1))))

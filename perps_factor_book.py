@@ -37,7 +37,7 @@ import perps_history_backfill
 import perps_hourly_archive
 from binance_history import Candle
 from crypto_factors_study import DAY, TREND_COINS, WEEK
-from perps_factor_transfer import archive_name, daily
+from perps_factor_transfer import ARCHIVE_NAMES, archive_name, daily
 from perps_market_data import PerpsPublicMarketDataProvider
 
 START = 20_815  # Monday 2026-12-28
@@ -129,13 +129,22 @@ def _late(venue: Venue, name: str, day: int) -> bool:
     return _reaches(venue.marks[name], day - 2) and not (_reaches(venue.marks[name], day) and _reaches(venue.rates[name], day))
 
 
+def classify(venue: Venue, day: int) -> dict[str, list[str]]:
+    """The contracts that can be chosen on ``day``, and those that cannot, each under the first reason that applies."""
+    out: dict[str, list[str]] = {"eligible": [], "too_dear": [], "cost_unknown": [], "too_young": [], "late": []}
+    for name in sorted(venue.marks):
+        candles, cost = daily(_known(venue.marks[name], day)), one_way_cost_bps(venue.quotes.get(name, {}), day)
+        if not _reaches(venue.marks[name], day - 2):
+            continue  # it left the venue
+        out["late" if _late(venue, name, day) else "too_young" if not all(past in candles for past in range(day - factors.UNIVERSE_DAYS, day))
+            else "cost_unknown" if cost is None else "too_dear" if cost > MAX_COST_BPS else "eligible"].append(name)
+    return out
+
+
 def _weekly(venue: Venue, day: int) -> dict[str, dict[str, float]]:
-    prices, rates = {}, {}
-    for name, by_hour in venue.marks.items():
-        candles = daily(_known(by_hour, day))
-        cost = one_way_cost_bps(venue.quotes.get(name, {}), day)
-        if all(past in candles for past in range(day - factors.UNIVERSE_DAYS, day)) and cost is not None and cost <= MAX_COST_BPS and not _late(venue, name, day):
-            prices[name], rates[name] = candles, factors.Funding(sorted(_known(venue.rates[name], day).items()))
+    names = classify(venue, day)["eligible"]
+    prices = {name: daily(_known(venue.marks[name], day)) for name in names}
+    rates = {name: factors.Funding(sorted(_known(venue.rates[name], day).items())) for name in names}
     scores = {"momentum": factors.momentum_scores(prices, prices, day), "carry": factors.carry_scores(rates, prices, day)}
     return {kind: factors.terciles(found) if len(found) >= factors.MIN_COINS else {} for kind, found in scores.items()}
 
@@ -144,7 +153,8 @@ def _trend(venue: Venue, history: Closes, day: int, patient: bool) -> dict[str, 
     """Half the weight in each of BTC and ETH. If a day of theirs never arrives, the last weight that could be computed stays."""
     joined = {}
     for name in TREND_COINS:
-        own = {when: candle.close for when, candle in daily(_known(venue.marks.get(name, {}), day)).items() if when > max(history[name])}
+        last = max(history[name])
+        own = {when: candle.close for when, candle in daily(_known(venue.marks.get(name, {}), day)).items() if when > last}
         joined[name] = {when: Candle(close, close, 0.0) for when, close in {**history[name], **own}.items()}
     weights = {when: weight for when, weight in factors.trend_targets(joined).items() if when <= day}
     if day not in weights or not all(_reaches(venue.marks.get(name, {}), day) for name in TREND_COINS):
@@ -281,13 +291,15 @@ def simulate(venue: Venue, decisions: Decisions, *, end: int, start: int = START
 
 
 def judge(run: Mapping[str, Any]) -> dict[str, Any]:
-    """The registered decision, from full weeks only."""
-    weeks = len(run["days"]) // WEEK
-    trades = [trade for trade in run["trades"] if trade["day"] < run["start"] + weeks * WEEK]
+    """The registered decision, from the first eight full weeks; what happens later does not change it."""
+    weeks = min(len(run["days"]) // WEEK, MIN_WEEKS)
+    end = run["start"] + weeks * WEEK
+    trades = [trade for trade in run["trades"] if trade["day"] < end]
+    stopped = run["stopped_on"] is not None and run["stopped_on"] < run["start"] + MIN_WEEKS * WEEK
     size = lambda trade: abs(trade["units"]) * trade["middle"]  # noqa: E731
     turnover = sum(map(size, trades))
     if not turnover:
-        return {"weeks": weeks, "turnover": 0.0, "verdict": "stopped" if run["stopped_on"] is not None else "running", "failed": []}
+        return {"weeks": weeks, "turnover": 0.0, "verdict": "stopped" if stopped else "running" if weeks < MIN_WEEKS else "insufficient", "failed": []}
     better = [0.0] * weeks
     for trade in trades:
         assumed = abs(trade["units"]) * trade["mark"] * factors.COST_BPS / BPS
@@ -298,11 +310,16 @@ def judge(run: Mapping[str, Any]) -> dict[str, Any]:
              "weekly_difference_bps": statistics.fmean(better) * BPS}
     failed = [name for name, bad in (("recorded", facts["recorded_share"] < MIN_RECORDED_SHARE), ("cost", facts["cost_bps"] > MAX_ACTUAL_COST_BPS),
                                      ("difference", facts["weekly_difference_bps"] < -MAX_WEEKLY_SHORTFALL_BPS)) if bad]
-    verdict = "stopped" if run["stopped_on"] is not None else "running" if weeks < MIN_WEEKS else "fails" if failed else "passes"
+    verdict = "stopped" if stopped else "running" if weeks < MIN_WEEKS else "fails" if failed else "passes"
     return {**facts, "failed": failed, "verdict": verdict}
 
 
 # ------------------------------------------------------------------------------------------------ report
+def coin(name: str) -> str:
+    """The name of a contract at our venue."""
+    return next((ours for ours, archived in ARCHIVE_NAMES.items() if archived == name), name.removesuffix("USDT"))
+
+
 def _date(day: int) -> str:
     return datetime.fromtimestamp(day * DAY, timezone.utc).date().isoformat()
 
@@ -313,13 +330,12 @@ def _last_full_day(venue: Venue) -> int:
 
 
 def run(archive_db: str | Path, *, history: Closes | None = None, now: float, start: int | None = None) -> dict[str, Any]:
-    """Bring the book up to date. With another ``start`` it is a rehearsal on days before the test, and nothing is stored."""
+    """Bring the book up to date. With a ``start`` it is a rehearsal from that Monday on, and nothing is stored."""
     venue = load(archive_db)
     if not any(venue.quotes.values()):
         return {"status": "no_data", "reason": "no recorded quotes of crypto contracts", "days": 0}
     past = load_history() if history is None else history
-    rehearsal = start is not None and start != START
-    first = start if rehearsal else START
+    rehearsal, first = start is not None, START if start is None else start
     if rehearsal:
         decisions: Decisions = _all_decisions(venue, past, first, now)
         kept = {"stored": 0, "recorded": len(decisions), "changed": 0, "largest_delay_hours": None}
@@ -331,15 +347,18 @@ def run(archive_db: str | Path, *, history: Closes | None = None, now: float, st
     facts = judge(result)
     days = result["days"]
     equity = [CAPITAL, *(day["equity"] for day in days)]
-    weekly = [{"week": _date(first + index * WEEK), "return_pct": round((equity[(index + 1) * WEEK] / equity[index * WEEK] - 1) * 100, 2)} for index in range(facts["weeks"])]
+    weekly = [{"week": _date(first + index * WEEK), "return_pct": round((equity[(index + 1) * WEEK] / equity[index * WEEK] - 1) * 100, 2)} for index in range(len(days) // WEEK)]
     rounded = {key: round(value, 4) if isinstance(value, float) else value for key, value in facts.items()}
     current = days[-1] if days else None
+    chosen_on = max((day for day, strategy in decisions if strategy in WEEKLY), default=int(now // DAY))
+    found = classify(venue, chosen_on)
     value = {name: units * next((venue.marks[name][when] for when in range((current["day"] + 1) * DAY, current["day"] * DAY, -HOUR) if when in venue.marks[name]), 0.0)
              for name, units in current["positions"].items()} if current else {}
     return {"status": "rehearsal" if rehearsal else "running" if days else "not_started", "hypothesis": "H21", "start": _date(first), "days": len(days), "through": _date(days[-1]["day"]) if days else None,
             "equity": round(equity[-1], 2), "equity_without_minimum": round(free["days"][-1]["equity"], 2) if days else None, "peak": round(result["peak"], 2), "stopped_on": None if result["stopped_on"] is None else _date(result["stopped_on"]),
             "funding": round(sum(day["funding"] for day in days), 2), "fees": round(sum(trade["fee"] for trade in result["trades"]), 2), "trades": len(result["trades"]),
-            "weekly": weekly, "positions": {name: round(usd, 2) for name, usd in sorted(value.items(), key=lambda item: -abs(item[1]))}, "decisions": kept, **rounded}
+            "weekly": weekly, "positions": {coin(name): round(usd, 2) for name, usd in sorted(value.items(), key=lambda item: -abs(item[1]))}, "decisions": kept,
+            "coins": {"day": _date(chosen_on), "eligible": len(found.pop("eligible")), **{why: list(map(coin, names)) for why, names in found.items()}}, **rounded}
 
 
 def render(digest: Mapping[str, Any]) -> list[str]:
@@ -350,6 +369,9 @@ def render(digest: Mapping[str, Any]) -> list[str]:
         lines.append("- rehearsal on days before the test: it checks the pipeline and is not part of the result")
     kept = digest["decisions"]
     lines.append(f"- decisions: {kept['stored']} stored, {kept['recorded']} new; later corrections of the data would have changed {kept['changed']}; largest delay after midnight UTC: {kept['largest_delay_hours']} hours")
+    coins = digest["coins"]
+    lines.append(f"- {coins['day']}: {coins['eligible']} coins could be chosen" + "".join(f"; {label}: {', '.join(coins[why])}" for why, label in (
+        ("too_dear", "too dear"), ("cost_unknown", "cost not known"), ("too_young", f"less than {factors.UNIVERSE_DAYS} days of prices"), ("late", "data late")) if coins[why]))
     if not digest["days"]:
         return lines + [f"- the first trading day is {digest['start']}; no full day has been recorded yet"]
     lines.append(f"- {digest['days']} days since {digest['start']} (through {digest['through']}); equity {digest['equity']:g} of {CAPITAL:g} dollars, peak {digest['peak']:g}; "
@@ -360,7 +382,7 @@ def render(digest: Mapping[str, Any]) -> list[str]:
                      f"-> {digest['verdict']}" + (f" ({', '.join(digest['failed'])})" if digest["failed"] else ""))
     if digest["weekly"]:
         lines.append("- by week: " + ", ".join(f"{week['week']} {week['return_pct']:+g}%" for week in digest["weekly"]))
-    lines.append("- positions in dollars: " + (", ".join(f"{name.replace('USDT', '')} {usd:+g}" for name, usd in digest["positions"].items()) or "none"))
+    lines.append("- positions in dollars: " + (", ".join(f"{name} {usd:+g}" for name, usd in digest["positions"].items()) or "none"))
     return lines + ["- note: paper only; profit or loss over some weeks proves nothing, and passing is never approval to trade: that decision is the owner's"]
 
 

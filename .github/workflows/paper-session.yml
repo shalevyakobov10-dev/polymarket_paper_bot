@@ -26,6 +26,10 @@ on:
         description: "Run whose saved state this session continues (a session fills this in when it starts the next one)"
         required: false
         default: ""
+      fresh:
+        description: "true: begin with an empty paper account if no saved state can be found"
+        required: false
+        default: "false"
   pull_request:
     paths:
       - ".github/workflows/paper-session.yml"
@@ -94,10 +98,12 @@ jobs:
             --data-dir "$GITHUB_WORKSPACE/data" --github-env "$GITHUB_ENV"
 
       - name: Restore previous paper state
+        id: restore
         env:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
           PREVIOUS: ${{ inputs.previous }}
+          FRESH: ${{ inputs.fresh }}
         run: |
           set -uo pipefail
           RESTORED=""
@@ -133,13 +139,28 @@ jobs:
           # because /health was unhealthy) still holds the newest state, so conclusion is not filtered.
           # A file that cannot be unpacked is skipped: an older state is far better than an empty one.
           if [ -z "$RESTORED" ]; then
-            for RUN_ID in $(gh run list --workflow paper-session.yml --branch main --status completed --limit 10 \
-                --json databaseId --jq '.[].databaseId' 2>/dev/null); do
-              if restore_from "$RUN_ID"; then break; fi
+            RUNS=""
+            for _ in $(seq 1 10); do   # GitHub may not answer for some minutes
+              if RUNS=$(gh run list --workflow paper-session.yml --branch main --status completed --limit 30 --json databaseId --jq '.[].databaseId'); then break; fi
+              sleep 30
+            done
+            for RUN_ID in $RUNS; do
+              for _ in 1 2 3; do   # a download that failed must not bring back an older state
+                CODE=0; restore_from "$RUN_ID" || CODE=$?
+                [ "$CODE" -eq 1 ] || break
+                [ "$EVENT" = "pull_request" ] || sleep 10
+              done
+              [ -z "$RESTORED" ] || break
             done
           fi
-          if [ -n "$RESTORED" ]; then echo "restored paper state from run $RESTORED"
-          else rm -rf data && mkdir -p data; echo "no previous state artifact found; starting from an empty state"; fi
+          if [ -n "$RESTORED" ]; then
+            echo "restored paper state from run $RESTORED"
+          elif [ "$EVENT" = "pull_request" ] || [ "$FRESH" = "true" ]; then
+            rm -rf data && mkdir -p data; echo "no previous state artifact found; starting from an empty state"
+          else
+            echo "::error::no saved state could be restored, and the history is not thrown away for that. To begin with an empty account, start the workflow by hand with fresh=true"
+            exit 1
+          fi
 
       - name: Reconcile a paper account halted by a funding-observation gap
         run: |
@@ -358,8 +379,9 @@ jobs:
           if [ -f summary/latest.md ]; then cat summary/latest.md >> "$GITHUB_STEP_SUMMARY"; fi
 
       # One packed file on all cores: the upload action compresses on one core and needed 13 minutes for this state.
+      # Only after a complete restore: a session that is cancelled while it restores still gets here, with half a state in data/.
       - name: Pack paper state
-        if: always()
+        if: always() && steps.restore.outcome == 'success'
         run: |
           set -euo pipefail
           du -ah data | sort -rh | head -20
@@ -370,7 +392,7 @@ jobs:
           ls -l packed
 
       - name: Save paper state for the next session
-        if: always()
+        if: always() && steps.restore.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: ${{ github.event_name == 'pull_request' && 'paper-data-smoke' || 'paper-data' }}

@@ -11,11 +11,14 @@ from pathlib import Path
 
 WORKFLOW = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "paper-session.yml"
 
-# ``list`` prints the run ids in $FAKE/listed. ``download`` serves $FAKE/runs/<id>/ after as many refusals as $FAKE/refuse/<id> says.
+# ``list`` prints the run ids in $FAKE/listed. ``download`` serves $FAKE/runs/<id>/. Both first fail as often as $FAKE/refuse/ says.
 GH = """#!/bin/bash
 echo "$*" >> "$FAKE/calls"
 case "$1 $2" in
-  "run list") cat "$FAKE/listed" ;;
+  "run list")
+    LEFT=$(cat "$FAKE/refuse/list" 2>/dev/null || echo 0)
+    if [ "$LEFT" -gt 0 ]; then echo $((LEFT - 1)) > "$FAKE/refuse/list"; echo "HTTP 502" >&2; exit 1; fi
+    cat "$FAKE/listed" ;;
   "run download")
     ID="$3"; DIR=""; while [ $# -gt 0 ]; do [ "$1" = "--dir" ] && DIR="$2"; shift; done
     LEFT=$(cat "$FAKE/refuse/$ID" 2>/dev/null || echo 0)
@@ -79,10 +82,11 @@ class WorkflowScriptCase(unittest.TestCase):
 
 
 class RestoreTests(WorkflowScriptCase):
-    def restore(self, *listed, event="workflow_dispatch", previous=""):
+    def restore(self, *listed, event="workflow_dispatch", previous="", fresh="", list_fails=0, code=0):
         (self.fake / "listed").write_text("".join(f"{run_id}\n" for run_id in listed))
-        result = self.run_step("Restore previous paper state", EVENT=event, PREVIOUS=str(previous))
-        self.assertEqual(result.returncode, 0, result.stderr)
+        (self.fake / "refuse" / "list").write_text(str(list_fails))
+        result = self.run_step("Restore previous paper state", EVENT=event, PREVIOUS=str(previous), FRESH=fresh)
+        self.assertEqual(result.returncode, code, result.stderr)
         account = self.work / "data" / "account.txt"
         return account.read_text() if account.exists() else None, result.stdout
 
@@ -128,6 +132,24 @@ class RestoreTests(WorkflowScriptCase):
         self.assertEqual(self.restore(3, 1, event="pull_request")[0], "1")
         self.assertEqual(self.slept(), [])
 
+    def test_a_download_that_fails_once_does_not_bring_back_an_older_state(self):
+        self.saved(1)
+        self.saved(2, refuse=1)
+        self.assertEqual(self.restore(3, 2, 1, event="schedule")[0], "2")
+
+    def test_the_list_is_asked_again_when_github_does_not_answer(self):
+        self.saved(1)
+        self.assertEqual(self.restore(1, event="schedule", list_fails=4)[0], "1")
+
+    def test_the_main_chain_never_starts_empty_unless_it_is_told_to(self):
+        for options in ({"list_fails": 1000}, {}):
+            state, output = self.restore(3, event="schedule", code=1, **options)
+            self.assertIsNone(state)
+            self.assertIn("::error::", output)
+        state, output = self.restore(3, event="workflow_dispatch", fresh="true")
+        self.assertIsNone(state)
+        self.assertIn("starting from an empty state", output)
+
     def test_no_state_at_all_starts_empty(self):
         state, output = self.restore(3, event="pull_request")
         self.assertIsNone(state)
@@ -141,6 +163,13 @@ class ChainTests(unittest.TestCase):
         text = WORKFLOW.read_text(encoding="utf-8")
         self.assertIn("      previous:\n", text)
         self.assertIn("PREVIOUS: ${{ inputs.previous }}", text)
+
+    def test_nothing_is_saved_after_a_restore_that_did_not_finish(self):
+        # 2026-12-23: a session that was cancelled while it restored went on to the steps that save, with half a state in data/
+        lines = WORKFLOW.read_text(encoding="utf-8").splitlines()
+        self.assertEqual(lines[lines.index("      - name: Restore previous paper state") + 1].strip(), "id: restore")
+        for name in ("Pack paper state", "Save paper state for the next session"):
+            self.assertEqual(lines[lines.index(f"      - name: {name}") + 1].strip(), "if: always() && steps.restore.outcome == 'success'")
 
 
 class SavedStateCheckTests(WorkflowScriptCase):

@@ -11,7 +11,7 @@ executable price was examined, and only windows entered from ``FORWARD_START_TS`
   0.125 bps/h funding on longs.
 * One equal-weighted return per window. The first 126 forward windows decide: net t >= 3 and positive in both halves.
 
-On 2026-12-22, after 1 forward window, the published settlements turned out to be tens of times larger than that funding
+On 2026-12-22, after 1 forward window, the published settlements turned out to be 12 to 18 times larger than that funding
 assumption. The rule above stays, and a candidate must now pass the same test with the published settlements as well.
 
 The report also shows the same signal on mark and mid prices and an always-long position. If always-long does as well,

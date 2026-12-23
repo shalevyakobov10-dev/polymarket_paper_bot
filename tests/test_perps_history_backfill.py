@@ -172,6 +172,32 @@ class BackfillTests(unittest.TestCase):
         self.assertEqual([(s.symbol, s.category, s.t, s.mark) for s in series],
                          [("S2-USD", "crypto", [T0 / 1000 + 3600, T0 / 1000 + 7200], [2.0, 3.0])])
 
+    def test_large_moves_between_stored_hours_are_listed_largest_first(self):
+        steady = [(T0 + index * HOUR, "100") for index in range(30)]
+        spike = [(stamp, "100" if index != 4 else "130") for index, (stamp, _) in enumerate(steady)]
+        opening = [(stamp, "1" if index < 2 else "57") for index, (stamp, _) in enumerate(steady)]
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "archive.sqlite3"
+            digest = run(StubApi({1: steady, 2: spike, 3: opening}), path, T0 + 40 * HOUR)
+            jumps = backfill.jumps(path)
+        self.assertEqual(digest["jumps"], jumps)
+        self.assertEqual([(row["symbol"], row["hours_since_first"], row["before"], row["after"], row["a_day_later"]) for row in jumps],
+                         [("S3-USD", 2, 1.0, 57.0, 57.0), ("S2-USD", 4, 100.0, 130.0, 100.0), ("S2-USD", 5, 130.0, 100.0, 100.0)])
+        text = "\n".join(backfill.render(digest))
+        self.assertIn("moves of 25% or more between two stored hours: 3", text)
+        self.assertIn("S3-USD", text)
+
+    def test_a_long_list_of_jumps_is_cut_in_the_report_only(self):
+        wild = [(T0 + index * HOUR, "100" if index % 2 else "200") for index in range(60)]
+        with tempfile.TemporaryDirectory() as folder:
+            digest = run(StubApi({1: wild}), Path(folder) / "archive.sqlite3", T0 + 70 * HOUR)
+        self.assertEqual(len(digest["jumps"]), 59)
+        shown = [line for line in backfill.render(digest) if "S1-USD" in line]
+        self.assertEqual(len(shown), backfill.JUMPS_SHOWN)
+
+    def test_a_missing_archive_has_no_jumps(self):
+        self.assertEqual(backfill.jumps("/nonexistent/archive.sqlite3"), [])
+
     def test_render_states_span_and_agreement(self):
         text = "\n".join(backfill.render(run(StubApi({1: [(T0, "1"), (T0 + HOUR, "1")]}), self.path, T0 + 2 * HOUR)))
         self.assertIn("rows: 2 (1 instruments", text)

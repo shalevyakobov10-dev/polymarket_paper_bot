@@ -1,9 +1,12 @@
+import contextlib
+import io
 import json
 import sqlite3
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest import mock
 
 import paper_session_tools as tools
 
@@ -27,6 +30,32 @@ export default x(() => {
   });
 });
 '''
+
+
+class ServiceBudgetTests(unittest.TestCase):
+    """The job is stopped at 355 minutes; a slow start has to shorten the service, never the save after it."""
+
+    def test_a_normal_start_keeps_the_planned_length(self):
+        self.assertEqual(tools.service_seconds(325, job_started=1000, now=1000 + 5 * 60), 325 * 60)
+
+    def test_a_slow_restore_shortens_the_service_and_leaves_the_reserve(self):
+        late = 12 * 60
+        seconds = tools.service_seconds(325, job_started=1000, now=1000 + late)
+        self.assertEqual(late + seconds + tools.RESERVE_MIN * 60, tools.JOB_LIMIT_MIN * 60)
+        self.assertLess(seconds, 325 * 60)
+
+    def test_a_short_session_is_never_stretched_and_a_hopeless_one_still_runs_a_minute(self):
+        self.assertEqual(tools.service_seconds(3, job_started=0, now=600), 180)
+        self.assertEqual(tools.service_seconds(325, job_started=0, now=400 * 60), 60)
+
+    def test_the_limits_are_those_of_the_workflow(self):
+        workflow = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "paper-session.yml").read_text(encoding="utf-8")
+        self.assertIn(f"timeout-minutes: {tools.JOB_LIMIT_MIN}\n    steps:", workflow)
+
+    def test_the_command_prints_the_seconds(self):
+        with contextlib.redirect_stdout(io.StringIO()) as output, mock.patch.object(tools.time, "time", return_value=1060.0):
+            self.assertEqual(tools.main(["service-seconds", "--minutes", "10", "--job-started", "1000"]), 0)
+        self.assertEqual(output.getvalue().strip(), "600")
 
 
 class ParseTests(unittest.TestCase):

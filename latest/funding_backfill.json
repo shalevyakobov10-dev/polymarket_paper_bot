@@ -1,13 +1,13 @@
 {
-  "complete": 15,
+  "complete": 35,
   "failures": [],
   "first": "2026-05-06T05:00:00+00:00",
   "instruments": 89,
-  "irregular": 4,
-  "last": "2026-12-23T17:00:00+00:00",
-  "mark_hours": 256366,
-  "rows": 62613,
-  "rows_added": 20008,
+  "irregular": 5,
+  "last": "2026-12-23T22:00:00+00:00",
+  "mark_hours": 256811,
+  "rows": 81524,
+  "rows_added": 18911,
   "status": "partial",
-  "stored_instruments": 33
+  "stored_instruments": 36
 }

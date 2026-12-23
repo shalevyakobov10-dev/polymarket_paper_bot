@@ -1,21 +1,44 @@
 {
   "agreement": {
     "max_abs_diff_bps": 150.434,
-    "median_abs_diff_bps": 1.567,
-    "n": 7962,
-    "p95_abs_diff_bps": 12.131
+    "median_abs_diff_bps": 1.581,
+    "n": 8325,
+    "p95_abs_diff_bps": 12.364
   },
   "complete": 89,
-  "days": 232.3,
+  "days": 232.5,
   "failures": [],
   "first": "2026-05-05T09:00:00+00:00",
   "instruments": 89,
-  "last": "2026-12-23T17:00:00+00:00",
+  "jumps": [
+    {
+      "a_day_later": 80.142,
+      "after": 4576.557,
+      "before": 79.624,
+      "hour": "2026-05-07T10:00:00+00:00",
+      "hours_between": 1,
+      "hours_since_first": 49,
+      "ratio": 57.48,
+      "symbol": "SILVER-USD"
+    },
+    {
+      "a_day_later": 80.464,
+      "after": 80.351,
+      "before": 4576.557,
+      "hour": "2026-05-07T11:00:00+00:00",
+      "hours_between": 1,
+      "hours_since_first": 50,
+      "ratio": 56.96,
+      "symbol": "SILVER-USD"
+    }
+  ],
+  "last": "2026-12-23T22:00:00+00:00",
   "not_reached": 0,
-  "rows": 256366,
-  "rows_added": 534,
+  "rows": 256811,
+  "rows_added": 445,
   "rows_skipped": 0,
   "settled_instruments": 0,
   "status": "ok",
-  "stored_instruments": 89
+  "stored_instruments": 89,
+  "wrong_marks": 1
 }

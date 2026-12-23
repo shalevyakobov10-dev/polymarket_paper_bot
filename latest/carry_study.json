@@ -1,7 +1,7 @@
 {
   "cells": [
     {
-      "annual_pct": 61.9,
+      "annual_pct": 79.3,
       "by_instrument": [
         {
           "days": 50,
@@ -10,6 +10,14 @@
           "price_bps": 17.97,
           "short_days": 43,
           "symbol": "SKHYNIX-USD"
+        },
+        {
+          "days": 37,
+          "funding_bps": 10.77,
+          "net_bps": -40.5,
+          "price_bps": -47.38,
+          "short_days": 10,
+          "symbol": "GOLD-USD"
         },
         {
           "days": 28,
@@ -26,6 +34,14 @@
           "price_bps": -5.84,
           "short_days": 0,
           "symbol": "WTIOIL-USD"
+        },
+        {
+          "days": 27,
+          "funding_bps": 16.69,
+          "net_bps": 208.75,
+          "price_bps": 195.61,
+          "short_days": 3,
+          "symbol": "UNITREE-USD"
         },
         {
           "days": 22,
@@ -77,11 +93,27 @@
         },
         {
           "days": 14,
+          "funding_bps": 10.26,
+          "net_bps": 92.96,
+          "price_bps": 86.13,
+          "short_days": 14,
+          "symbol": "PONS-USD"
+        },
+        {
+          "days": 14,
           "funding_bps": 15.31,
           "net_bps": -48.67,
           "price_bps": -60.56,
           "short_days": 11,
           "symbol": "PRL-USD"
+        },
+        {
+          "days": 14,
+          "funding_bps": 4.71,
+          "net_bps": 10.73,
+          "price_bps": 12.87,
+          "short_days": 8,
+          "symbol": "SILVER-USD"
         },
         {
           "days": 13,
@@ -100,20 +132,20 @@
           "symbol": "SOXL-USD"
         },
         {
+          "days": 7,
+          "funding_bps": 8.21,
+          "net_bps": 36.26,
+          "price_bps": 32.63,
+          "short_days": 3,
+          "symbol": "SP500-USD"
+        },
+        {
           "days": 5,
           "funding_bps": 5.58,
           "net_bps": 5.13,
           "price_bps": 5.95,
           "short_days": 5,
           "symbol": "SAMSUNG-USD"
-        },
-        {
-          "days": 4,
-          "funding_bps": 11.15,
-          "net_bps": 26.16,
-          "price_bps": 19.01,
-          "short_days": 0,
-          "symbol": "SP500-USD"
         },
         {
           "days": 3,
@@ -156,39 +188,39 @@
           "symbol": "SKHY-USD"
         }
       ],
-      "days": 121,
+      "days": 146,
       "first_part_bps": {
         "ci95": [
-          -64.4,
-          108.305
+          -73.126,
+          77.531
         ],
-        "mean": 21.952,
-        "n": 72,
-        "sd": 373.84,
-        "se": 44.057,
-        "t": 0.5
+        "mean": 2.202,
+        "n": 87,
+        "sd": 358.477,
+        "se": 38.433,
+        "t": 0.06
       },
       "funding_bps": {
         "ci95": [
-          10.267,
-          18.176
+          11.065,
+          16.811
         ],
-        "mean": 14.222,
-        "n": 121,
-        "sd": 22.195,
-        "se": 2.018,
-        "t": 7.05
+        "mean": 13.938,
+        "n": 146,
+        "sd": 17.713,
+        "se": 1.466,
+        "t": 9.51
       },
       "last_part_bps": {
         "ci95": [
-          -115.216,
-          134.417
+          -65.109,
+          166.082
         ],
-        "mean": 9.6,
-        "n": 49,
-        "sd": 445.774,
-        "se": 63.682,
-        "t": 0.15
+        "mean": 50.487,
+        "n": 59,
+        "sd": 453.013,
+        "se": 58.977,
+        "t": 0.86
       },
       "later": {
         "days": 0,
@@ -204,32 +236,32 @@
       },
       "net_bps": {
         "ci95": [
-          -54.813,
-          88.714
+          -42.941,
+          86.369
         ],
-        "mean": 16.95,
-        "n": 121,
-        "sd": 402.756,
-        "se": 36.614,
-        "t": 0.46
+        "mean": 21.714,
+        "n": 146,
+        "sd": 398.586,
+        "se": 32.987,
+        "t": 0.66
       },
-      "positions_per_day": 2.29,
+      "positions_per_day": 2.55,
       "price_bps": {
         "ci95": [
-          -64.81,
-          80.005
+          -52.691,
+          77.361
         ],
-        "mean": 7.597,
-        "n": 121,
-        "sd": 406.369,
-        "se": 36.943,
-        "t": 0.21
+        "mean": 12.335,
+        "n": 146,
+        "sd": 400.874,
+        "se": 33.177,
+        "t": 0.37
       },
       "threshold_bps_h": 0.25,
       "verdict": "not_supported"
     },
     {
-      "annual_pct": -192.5,
+      "annual_pct": -74.8,
       "by_instrument": [
         {
           "days": 22,
@@ -248,12 +280,28 @@
           "symbol": "B200-USD"
         },
         {
+          "days": 21,
+          "funding_bps": 12.89,
+          "net_bps": -20.86,
+          "price_bps": -28.41,
+          "short_days": 4,
+          "symbol": "GOLD-USD"
+        },
+        {
           "days": 20,
           "funding_bps": 27.52,
           "net_bps": 5.69,
           "price_bps": -20.23,
           "short_days": 3,
           "symbol": "B300-USD"
+        },
+        {
+          "days": 18,
+          "funding_bps": 24.51,
+          "net_bps": 320.78,
+          "price_bps": 300.71,
+          "short_days": 2,
+          "symbol": "UNITREE-USD"
         },
         {
           "days": 17,
@@ -312,12 +360,28 @@
           "symbol": "H100-USD"
         },
         {
+          "days": 6,
+          "funding_bps": 12.53,
+          "net_bps": -121.03,
+          "price_bps": -130.89,
+          "short_days": 6,
+          "symbol": "PONS-USD"
+        },
+        {
           "days": 3,
           "funding_bps": 9.84,
           "net_bps": 136.21,
           "price_bps": 131.7,
           "short_days": 0,
           "symbol": "CBRS-USD"
+        },
+        {
+          "days": 2,
+          "funding_bps": 1.51,
+          "net_bps": 441.65,
+          "price_bps": 448.14,
+          "short_days": 0,
+          "symbol": "SILVER-USD"
         },
         {
           "days": 2,
@@ -344,39 +408,39 @@
           "symbol": "SAMSUNG-USD"
         }
       ],
-      "days": 85,
+      "days": 109,
       "first_part_bps": {
         "ci95": [
-          -138.073,
-          91.417
+          -116.139,
+          124.506
         ],
-        "mean": -23.328,
-        "n": 51,
-        "sd": 418.083,
-        "se": 58.543,
-        "t": -0.4
+        "mean": 4.183,
+        "n": 65,
+        "sd": 494.934,
+        "se": 61.389,
+        "t": 0.07
       },
       "funding_bps": {
         "ci95": [
-          11.398,
-          23.225
+          13.59,
+          22.474
         ],
-        "mean": 17.312,
-        "n": 85,
-        "sd": 27.815,
-        "se": 3.017,
-        "t": 5.74
+        "mean": 18.032,
+        "n": 109,
+        "sd": 23.661,
+        "se": 2.266,
+        "t": 7.96
       },
       "last_part_bps": {
         "ci95": [
-          -306.007,
-          112.333
+          -237.882,
+          124.046
         ],
-        "mean": -96.837,
-        "n": 34,
-        "sd": 622.276,
-        "se": 106.719,
-        "t": -0.91
+        "mean": -56.918,
+        "n": 44,
+        "sd": 612.44,
+        "se": 92.329,
+        "t": -0.62
       },
       "later": {
         "days": 0,
@@ -392,33 +456,33 @@
       },
       "net_bps": {
         "ci95": [
-          -160.606,
-          55.143
+          -122.517,
+          81.554
         ],
-        "mean": -52.732,
-        "n": 85,
-        "sd": 507.426,
-        "se": 55.038,
-        "t": -0.96
+        "mean": -20.481,
+        "n": 109,
+        "sd": 543.513,
+        "se": 52.059,
+        "t": -0.39
       },
       "positions_per_day": 1.95,
       "price_bps": {
         "ci95": [
-          -173.017,
-          44.288
+          -135.004,
+          68.79
         ],
-        "mean": -64.365,
-        "n": 85,
-        "sd": 511.084,
-        "se": 55.435,
-        "t": -1.16
+        "mean": -33.107,
+        "n": 109,
+        "sd": 542.772,
+        "se": 51.988,
+        "t": -0.64
       },
       "threshold_bps_h": 0.5,
       "verdict": "not_supported"
     }
   ],
   "hedged": {
-    "annual_pct": 29.5,
+    "annual_pct": 15.4,
     "by_instrument": [
       {
         "days": 17,
@@ -430,11 +494,27 @@
       },
       {
         "days": 10,
+        "funding_bps": 8.49,
+        "net_bps": 0.69,
+        "price_bps": -5.39,
+        "short_days": 10,
+        "symbol": "GOLD-USD"
+      },
+      {
+        "days": 10,
         "funding_bps": 5.63,
         "net_bps": -4.77,
         "price_bps": -57.09,
         "short_days": 10,
         "symbol": "SOXL-USD"
+      },
+      {
+        "days": 8,
+        "funding_bps": 4.36,
+        "net_bps": -8.64,
+        "price_bps": -96.78,
+        "short_days": 8,
+        "symbol": "SILVER-USD"
       },
       {
         "days": 3,
@@ -443,6 +523,14 @@
         "price_bps": 198.39,
         "short_days": 3,
         "symbol": "MU-USD"
+      },
+      {
+        "days": 3,
+        "funding_bps": 4.28,
+        "net_bps": -4.39,
+        "price_bps": 50.79,
+        "short_days": 3,
+        "symbol": "SP500-USD"
       },
       {
         "days": 2,
@@ -461,39 +549,39 @@
         "symbol": "MRVL-USD"
       }
     ],
-    "days": 33,
+    "days": 50,
     "first_part_bps": {
       "ci95": [
-        7.103,
-        25.602
+        2.811,
+        16.997
       ],
-      "mean": 16.353,
-      "n": 19,
-      "sd": 20.571,
-      "se": 4.719,
-      "t": 3.47
+      "mean": 9.904,
+      "n": 30,
+      "sd": 19.821,
+      "se": 3.619,
+      "t": 2.74
     },
     "funding_bps": {
       "ci95": [
-        9.825,
-        21.301
+        8.258,
+        16.309
       ],
-      "mean": 15.563,
-      "n": 33,
-      "sd": 16.818,
-      "se": 2.928,
-      "t": 5.32
+      "mean": 12.284,
+      "n": 50,
+      "sd": 14.523,
+      "se": 2.054,
+      "t": 5.98
     },
     "last_part_bps": {
       "ci95": [
-        -10.721,
-        4.419
+        -9.534,
+        0.939
       ],
-      "mean": -3.151,
-      "n": 14,
-      "sd": 14.451,
-      "se": 3.862,
-      "t": -0.82
+      "mean": -4.297,
+      "n": 20,
+      "sd": 11.949,
+      "se": 2.672,
+      "t": -1.61
     },
     "later": {
       "days": 0,
@@ -509,26 +597,26 @@
     },
     "net_bps": {
       "ci95": [
-        1.097,
-        15.06
+        -0.867,
+        9.314
       ],
-      "mean": 8.078,
-      "n": 33,
-      "sd": 20.462,
-      "se": 3.562,
-      "t": 2.27
+      "mean": 4.224,
+      "n": 50,
+      "sd": 18.365,
+      "se": 2.597,
+      "t": 1.63
     },
-    "positions_per_day": 1.03,
+    "positions_per_day": 1.1,
     "price_bps": {
       "ci95": [
-        -215.661,
-        167.595
+        -149.138,
+        109.233
       ],
-      "mean": -24.033,
-      "n": 33,
-      "sd": 561.643,
-      "se": 97.769,
-      "t": -0.25
+      "mean": -19.952,
+      "n": 50,
+      "sd": 466.061,
+      "se": 65.911,
+      "t": -0.3
     },
     "threshold_bps_h": 0.25,
     "verdict": "insufficient"
@@ -576,6 +664,16 @@
       "symbol": "OPENAI-USD"
     },
     {
+      "annual_last_30d_pct": -28.0,
+      "annual_median_pct": 5.5,
+      "annual_pct": -55.8,
+      "category": "equity",
+      "hours": 2355,
+      "longs_paid_share": 0.616,
+      "since": "2026-09-16",
+      "symbol": "UNITREE-USD"
+    },
+    {
       "annual_last_30d_pct": 23.1,
       "annual_median_pct": 11.0,
       "annual_pct": 43.8,
@@ -604,16 +702,6 @@
       "longs_paid_share": 0.77,
       "since": "2026-07-15",
       "symbol": "SKHYNIX-USD"
-    },
-    {
-      "annual_last_30d_pct": -19.5,
-      "annual_median_pct": 0.7,
-      "annual_pct": -19.5,
-      "category": "equity",
-      "hours": 191,
-      "longs_paid_share": 0.503,
-      "since": "2026-09-16",
-      "symbol": "UNITREE-USD"
     },
     {
       "annual_last_30d_pct": 23.1,
@@ -654,6 +742,16 @@
       "longs_paid_share": 0.721,
       "since": "2026-05-07",
       "symbol": "WTIOIL-USD"
+    },
+    {
+      "annual_last_30d_pct": 4.6,
+      "annual_median_pct": 11.0,
+      "annual_pct": 13.1,
+      "category": "crypto",
+      "hours": 2423,
+      "longs_paid_share": 0.911,
+      "since": "2026-09-10",
+      "symbol": "PONS-USD"
     },
     {
       "annual_last_30d_pct": 9.2,
@@ -734,6 +832,16 @@
       "longs_paid_share": 0.788,
       "since": "2026-08-20",
       "symbol": "SAMSUNG-USD"
+    },
+    {
+      "annual_last_30d_pct": 14.0,
+      "annual_median_pct": 5.5,
+      "annual_pct": 7.0,
+      "category": "commodity",
+      "hours": 5230,
+      "longs_paid_share": 0.918,
+      "since": "2026-05-07",
+      "symbol": "SILVER-USD"
     },
     {
       "annual_last_30d_pct": 10.7,
@@ -836,16 +944,6 @@
       "symbol": "EWY-USD"
     },
     {
-      "annual_last_30d_pct": 7.5,
-      "annual_median_pct": 5.5,
-      "annual_pct": -4.1,
-      "category": "index",
-      "hours": 1408,
-      "longs_paid_share": 0.788,
-      "since": "2026-05-06",
-      "symbol": "SP500-USD"
-    },
-    {
       "annual_last_30d_pct": -3.2,
       "annual_median_pct": 5.5,
       "annual_pct": -3.2,
@@ -854,6 +952,26 @@
       "longs_paid_share": 0.912,
       "since": "2026-12-09",
       "symbol": "NET-USD"
+    },
+    {
+      "annual_last_30d_pct": 6.6,
+      "annual_median_pct": 5.5,
+      "annual_pct": 2.6,
+      "category": "index",
+      "hours": 5254,
+      "longs_paid_share": 0.886,
+      "since": "2026-05-06",
+      "symbol": "SP500-USD"
+    },
+    {
+      "annual_last_30d_pct": 7.4,
+      "annual_median_pct": 5.5,
+      "annual_pct": -0.8,
+      "category": "commodity",
+      "hours": 5248,
+      "longs_paid_share": 0.799,
+      "since": "2026-05-06",
+      "symbol": "GOLD-USD"
     },
     {
       "annual_last_30d_pct": -1.8,

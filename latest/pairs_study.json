@@ -52,30 +52,30 @@
       "days": 222,
       "first_part_bps": {
         "ci95": [
-          -16.3,
-          2.452
+          -16.551,
+          3.027
         ],
-        "mean": -6.924,
+        "mean": -6.762,
         "n": 133,
-        "sd": 55.169,
-        "se": 4.784,
-        "t": -1.45
+        "sd": 57.599,
+        "se": 4.994,
+        "t": -1.35
       },
       "last_part_bps": {
         "ci95": [
-          -18.405,
+          -18.394,
           -1.823
         ],
-        "mean": -10.114,
+        "mean": -10.109,
         "n": 89,
-        "sd": 39.908,
-        "se": 4.23,
+        "sd": 39.88,
+        "se": 4.227,
         "t": -2.39
       },
       "later": {
         "days": 1,
         "net_bps": {
-          "mean": -11.81,
+          "mean": -7.048,
           "n": 1
         },
         "trades": 1
@@ -83,17 +83,17 @@
       "name": "all 8 pairs",
       "net_bps": {
         "ci95": [
-          -14.72,
-          -1.686
+          -14.834,
+          -1.374
         ],
-        "mean": -8.203,
+        "mean": -8.104,
         "n": 222,
-        "sd": 49.543,
-        "se": 3.325,
-        "t": -2.47
+        "sd": 51.162,
+        "se": 3.434,
+        "t": -2.36
       },
       "pairs": 8,
-      "trades": 226,
+      "trades": 227,
       "verdict": "not_supported"
     }
   ],
@@ -213,21 +213,21 @@
     {
       "daily_net_bps": {
         "ci95": [
-          -9.681,
-          2.777
+          -9.588,
+          2.869
         ],
-        "mean": -3.452,
+        "mean": -3.36,
         "n": 220,
-        "sd": 47.14,
+        "sd": 47.136,
         "se": 3.178,
-        "t": -1.09
+        "t": -1.06
       },
-      "funding_bps": 0.5,
+      "funding_bps": 1.0,
       "gross_bps": 12.5,
       "hours": 60.4,
       "largest_move_bps": 172.1,
-      "missing_settlements": 2020,
-      "net_bps": -19.0,
+      "missing_settlements": 275,
+      "net_bps": -18.5,
       "pair": "SP500/NAS100",
       "trades": 40,
       "win_share": 0.4
@@ -235,24 +235,24 @@
     {
       "daily_net_bps": {
         "ci95": [
-          -16.253,
-          7.705
+          -16.745,
+          8.208
         ],
-        "mean": -4.274,
+        "mean": -4.268,
         "n": 222,
-        "sd": 91.064,
-        "se": 6.112,
-        "t": -0.7
+        "sd": 94.842,
+        "se": 6.365,
+        "t": -0.67
       },
-      "funding_bps": 0.0,
-      "gross_bps": 7.1,
-      "hours": 57.8,
-      "largest_move_bps": 40510.2,
-      "missing_settlements": 4392,
-      "net_bps": -24.9,
+      "funding_bps": 2.1,
+      "gross_bps": 5.7,
+      "hours": 58.2,
+      "largest_move_bps": 277.1,
+      "missing_settlements": 342,
+      "net_bps": -24.2,
       "pair": "GOLD/SILVER",
-      "trades": 38,
-      "win_share": 0.47
+      "trades": 39,
+      "win_share": 0.46
     },
     {
       "daily_net_bps": {

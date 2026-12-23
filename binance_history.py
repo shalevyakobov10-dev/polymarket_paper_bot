@@ -143,7 +143,7 @@ def _download(get: Get, names: Iterable[str], parse, store, conn: sqlite3.Connec
 
     def work(name: str):
         try:
-            return name, ask(FILES + name)
+            return name, ask(FILES + quote(name))
         except (OSError, ValueError, IndexError, zipfile.BadZipFile) as exc:
             return name, f"{name.rsplit('/', 1)[-1]}: {type(exc).__name__}: {str(exc)[:80]}"
 

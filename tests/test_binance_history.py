@@ -7,6 +7,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from urllib.parse import unquote
 
 import binance_history as history
 
@@ -40,14 +41,15 @@ class Archive:
         self.files, self.page, self.broken, self.asked = files, page, set(broken), []
 
     def __call__(self, url: str) -> bytes:
+        url.encode("ascii")  # what the real connection demands
         self.asked.append(url)
         if url.startswith(history.FILES):
-            name = url[len(history.FILES):]
+            name = unquote(url[len(history.FILES):])
             if name in self.broken:
                 raise OSError("reset")
             return self.files[name]
         query = dict(part.split("=", 1) for part in url.split("?", 1)[1].split("&"))
-        prefix, marker = query["prefix"].replace("%2F", "/"), query.get("marker", "").replace("%2F", "/")
+        prefix, marker = unquote(query["prefix"]), unquote(query.get("marker", ""))
         names, folders = [], []
         for name in sorted(self.files):
             if not name.startswith(prefix):
@@ -201,6 +203,12 @@ class CollectTests(unittest.TestCase):
 
         with self.assertRaises(TimeoutError):
             history.collect_candles(down, self.db, sleep=lambda _seconds: None)
+
+    def test_a_coin_with_a_chinese_name_is_read_like_any_other(self):
+        self.files[candle_file("币安人生USDT", "2024-01")] = zipped(candles(JAN, [7.0]))
+        digest = history.collect_candles(Archive(self.files), self.db)
+        self.assertEqual((digest["status"], digest["failed"]), ("ok", []))
+        self.assertIn("币安人生USDT", history.load(self.db)[0])
 
     def test_nothing_stored_is_empty(self):
         self.assertEqual(history.load(self.db), ({}, {}))

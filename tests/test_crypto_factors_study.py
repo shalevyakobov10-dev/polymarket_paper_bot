@@ -298,6 +298,13 @@ class StudyTests(unittest.TestCase):
         self.assertIn("listed since 2025-09-01, to tell coins from stocks: TSLA", text)
         self.assertIn("symbols handed to another contract: LIT#2 (2025-08-23)", text)
 
+    def test_quality_lists_missing_days_of_members(self):
+        prices, rates = world(momentum=0.0, days=120)
+        for day in (D0 + 60, D0 + 61, D0 + 90):
+            del prices["C07USDT"][day]
+        text = "\n".join(study.render_quality(study.quality(prices, rates)))
+        self.assertIn("missing days of coins that were among the 30: C07 2020-03-02 (2), C07 2020-04-01 (1)", text)
+
     def test_the_report_and_the_two_stages(self):
         prices, rates = world(momentum=0.004, days=700)
         with tempfile.TemporaryDirectory() as folder:

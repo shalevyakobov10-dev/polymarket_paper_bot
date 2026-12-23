@@ -134,6 +134,13 @@ class FundingBackfillTests(unittest.TestCase):
         self.run_backfill(api, T0 + 95 * HOUR + 600, first=("S1-USD", "S3-USD", "UNKNOWN-USD"))
         self.assertEqual([instrument_id for instrument_id, _, _ in api.asked], [3, 1, 2])
 
+    def test_a_study_can_ask_for_its_own_contracts_and_nothing_else(self):
+        self.marks({1: T0, 2: T0 + 90 * HOUR, 3: T0 + 50 * HOUR})
+        api = StubApi({i: hourly(100) for i in (1, 2, 3)})
+        digest = self.run_backfill(api, T0 + 95 * HOUR + 600, first=("S1-USD", "S3-USD"), only_first=True)
+        self.assertEqual([instrument_id for instrument_id, _, _ in api.asked], [3, 1])
+        self.assertEqual((digest["status"], digest["instruments"], digest["complete"]), ("ok", 2, 2))
+
     def test_hours_the_api_no_longer_has_are_not_asked_again(self):
         self.marks({1: T0})
         rates = {1: hourly(10, start=T0 + 490 * HOUR)}

@@ -319,6 +319,53 @@ class SetupTests(unittest.TestCase):
         self.assertAlmostEqual(study.cross_section(prices, {}, "momentum", study.Setup(cap=0.5))[day].gross, 0.5 / 6 * 0.5)
 
 
+class SeparationTests(unittest.TestCase):
+    """What to hold is decided from one market and can be valued at the prices of another (H20)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.prices, cls.rates = world(momentum=0.002, days=420)
+        rng = random.Random(11)
+        cls.elsewhere = {name: {day: candle._replace(vwap=candle.vwap * (1 + rng.gauss(0, 0.01))) for day, candle in series.items()} for name, series in cls.prices.items()}
+        cls.fees = {name: [(when, 2 * rate) for when, rate in rows] for name, rows in cls.rates.items()}
+
+    def test_a_strategy_is_its_targets_valued_at_its_own_prices(self):
+        self.assertEqual(study.hold_trend(study.trend_targets(self.prices), self.prices, self.rates), study.trend(self.prices, self.rates))
+        for kind in ("momentum", "carry"):
+            self.assertEqual(study.hold(study.targets(self.prices, self.rates, kind), self.prices, self.rates), study.cross_section(self.prices, self.rates, kind))
+
+    def test_targets_of_a_week_are_the_outer_thirds(self):
+        chosen = study.targets(self.prices, self.rates, "momentum")
+        day = min(chosen)
+        self.assertEqual(chosen[day], study.terciles(study.momentum_scores(self.prices, study.universe(self.prices, day), day)))
+
+    def test_the_same_targets_at_other_prices(self):
+        chosen = study.targets(self.prices, self.rates, "carry")
+        held = study.hold(chosen, self.elsewhere, self.fees)
+        self.assertEqual(set(held), set(chosen))
+        day = min(chosen)
+        self.assertAlmostEqual(held[day].gross, sum(weight * (self.elsewhere[name][day + 7].vwap / self.elsewhere[name][day].vwap - 1) for name, weight in chosen[day].items()))
+        self.assertAlmostEqual(held[day].funding, 2 * study.cross_section(self.prices, self.rates, "carry")[day].funding)
+        weights = study.trend_targets(self.prices)
+        trend = study.hold_trend(weights, self.elsewhere, self.fees)
+        day = next(when for when in sorted(trend) if weights[when])
+        self.assertAlmostEqual(trend[day].gross, weights[day] * sum(self.elsewhere[name][day + 1].vwap / self.elsewhere[name][day].vwap - 1 for name in study.TREND_COINS) / 2)
+
+    def test_after_a_missing_week_the_whole_position_is_bought_again(self):
+        chosen = study.targets(self.prices, self.rates, "momentum")
+        days = sorted(chosen)
+        held = study.hold({day: chosen[day] for day in days if day != days[2]}, self.prices, self.rates)
+        self.assertAlmostEqual(held[days[3]].cost, study.COST_BPS / 1e4)
+        self.assertLess(held[days[1]].cost, study.COST_BPS / 1e4 * 2)
+
+    def test_weeks_can_be_read_in_parts(self):
+        held = study.strategies(self.prices, self.rates)
+        self.assertEqual(study.combine(held), study.weekly_cells(self.prices, self.rates))
+        gross, funding, cost, net = (study.combine(held, part=part)["together"] for part in ("gross", "funding", "cost", "net"))
+        for day, value in net.items():
+            self.assertAlmostEqual(value, gross[day] - funding[day] - cost[day])
+
+
 class StressTests(unittest.TestCase):
     good = {"annual_pct": 20.0, "t": 2.5, "weeks": 300}
 
@@ -361,6 +408,18 @@ class StudyTests(unittest.TestCase):
         self.assertEqual(set(cells["together"]), shared)
         week = max(shared)
         self.assertAlmostEqual(cells["together"][week], (cells["trend"][week] + cells["momentum"][week] + cells["carry"][week]) / 3)
+
+    def test_each_strategy_is_shown_as_price_funding_and_cost(self):
+        prices, rates = world(momentum=0.002, days=400)
+        digest = study.evaluate(prices, rates)
+        held = study.cross_section(prices, rates, "carry")
+        carry = next(cell for cell in digest["cells"] if cell["name"] == "carry")
+        self.assertAlmostEqual(carry["funding_pct"], -sum(row.funding for row in held.values()) / len(held) * study.WEEKS_A_YEAR * 100, delta=0.051)
+        self.assertGreater(carry["funding_pct"], 0)  # carry is paid for what it holds
+        for cell in digest["cells"]:
+            self.assertAlmostEqual(cell["price_pct"] + cell["funding_pct"] + cell["cost_pct"], cell["annual_pct"], delta=0.2)
+            self.assertLess(cell["cost_pct"], 0)
+        self.assertIn(f"price {carry['price_pct']:+g}%, funding {carry['funding_pct']:+g}%, cost {carry['cost_pct']:+g}%", "\n".join(study.render({"status": "ok", "coins": 24, **digest})))
 
     def test_quality_names_members_and_wild_days_but_no_result(self):
         prices, rates = world(momentum=0.0, days=120)

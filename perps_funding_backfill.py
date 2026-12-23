@@ -67,9 +67,9 @@ def _by_hour(rows: list[Mapping[str, Any]]) -> tuple[dict[int, str], int]:
     return out, irregular
 
 
-def backfill(provider: Any, archive_db: str | Path, *, now_s: float | None = None, max_seconds: float = MAX_SECONDS, first: Sequence[str] = (),
+def backfill(provider: Any, archive_db: str | Path, *, now_s: float | None = None, max_seconds: float = MAX_SECONDS, first: Sequence[str] = (), only_first: bool = False,
              sleep: Callable[[float], None] = time.sleep, clock: Callable[[], float] = time.monotonic) -> dict[str, Any]:
-    """Extend ``perps_hourly_funding`` for every instrument with marks; one failure never stops the others."""
+    """Extend ``perps_hourly_funding`` for every instrument with marks (or only those in ``first``); one failure never stops the others."""
     now = now_s if now_s is not None else time.time()
     last_hour = int(now - PUBLISH_DELAY_S) // HOUR * HOUR
     started = clock()
@@ -79,7 +79,7 @@ def backfill(provider: Any, archive_db: str | Path, *, now_s: float | None = Non
     failures: list[str] = []
     conn = sqlite3.connect(path, timeout=20)
     try:
-        targets = sorted(_targets(conn), key=lambda target: target[1] not in first)
+        targets = sorted((target for target in _targets(conn) if not only_first or target[1] in first), key=lambda target: target[1] not in first)
         if not targets:
             return {"status": "no_marks", "reason": "no hourly marks stored yet"}
         conn.executescript(SCHEMA)

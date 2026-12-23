@@ -1,0 +1,282 @@
+{
+  "cells": [
+    {
+      "days": 154,
+      "first_part_bps": {
+        "ci95": [
+          -36.573,
+          8.56
+        ],
+        "mean": -14.007,
+        "n": 92,
+        "sd": 110.433,
+        "se": 11.513,
+        "t": -1.22
+      },
+      "last_part_bps": {
+        "ci95": [
+          -25.794,
+          7.552
+        ],
+        "mean": -9.121,
+        "n": 62,
+        "sd": 66.981,
+        "se": 8.507,
+        "t": -1.07
+      },
+      "later": {
+        "days": 1,
+        "net_bps": {
+          "mean": 0.0,
+          "n": 1
+        },
+        "trades": 0
+      },
+      "name": "SKHYNIX/SKHY",
+      "net_bps": {
+        "ci95": [
+          -27.063,
+          2.984
+        ],
+        "mean": -12.04,
+        "n": 154,
+        "sd": 95.121,
+        "se": 7.665,
+        "t": -1.57
+      },
+      "pairs": 1,
+      "trades": 27,
+      "verdict": "not_supported"
+    },
+    {
+      "days": 222,
+      "first_part_bps": {
+        "ci95": [
+          -16.408,
+          2.25
+        ],
+        "mean": -7.079,
+        "n": 133,
+        "sd": 54.891,
+        "se": 4.76,
+        "t": -1.49
+      },
+      "last_part_bps": {
+        "ci95": [
+          -18.227,
+          -1.643
+        ],
+        "mean": -9.935,
+        "n": 89,
+        "sd": 39.911,
+        "se": 4.231,
+        "t": -2.35
+      },
+      "later": {
+        "days": 1,
+        "net_bps": {
+          "mean": -19.404,
+          "n": 1
+        },
+        "trades": 0
+      },
+      "name": "all 8 pairs",
+      "net_bps": {
+        "ci95": [
+          -14.716,
+          -1.732
+        ],
+        "mean": -8.224,
+        "n": 222,
+        "sd": 49.354,
+        "se": 3.312,
+        "t": -2.48
+      },
+      "pairs": 8,
+      "trades": 226,
+      "verdict": "not_supported"
+    }
+  ],
+  "hypothesis": "H16",
+  "missing_pairs": [],
+  "pairs": [
+    {
+      "daily_net_bps": {
+        "ci95": [
+          -27.063,
+          2.984
+        ],
+        "mean": -12.04,
+        "n": 154,
+        "sd": 95.121,
+        "se": 7.665,
+        "t": -1.57
+      },
+      "funding_bps": -7.5,
+      "gross_bps": -29.2,
+      "hours": 50.3,
+      "largest_move_bps": 864.4,
+      "missing_settlements": 4,
+      "net_bps": -68.7,
+      "pair": "SKHYNIX/SKHY",
+      "trades": 27,
+      "win_share": 0.44
+    },
+    {
+      "daily_net_bps": {
+        "ci95": [
+          -46.241,
+          -1.853
+        ],
+        "mean": -24.047,
+        "n": 120,
+        "sd": 124.042,
+        "se": 11.323,
+        "t": -2.12
+      },
+      "funding_bps": -15.2,
+      "gross_bps": -82.0,
+      "hours": 57.3,
+      "largest_move_bps": 417.9,
+      "missing_settlements": 0,
+      "net_bps": -129.1,
+      "pair": "SAMSUNG/SKHYNIX",
+      "trades": 22,
+      "win_share": 0.45
+    },
+    {
+      "daily_net_bps": {
+        "ci95": [
+          -21.541,
+          10.787
+        ],
+        "mean": -5.377,
+        "n": 142,
+        "sd": 98.272,
+        "se": 8.247,
+        "t": -0.65
+      },
+      "funding_bps": -0.5,
+      "gross_bps": 4.2,
+      "hours": 51.7,
+      "largest_move_bps": 379.7,
+      "missing_settlements": 0,
+      "net_bps": -28.3,
+      "pair": "DRAM/MU",
+      "trades": 27,
+      "win_share": 0.52
+    },
+    {
+      "daily_net_bps": {
+        "ci95": [
+          -23.433,
+          40.766
+        ],
+        "mean": 8.666,
+        "n": 92,
+        "sd": 157.085,
+        "se": 16.377,
+        "t": 0.53
+      },
+      "funding_bps": -22.5,
+      "gross_bps": 101.4,
+      "hours": 49.2,
+      "largest_move_bps": 1243.2,
+      "missing_settlements": 0,
+      "net_bps": 46.9,
+      "pair": "EWY/SAMSUNG",
+      "trades": 17,
+      "win_share": 0.59
+    },
+    {
+      "daily_net_bps": {
+        "ci95": [
+          -18.75,
+          -2.784
+        ],
+        "mean": -10.767,
+        "n": 122,
+        "sd": 44.987,
+        "se": 4.073,
+        "t": -2.64
+      },
+      "funding_bps": 8.5,
+      "gross_bps": -27.0,
+      "hours": 48.5,
+      "largest_move_bps": 105.2,
+      "missing_settlements": 1262,
+      "net_bps": -50.5,
+      "pair": "WTIOIL/BRENTOIL",
+      "trades": 26,
+      "win_share": 0.35
+    },
+    {
+      "daily_net_bps": {
+        "ci95": [
+          -9.644,
+          2.551
+        ],
+        "mean": -3.546,
+        "n": 220,
+        "sd": 46.142,
+        "se": 3.111,
+        "t": -1.14
+      },
+      "funding_bps": 0.0,
+      "gross_bps": 12.5,
+      "hours": 60.4,
+      "largest_move_bps": 172.1,
+      "missing_settlements": 4828,
+      "net_bps": -19.5,
+      "pair": "SP500/NAS100",
+      "trades": 40,
+      "win_share": 0.45
+    },
+    {
+      "daily_net_bps": {
+        "ci95": [
+          -16.253,
+          7.705
+        ],
+        "mean": -4.274,
+        "n": 222,
+        "sd": 91.064,
+        "se": 6.112,
+        "t": -0.7
+      },
+      "funding_bps": 0.0,
+      "gross_bps": 7.1,
+      "hours": 57.8,
+      "largest_move_bps": 40510.2,
+      "missing_settlements": 4392,
+      "net_bps": -24.9,
+      "pair": "GOLD/SILVER",
+      "trades": 38,
+      "win_share": 0.47
+    },
+    {
+      "daily_net_bps": {
+        "ci95": [
+          -26.24,
+          2.672
+        ],
+        "mean": -11.784,
+        "n": 192,
+        "sd": 102.2,
+        "se": 7.376,
+        "t": -1.6
+      },
+      "funding_bps": 0.2,
+      "gross_bps": -46.3,
+      "hours": 55.6,
+      "largest_move_bps": 452.1,
+      "missing_settlements": 2821,
+      "net_bps": -78.0,
+      "pair": "BTC/ETH",
+      "trades": 29,
+      "win_share": 0.48
+    }
+  ],
+  "registered": "2026-12-22",
+  "status": "ok"
+}

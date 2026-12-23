@@ -21,13 +21,13 @@ Prices are hourly marks, not executable quotes. A candidate is never approval to
 """
 from __future__ import annotations
 
-import sqlite3
 import statistics
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 import perps_funding_backfill
+import perps_history_backfill
 from perps_horizon_study import _fmt
 from perps_structure_study import describe
 
@@ -147,18 +147,8 @@ def load(archive_db: str | Path) -> list[tuple[str, str, dict[int, float], dict[
     funding = perps_funding_backfill.load_funding(archive_db)
     if not funding:
         return []
-    conn = sqlite3.connect(f"file:{Path(archive_db)}?mode=ro", uri=True)
-    try:
-        rows = conn.execute("SELECT instrument_id, symbol, category, hour_ts, mark_price FROM perps_hourly_marks").fetchall()
-    except sqlite3.OperationalError:
-        return []
-    finally:
-        conn.close()
-    out: dict[int, tuple[str, str, dict[int, float], dict[int, float]]] = {}
-    for instrument_id, symbol, category, hour_ts, mark in rows:
-        if instrument_id in funding:
-            out.setdefault(instrument_id, (symbol, category, {}, funding[instrument_id]))[2][hour_ts] = float(mark)
-    return sorted(out.values(), key=lambda item: item[0])
+    return sorted(((series.symbol, series.category, dict(zip(map(int, series.t), series.mark)), funding[series.instrument_id])
+                   for series in perps_history_backfill.load_series(archive_db) if series.instrument_id in funding), key=lambda item: item[0])
 
 
 def _judged(held: Mapping[str, Mapping[int, Mapping[str, Any]]], net, judge) -> dict[str, Any]:

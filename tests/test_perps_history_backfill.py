@@ -187,6 +187,31 @@ class BackfillTests(unittest.TestCase):
         self.assertIn("moves of 25% or more between two stored hours: 3", text)
         self.assertIn("S3-USD", text)
 
+    def series_of(self, values):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "archive.sqlite3"
+            digest = run(StubApi({1: [(T0 + index * HOUR, str(value)) for index, value in enumerate(values)]}), path, T0 + 99 * HOUR)
+            return digest, backfill.load_series(path)[0]
+
+    def test_a_wrong_mark_between_two_that_agree_is_left_out_of_the_studies(self):
+        digest, series = self.series_of([79.4, 79.624, 4576.56, 80.351, 80.2])  # SILVER on 2026-05-07 carried the price of gold for one hour
+        self.assertEqual(series.mark, [79.4, 79.624, 80.351, 80.2])
+        self.assertEqual([round((when - T0 / 1000) / 3600) for when in series.t], [1, 2, 4, 5])
+        self.assertEqual(series.snapshot_ids, [0, 1, 2, 3])
+        self.assertEqual(len(digest["jumps"]), 2, "the report still shows what the exchange published")
+        self.assertIn("left out of the studies: 1", "\n".join(backfill.render(digest)))
+
+    def test_real_moves_and_edges_stay(self):
+        for values in ([100, 100, 130, 131, 130], [100, 130, 110, 111], [100, 124, 100], [130, 100, 100], [100, 100, 130]):
+            self.assertEqual(self.series_of(values)[1].mark, [float(value) for value in values])
+
+    def test_neighbours_further_than_an_hour_away_prove_nothing(self):
+        marks = [(T0, "100"), (T0 + 5 * HOUR, "130"), (T0 + 6 * HOUR, "100")]
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "archive.sqlite3"
+            run(StubApi({1: marks}), path, T0 + 99 * HOUR)
+            self.assertEqual(backfill.load_series(path)[0].mark, [100.0, 130.0, 100.0])
+
     def test_a_long_list_of_jumps_is_cut_in_the_report_only(self):
         wild = [(T0 + index * HOUR, "100" if index % 2 else "200") for index in range(60)]
         with tempfile.TemporaryDirectory() as folder:

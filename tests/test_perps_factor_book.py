@@ -301,7 +301,7 @@ class EngineTests(unittest.TestCase):
         for day in range(START + 3, START + 16):
             decisions[(day, "trend")] = {name: 0.3 for name in factors.TREND_COINS}
         self.move("BTCUSDT", 5, 110.0)
-        run = self.run_book(decisions, days=9)
+        run = self.run_book(decisions, days=9, min_order=0.0)
         self.assertEqual([trade["day"] for trade in run["trades"] if trade["coin"] == "BTCUSDT"], [START, START + 3, START + 7])
         self.assertAlmostEqual(run["trades"][0]["units"], 0.2 / 3 * book.CAPITAL / 100)
 
@@ -341,7 +341,7 @@ class EngineTests(unittest.TestCase):
         past = history(step=-0.002)
         decisions = {(day, sleeve): weights for day in range(START, START + 50) for sleeve, weights in book.decide(where, past, day, (day + 1) * DAY).items()}
         self.assertTrue(any(decisions[(day, "trend")]["BTCUSDT"] for day in range(START, START + 50)))
-        run = book.simulate(where, decisions, end=START + 50)
+        run = book.simulate(where, decisions, end=START + 50, min_order=0.0)
         earned = run["days"][48]["equity"] / book.CAPITAL - 1
         prices = {name: book.daily(by_hour) for name, by_hour in where.marks.items()}
         rates = {name: sorted(by_hour.items()) for name, by_hour in where.rates.items()}
@@ -445,6 +445,9 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual(digest["decisions"]["changed"], 0)
         self.assertGreater(len(digest["positions"]), 5)
         json.dumps(digest)
+        free = book.simulate(book.load(self.path), book.load_decisions(self.path), end=START + 9, min_order=0.0)
+        self.assertGreater(len(free["trades"]), digest["trades"])
+        self.assertEqual(digest["equity_without_minimum"], round(free["days"][-1]["equity"], 2))
         text = "\n".join(book.render(digest))
         for word in ("H21", "2026-12-28", "1 of 8", "equity", "never approval"):
             self.assertIn(word, text)

@@ -10,7 +10,8 @@ at our own bid and ask. The rule and the decision were registered in ``research/
   in the 14 days before) is at most 10 bps.
 * A decision reads only what was known at midnight. It is stored the first time it can be made, and never changed.
 * An order is filled at the average of the hourly asks (or bids) recorded on its day and pays the taker fee. With fewer
-  than 6 quotes the average mark and half the usual spread are used, and the trade counts as estimated.
+  than 6 quotes the average mark and half the usual spread are used, and the trade counts as estimated. The venue takes no
+  order below 10 dollars, so smaller changes wait; closing a small position is assumed to be allowed.
 * After 8 weeks: at least 95% of the turnover at recorded quotes, at most 8 bps of it as cost, and on average no more than
   5 bps a week worse than the same trades at the mark and 8 bps. A fall of 15% from the peak stops the book.
 
@@ -45,7 +46,7 @@ CAPITAL = 1000.0
 FEE_BPS, MAX_COST_BPS = 4.0, 10.0
 SPREAD_DAYS, MIN_SPREADS = 14, 24
 MIN_QUOTES = 6
-MIN_ORDER_USD = 1.0  # ``min_notional`` of every crypto contract
+MIN_ORDER_USD = 10.0  # ``min_notional`` of every crypto contract, read from the venue on 2026-12-23
 STOP_FALL = 0.15
 PATIENCE_HOURS = 48
 MIN_RECORDED_SHARE, MAX_ACTUAL_COST_BPS, MAX_WEEKLY_SHORTFALL_BPS = 0.95, 8.0, 5.0
@@ -225,7 +226,7 @@ def _fill(venue: Venue, name: str, day: int, units: float) -> dict[str, Any] | N
     return {"day": day, "coin": name, "units": units, "price": price, "mark": mark, "middle": middle, "recorded": recorded, "fee": abs(units) * price * FEE_BPS / BPS}
 
 
-def simulate(venue: Venue, decisions: Decisions, *, end: int, start: int = START) -> dict[str, Any]:
+def simulate(venue: Venue, decisions: Decisions, *, end: int, start: int = START, min_order: float = MIN_ORDER_USD) -> dict[str, Any]:
     """Carry out the decisions day by day until ``end`` (not included) or the first day without one."""
     cash = equity = peak = capital = CAPITAL
     held: dict[str, float] = {}
@@ -256,7 +257,7 @@ def simulate(venue: Venue, decisions: Decisions, *, end: int, start: int = START
         for name in sorted(target.keys() | held.keys()):
             units = target.get(name, 0.0) - held.get(name, 0.0)
             fill = _fill(venue, name, day, units) if units else None
-            if fill is None or (name in target and abs(units) * fill["mark"] < MIN_ORDER_USD):
+            if fill is None or (name in target and abs(units) * fill["mark"] < min_order):
                 continue
             done.append(fill)
             cash -= units * fill["price"] + fill["fee"]
@@ -325,7 +326,8 @@ def run(archive_db: str | Path, *, history: Closes | None = None, now: float, st
     else:
         kept = record_decisions(archive_db, venue, past, now)
         decisions = load_decisions(archive_db)
-    result = simulate(venue, decisions, end=min(_last_full_day(venue), first + 366) + 1, start=first)
+    end = _last_full_day(venue) + 1
+    result, free = simulate(venue, decisions, end=end, start=first), simulate(venue, decisions, end=end, start=first, min_order=0.0)
     facts = judge(result)
     days = result["days"]
     equity = [CAPITAL, *(day["equity"] for day in days)]
@@ -335,7 +337,7 @@ def run(archive_db: str | Path, *, history: Closes | None = None, now: float, st
     value = {name: units * next((venue.marks[name][when] for when in range((current["day"] + 1) * DAY, current["day"] * DAY, -HOUR) if when in venue.marks[name]), 0.0)
              for name, units in current["positions"].items()} if current else {}
     return {"status": "rehearsal" if rehearsal else "running" if days else "not_started", "hypothesis": "H21", "start": _date(first), "days": len(days), "through": _date(days[-1]["day"]) if days else None,
-            "equity": round(equity[-1], 2), "peak": round(result["peak"], 2), "stopped_on": None if result["stopped_on"] is None else _date(result["stopped_on"]),
+            "equity": round(equity[-1], 2), "equity_without_minimum": round(free["days"][-1]["equity"], 2) if days else None, "peak": round(result["peak"], 2), "stopped_on": None if result["stopped_on"] is None else _date(result["stopped_on"]),
             "funding": round(sum(day["funding"] for day in days), 2), "fees": round(sum(trade["fee"] for trade in result["trades"]), 2), "trades": len(result["trades"]),
             "weekly": weekly, "positions": {name: round(usd, 2) for name, usd in sorted(value.items(), key=lambda item: -abs(item[1]))}, "decisions": kept, **rounded}
 
@@ -351,7 +353,7 @@ def render(digest: Mapping[str, Any]) -> list[str]:
     if not digest["days"]:
         return lines + [f"- the first trading day is {digest['start']}; no full day has been recorded yet"]
     lines.append(f"- {digest['days']} days since {digest['start']} (through {digest['through']}); equity {digest['equity']:g} of {CAPITAL:g} dollars, peak {digest['peak']:g}; "
-                 f"{digest['trades']} trades, fees {digest['fees']:g}, funding paid {digest['funding']:g}" + (f"; STOPPED on {digest['stopped_on']}" if digest["stopped_on"] else ""))
+                 f"{digest['trades']} trades, fees {digest['fees']:g}, funding paid {digest['funding']:g}; without the {MIN_ORDER_USD:g}-dollar minimum order it would be {digest['equity_without_minimum']:g}" + (f"; STOPPED on {digest['stopped_on']}" if digest["stopped_on"] else ""))
     if digest["turnover"]:
         lines.append(f"- checks so far, {digest['weeks']} of {MIN_WEEKS} weeks: {digest['recorded_share']:.1%} of the turnover at recorded quotes (at least {MIN_RECORDED_SHARE:.0%}); cost {digest['cost_bps']:.1f} bps of it "
                      f"(at most {MAX_ACTUAL_COST_BPS:g}); {digest['weekly_difference_bps']:+.1f} bps a week against the same trades at the mark and {factors.COST_BPS:g} bps (at least -{MAX_WEEKLY_SHORTFALL_BPS:g}) "

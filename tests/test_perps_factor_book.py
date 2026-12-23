@@ -114,9 +114,24 @@ class DecisionTests(unittest.TestCase):
         self.assertEqual(len(chosen["carry"]), 10)  # 16 coins are left: five on each side
 
     def test_too_few_coins_hold_nothing(self):
-        for name in ("C14USDT", "C15USDT", "C16USDT", "C17USDT"):
+        for name in ("C15USDT", "C16USDT", "C17USDT"):
             del self.venue.quotes[name]
+        self.assertEqual((len(self.decide()["momentum"]), len(self.decide()["carry"])), (10, 10))  # 15 coins are enough
+        del self.venue.quotes["C14USDT"]
         self.assertEqual((self.decide()["momentum"], self.decide()["carry"]), ({}, {}))
+
+    def test_the_mark_and_the_settlement_of_midnight_itself_are_known(self):
+        self.venue.marks["C05USDT"][START * DAY] *= 9
+        self.venue.rates["C06USDT"][START * DAY] = 0.5
+        self.venue.rates["C12USDT"][START * DAY] = -0.5
+        chosen = self.decide()
+        self.assertGreater(chosen["momentum"]["C05USDT"], 0)
+        self.assertLess(chosen["carry"]["C06USDT"], 0)
+        self.assertGreater(chosen["carry"]["C12USDT"], 0)
+
+    def test_data_that_ends_at_midnight_is_enough(self):
+        known = book.Venue(*({name: {when: value for when, value in by_hour.items() if when <= START * DAY} for name, by_hour in part.items()} for part in self.venue))
+        self.assertEqual(self.decide(where=known, now=START * DAY), self.decide())
 
     def test_the_trend_continues_the_long_history_with_our_own_closes(self):
         rising, falling = venue(flat=True), venue(flat=True)
@@ -126,6 +141,11 @@ class DecisionTests(unittest.TestCase):
                 for when in where.marks[name]:
                     where.marks[name][when] = level * step ** (when / DAY - START + 28)
         self.assertEqual(self.decide(where=rising)["trend"], {"BTCUSDT": 0.5, "ETHUSDT": 0.5})
+        self.assertEqual(self.decide(where=falling)["trend"], {"BTCUSDT": 0.0, "ETHUSDT": 0.0})
+        for name in factors.TREND_COINS:  # up to its last day the long history is the one that counts
+            for when in falling.marks[name]:
+                if when <= (START - 28) * DAY:
+                    falling.marks[name][when] = 1.0
         self.assertEqual(self.decide(where=falling)["trend"], {"BTCUSDT": 0.0, "ETHUSDT": 0.0})
 
     def test_nothing_after_midnight_changes_a_decision(self):
@@ -180,12 +200,13 @@ class RecordTests(unittest.TestCase):
     def test_every_day_is_decided_once(self):
         now = (START + 8) * DAY + HOUR
         first = book.record_decisions(self.path, self.venue, self.history, now)
-        self.assertEqual((first["recorded"], first["changed"]), (9 + 2 * 2, 0))
+        self.assertEqual((first["stored"], first["recorded"], first["changed"]), (13, 9 + 2 * 2, 0))
         stored = book.load_decisions(self.path)
         self.assertEqual({day for day, sleeve in stored if sleeve == "trend"}, set(range(START, START + 9)))
         self.assertEqual({day for day, sleeve in stored if sleeve == "carry"}, {START, START + 7})
         self.assertEqual(stored[(START, "momentum")], book.decide(self.venue, self.history, START, now)["momentum"])
-        self.assertEqual(book.record_decisions(self.path, self.venue, self.history, now)["recorded"], 0)
+        again = book.record_decisions(self.path, self.venue, self.history, now)
+        self.assertEqual((again["stored"], again["recorded"]), (13, 0))
 
     def test_a_later_correction_of_the_data_is_counted_and_does_not_rewrite_the_decision(self):
         now = START * DAY + HOUR
@@ -272,6 +293,14 @@ class EngineTests(unittest.TestCase):
         run = self.run_book(decided({"C04USDT": 0.6}), days=3)
         units = run["trades"][0]["units"]
         self.assertAlmostEqual(run["days"][2]["equity"] - run["days"][1]["equity"], units * 50)
+
+    def test_a_missing_mark_leaves_the_last_one_of_the_same_day(self):
+        self.move("C04USDT", 0.5, 550.0)
+        self.venue.marks["C04USDT"] = {when: mark for when, mark in self.venue.marks["C04USDT"].items() if when <= START * DAY + 20 * HOUR}
+        self.venue.rates["C04USDT"] = {}
+        run = self.run_book(decided({"C04USDT": 0.6}), days=1)
+        trade, = run["trades"]
+        self.assertAlmostEqual(run["days"][0]["equity"], book.CAPITAL + trade["units"] * (550 - trade["price"]) - trade["fee"])
 
     def test_opposite_views_of_two_strategies_are_not_traded_twice(self):
         decisions = decided({"C04USDT": 0.3, "C05USDT": -0.3})
@@ -460,6 +489,10 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual(digest["decisions"]["changed"], 0)
         self.assertGreater(len(digest["positions"]), 5)
         json.dumps(digest)
+        last = book.simulate(book.load(self.path), book.load_decisions(self.path), end=START + 9)["days"][-1]
+        marks = book.load(self.path).marks
+        self.assertEqual(digest["equity"], round(last["equity"], 2))
+        self.assertEqual(digest["positions"], {book.coin(name): round(units * marks[name][(START + 9) * DAY], 2) for name, units in last["positions"].items()})
         free = book.simulate(book.load(self.path), book.load_decisions(self.path), end=START + 9, min_order=0.0)
         self.assertGreater(len(free["trades"]), digest["trades"])
         self.assertEqual(digest["equity_without_minimum"], round(free["days"][-1]["equity"], 2))

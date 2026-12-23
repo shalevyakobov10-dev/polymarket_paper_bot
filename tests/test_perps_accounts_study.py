@@ -340,6 +340,7 @@ class StudyTests(unittest.TestCase):
         text = "\n".join(study.render(digest))
         self.assertIsNone(re.search(r"account\d", text + repr(digest)))
         self.assertIn("copy winners", text)
+        self.assertRegex(text, r"  - 5: next day \+\d\.\d\d \(t=[\d.]+, n=\d+\); in profit")  # a share of the account's usual swing, not bps
 
 
 class MainTests(unittest.TestCase):

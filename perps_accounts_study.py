@@ -326,7 +326,9 @@ def render(digest: Mapping[str, Any]) -> list[str]:
         lines.append("- do past results last? by fifth of the score, 1 = worst (next day in units of the account's usual daily swing):")
     for row in digest["persistence"]:
         share = "n/a" if row["in_profit_a_month_later"] is None else f"{row['in_profit_a_month_later']:.0%} of {row['month_ahead']}"
-        lines.append(f"  - {row['fifth']}: next day {_fmt(row['next_day'])}; in profit over the next {AHEAD_DAYS} days: {share}; median taker share {row['median_taker_share']}")
+        next_day = row["next_day"]
+        moved = f"{next_day['mean']:+.2f} (t={next_day.get('t')}, n={next_day['n']})" if next_day["n"] else "n/a"
+        lines.append(f"  - {row['fifth']}: next day {moved}; in profit over the next {AHEAD_DAYS} days: {share}; median taker share {row['median_taker_share']}")
     lines.append("- note: hourly marks, not executable quotes, and a list that knows who kept trading; a candidate is a lead for a forward test, never approval to trade")
     return lines
 

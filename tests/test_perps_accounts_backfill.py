@@ -185,6 +185,22 @@ class CollectTests(unittest.TestCase):
         self.assertEqual((second["status"], second["failed"], second["complete"], second["fast"]), ("ok", 0, 2, 1))
         self.assertEqual([venue.pages(address(index)) for index in (1, 2, 3)], [0, 1, 0])
 
+    def test_the_list_of_the_first_run_is_the_sample(self):
+        first = {address(1): steady(3), address(2): steady(4)}
+        self.collect(StubVenue(first, errors={address(2)}))
+        later = StubVenue({address(9): steady(50), **first})  # another account has more volume by now
+        digest = self.collect(later)
+        self.assertEqual((digest["listed"], digest["complete"], later.pages(address(9)), later.pages(address(2))), (2, 2, 0, 1))
+        silent = StubVenue(first)
+        self.assertEqual((self.collect(silent)["status"], silent.calls), ("ok", []))
+
+    def test_a_whole_sample_stored_before_the_list_was_kept_is_the_sample(self):
+        self.collect(StubVenue({address(index): [] for index in range(1, 1001)}))
+        with closing(sqlite3.connect(self.db)) as conn, conn:
+            conn.execute("DELETE FROM perps_accounts_listed")
+        silent = StubVenue({address(5000): []})
+        self.assertEqual((self.collect(silent)["listed"], silent.calls), (1000, []))
+
     def test_the_time_budget_stops_between_accounts(self):
         ticks = iter(range(0, 10_000, 40))
         digest = self.collect(StubVenue({address(index): steady(1) for index in range(1, 21)}), max_seconds=100, clock=lambda: next(ticks))

@@ -11,7 +11,8 @@ and fills that share a millisecond have no published order but as a group lead t
 * Privacy: the repository and its logs are public. An account is stored under a short one-way hash, and the summary
   counts accounts and fills; it never shows one account.
 
-Public GET requests only, within a time budget. A run that is cut short continues where it stopped. No credential or
+Public GET requests only, within a time budget. A run that is cut short continues where it stopped, on the list of the
+first run: that list is the sample, and an account that climbs into the board later does not join it. No credential or
 order code.
 """
 from __future__ import annotations
@@ -44,6 +45,7 @@ CREATE TABLE IF NOT EXISTS perps_accounts (
     facts TEXT NOT NULL,
     collected_at INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS perps_accounts_listed (account TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS perps_account_hours (
     account TEXT NOT NULL,
     instrument_id INTEGER NOT NULL,
@@ -165,7 +167,6 @@ def collect(provider: Any, db: str | Path, *, now_ms: int | None = None, max_sec
         sleep(PAUSE_SECONDS)
         return payload
 
-    listed = _board(request)
     failures: Counter[str] = Counter()
     not_reached = 0
     path = Path(db)
@@ -174,9 +175,14 @@ def collect(provider: Any, db: str | Path, *, now_ms: int | None = None, max_sec
     try:
         conn.executescript(SCHEMA)
         stored = {row[0] for row in conn.execute("SELECT account FROM perps_accounts")}
-        for rank, (address, (notional, pnl)) in enumerate(listed, 1):
-            account = hashlib.sha256(address.encode()).hexdigest()[:16]
-            if account in stored:
+        sample = {row[0] for row in conn.execute("SELECT account FROM perps_accounts_listed")} or (stored if len(stored) >= TOP else set())
+        board = [(hashlib.sha256(address.encode()).hexdigest()[:16], address, *facts) for address, facts in _board(request)] if not sample or sample - stored else []
+        if not sample:
+            sample = {row[0] for row in board}
+            with conn:
+                conn.executemany("INSERT INTO perps_accounts_listed VALUES (?)", [(account,) for account in sample])
+        for rank, (account, address, notional, pnl) in enumerate(board, 1):
+            if account in stored or account not in sample:
                 continue
             if clock() - started > max_seconds:
                 not_reached += 1
@@ -202,7 +208,7 @@ def collect(provider: Any, db: str | Path, *, now_ms: int | None = None, max_sec
     for row in facts:
         assets.update(row["fee_assets"])
     failed = sum(failures.values())
-    return {"status": "ok" if listed and not failed and not not_reached else "partial", "listed": len(listed), "complete": len(facts),
+    return {"status": "ok" if sample and not failed and not not_reached else "partial", "listed": len(sample), "complete": len(facts),
             "fast": sum(1 for row in accounts if row[0] == "fast"), "failed": failed, "not_reached": not_reached, "failures": dict(failures),
             "fills": total("fills"), "hours": hours, "moment_pairs": total("moments"), "broken_moments": total("broken"),
             "malformed": total("malformed"), "liquidations": total("liquidations"), "fee_assets": dict(assets),

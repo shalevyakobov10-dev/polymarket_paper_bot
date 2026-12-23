@@ -1,7 +1,7 @@
 name: Perps accounts study (H17, read-only)
 
 # Rebuilds what the largest public Perps accounts held since launch, for the pre-registered rule H17.
-# Collecting and reading are separate jobs, so the quality of the data is judged before a result exists.
+# Collecting and reading are separate jobs, so the quality of the data was judged before a result existed.
 # Public GET requests at the pace of the other studies. No secrets, no orders, no paper state.
 # The repository is public: addresses are never stored or printed, and the histories stay in the Actions cache (never an
 # artifact), so a rerun continues where the last one stopped.
@@ -54,7 +54,10 @@ jobs:
         with:
           path: accounts
           key: perps-accounts-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: perps-accounts-
+          # the sample of the registered reading: 1000 accounts as the board listed them on 2026-12-23 at 05:42 UTC
+          restore-keys: |
+            perps-accounts-51258572966-1
+            perps-accounts-
       - name: Collect account histories and check that sizes chain
         run: python -u perps_accounts_study.py accounts --accounts-db accounts/accounts.sqlite3 --archive none --max-seconds 5400 --summary "$GITHUB_STEP_SUMMARY"
       - uses: actions/cache/save@v4
@@ -62,3 +65,25 @@ jobs:
         with:
           path: accounts
           key: perps-accounts-${{ github.run_id }}-${{ github.run_attempt }}
+
+  study:
+    needs: [marks, accounts]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache/restore@v4
+        with:
+          path: marks
+          key: perps-marks-${{ github.run_id }}-${{ github.run_attempt }}
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: accounts
+          key: perps-accounts-${{ github.run_id }}-${{ github.run_attempt }}
+          fail-on-cache-miss: true
+      - name: Read H17
+        run: python -u perps_accounts_study.py study --accounts-db accounts/accounts.sqlite3 --archive marks/marks.sqlite3 --summary "$GITHUB_STEP_SUMMARY"

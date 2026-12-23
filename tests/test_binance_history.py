@@ -7,6 +7,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.parse import unquote
 
 import binance_history as history
@@ -47,6 +48,8 @@ class Archive:
             name = unquote(url[len(history.FILES):])
             if name in self.broken:
                 raise OSError("reset")
+            if name not in self.files:
+                raise HTTPError(url, 404, "Not Found", {}, None)
             return self.files[name]
         query = dict(part.split("=", 1) for part in url.split("?", 1)[1].split("&"))
         prefix, marker = unquote(query["prefix"]), unquote(query.get("marker", ""))
@@ -71,6 +74,10 @@ class Archive:
 
 def candle_file(symbol, month):
     return f"data/futures/um/monthly/klines/{symbol}/1d/{symbol}-1d-{month}.zip"
+
+
+def daily_file(symbol, date):
+    return f"data/futures/um/daily/klines/{symbol}/1d/{symbol}-1d-{date}.zip"
 
 
 def funding_file(symbol, month):
@@ -170,6 +177,20 @@ class CollectTests(unittest.TestCase):
     def test_a_stored_symbol_that_is_excluded_later_is_not_loaded(self):
         self.store("MUUSDT", [(1.0, 1.0)])
         self.assertEqual(history.load(self.db), ({}, {}))
+
+    def test_days_missing_from_a_monthly_file_are_read_from_the_daily_files(self):
+        rows = candles(JAN, [float(100 + day) for day in range(12)], header=False).splitlines()
+        files = {candle_file("SOLUSDT", "2024-01"): zipped("\n".join(rows[:3] + rows[5:7] + rows[8:])),
+                 daily_file("SOLUSDT", "2024-01-04"): zipped(rows[3]), daily_file("SOLUSDT", "2024-01-05"): zipped(rows[4])}
+        waits, archive = [], Archive(files)
+        digest = history.collect_candles(archive, self.db, sleep=waits.append)
+        self.assertEqual((digest["days_filled"], digest["days_not_published"], digest["status"], waits), (2, 1, "ok", []))  # a file that does not exist is not asked for again
+        self.assertEqual(sorted(history.load(self.db)[0]["SOLUSDT"]), [JAN // DAY_MS + day for day in range(12) if day != 7])
+
+    def test_a_long_absence_is_not_filled(self):
+        archive = Archive({candle_file("BTCUSDT", "2024-01"): zipped(candles(JAN, [1.0, 1.0])), candle_file("BTCUSDT", "2024-03"): zipped(candles(JAN + 60 * DAY_MS, [1.0]))})
+        self.assertEqual(history.collect_candles(archive, self.db)["days_not_published"], 0)
+        self.assertEqual([name for name in archive.downloads() if "/daily/" in name], [])
 
     def test_a_second_run_downloads_nothing_again(self):
         history.collect_candles(Archive(self.files), self.db)

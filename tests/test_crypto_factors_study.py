@@ -314,7 +314,7 @@ class StudyTests(unittest.TestCase):
                 conn.executemany("INSERT INTO candles VALUES (?,?,?,?,?,?)",
                                  [(name, day, series.get(day - 1, candle).close, *candle) for name, series in prices.items() for day, candle in series.items()])
                 conn.executemany("INSERT INTO funding VALUES (?,?,?)", [(name, ts, rate) for name, rows in rates.items() for ts, rate in rows])
-            candle_digest = {"status": "ok", "symbols": 24, "files": 1, "rows": 1, "bad_rows": 0, "failed": [], "without_files": []}
+            candle_digest = {"status": "ok", "symbols": 24, "files": 1, "rows": 1, "bad_rows": 0, "failed": [], "without_files": [], "days_filled": 0, "days_not_published": 0}
             with mock.patch.object(binance_history, "collect_candles", return_value=candle_digest), \
                     mock.patch.object(binance_history, "collect_funding", return_value=candle_digest) as funding, \
                     contextlib.redirect_stdout(io.StringIO()) as output:

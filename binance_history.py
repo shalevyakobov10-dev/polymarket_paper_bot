@@ -3,7 +3,8 @@
 The venue we trade on has 231 days of history. The same coins trade as USDT-margined perpetuals on Binance since 2019,
 and Binance publishes that history as monthly files for anyone to download (https://github.com/binance/binance-public-data),
 coins that were delisted later included. This module lists the archive, downloads the daily candles of every such
-perpetual and the funding of the ones a study asks for, and stores them in SQLite.
+perpetual and the funding of the ones a study asks for, and stores them in SQLite. The monthly files miss a few days of
+about 50 coins in 2022; those come from the archive's daily files.
 
 Left out by name, because H18 is about coins: stablecoins, index products, and contracts on metals, oil, stocks and funds,
 which became some of the largest perpetuals in 2026.
@@ -21,8 +22,10 @@ import sqlite3
 import time
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterable, NamedTuple
+from urllib.error import HTTPError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree
@@ -30,6 +33,7 @@ from xml.etree import ElementTree
 LISTING = "https://s3-ap-northeast-1.amazonaws.com/data.binance.vision"
 FILES = "https://data.binance.vision/"
 ROOT = "data/futures/um/monthly/"
+DAILY = "data/futures/um/daily/klines/"
 FIRST_MONTH, LAST_MONTH = "2020-01", "2026-11"
 STABLECOINS = {"USDC", "BUSD", "TUSD", "USDP", "FDUSD", "DAI", "USDE", "USD1", "EUR", "EURS", "USTC", "UST"}
 INDEXES = {"DEFI", "BTCDOM", "FOOTBALL", "BLUEBIRD"}
@@ -76,7 +80,9 @@ def _patient(get: Get, sleep: Callable[[float], None], read: Callable[[bytes], A
         for wait in RETRY_WAITS:
             try:
                 return read(get(url))
-            except (OSError, ValueError, IndexError, zipfile.BadZipFile):
+            except (OSError, ValueError, IndexError, zipfile.BadZipFile) as exc:
+                if isinstance(exc, HTTPError) and exc.code == 404:
+                    raise
                 sleep(wait)
         return read(get(url))
     return ask
@@ -175,6 +181,16 @@ def _digest(conn: sqlite3.Connection, kind: str, listed: dict[str, list[str]], f
             "without_files": [symbol for symbol, names in listed.items() if not names]}
 
 
+def _short_gaps(conn: sqlite3.Connection, chosen: Iterable[str]) -> list[str]:
+    """Daily files of the days that a symbol's monthly files leave out between two days a week apart at most."""
+    names = []
+    for symbol in chosen:
+        days = [row[0] for row in conn.execute("SELECT day FROM candles WHERE symbol = ? ORDER BY day", (symbol,))]
+        missing = (day for earlier, later in zip(days, days[1:]) if later - earlier <= NEW_CONTRACT_GAP for day in range(earlier + 1, later))
+        names.extend(f"{DAILY}{symbol}/1d/{symbol}-1d-{datetime.fromtimestamp(day * DAY, timezone.utc).date()}.zip" for day in missing)
+    return names
+
+
 def collect_candles(get: Get, db: str | Path, *, sleep: Callable[[float], None] = time.sleep) -> dict[str, Any]:
     path = Path(db)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -185,7 +201,9 @@ def collect_candles(get: Get, db: str | Path, *, sleep: Callable[[float], None] 
         listed = _names(listing, "klines", symbols(listing))
         store = lambda symbol, rows: conn.executemany("INSERT OR REPLACE INTO candles VALUES (?,?,?,?,?,?)", [(symbol, *row) for row in rows])  # noqa: E731
         failed = _download(get, _flat(listed), parse_candles, store, conn, sleep)
-        return _digest(conn, "klines", listed, failed)
+        gaps = _short_gaps(conn, listed)
+        missing = _download(get, gaps, parse_candles, store, conn, sleep)
+        return {**_digest(conn, "klines", listed, failed), "days_filled": len(gaps) - len(missing), "days_not_published": len(missing)}
     finally:
         conn.close()
 

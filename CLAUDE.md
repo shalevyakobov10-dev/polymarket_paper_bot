@@ -26,7 +26,7 @@
 
 ## בדיקות לפני PR
 
-Python 3.12, כמו ב-`.github/workflows/tests.yml`:
+Python 3.12, כמו ב-`.github/workflows/tests.yml`. בסשן ענן ההוק `.claude/hooks/session-start.sh` כבר מתקין את התלויות ל-`.venv`:
 
 ```bash
 python -m pip install -r requirements.txt

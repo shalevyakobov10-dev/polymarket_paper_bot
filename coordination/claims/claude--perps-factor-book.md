@@ -1,0 +1,9 @@
+# claim: העברת המועמד של H18 לזירה שלנו (H20) ותיק נייר קדימה (H21)
+
+- סוכן: Claude
+- מטרה: H18 הוא המועמד הראשון של הפרויקט, ו-H19 לא הצליח להפיל אותו, אבל הכול במחירי Binance. לבדוק שאותן פוזיציות נותנות אותה תוצאה במטבעות, במחירים וב-funding של Polymarket, ואז להפעיל תיק נייר בציטוטים שלנו מ-28.12.2026. שני הכללים נרשמו ב-`research/hypotheses-registry-he.md` לפני שחושבה תוצאה.
+- קבצים: `perps_factor_transfer.py`, `perps_factor_book.py`, `crypto_factors_study.py` (הפרדה בין משקלים להערכה), הבדיקות שלהם, `.github/workflows/perps-factor-transfer.yml`, `.github/workflows/paper-session.yml` (צעד לקריאה בלבד), `.github/workflows/tests.yml` (Compile)
+- ענף: `claude/perps-factor-transfer`
+- בטיחות: קריאה בלבד וחישוב על נתונים ששמורים; בלי קוד פקודות, בלי מפתחות, בלי שינוי בשערים או במגבלות.
+- סטטוס: in progress
+- עודכן לאחרונה: 2026-12-23

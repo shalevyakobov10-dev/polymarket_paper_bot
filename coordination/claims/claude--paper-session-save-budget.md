@@ -5,5 +5,5 @@
 - קבצים: `.github/workflows/paper-session.yml`, `paper_session_tools.py` (`service-seconds`), `tests/test_paper_session_tools.py`, `PAPER_SESSION_HE.md`
 - ענף: `claude/paper-session-save-budget`
 - בטיחות: אין שינוי במנוע, בשערים או במגבלות. קריאת הפורמט הישן נשמרת, ולכן המעבר לא מאבד מצב.
-- סטטוס: done (#116, מוזג 23.12)
+- סטטוס: done (#116)
 - עודכן לאחרונה: 2026-12-23

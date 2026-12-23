@@ -52,45 +52,45 @@
       "days": 222,
       "first_part_bps": {
         "ci95": [
-          -16.408,
-          2.25
+          -16.3,
+          2.452
         ],
-        "mean": -7.079,
+        "mean": -6.924,
         "n": 133,
-        "sd": 54.891,
-        "se": 4.76,
-        "t": -1.49
+        "sd": 55.169,
+        "se": 4.784,
+        "t": -1.45
       },
       "last_part_bps": {
         "ci95": [
-          -18.227,
-          -1.643
+          -18.405,
+          -1.823
         ],
-        "mean": -9.935,
+        "mean": -10.114,
         "n": 89,
-        "sd": 39.911,
-        "se": 4.231,
-        "t": -2.35
+        "sd": 39.908,
+        "se": 4.23,
+        "t": -2.39
       },
       "later": {
         "days": 1,
         "net_bps": {
-          "mean": -19.404,
+          "mean": -11.81,
           "n": 1
         },
-        "trades": 0
+        "trades": 1
       },
       "name": "all 8 pairs",
       "net_bps": {
         "ci95": [
-          -14.716,
-          -1.732
+          -14.72,
+          -1.686
         ],
-        "mean": -8.224,
+        "mean": -8.203,
         "n": 222,
-        "sd": 49.354,
-        "se": 3.312,
-        "t": -2.48
+        "sd": 49.543,
+        "se": 3.325,
+        "t": -2.47
       },
       "pairs": 8,
       "trades": 226,
@@ -191,21 +191,21 @@
     {
       "daily_net_bps": {
         "ci95": [
-          -18.75,
-          -2.784
+          -19.894,
+          -3.665
         ],
-        "mean": -10.767,
+        "mean": -11.779,
         "n": 122,
-        "sd": 44.987,
-        "se": 4.073,
-        "t": -2.64
+        "sd": 45.727,
+        "se": 4.14,
+        "t": -2.85
       },
-      "funding_bps": 8.5,
+      "funding_bps": 3.7,
       "gross_bps": -27.0,
       "hours": 48.5,
       "largest_move_bps": 105.2,
-      "missing_settlements": 1262,
-      "net_bps": -50.5,
+      "missing_settlements": 0,
+      "net_bps": -55.3,
       "pair": "WTIOIL/BRENTOIL",
       "trades": 26,
       "win_share": 0.35
@@ -213,24 +213,24 @@
     {
       "daily_net_bps": {
         "ci95": [
-          -9.644,
-          2.551
+          -9.681,
+          2.777
         ],
-        "mean": -3.546,
+        "mean": -3.452,
         "n": 220,
-        "sd": 46.142,
-        "se": 3.111,
-        "t": -1.14
+        "sd": 47.14,
+        "se": 3.178,
+        "t": -1.09
       },
-      "funding_bps": 0.0,
+      "funding_bps": 0.5,
       "gross_bps": 12.5,
       "hours": 60.4,
       "largest_move_bps": 172.1,
-      "missing_settlements": 4828,
-      "net_bps": -19.5,
+      "missing_settlements": 2020,
+      "net_bps": -19.0,
       "pair": "SP500/NAS100",
       "trades": 40,
-      "win_share": 0.45
+      "win_share": 0.4
     },
     {
       "daily_net_bps": {
@@ -257,21 +257,21 @@
     {
       "daily_net_bps": {
         "ci95": [
-          -26.24,
-          2.672
+          -26.421,
+          2.535
         ],
-        "mean": -11.784,
+        "mean": -11.943,
         "n": 192,
-        "sd": 102.2,
-        "se": 7.376,
-        "t": -1.6
+        "sd": 102.356,
+        "se": 7.387,
+        "t": -1.62
       },
-      "funding_bps": 0.2,
+      "funding_bps": -0.8,
       "gross_bps": -46.3,
       "hours": 55.6,
       "largest_move_bps": 452.1,
-      "missing_settlements": 2821,
-      "net_bps": -78.0,
+      "missing_settlements": 57,
+      "net_bps": -79.1,
       "pair": "BTC/ETH",
       "trades": 29,
       "win_share": 0.48

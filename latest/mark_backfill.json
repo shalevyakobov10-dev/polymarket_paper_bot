@@ -1,18 +1,18 @@
 {
   "agreement": {
     "max_abs_diff_bps": 150.434,
-    "median_abs_diff_bps": 1.558,
-    "n": 7598,
-    "p95_abs_diff_bps": 11.971
+    "median_abs_diff_bps": 1.567,
+    "n": 7962,
+    "p95_abs_diff_bps": 12.131
   },
   "complete": 89,
-  "days": 232.1,
+  "days": 232.3,
   "failures": [],
   "first": "2026-05-05T09:00:00+00:00",
   "instruments": 89,
-  "last": "2026-12-23T11:00:00+00:00",
+  "last": "2026-12-23T17:00:00+00:00",
   "not_reached": 0,
-  "rows": 255832,
+  "rows": 256366,
   "rows_added": 534,
   "rows_skipped": 0,
   "settled_instruments": 0,

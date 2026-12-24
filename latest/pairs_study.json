@@ -83,16 +83,16 @@
         "days": 2,
         "net_bps": {
           "ci95": [
-            -15.569,
-            -1.738
+            -18.721,
+            7.982
           ],
-          "mean": -8.653,
+          "mean": -5.37,
           "n": 2,
-          "sd": 4.99,
-          "se": 3.528,
-          "t": -2.45
+          "sd": 9.634,
+          "se": 6.812,
+          "t": -0.79
         },
-        "trades": 1
+        "trades": 2
       },
       "name": "all 8 pairs",
       "net_bps": {
@@ -107,7 +107,7 @@
         "t": -2.36
       },
       "pairs": 8,
-      "trades": 227,
+      "trades": 228,
       "verdict": "not_supported"
     }
   ],
@@ -259,14 +259,14 @@
         "t": -0.67
       },
       "funding_bps": 2.1,
-      "gross_bps": 5.7,
-      "hours": 58.2,
+      "gross_bps": 8.8,
+      "hours": 57.9,
       "largest_move_bps": 277.1,
-      "missing_settlements": 342,
-      "net_bps": -24.2,
+      "missing_settlements": 366,
+      "net_bps": -21.1,
       "pair": "GOLD/SILVER",
-      "trades": 39,
-      "win_share": 0.46
+      "trades": 40,
+      "win_share": 0.47
     },
     {
       "daily_net_bps": {

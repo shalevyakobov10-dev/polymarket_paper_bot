@@ -1,10 +1,10 @@
 {
-  "days": 18.04,
+  "days": 18.25,
   "first": "2026-12-06T20:00:00+00:00",
   "instruments": 89,
-  "last": "2026-12-24T21:00:00+00:00",
-  "rows": 9804,
-  "rows_added": 355,
-  "source_rows_scanned": 20662,
+  "last": "2026-12-25T02:00:00+00:00",
+  "rows": 10172,
+  "rows_added": 368,
+  "source_rows_scanned": 22806,
   "status": "ok"
 }

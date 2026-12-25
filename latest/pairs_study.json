@@ -25,14 +25,14 @@
         "t": -1.07
       },
       "later": {
-        "days": 2,
+        "days": 3,
         "net_bps": {
           "ci95": [
             0.0,
             0.0
           ],
           "mean": 0.0,
-          "n": 2,
+          "n": 3,
           "sd": 0.0,
           "se": 0.0,
           "t": null
@@ -80,17 +80,17 @@
         "t": -2.39
       },
       "later": {
-        "days": 2,
+        "days": 3,
         "net_bps": {
           "ci95": [
-            -21.537,
-            -11.75
+            -23.145,
+            -4.373
           ],
-          "mean": -16.644,
-          "n": 2,
-          "sd": 3.531,
-          "se": 2.497,
-          "t": -6.67
+          "mean": -13.759,
+          "n": 3,
+          "sd": 8.294,
+          "se": 4.789,
+          "t": -2.87
         },
         "trades": 2
       },
@@ -262,7 +262,7 @@
       "gross_bps": 8.8,
       "hours": 57.9,
       "largest_move_bps": 277.1,
-      "missing_settlements": 366,
+      "missing_settlements": 342,
       "net_bps": -21.1,
       "pair": "GOLD/SILVER",
       "trades": 40,

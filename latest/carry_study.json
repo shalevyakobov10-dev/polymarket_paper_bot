@@ -1,7 +1,7 @@
 {
   "cells": [
     {
-      "annual_pct": 56.5,
+      "annual_pct": 62.2,
       "by_instrument": [
         {
           "days": 50,
@@ -82,6 +82,14 @@
           "price_bps": 195.61,
           "short_days": 3,
           "symbol": "UNITREE-USD"
+        },
+        {
+          "days": 26,
+          "funding_bps": 10.19,
+          "net_bps": 5.53,
+          "price_bps": -2.81,
+          "short_days": 26,
+          "symbol": "NVDA-USD"
         },
         {
           "days": 22,
@@ -210,6 +218,14 @@
           "price_bps": -292.27,
           "short_days": 13,
           "symbol": "VVV-USD"
+        },
+        {
+          "days": 12,
+          "funding_bps": 6.34,
+          "net_bps": -71.93,
+          "price_bps": -74.28,
+          "short_days": 12,
+          "symbol": "GOOG-USD"
         },
         {
           "days": 12,
@@ -458,90 +474,90 @@
       },
       "funding_bps": {
         "ci95": [
-          10.323,
-          14.517
+          10.194,
+          14.267
         ],
-        "mean": 12.42,
+        "mean": 12.231,
         "n": 165,
-        "sd": 13.743,
-        "se": 1.07,
-        "t": 11.61
+        "sd": 13.347,
+        "se": 1.039,
+        "t": 11.77
       },
       "last_part_bps": {
         "ci95": [
-          -71.887,
-          69.671
+          -60.88,
+          66.412
         ],
-        "mean": -1.108,
+        "mean": 2.766,
         "n": 66,
-        "sd": 293.373,
-        "se": 36.112,
-        "t": -0.03
+        "sd": 263.807,
+        "se": 32.472,
+        "t": 0.09
       },
       "later": {
         "days": 2,
         "funding_bps": {
           "ci95": [
-            6.087,
-            59.035
+            18.575,
+            54.985
           ],
-          "mean": 32.561,
+          "mean": 36.78,
           "n": 2,
-          "sd": 19.102,
-          "se": 13.507,
-          "t": 2.41
+          "sd": 13.135,
+          "se": 9.288,
+          "t": 3.96
         },
         "net_bps": {
           "ci95": [
-            -280.512,
-            95.222
+            -283.442,
+            104.256
           ],
-          "mean": -92.645,
+          "mean": -89.593,
           "n": 2,
-          "sd": 135.553,
-          "se": 95.85,
-          "t": -0.97
+          "sd": 139.869,
+          "se": 98.902,
+          "t": -0.91
         },
         "price_bps": {
           "ci95": [
-            -330.779,
-            94.767
+            -330.427,
+            93.68
           ],
-          "mean": -118.006,
+          "mean": -118.373,
           "n": 2,
-          "sd": 153.524,
-          "se": 108.558,
+          "sd": 153.004,
+          "se": 108.191,
           "t": -1.09
         }
       },
       "net_bps": {
         "ci95": [
-          -36.753,
-          67.736
+          -33.716,
+          67.799
         ],
-        "mean": 15.492,
+        "mean": 17.041,
         "n": 165,
-        "sd": 342.394,
-        "se": 26.655,
-        "t": 0.58
+        "sd": 332.65,
+        "se": 25.897,
+        "t": 0.66
       },
-      "positions_per_day": 4.48,
+      "positions_per_day": 4.72,
       "price_bps": {
         "ci95": [
-          -45.139,
-          60.036
+          -41.974,
+          60.284
         ],
-        "mean": 7.449,
+        "mean": 9.155,
         "n": 165,
-        "sd": 344.642,
-        "se": 26.83,
-        "t": 0.28
+        "sd": 335.085,
+        "se": 26.086,
+        "t": 0.35
       },
       "threshold_bps_h": 0.25,
       "verdict": "not_supported"
     },
     {
-      "annual_pct": -50.4,
+      "annual_pct": -23.5,
       "by_instrument": [
         {
           "days": 22,
@@ -678,6 +694,14 @@
           "price_bps": -85.89,
           "short_days": 9,
           "symbol": "H100-USD"
+        },
+        {
+          "days": 9,
+          "funding_bps": 12.63,
+          "net_bps": -255.45,
+          "price_bps": -264.52,
+          "short_days": 9,
+          "symbol": "NVDA-USD"
         },
         {
           "days": 9,
@@ -846,25 +870,25 @@
       },
       "funding_bps": {
         "ci95": [
-          13.605,
-          19.745
+          13.561,
+          19.449
         ],
-        "mean": 16.675,
+        "mean": 16.505,
         "n": 138,
-        "sd": 18.4,
-        "se": 1.566,
-        "t": 10.65
+        "sd": 17.645,
+        "se": 1.502,
+        "t": 10.99
       },
       "last_part_bps": {
         "ci95": [
-          -134.266,
-          82.961
+          -101.705,
+          86.73
         ],
-        "mean": -25.653,
+        "mean": -7.488,
         "n": 56,
-        "sd": 414.689,
-        "se": 55.415,
-        "t": -0.46
+        "sd": 359.724,
+        "se": 48.07,
+        "t": -0.16
       },
       "later": {
         "days": 2,
@@ -904,33 +928,33 @@
       },
       "net_bps": {
         "ci95": [
-          -85.3,
-          57.684
+          -74.501,
+          61.628
         ],
-        "mean": -13.808,
+        "mean": -6.436,
         "n": 138,
-        "sd": 428.492,
-        "se": 36.476,
-        "t": -0.38
+        "sd": 407.947,
+        "se": 34.727,
+        "t": -0.19
       },
-      "positions_per_day": 2.57,
+      "positions_per_day": 2.63,
       "price_bps": {
         "ci95": [
-          -97.196,
-          46.263
+          -86.483,
+          50.502
         ],
-        "mean": -25.467,
+        "mean": -17.991,
         "n": 138,
-        "sd": 429.915,
-        "se": 36.597,
-        "t": -0.7
+        "sd": 410.51,
+        "se": 34.945,
+        "t": -0.51
       },
       "threshold_bps_h": 0.5,
       "verdict": "not_supported"
     }
   ],
   "hedged": {
-    "annual_pct": 13.4,
+    "annual_pct": 18.5,
     "by_instrument": [
       {
         "days": 28,
@@ -939,6 +963,14 @@
         "price_bps": 142.25,
         "short_days": 28,
         "symbol": "CRCL-USD"
+      },
+      {
+        "days": 26,
+        "funding_bps": 10.19,
+        "net_bps": 7.19,
+        "price_bps": -2.81,
+        "short_days": 26,
+        "symbol": "NVDA-USD"
       },
       {
         "days": 17,
@@ -955,6 +987,14 @@
         "price_bps": 20.9,
         "short_days": 14,
         "symbol": "ZM-USD"
+      },
+      {
+        "days": 12,
+        "funding_bps": 6.34,
+        "net_bps": -0.16,
+        "price_bps": -74.28,
+        "short_days": 12,
+        "symbol": "GOOG-USD"
       },
       {
         "days": 10,
@@ -1069,39 +1109,39 @@
         "symbol": "PLTR-USD"
       }
     ],
-    "days": 83,
+    "days": 92,
     "first_part_bps": {
       "ci95": [
-        1.683,
-        11.274
+        1.176,
+        9.898
       ],
-      "mean": 6.478,
-      "n": 49,
-      "sd": 17.128,
-      "se": 2.447,
-      "t": 2.65
+      "mean": 5.537,
+      "n": 55,
+      "sd": 16.499,
+      "se": 2.225,
+      "t": 2.49
     },
     "funding_bps": {
       "ci95": [
-        8.351,
-        13.451
+        9.13,
+        13.661
       ],
-      "mean": 10.901,
-      "n": 83,
-      "sd": 11.852,
-      "se": 1.301,
-      "t": 8.38
+      "mean": 11.396,
+      "n": 92,
+      "sd": 11.086,
+      "se": 1.156,
+      "t": 9.86
     },
     "last_part_bps": {
       "ci95": [
-        -4.024,
-        3.297
+        1.146,
+        7.557
       ],
-      "mean": -0.364,
-      "n": 34,
-      "sd": 10.89,
-      "se": 1.868,
-      "t": -0.19
+      "mean": 4.352,
+      "n": 37,
+      "sd": 9.948,
+      "se": 1.635,
+      "t": 2.66
     },
     "later": {
       "days": 0,
@@ -1117,29 +1157,29 @@
     },
     "net_bps": {
       "ci95": [
-        0.406,
-        6.945
+        2.163,
+        7.958
       ],
-      "mean": 3.676,
-      "n": 83,
-      "sd": 15.196,
-      "se": 1.668,
-      "t": 2.2
+      "mean": 5.06,
+      "n": 92,
+      "sd": 14.179,
+      "se": 1.478,
+      "t": 3.42
     },
-    "positions_per_day": 1.48,
+    "positions_per_day": 1.75,
     "price_bps": {
       "ci95": [
-        -45.784,
-        122.653
+        -71.142,
+        102.458
       ],
-      "mean": 38.435,
-      "n": 83,
-      "sd": 391.461,
-      "se": 42.968,
-      "t": 0.89
+      "mean": 15.658,
+      "n": 92,
+      "sd": 424.774,
+      "se": 44.286,
+      "t": 0.35
     },
     "threshold_bps_h": 0.25,
-    "verdict": "not_supported"
+    "verdict": "worth_a_paper_model"
   },
   "hypothesis": "H14",
   "instruments": [
@@ -1214,12 +1254,12 @@
       "symbol": "PRL-USD"
     },
     {
-      "annual_last_30d_pct": 15.7,
+      "annual_last_30d_pct": 17.7,
       "annual_median_pct": 5.5,
-      "annual_pct": 26.3,
+      "annual_pct": 26.1,
       "category": "equity",
-      "hours": 3797,
-      "longs_paid_share": 0.772,
+      "hours": 3825,
+      "longs_paid_share": 0.773,
       "since": "2026-07-15",
       "symbol": "SKHYNIX-USD"
     },
@@ -1246,10 +1286,10 @@
     {
       "annual_last_30d_pct": -17.0,
       "annual_median_pct": 5.5,
-      "annual_pct": -16.3,
+      "annual_pct": -16.1,
       "category": "commodity",
-      "hours": 3093,
-      "longs_paid_share": 0.775,
+      "hours": 3121,
+      "longs_paid_share": 0.777,
       "since": "2026-08-17",
       "symbol": "BRENTOIL-USD"
     },
@@ -1264,12 +1304,22 @@
       "symbol": "CRCL-USD"
     },
     {
-      "annual_last_30d_pct": 6.9,
+      "annual_last_30d_pct": 26.5,
       "annual_median_pct": 5.5,
-      "annual_pct": 15.7,
+      "annual_pct": 15.8,
       "category": "equity",
-      "hours": 3030,
-      "longs_paid_share": 0.88,
+      "hours": 3709,
+      "longs_paid_share": 0.985,
+      "since": "2026-07-20",
+      "symbol": "NVDA-USD"
+    },
+    {
+      "annual_last_30d_pct": 7.0,
+      "annual_median_pct": 5.5,
+      "annual_pct": 15.6,
+      "category": "equity",
+      "hours": 3058,
+      "longs_paid_share": 0.881,
       "since": "2026-08-20",
       "symbol": "ZM-USD"
     },
@@ -1284,12 +1334,12 @@
       "symbol": "MORPHO-USD"
     },
     {
-      "annual_last_30d_pct": 28.9,
+      "annual_last_30d_pct": 28.6,
       "annual_median_pct": 11.0,
-      "annual_pct": 14.1,
+      "annual_pct": 14.0,
       "category": "crypto",
-      "hours": 2855,
-      "longs_paid_share": 0.896,
+      "hours": 2883,
+      "longs_paid_share": 0.894,
       "since": "2026-08-27",
       "symbol": "VVV-USD"
     },
@@ -1364,11 +1414,11 @@
       "symbol": "NBIS-USD"
     },
     {
-      "annual_last_30d_pct": 13.7,
+      "annual_last_30d_pct": 12.1,
       "annual_median_pct": 5.5,
       "annual_pct": 11.2,
       "category": "equity",
-      "hours": 3030,
+      "hours": 3058,
       "longs_paid_share": 0.931,
       "since": "2026-08-20",
       "symbol": "DELL-USD"
@@ -1384,12 +1434,12 @@
       "symbol": "CASHCAT-USD"
     },
     {
-      "annual_last_30d_pct": 8.7,
+      "annual_last_30d_pct": 8.6,
       "annual_median_pct": 5.5,
       "annual_pct": 11.1,
       "category": "index",
-      "hours": 3573,
-      "longs_paid_share": 0.96,
+      "hours": 3601,
+      "longs_paid_share": 0.959,
       "since": "2026-07-28",
       "symbol": "DRAM-USD"
     },
@@ -1408,10 +1458,20 @@
       "annual_median_pct": 5.5,
       "annual_pct": 10.6,
       "category": "equity",
-      "hours": 3912,
+      "hours": 3940,
       "longs_paid_share": 0.967,
       "since": "2026-07-10",
       "symbol": "MU-USD"
+    },
+    {
+      "annual_last_30d_pct": 18.4,
+      "annual_median_pct": 5.5,
+      "annual_pct": 10.1,
+      "category": "equity",
+      "hours": 3709,
+      "longs_paid_share": 0.982,
+      "since": "2026-07-20",
+      "symbol": "GOOG-USD"
     },
     {
       "annual_last_30d_pct": 9.8,
@@ -1432,6 +1492,16 @@
       "longs_paid_share": 0.927,
       "since": "2026-05-29",
       "symbol": "BTC-USD"
+    },
+    {
+      "annual_last_30d_pct": 9.5,
+      "annual_median_pct": 11.0,
+      "annual_pct": 9.5,
+      "category": "crypto",
+      "hours": 472,
+      "longs_paid_share": 0.943,
+      "since": "2026-07-08",
+      "symbol": "HYPE-USD"
     },
     {
       "annual_last_30d_pct": 11.8,
@@ -1458,17 +1528,17 @@
       "annual_median_pct": 5.5,
       "annual_pct": 9.0,
       "category": "equity",
-      "hours": 3797,
-      "longs_paid_share": 0.884,
+      "hours": 3825,
+      "longs_paid_share": 0.885,
       "since": "2026-07-15",
       "symbol": "SKHY-USD"
     },
     {
-      "annual_last_30d_pct": 1.6,
+      "annual_last_30d_pct": 1.3,
       "annual_median_pct": 5.5,
       "annual_pct": 8.7,
       "category": "equity",
-      "hours": 3030,
+      "hours": 3058,
       "longs_paid_share": 0.972,
       "since": "2026-08-20",
       "symbol": "BABA-USD"
@@ -1492,6 +1562,16 @@
       "longs_paid_share": 0.956,
       "since": "2026-07-28",
       "symbol": "INTC-USD"
+    },
+    {
+      "annual_last_30d_pct": 10.1,
+      "annual_median_pct": 5.5,
+      "annual_pct": 7.6,
+      "category": "equity",
+      "hours": 3709,
+      "longs_paid_share": 0.989,
+      "since": "2026-07-20",
+      "symbol": "META-USD"
     },
     {
       "annual_last_30d_pct": 3.8,
@@ -1528,10 +1608,20 @@
       "annual_median_pct": 11.0,
       "annual_pct": 7.4,
       "category": "crypto",
-      "hours": 2856,
+      "hours": 2884,
       "longs_paid_share": 0.907,
       "since": "2026-08-27",
       "symbol": "ZRO-USD"
+    },
+    {
+      "annual_last_30d_pct": 6.7,
+      "annual_median_pct": 5.5,
+      "annual_pct": 7.2,
+      "category": "equity",
+      "hours": 3709,
+      "longs_paid_share": 0.983,
+      "since": "2026-07-20",
+      "symbol": "TSLA-USD"
     },
     {
       "annual_last_30d_pct": 11.0,
@@ -1614,6 +1704,16 @@
       "symbol": "AMD-USD"
     },
     {
+      "annual_last_30d_pct": 8.9,
+      "annual_median_pct": 5.5,
+      "annual_pct": 6.5,
+      "category": "equity",
+      "hours": 3709,
+      "longs_paid_share": 0.98,
+      "since": "2026-07-20",
+      "symbol": "MSFT-USD"
+    },
+    {
       "annual_last_30d_pct": 5.8,
       "annual_median_pct": 5.5,
       "annual_pct": 6.4,
@@ -1622,6 +1722,16 @@
       "longs_paid_share": 0.984,
       "since": "2026-07-20",
       "symbol": "AAPL-USD"
+    },
+    {
+      "annual_last_30d_pct": 4.5,
+      "annual_median_pct": 5.5,
+      "annual_pct": 6.4,
+      "category": "equity",
+      "hours": 3709,
+      "longs_paid_share": 0.966,
+      "since": "2026-07-20",
+      "symbol": "AMZN-USD"
     },
     {
       "annual_last_30d_pct": 6.4,
@@ -1662,16 +1772,6 @@
       "longs_paid_share": 0.693,
       "since": "2026-08-20",
       "symbol": "CXMT-USD"
-    },
-    {
-      "annual_last_30d_pct": 4.3,
-      "annual_median_pct": 5.5,
-      "annual_pct": 5.7,
-      "category": "equity",
-      "hours": 3034,
-      "longs_paid_share": 0.781,
-      "since": "2026-08-20",
-      "symbol": "SAMSUNG-USD"
     },
     {
       "annual_last_30d_pct": 7.1,
@@ -1744,24 +1844,14 @@
       "symbol": "REVOLUT-USD"
     },
     {
-      "annual_last_30d_pct": 9.5,
+      "annual_last_30d_pct": 9.6,
       "annual_median_pct": 11.0,
-      "annual_pct": 4.4,
+      "annual_pct": 4.5,
       "category": "crypto",
-      "hours": 2871,
-      "longs_paid_share": 0.809,
+      "hours": 2899,
+      "longs_paid_share": 0.811,
       "since": "2026-08-27",
       "symbol": "BNB-USD"
-    },
-    {
-      "annual_last_30d_pct": 4.2,
-      "annual_median_pct": 5.5,
-      "annual_pct": 4.2,
-      "category": "equity",
-      "hours": 495,
-      "longs_paid_share": 0.901,
-      "since": "2026-07-20",
-      "symbol": "MSFT-USD"
     },
     {
       "annual_last_30d_pct": 3.4,
@@ -1782,6 +1872,16 @@
       "longs_paid_share": 0.962,
       "since": "2026-09-16",
       "symbol": "EWY-USD"
+    },
+    {
+      "annual_last_30d_pct": -3.8,
+      "annual_median_pct": 5.5,
+      "annual_pct": 3.8,
+      "category": "equity",
+      "hours": 3062,
+      "longs_paid_share": 0.774,
+      "since": "2026-08-20",
+      "symbol": "SAMSUNG-USD"
     },
     {
       "annual_last_30d_pct": -2.6,

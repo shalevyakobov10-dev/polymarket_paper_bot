@@ -83,14 +83,14 @@
         "days": 3,
         "net_bps": {
           "ci95": [
-            -26.315,
-            6.408
+            -26.547,
+            -0.214
           ],
-          "mean": -9.954,
+          "mean": -13.381,
           "n": 3,
-          "sd": 14.459,
-          "se": 8.348,
-          "t": -1.19
+          "sd": 11.635,
+          "se": 6.718,
+          "t": -1.99
         },
         "trades": 2
       },
@@ -148,12 +148,12 @@
         "se": 11.323,
         "t": -2.12
       },
-      "funding_bps": -19.3,
+      "funding_bps": -20.7,
       "gross_bps": -90.8,
       "hours": 57.9,
       "largest_move_bps": 417.9,
-      "missing_settlements": 26,
-      "net_bps": -142.1,
+      "missing_settlements": 0,
+      "net_bps": -143.5,
       "pair": "SAMSUNG/SKHYNIX",
       "trades": 23,
       "win_share": 0.43

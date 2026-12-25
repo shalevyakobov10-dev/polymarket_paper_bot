@@ -1,10 +1,10 @@
 # Paper session (paper only, no orders)
 
-- started: 2026-12-25T08:18:53+00:00
-- finished: 2026-12-25T13:44:13.922325+00:00
+- started: 2026-12-25T13:51:09+00:00
+- finished: 2026-12-25T19:16:31.789339+00:00
 - planned minutes: 325
 - endpoints ok: 8/8
-- run: https://github.com/shalevyakobov10-dev/polymarket_paper_bot/actions/runs/51737419012
+- run: https://github.com/shalevyakobov10-dev/polymarket_paper_bot/actions/runs/51795026187
 
 ## Recent reconciliations (operator actions on halted paper accounts)
 - 2026-12-18T04:04:49.278473+00:00: archived_halted_perps_paper_account (funding_mark_observation_missing) -> perps_paper.archived-20261218T040449Z-funding_mark_observation_missing.sqlite3
@@ -16,26 +16,26 @@
 ## Highlights (cumulative: paper state carries over between sessions)
 
 ### perps_paper
-- equity: 996.0488856653380800000000000
-- cash: 996.0488856653380800000000000
+- equity: 994.7197174563357000000000000
+- cash: 994.7197174563357000000000000
 - open_positions: 0
-- closed_positions: 203
-- closed_net_pnl: -3.951114334661919999999999959
+- closed_positions: 212
+- closed_net_pnl: -5.280282543664299999999999961
 - halted: False
 - halt_reason: None
-- peak_drawdown_pct: 0.4769
-- perf_closed_trades: 203
-- perf_winning_trades: 81
-- perf_losing_trades: 122
-- perf_win_rate_pct: 39.90
-- perf_profit_factor: 0.8566
-- perf_net_expectancy_per_closed_trade: -0.019464
-- perf_net_closed_pnl_after_fees_and_funding: -3.951114334661919999999999959
-- perf_total_fees_paid: 5.0651460670
-- perf_funding_paid: 0.01366026766192
+- peak_drawdown_pct: 0.6097
+- perf_closed_trades: 212
+- perf_winning_trades: 82
+- perf_losing_trades: 130
+- perf_win_rate_pct: 38.68
+- perf_profit_factor: 0.8183
+- perf_net_expectancy_per_closed_trade: -0.024907
+- perf_net_closed_pnl_after_fees_and_funding: -5.280282543664299999999999961
+- perf_total_fees_paid: 5.2897093400
+- perf_funding_paid: 0.01095120366430
 - perf_out_of_sample_validated: False
-- event_counts: CLOSED=203, ENTRY_BLOCKED=140895, FUNDING_SETTLED=249, NO_SIGNAL=111923, PAPER_POSITION_OPENED=203
-- entry_blocked_reasons: current_public_taker_fee_schedule_missing_or_stale=58440, max_open_positions=65052, open_position_market_data_incomplete=1239, session_ending=5167, spread_too_wide=10997
+- event_counts: CLOSED=212, ENTRY_BLOCKED=144812, FUNDING_SETTLED=267, NO_SIGNAL=123533, PAPER_POSITION_OPENED=212
+- entry_blocked_reasons: current_public_taker_fee_schedule_missing_or_stale=58440, max_open_positions=68380, open_position_market_data_incomplete=1239, session_ending=5557, spread_too_wide=11196
 
 ### event_paper_portfolio
 - equity: 99.86720193
@@ -55,7 +55,7 @@
 - cycles: 22
 - consecutive_failures: 0
 - total_failures: 0
-- markets_loaded_last_cycle: 9
+- markets_loaded_last_cycle: 6
 - opened_last_cycle: 0
 - closed_last_cycle: 0
 - event_order_journal_present: False
@@ -65,13 +65,13 @@
 - worker_state: healthy
 - markets_in_last_snapshot: 30
 - markets_with_fee_schedule: 30
-- snapshots_inserted_total: 17682
-- history_rows: 650719
+- snapshots_inserted_total: 17057
+- history_rows: 660243
 - consecutive_failures: 0
 
 ### health
 - status: degraded
-- components: market_data=healthy, news=healthy, resolutions=healthy, gdelt=stale, model_learning=healthy, event_paper_worker=healthy, market_stream=healthy, perps_market_data=healthy, perps_paper_engine=healthy, perps_paper_backup=healthy
+- components: market_data=healthy, news=healthy, resolutions=healthy, gdelt=starting, model_learning=healthy, event_paper_worker=healthy, market_stream=healthy, perps_market_data=healthy, perps_paper_engine=healthy, perps_paper_backup=healthy
 
 ## /event-live-gate — 200
 - schema_version: 1
@@ -88,15 +88,15 @@
 ## /event-paper — 200
 - schema_version: 1
 - worker_state: running
-- updated_at: 2026-12-25T13:44:04.920652+00:00
-- started_at: 2026-12-25T08:18:56.579475+00:00
-- last_cycle_at: 2026-12-25T13:34:32.982497+00:00
-- last_success_at: 2026-12-25T13:34:34.509543+00:00
+- updated_at: 2026-12-25T19:16:13.109497+00:00
+- started_at: 2026-12-25T13:51:13.468044+00:00
+- last_cycle_at: 2026-12-25T19:06:41.821600+00:00
+- last_success_at: 2026-12-25T19:06:43.075298+00:00
 - cycles: 22
 - consecutive_failures: 0
 - total_failures: 0
 - retry_delay_seconds: 0.0
-- markets_loaded_last_cycle: 9
+- markets_loaded_last_cycle: 6
 - market_universe_discovered_last_cycle: 299
 
 ## /execution-readiness — 200
@@ -117,8 +117,8 @@
 - status: degraded
 - mode: paper_only
 - worker_running: True
-- last_success_at: 2026-12-25T13:44:05.225729+00:00
-- seconds_since_success: 8.7
+- last_success_at: 2026-12-25T19:16:02.590725+00:00
+- seconds_since_success: 29.2
 - stale_after_seconds: 180
 - last_error: None
 - consecutive_failures: 0
@@ -130,7 +130,7 @@
 - schema_version: 1
 - mode: PAPER_ONLY
 - created_at: 2026-12-01T08:06:51.523890+00:00
-- updated_at: 2026-12-25T13:44:05.221371+00:00
+- updated_at: 2026-12-25T19:16:02.585670+00:00
 - starting_cash: 100.0
 - cash: 99.86720193
 - equity_peak: 100.05885652
@@ -157,15 +157,15 @@
 - schema_version: 1
 - enabled: True
 - worker_state: healthy
-- last_heartbeat_at: 2026-12-25T13:43:54.999135+00:00
-- last_success_at: 2026-12-25T13:43:54.972951+00:00
+- last_heartbeat_at: 2026-12-25T19:16:13.676714+00:00
+- last_success_at: 2026-12-25T19:16:13.652630+00:00
 - last_error: None
 - consecutive_failures: 0
 - markets_in_last_snapshot: 30
 - markets_with_fee_schedule: 30
 - universe_instrument_count: 89
 - discovery_pool_size: 69
-- discovery_offset: 32
+- discovery_offset: 12
 
 ## /perps-paper — 200
 - mode: POLYMARKET_PERPS_ISOLATED_MARGIN_PAPER
@@ -182,254 +182,254 @@
 - execution: none
 
 ## Perps paper trade statistics (all epochs; descriptive only)
-- closed_trades: 792
-- net_pnl_total: -50.3371
-- gross_pnl_total: -30.2971
-- entry_fees_total: 9.8757
-- funding_total: 0.296
-- mean_net_per_trade: -0.06356
-- stdev_net_per_trade: 0.55394
-- t_stat_mean_net: -3.229
-- mean_net_ci95_approx: [-0.10214, -0.02498]
+- closed_trades: 801
+- net_pnl_total: -51.6663
+- gross_pnl_total: -31.4044
+- entry_fees_total: 9.9882
+- funding_total: 0.2933
+- mean_net_per_trade: -0.0645
+- stdev_net_per_trade: 0.55109
+- t_stat_mean_net: -3.313
+- mean_net_ci95_approx: [-0.10267, -0.02634]
 - ci95_lower_above_zero: False
-- win_rate_pct: 34.72
-- avg_win: 0.3467
-- avg_loss: -0.2818
-- payoff_ratio: 1.23
-- max_drawdown_of_closed_sequence: 51.6903
-- median_hold_minutes: 48.3
-- by_side: LONG: n=408 net=-33.2305 win%=35.8; SHORT: n=384 net=-17.1066 win%=33.6
-- by_close_reason: stop_loss: n=497 net=-124.8831 win%=0.0; take_profit: n=256 net=73.5718 win%=98.4; session_end_flatten: n=39 net=0.9742 win%=59.0
-- by_symbol: MU-USD: n=183 net=-11.9812 win%=35.0; SKHY-USD: n=155 net=-5.7238 win%=36.1; SKHYNIX-USD: n=118 net=-21.3797 win%=28.8; SPCX-USD: n=101 net=-4.3312 win%=31.7; PUMP-USD: n=46 net=-0.2201 win%=41.3; FARTCOIN-USD: n=29 net=-0.9241 win%=37.9; ANT-USD: n=26 net=-3.1805 win%=23.1; KPEPE-USD: n=21 net=-0.7898 win%=42.9; ENA-USD: n=18 net=0.0458 win%=33.3; NVDA-USD: n=17 net=-0.0997 win%=41.2; ARB-USD: n=16 net=0.5499 win%=50.0; DOGE-USD: n=13 net=-0.7638 win%=38.5; CRCL-USD: n=10 net=0.2093 win%=40.0; WLD-USD: n=8 net=-0.188 win%=37.5; NET-USD: n=5 net=-0.4698 win%=40.0
+- win_rate_pct: 34.46
+- avg_win: 0.3462
+- avg_loss: -0.2804
+- payoff_ratio: 1.235
+- max_drawdown_of_closed_sequence: 51.9794
+- median_hold_minutes: 48.5
+- by_side: LONG: n=413 net=-34.2339 win%=35.4; SHORT: n=388 net=-17.4324 win%=33.5
+- by_close_reason: stop_loss: n=503 net=-126.2979 win%=0.0; take_profit: n=256 net=73.5718 win%=98.4; session_end_flatten: n=42 net=1.0598 win%=57.1
+- by_symbol: MU-USD: n=183 net=-11.9812 win%=35.0; SKHY-USD: n=155 net=-5.7238 win%=36.1; SKHYNIX-USD: n=118 net=-21.3797 win%=28.8; SPCX-USD: n=101 net=-4.3312 win%=31.7; PUMP-USD: n=49 net=-0.7351 win%=38.8; FARTCOIN-USD: n=31 net=-1.4053 win%=35.5; ANT-USD: n=26 net=-3.1805 win%=23.1; KPEPE-USD: n=22 net=-1.0369 win%=40.9; ENA-USD: n=18 net=0.0458 win%=33.3; ARB-USD: n=17 net=0.3211 win%=47.1; NVDA-USD: n=17 net=-0.0997 win%=41.2; DOGE-USD: n=14 net=-0.5746 win%=42.9; CRCL-USD: n=10 net=0.2093 win%=40.0; WLD-USD: n=9 net=-0.2342 win%=33.3; NET-USD: n=5 net=-0.4698 win%=40.0
 - note: descriptive, in-sample; a mean whose 95% interval includes zero is not evidence of an edge, and slicing by symbol/reason multiplies false positives
 
 ## Walk-forward diagnostic (frozen policy, exploratory; paper only)
 - window: most recent 50000 archived rows
 - validation_state: insufficient_sample
-- first_capture_at: 2026-12-24T21:59:35.092705+00:00
-- last_capture_at: 2026-12-25T13:43:54.494064+00:00
+- first_capture_at: 2026-12-25T03:20:28.321285+00:00
+- last_capture_at: 2026-12-25T19:16:13.085344+00:00
 - distinct_capture_timestamps: 50000
-- aggregate: paper_entry_events=13, closed_trades=9, net_closed_pnl_after_fees_and_funding=-1.982861008924999999999999996, profit_factor=0.1528468584582435308294065581, minimum_sample_passed=False, all_folds_consistent=False
-- fold 1: closed=3 net=-0.9672285532749999999999999981 pf=0.0000 dd%=0.1001 blocked=insufficient_closed_trades,nonpositive_net_pnl_after_fees_and_funding,profit_factor_not_above_one,positions_unresolved_at_test_window_end
-- fold 2: closed=1 net=-0.2700251414999999999999999984 pf=0.0000 dd%=0.0605 blocked=insufficient_closed_trades,nonpositive_net_pnl_after_fees_and_funding,profit_factor_not_above_one,positions_unresolved_at_test_window_end
-- fold 3: closed=5 net=-0.7456073141499999999999999998 pf=0.3242 dd%=0.0817 blocked=insufficient_closed_trades,nonpositive_net_pnl_after_fees_and_funding,profit_factor_not_above_one,positions_unresolved_at_test_window_end
+- aggregate: paper_entry_events=9, closed_trades=4, net_closed_pnl_after_fees_and_funding=-0.3819624519999999999999999965, profit_factor=0.4916571628819636853765747472, minimum_sample_passed=False, all_folds_consistent=False
+- fold 1: closed=1 net=0.3694250450 pf=None dd%=0.0294 blocked=insufficient_closed_trades,profit_factor_not_above_one,positions_unresolved_at_test_window_end
+- fold 2: closed=3 net=-0.7513874969999999999999999965 pf=0.0000 dd%=0.0913 blocked=insufficient_closed_trades,nonpositive_net_pnl_after_fees_and_funding,profit_factor_not_above_one
+- fold 3: closed=0 net=0 pf=None dd%=0.0415 blocked=insufficient_closed_trades,nonpositive_net_pnl_after_fees_and_funding,profit_factor_not_above_one,positions_unresolved_at_test_window_end
 - note: exploratory consistency diagnostic of a frozen policy; not validation, not approval
 
 ## Perps market structure study (archived history, read-only, in-sample)
 - instruments: 89; rule: momentum 10 obs >= 20.0 bps, stop 0.75% / take 1.50%, notional $25, max spread 20 bps, max impact 50 bps
-- overall momentum: trades=1271 outcomes={'gap': 287, 'stop': 633, 'open_at_end': 20, 'take': 331} take_rate=0.3434 (zero-edge 0.3333, z=0.66) gross_mean_bps=-0.333 slippage_bps=12.24 | net bps/trade fee 4bps: mean -20.573 t=-3.57 n=964; fee 5bps: mean -22.573 t=-3.91 n=964
-- overall contrarian: trades=1272 outcomes={'gap': 286, 'stop': 661, 'take': 305, 'open_at_end': 20} take_rate=0.3157 (zero-edge 0.3333, z=-1.16) gross_mean_bps=-8.711 slippage_bps=12.38 | net bps/trade fee 4bps: mean -29.09 t=-5.42 n=966; fee 5bps: mean -31.09 t=-5.79 n=966
-- category commodity: momentum: n=11 take=0.3636 net@4bps=-10.561 (t=-0.33); contrarian: n=18 take=0.1111 net@4bps=-73.318 (t=-3.84)
-- category crypto: momentum: n=876 take=0.3539 net@4bps=-18.692 (t=-2.99); contrarian: n=885 take=0.3153 net@4bps=-29.956 (t=-5.22)
-- category equity: momentum: n=64 take=0.2344 net@4bps=-40.355 (t=-2.98); contrarian: n=57 take=0.386 net@4bps=-3.259 (t=-0.2)
-- category index: momentum: n=13 take=0.1538 net@4bps=-58.421 (t=-2.39); contrarian: n=6 take=0.3333 net@4bps=-14.073 (t=-0.28)
+- overall momentum: trades=1104 outcomes={'stop': 553, 'gap': 281, 'take': 252, 'open_at_end': 18} take_rate=0.313 (zero-edge 0.3333, z=-1.22) gross_mean_bps=-7.279 slippage_bps=19.53 | net bps/trade fee 4bps: mean -34.809 t=-3.73 n=805; fee 5bps: mean -36.809 t=-3.95 n=805
+- overall contrarian: trades=1082 outcomes={'take': 259, 'gap': 280, 'stop': 525, 'open_at_end': 18} take_rate=0.3304 (zero-edge 0.3333, z=-0.18) gross_mean_bps=-4.761 slippage_bps=8.43 | net bps/trade fee 4bps: mean -21.189 t=-5.0 n=784; fee 5bps: mean -23.189 t=-5.47 n=784
+- category commodity: momentum: n=13 take=0.3077 net@4bps=-22.719 (t=-0.8); contrarian: n=19 take=0.2105 net@4bps=-49.422 (t=-2.16)
+- category crypto: momentum: n=725 take=0.3228 net@4bps=-33.911 (t=-3.3); contrarian: n=710 take=0.3268 net@4bps=-22.444 (t=-5.05)
+- category equity: momentum: n=57 take=0.2281 net@4bps=-42.419 (t=-2.96); contrarian: n=51 take=0.4118 net@4bps=3.077 (t=0.17)
+- category index: momentum: n=10 take=0.1 net@4bps=-72.274 (t=-2.97); contrarian: n=4 take=0.5 net@4bps=26.258 (t=0.38)
 - category pre_ipo: momentum: n=0 take=None net@4bps=None (t=None); contrarian: n=0 take=None net@4bps=None (t=None)
 - per instrument (cost = median spread bps / median $-notional entry slippage bps; momentum net at the first fee level):
-  - B200-USD [commodity] spread=1.28 slip=1.27 thin=0.0 snaps=1164 trades=1 take=None net=None (n=0)
-  - B300-USD [commodity] spread=1.0 slip=1.0 thin=0.0 snaps=912 trades=0 take=None net=None (n=0)
-  - BRENTOIL-USD [commodity] spread=6.47 slip=3.19 thin=0.0 snaps=914 trades=0 take=None net=None (n=0)
-  - GOLD-USD [commodity] spread=0.28 slip=0.14 thin=0.0 snaps=909 trades=0 take=None net=None (n=0)
-  - H100-USD [commodity] spread=3.79 slip=3.57 thin=0.0 snaps=6145 trades=18 take=0.6667 net=56.236 (n=6)
-  - H200-USD [commodity] spread=44.03 slip=21.69 thin=0.0 snaps=909 trades=0 take=None net=None (n=0)
-  - SILVER-USD [commodity] spread=1.18 slip=0.48 thin=0.0 snaps=6146 trades=15 take=0.0 net=-90.718 (n=5)
-  - WTIOIL-USD [commodity] spread=4.55 slip=2.41 thin=0.0 snaps=905 trades=0 take=None net=None (n=0)
-  - AAVE-USD [crypto] spread=4.33 slip=2.18 thin=0.0 snaps=903 trades=0 take=None net=None (n=0)
-  - ARB-USD [crypto] spread=7.51 slip=3.7 thin=0.0 snaps=6096 trades=60 take=0.4681 net=14.362 (n=47)
-  - AVAX-USD [crypto] spread=6.49 slip=3.19 thin=0.0 snaps=6086 trades=37 take=0.36 net=-11.576 (n=25)
-  - BNB-USD [crypto] spread=3.77 slip=2.0 thin=0.0 snaps=899 trades=0 take=None net=None (n=0)
-  - BTC-USD [crypto] spread=0.21 slip=0.1 thin=0.0 snaps=903 trades=0 take=None net=None (n=0)
-  - CASHCAT-USD [crypto] spread=10.61 slip=7.04 thin=0.0 snaps=6111 trades=69 take=0.3393 net=-23.869 (n=56)
-  - DOGE-USD [crypto] spread=4.52 slip=2.19 thin=0.0 snaps=6115 trades=33 take=0.35 net=-14.7 (n=20)
-  - ENA-USD [crypto] spread=6.87 slip=3.18 thin=0.0 snaps=6146 trades=95 take=0.3133 net=-24.026 (n=83)
-  - ETH-USD [crypto] spread=0.65 slip=0.32 thin=0.0 snaps=912 trades=0 take=None net=None (n=0)
-  - FARTCOIN-USD [crypto] spread=7.41 slip=3.11 thin=0.0 snaps=6084 trades=60 take=0.3958 net=-4.361 (n=48)
-  - HYPE-USD [crypto] spread=3.22 slip=1.48 thin=0.0 snaps=909 trades=0 take=None net=None (n=0)
-  - JUP-USD [crypto] spread=9.29 slip=4.5 thin=0.0 snaps=6096 trades=45 take=0.5 net=19.81 (n=32)
-  - KPEPE-USD [crypto] spread=7.64 slip=2.59 thin=0.0 snaps=6085 trades=40 take=0.2963 net=-30.009 (n=27)
-  - LINK-USD [crypto] spread=7.47 slip=3.74 thin=0.0 snaps=989 trades=3 take=None net=None (n=0)
-  - LIT-USD [crypto] spread=6.97 slip=3.55 thin=0.0 snaps=6147 trades=81 take=0.4348 net=6.63 (n=69)
-  - MORPHO-USD [crypto] spread=7.77 slip=3.8 thin=0.0 snaps=6099 trades=57 take=0.3409 net=-17.264 (n=44)
-  - NEAR-USD [crypto] spread=4.95 slip=2.28 thin=0.0 snaps=6085 trades=67 take=0.2963 net=-27.739 (n=54)
-  - PONS-USD [crypto] spread=12.72 slip=8.57 thin=0.0 snaps=6146 trades=87 take=0.36 net=-74.496 (n=75)
-  - PRL-USD [crypto] spread=11.17 slip=12.74 thin=0.0 snaps=906 trades=0 take=None net=None (n=0)
-  - PUMP-USD [crypto] spread=3.89 slip=3.28 thin=0.0 snaps=6146 trades=105 take=0.3548 net=-10.948 (n=93)
-  - SOL-USD [crypto] spread=1.54 slip=0.82 thin=0.0 snaps=1369 trades=10 take=1.0 net=146.212 (n=1)
-  - UNI-USD [crypto] spread=5.57 slip=2.74 thin=0.0 snaps=6145 trades=43 take=0.3871 net=-3.956 (n=31)
-  - VVV-USD [crypto] spread=6.35 slip=3.09 thin=0.0 snaps=896 trades=0 take=None net=None (n=0)
-  - WLD-USD [crypto] spread=5.74 slip=2.87 thin=0.0 snaps=6098 trades=85 take=0.3288 net=-16.011 (n=73)
-  - XMR-USD [crypto] spread=5.71 slip=3.11 thin=0.0 snaps=914 trades=0 take=None net=None (n=0)
-  - XRP-USD [crypto] spread=1.61 slip=0.7 thin=0.0 snaps=6103 trades=33 take=0.35 net=-9.659 (n=20)
-  - ZEC-USD [crypto] spread=1.96 slip=0.7 thin=0.0 snaps=905 trades=0 take=None net=None (n=0)
-  - ZRO-USD [crypto] spread=6.52 slip=3.22 thin=0.0 snaps=6098 trades=91 take=0.2436 net=-38.526 (n=78)
-  - AAPL-USD [equity] spread=0.29 slip=0.29 thin=0.0 snaps=900 trades=0 take=None net=None (n=0)
-  - AMD-USD [equity] spread=3.94 slip=2.07 thin=0.0 snaps=912 trades=0 take=None net=None (n=0)
-  - AMZN-USD [equity] spread=1.83 slip=1.09 thin=0.0 snaps=909 trades=0 take=None net=None (n=0)
-  - ANT-USD [equity] spread=4.46 slip=1.96 thin=0.0 snaps=4587 trades=42 take=0.24 net=-37.919 (n=25)
-  - ARM-USD [equity] spread=3.8 slip=1.62 thin=0.0 snaps=901 trades=0 take=None net=None (n=0)
-  - ASML-USD [equity] spread=3.69 slip=1.49 thin=0.0 snaps=903 trades=0 take=None net=None (n=0)
-  - AVGO-USD [equity] spread=3.6 slip=2.03 thin=0.0 snaps=902 trades=0 take=None net=None (n=0)
-  - BABA-USD [equity] spread=9.36 slip=4.7 thin=0.0 snaps=909 trades=0 take=None net=None (n=0)
-  - CBRS-USD [equity] spread=9.26 slip=5.38 thin=0.0 snaps=1337 trades=2 take=0.0 net=-100.945 (n=1)
-  - COIN-USD [equity] spread=4.09 slip=2.04 thin=0.0 snaps=897 trades=0 take=None net=None (n=0)
-  - CRCL-USD [equity] spread=3.65 slip=1.67 thin=0.0 snaps=5922 trades=37 take=0.2083 net=-48.759 (n=24)
-  - CRWV-USD [equity] spread=7.05 slip=3.05 thin=0.0 snaps=900 trades=0 take=None net=None (n=0)
-  - CXMT-USD [equity] spread=9.31 slip=5.69 thin=0.0 snaps=902 trades=0 take=None net=None (n=0)
-  - DELL-USD [equity] spread=8.33 slip=4.6 thin=0.0 snaps=905 trades=0 take=None net=None (n=0)
-  - GOOG-USD [equity] spread=1.38 slip=1.03 thin=0.0 snaps=912 trades=0 take=None net=None (n=0)
-  - HOOD-USD [equity] spread=4.05 slip=2.05 thin=0.0 snaps=898 trades=0 take=None net=None (n=0)
-  - INTC-USD [equity] spread=2.12 slip=0.97 thin=0.0 snaps=1032 trades=0 take=None net=None (n=0)
-  - META-USD [equity] spread=1.78 slip=0.55 thin=0.0 snaps=907 trades=0 take=None net=None (n=0)
-  - MRVL-USD [equity] spread=7.53 slip=3.76 thin=0.0 snaps=908 trades=0 take=None net=None (n=0)
-  - MSFT-USD [equity] spread=0.22 slip=0.22 thin=0.0 snaps=912 trades=0 take=None net=None (n=0)
-  - MSTR-USD [equity] spread=2.13 slip=1.07 thin=0.0 snaps=900 trades=0 take=None net=None (n=0)
-  - MU-USD [equity] spread=1.95 slip=0.72 thin=0.0 snaps=911 trades=0 take=None net=None (n=0)
-  - NBIS-USD [equity] spread=4.24 slip=2.11 thin=0.0 snaps=892 trades=0 take=None net=None (n=0)
-  - NET-USD [equity] spread=5.28 slip=3.29 thin=0.0 snaps=1144 trades=1 take=None net=None (n=0)
-  - NVDA-USD [equity] spread=4.27 slip=2.13 thin=0.0 snaps=6144 trades=25 take=0.3077 net=-21.071 (n=13)
-  - ORCL-USD [equity] spread=4.22 slip=1.7 thin=0.0 snaps=900 trades=0 take=None net=None (n=0)
-  - PLTR-USD [equity] spread=3.87 slip=1.93 thin=0.0 snaps=905 trades=0 take=None net=None (n=0)
-  - QCOM-USD [equity] spread=4.25 slip=1.87 thin=0.0 snaps=906 trades=0 take=None net=None (n=0)
-  - RKLB-USD [equity] spread=7.74 slip=3.49 thin=0.0 snaps=905 trades=0 take=None net=None (n=0)
-  - SAMSUNG-USD [equity] spread=5.93 slip=2.93 thin=0.0 snaps=896 trades=0 take=None net=None (n=0)
-  - SKHY-USD [equity] spread=6.33 slip=3.2 thin=0.0 snaps=912 trades=0 take=None net=None (n=0)
-  - SKHYNIX-USD [equity] spread=6.69 slip=3.13 thin=0.0 snaps=911 trades=0 take=None net=None (n=0)
-  - SNDK-USD [equity] spread=0.12 slip=0.11 thin=0.0 snaps=900 trades=0 take=None net=None (n=0)
-  - SPCX-USD [equity] spread=0.65 slip=0.64 thin=0.0 snaps=1141 trades=2 take=0.0 net=-89.676 (n=1)
-  - TSLA-USD [equity] spread=1.02 slip=0.76 thin=0.0 snaps=908 trades=0 take=None net=None (n=0)
-  - TSM-USD [equity] spread=3.71 slip=1.16 thin=0.0 snaps=907 trades=0 take=None net=None (n=0)
-  - UNITREE-USD [equity] spread=11.98 slip=15.23 thin=0.0 snaps=910 trades=0 take=None net=None (n=0)
-  - ZM-USD [equity] spread=5.72 slip=4.54 thin=0.0 snaps=907 trades=0 take=None net=None (n=0)
-  - DRAM-USD [index] spread=7.16 slip=3.33 thin=0.0 snaps=5629 trades=24 take=0.1667 net=-55.653 (n=12)
-  - EWY-USD [index] spread=9.47 slip=4.78 thin=0.0 snaps=905 trades=0 take=None net=None (n=0)
-  - NAS100-USD [index] spread=0.36 slip=0.4 thin=0.0 snaps=905 trades=0 take=None net=None (n=0)
-  - NCLD-USD [index] spread=19.22 slip=27.7 thin=0.0 snaps=902 trades=0 take=None net=None (n=0)
-  - SOXL-USD [index] spread=7.64 slip=2.7 thin=0.0 snaps=925 trades=3 take=0.0 net=-91.641 (n=1)
-  - SP500-USD [index] spread=0.14 slip=0.14 thin=0.0 snaps=908 trades=0 take=None net=None (n=0)
-  - ANDURIL-USD [pre_ipo] spread=146.46 slip=0.36 thin=0.022 snaps=886 trades=0 take=None net=None (n=0)
-  - COGNITION-USD [pre_ipo] spread=2.33 slip=1.16 thin=0.0 snaps=905 trades=0 take=None net=None (n=0)
-  - DATABRICKS-USD [pre_ipo] spread=6.74 slip=3.42 thin=0.0 snaps=903 trades=0 take=None net=None (n=0)
-  - DEEPSEEK-USD [pre_ipo] spread=60.53 slip=8.44 thin=0.011 snaps=909 trades=0 take=None net=None (n=0)
-  - OPENAI-USD [pre_ipo] spread=9.18 slip=4.93 thin=0.0 snaps=906 trades=0 take=None net=None (n=0)
-  - PERPLEXITY-USD [pre_ipo] spread=5.51 slip=2.73 thin=0.0 snaps=904 trades=0 take=None net=None (n=0)
-  - RAMP-USD [pre_ipo] spread=1.11 slip=1.11 thin=0.0 snaps=856 trades=0 take=None net=None (n=0)
-  - REVOLUT-USD [pre_ipo] spread=6.6 slip=2.57 thin=0.0 snaps=910 trades=0 take=None net=None (n=0)
-  - STRIPE-USD [pre_ipo] spread=5.72 slip=2.64 thin=0.0 snaps=898 trades=0 take=None net=None (n=0)
-- drift 5m: after a momentum signal the signed forward move is mean -0.639 bps (t=-1.77, n=9204); basis slope on next move 0.00869 (t=0.77, n=15884)
-- drift 15m: after a momentum signal the signed forward move is mean 0.366 bps (t=0.44, n=4079); basis slope on next move 0.0523 (t=3.43, n=20062)
-- drift 60m: after a momentum signal the signed forward move is mean 3.1 bps (t=1.09, n=1270); basis slope on next move 0.23137 (t=3.41, n=4092)
-- cells read: 386; flagged (|t|>=3): drift/15m/basis_slope: t=3.43, mean=0.0523, n=20062 | drift/60m/basis_slope: t=3.41, mean=0.23137, n=4092
+  - B200-USD [commodity] spread=1.28 slip=1.27 thin=0.0 snaps=1153 trades=0 take=None net=None (n=0)
+  - B300-USD [commodity] spread=1.0 slip=1.0 thin=0.0 snaps=913 trades=0 take=None net=None (n=0)
+  - BRENTOIL-USD [commodity] spread=6.47 slip=3.51 thin=0.0 snaps=915 trades=0 take=None net=None (n=0)
+  - GOLD-USD [commodity] spread=0.27 slip=0.14 thin=0.0 snaps=909 trades=0 take=None net=None (n=0)
+  - H100-USD [commodity] spread=3.79 slip=3.63 thin=0.0 snaps=6145 trades=19 take=0.5714 net=36.532 (n=7)
+  - H200-USD [commodity] spread=43.51 slip=21.72 thin=0.0 snaps=908 trades=0 take=None net=None (n=0)
+  - SILVER-USD [commodity] spread=0.97 slip=0.47 thin=0.0 snaps=6146 trades=15 take=0.0 net=-91.845 (n=6)
+  - WTIOIL-USD [commodity] spread=4.58 slip=2.29 thin=0.0 snaps=906 trades=0 take=None net=None (n=0)
+  - AAVE-USD [crypto] spread=4.25 slip=2.14 thin=0.0 snaps=902 trades=0 take=None net=None (n=0)
+  - ARB-USD [crypto] spread=7.39 slip=3.71 thin=0.0 snaps=6097 trades=54 take=0.4146 net=1.663 (n=41)
+  - AVAX-USD [crypto] spread=6.48 slip=3.19 thin=0.0 snaps=6076 trades=30 take=0.2778 net=-32.765 (n=18)
+  - BNB-USD [crypto] spread=3.92 slip=1.85 thin=0.0 snaps=897 trades=0 take=None net=None (n=0)
+  - BTC-USD [crypto] spread=0.21 slip=0.14 thin=0.0 snaps=902 trades=0 take=None net=None (n=0)
+  - CASHCAT-USD [crypto] spread=8.73 slip=6.45 thin=0.0 snaps=6111 trades=60 take=0.2979 net=-31.106 (n=47)
+  - DOGE-USD [crypto] spread=4.48 slip=2.2 thin=0.0 snaps=6116 trades=29 take=0.25 net=-34.347 (n=16)
+  - ENA-USD [crypto] spread=6.78 slip=3.18 thin=0.0 snaps=6147 trades=81 take=0.3043 net=-25.58 (n=69)
+  - ETH-USD [crypto] spread=0.65 slip=0.32 thin=0.0 snaps=910 trades=0 take=None net=None (n=0)
+  - FARTCOIN-USD [crypto] spread=7.35 slip=3.06 thin=0.0 snaps=6085 trades=55 take=0.3721 net=-10.118 (n=43)
+  - HYPE-USD [crypto] spread=3.16 slip=1.68 thin=0.0 snaps=910 trades=0 take=None net=None (n=0)
+  - JUP-USD [crypto] spread=9.09 slip=4.46 thin=0.0 snaps=6097 trades=37 take=0.4167 net=1.041 (n=24)
+  - KPEPE-USD [crypto] spread=7.64 slip=2.59 thin=0.0 snaps=6085 trades=33 take=0.25 net=-40.434 (n=20)
+  - LINK-USD [crypto] spread=6.49 slip=3.76 thin=0.0 snaps=991 trades=3 take=None net=None (n=0)
+  - LIT-USD [crypto] spread=6.88 slip=3.51 thin=0.0 snaps=6147 trades=69 take=0.4211 net=-92.755 (n=57)
+  - MORPHO-USD [crypto] spread=7.72 slip=3.81 thin=0.0 snaps=6099 trades=53 take=0.3 net=-27.123 (n=40)
+  - NEAR-USD [crypto] spread=4.95 slip=2.3 thin=0.0 snaps=6085 trades=51 take=0.3077 net=-24.412 (n=39)
+  - PONS-USD [crypto] spread=10.79 slip=7.6 thin=0.0 snaps=6146 trades=74 take=0.371 net=-81.632 (n=62)
+  - PRL-USD [crypto] spread=10.64 slip=10.68 thin=0.0 snaps=907 trades=0 take=None net=None (n=0)
+  - PUMP-USD [crypto] spread=3.88 slip=3.22 thin=0.0 snaps=6147 trades=90 take=0.3333 net=-14.777 (n=78)
+  - SOL-USD [crypto] spread=1.49 slip=0.76 thin=0.0 snaps=1273 trades=7 take=None net=None (n=0)
+  - UNI-USD [crypto] spread=5.36 slip=2.68 thin=0.0 snaps=6145 trades=36 take=0.2917 net=-28.652 (n=24)
+  - VVV-USD [crypto] spread=6.29 slip=3.28 thin=0.0 snaps=896 trades=0 take=None net=None (n=0)
+  - WLD-USD [crypto] spread=5.72 slip=2.87 thin=0.0 snaps=6098 trades=74 take=0.2903 net=-24.54 (n=62)
+  - XMR-USD [crypto] spread=5.47 slip=3.26 thin=0.0 snaps=912 trades=0 take=None net=None (n=0)
+  - XRP-USD [crypto] spread=1.61 slip=0.71 thin=0.0 snaps=6103 trades=28 take=0.2667 net=-26.056 (n=15)
+  - ZEC-USD [crypto] spread=1.95 slip=0.91 thin=0.0 snaps=906 trades=0 take=None net=None (n=0)
+  - ZRO-USD [crypto] spread=6.46 slip=3.21 thin=0.0 snaps=6098 trades=83 take=0.2286 net=-41.866 (n=70)
+  - AAPL-USD [equity] spread=0.29 slip=0.14 thin=0.0 snaps=899 trades=0 take=None net=None (n=0)
+  - AMD-USD [equity] spread=3.93 slip=1.79 thin=0.0 snaps=907 trades=0 take=None net=None (n=0)
+  - AMZN-USD [equity] spread=1.83 slip=0.92 thin=0.0 snaps=908 trades=0 take=None net=None (n=0)
+  - ANT-USD [equity] spread=4.45 slip=2.1 thin=0.0 snaps=4836 trades=41 take=0.24 net=-37.919 (n=25)
+  - ARM-USD [equity] spread=3.81 slip=1.63 thin=0.0 snaps=898 trades=0 take=None net=None (n=0)
+  - ASML-USD [equity] spread=3.71 slip=1.49 thin=0.0 snaps=903 trades=0 take=None net=None (n=0)
+  - AVGO-USD [equity] spread=3.51 slip=1.66 thin=0.0 snaps=896 trades=0 take=None net=None (n=0)
+  - BABA-USD [equity] spread=9.34 slip=4.7 thin=0.0 snaps=910 trades=0 take=None net=None (n=0)
+  - CBRS-USD [equity] spread=9.26 slip=4.67 thin=0.0 snaps=1336 trades=2 take=0.0 net=-100.945 (n=1)
+  - COIN-USD [equity] spread=4.08 slip=2.04 thin=0.0 snaps=896 trades=0 take=None net=None (n=0)
+  - CRCL-USD [equity] spread=3.7 slip=1.85 thin=0.0 snaps=6019 trades=32 take=0.2105 net=-49.438 (n=19)
+  - CRWV-USD [equity] spread=7.06 slip=3.35 thin=0.0 snaps=901 trades=0 take=None net=None (n=0)
+  - CXMT-USD [equity] spread=9.21 slip=5.61 thin=0.0 snaps=903 trades=0 take=None net=None (n=0)
+  - DELL-USD [equity] spread=7.21 slip=3.9 thin=0.0 snaps=906 trades=0 take=None net=None (n=0)
+  - GOOG-USD [equity] spread=1.39 slip=1.03 thin=0.0 snaps=913 trades=0 take=None net=None (n=0)
+  - HOOD-USD [equity] spread=4.04 slip=1.76 thin=0.0 snaps=900 trades=0 take=None net=None (n=0)
+  - INTC-USD [equity] spread=2.12 slip=0.79 thin=0.0 snaps=1033 trades=0 take=None net=None (n=0)
+  - META-USD [equity] spread=1.78 slip=0.68 thin=0.0 snaps=909 trades=0 take=None net=None (n=0)
+  - MRVL-USD [equity] spread=7.55 slip=3.74 thin=0.0 snaps=906 trades=0 take=None net=None (n=0)
+  - MSFT-USD [equity] spread=0.22 slip=0.22 thin=0.0 snaps=910 trades=0 take=None net=None (n=0)
+  - MSTR-USD [equity] spread=2.13 slip=1.13 thin=0.0 snaps=900 trades=0 take=None net=None (n=0)
+  - MU-USD [equity] spread=1.94 slip=0.98 thin=0.0 snaps=910 trades=0 take=None net=None (n=0)
+  - NBIS-USD [equity] spread=4.23 slip=2.11 thin=0.0 snaps=891 trades=0 take=None net=None (n=0)
+  - NET-USD [equity] spread=5.03 slip=3.16 thin=0.0 snaps=912 trades=0 take=None net=None (n=0)
+  - NVDA-USD [equity] spread=4.27 slip=2.14 thin=0.0 snaps=6145 trades=24 take=0.25 net=-35.803 (n=12)
+  - ORCL-USD [equity] spread=4.22 slip=1.71 thin=0.0 snaps=898 trades=0 take=None net=None (n=0)
+  - PLTR-USD [equity] spread=3.87 slip=1.93 thin=0.0 snaps=904 trades=0 take=None net=None (n=0)
+  - QCOM-USD [equity] spread=4.24 slip=1.87 thin=0.0 snaps=906 trades=0 take=None net=None (n=0)
+  - RKLB-USD [equity] spread=7.77 slip=4.5 thin=0.0 snaps=905 trades=0 take=None net=None (n=0)
+  - SAMSUNG-USD [equity] spread=5.91 slip=2.98 thin=0.0 snaps=896 trades=0 take=None net=None (n=0)
+  - SKHY-USD [equity] spread=6.28 slip=3.17 thin=0.0 snaps=913 trades=0 take=None net=None (n=0)
+  - SKHYNIX-USD [equity] spread=6.67 slip=3.13 thin=0.0 snaps=910 trades=0 take=None net=None (n=0)
+  - SNDK-USD [equity] spread=0.12 slip=0.06 thin=0.0 snaps=900 trades=0 take=None net=None (n=0)
+  - SPCX-USD [equity] spread=0.65 slip=0.64 thin=0.0 snaps=906 trades=0 take=None net=None (n=0)
+  - TSLA-USD [equity] spread=1.02 slip=0.38 thin=0.0 snaps=905 trades=0 take=None net=None (n=0)
+  - TSM-USD [equity] spread=3.47 slip=1.16 thin=0.0 snaps=906 trades=0 take=None net=None (n=0)
+  - UNITREE-USD [equity] spread=11.89 slip=7.93 thin=0.0 snaps=911 trades=0 take=None net=None (n=0)
+  - ZM-USD [equity] spread=5.67 slip=2.84 thin=0.0 snaps=908 trades=0 take=None net=None (n=0)
+  - DRAM-USD [index] spread=7.19 slip=3.43 thin=0.0 snaps=5877 trades=21 take=0.1111 net=-70.122 (n=9)
+  - EWY-USD [index] spread=9.46 slip=4.78 thin=0.0 snaps=904 trades=0 take=None net=None (n=0)
+  - NAS100-USD [index] spread=0.36 slip=0.18 thin=0.0 snaps=906 trades=0 take=None net=None (n=0)
+  - NCLD-USD [index] spread=17.15 slip=25.22 thin=0.0 snaps=901 trades=0 take=None net=None (n=0)
+  - SOXL-USD [index] spread=7.66 slip=2.63 thin=0.0 snaps=928 trades=3 take=0.0 net=-91.641 (n=1)
+  - SP500-USD [index] spread=0.14 slip=0.07 thin=0.0 snaps=908 trades=0 take=None net=None (n=0)
+  - ANDURIL-USD [pre_ipo] spread=95.54 slip=-0.73 thin=0.011 snaps=887 trades=0 take=None net=None (n=0)
+  - COGNITION-USD [pre_ipo] spread=2.32 slip=1.16 thin=0.0 snaps=907 trades=0 take=None net=None (n=0)
+  - DATABRICKS-USD [pre_ipo] spread=6.96 slip=3.39 thin=0.0 snaps=905 trades=0 take=None net=None (n=0)
+  - DEEPSEEK-USD [pre_ipo] spread=49.08 slip=6.27 thin=0.0 snaps=909 trades=0 take=None net=None (n=0)
+  - OPENAI-USD [pre_ipo] spread=9.0 slip=4.86 thin=0.0 snaps=906 trades=0 take=None net=None (n=0)
+  - PERPLEXITY-USD [pre_ipo] spread=5.48 slip=2.73 thin=0.0 snaps=904 trades=0 take=None net=None (n=0)
+  - RAMP-USD [pre_ipo] spread=1.11 slip=1.1 thin=0.0 snaps=854 trades=0 take=None net=None (n=0)
+  - REVOLUT-USD [pre_ipo] spread=6.6 slip=2.48 thin=0.0 snaps=911 trades=0 take=None net=None (n=0)
+  - STRIPE-USD [pre_ipo] spread=5.72 slip=2.37 thin=0.0 snaps=895 trades=0 take=None net=None (n=0)
+- drift 5m: after a momentum signal the signed forward move is mean -0.817 bps (t=-2.45, n=8821); basis slope on next move 0.01216 (t=1.18, n=15934)
+- drift 15m: after a momentum signal the signed forward move is mean 0.139 bps (t=0.18, n=3993); basis slope on next move 0.05664 (t=4.05, n=20151)
+- drift 60m: after a momentum signal the signed forward move is mean 3.7 bps (t=1.41, n=1255); basis slope on next move 0.2391 (t=3.99, n=4198)
+- cells read: 386; flagged (|t|>=3): drift/15m/basis_slope: t=4.05, mean=0.05664, n=20151 | drift/60m/basis_slope: t=3.99, mean=0.2391, n=4198
 - note: Descriptive and in-sample over a few days of archived snapshots, without latency, sizing limits or funding. Many cells are read at once, so only |t| >= 3 is flagged and a flag is a lead to test on new data, not evidence of an edge. Net results already include measured spread/book slippage and the stated taker fees.
 
 ## Perps funding carry and directionality study (read-only)
 - scope: public published settlements and archived Mark Price; funding rows follow the worker's bounded discovered-market sample, not the full venue universe.
-- instruments: 89; unconflicted funding observations: 35066; meeting n>=30: 89.
+- instruments: 89; unconflicted funding observations: 35501; meeting n>=30: 89.
 - forward cells: 58 with at least 5 non-overlapping samples out of 178 reported cells; t statistics are descriptive and not multiplicity-adjusted.
-- SP500-USD#1 [index]: n=420, mean/median=0.07371 / 0.0625 bps per period, simple annualized mean=6.4569%, sign reversals=0.0048; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
-- GOLD-USD#2 [commodity]: n=407, mean/median=0.08239 / 0.0625 bps per period, simple annualized mean=7.2176%, sign reversals=0.0; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
+- SP500-USD#1 [index]: n=423, mean/median=0.07363 / 0.0625 bps per period, simple annualized mean=6.45%, sign reversals=0.0047; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
+- GOLD-USD#2 [commodity]: n=415, mean/median=0.08201 / 0.0625 bps per period, simple annualized mean=7.184%, sign reversals=0.0; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
 - WTIOIL-USD#3 [commodity]: n=419, mean/median=0.00698 / 0.0625 bps per period, simple annualized mean=0.6114%, sign reversals=0.0502; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
-- NAS100-USD#4 [index]: n=411, mean/median=0.00667 / 0.0625 bps per period, simple annualized mean=0.584%, sign reversals=0.039; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
-- SILVER-USD#5 [commodity]: n=426, mean/median=0.15724 / 0.0959 bps per period, simple annualized mean=13.7742%, sign reversals=0.0; 9bps: 93.848 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 166.84 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=76, 480m: r=None t=None n=10
-- BTC-USD#6 [crypto]: n=420, mean/median=0.23312 / 0.125 bps per period, simple annualized mean=20.4213%, sign reversals=0.0048; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
-- ETH-USD#7 [crypto]: n=402, mean/median=0.1224 / 0.125 bps per period, simple annualized mean=10.7223%, sign reversals=0.01; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
-- SOL-USD#8 [crypto]: n=425, mean/median=0.06946 / 0.125 bps per period, simple annualized mean=6.0851%, sign reversals=0.0731; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=10, 480m: r=None t=None n=5
-- SPCX-USD#9 [equity]: n=301, mean/median=0.0625 / 0.0625 bps per period, simple annualized mean=5.475%, sign reversals=0.0; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=101, 480m: r=None t=None n=24
-- HYPE-USD#10 [crypto]: n=410, mean/median=0.125 / 0.125 bps per period, simple annualized mean=10.95%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
-- MU-USD#11 [equity]: n=258, mean/median=0.07263 / 0.0625 bps per period, simple annualized mean=6.3624%, sign reversals=0.0; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=98, 480m: r=None t=None n=23
-- SKHY-USD#13 [equity]: n=273, mean/median=0.07108 / 0.0625 bps per period, simple annualized mean=6.2268%, sign reversals=0.0; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=74, 480m: r=None t=None n=18
-- SKHYNIX-USD#14 [equity]: n=368, mean/median=0.27413 / 0.0625 bps per period, simple annualized mean=24.0142%, sign reversals=0.1471; 9bps: 58.92 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 104.746 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=-0.37375 t=-2.934 n=55, 480m: r=-0.33136 t=-1.266 n=15
-- AAPL-USD#15 [equity]: n=410, mean/median=0.062 / 0.0625 bps per period, simple annualized mean=5.4312%, sign reversals=0.0049; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
+- NAS100-USD#4 [index]: n=415, mean/median=0.0072 / 0.0625 bps per period, simple annualized mean=0.6311%, sign reversals=0.0386; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
+- SILVER-USD#5 [commodity]: n=431, mean/median=0.15614 / 0.0937 bps per period, simple annualized mean=13.6779%, sign reversals=0.0; 9bps: 96.051 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 170.758 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=79, 480m: r=None t=None n=11
+- BTC-USD#6 [crypto]: n=423, mean/median=0.23691 / 0.125 bps per period, simple annualized mean=20.7537%, sign reversals=0.0047; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
+- ETH-USD#7 [crypto]: n=416, mean/median=0.12249 / 0.125 bps per period, simple annualized mean=10.73%, sign reversals=0.0096; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
+- SOL-USD#8 [crypto]: n=429, mean/median=0.06945 / 0.125 bps per period, simple annualized mean=6.0835%, sign reversals=0.0748; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=10, 480m: r=None t=None n=5
+- SPCX-USD#9 [equity]: n=307, mean/median=0.0625 / 0.0625 bps per period, simple annualized mean=5.475%, sign reversals=0.0; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=99, 480m: r=None t=None n=23
+- HYPE-USD#10 [crypto]: n=423, mean/median=0.125 / 0.125 bps per period, simple annualized mean=10.95%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
+- MU-USD#11 [equity]: n=262, mean/median=0.07866 / 0.0625 bps per period, simple annualized mean=6.8908%, sign reversals=0.0; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=96, 480m: r=None t=None n=22
+- SKHY-USD#13 [equity]: n=268, mean/median=0.07124 / 0.0625 bps per period, simple annualized mean=6.2408%, sign reversals=0.0; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=71, 480m: r=None t=None n=17
+- SKHYNIX-USD#14 [equity]: n=371, mean/median=0.26846 / 0.0625 bps per period, simple annualized mean=23.517%, sign reversals=0.1459; 9bps: 66.079 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 117.474 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=-0.37375 t=-2.934 n=55, 480m: r=-0.44392 t=-1.716 n=14
+- AAPL-USD#15 [equity]: n=418, mean/median=0.06201 / 0.0625 bps per period, simple annualized mean=5.4321%, sign reversals=0.0048; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
 - MSFT-USD#16 [equity]: n=422, mean/median=0.09264 / 0.0625 bps per period, simple annualized mean=8.1149%, sign reversals=0.0; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=1, 480m: r=None t=None n=1
-- GOOG-USD#17 [equity]: n=409, mean/median=0.22588 / 0.2166 bps per period, simple annualized mean=19.787%, sign reversals=0.0; 9bps: 41.551 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 73.869 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
-- AMZN-USD#18 [equity]: n=422, mean/median=0.05741 / 0.0625 bps per period, simple annualized mean=5.0294%, sign reversals=0.0594; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
-- NVDA-USD#19 [equity]: n=426, mean/median=0.30105 / 0.2615 bps per period, simple annualized mean=26.3718%, sign reversals=0.0; 9bps: 34.417 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 61.185 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=99, 480m: r=None t=None n=16
+- GOOG-USD#17 [equity]: n=423, mean/median=0.24365 / 0.228 bps per period, simple annualized mean=21.3438%, sign reversals=0.0; 9bps: 39.474 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 70.175 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
+- AMZN-USD#18 [equity]: n=429, mean/median=0.0575 / 0.0625 bps per period, simple annualized mean=5.0367%, sign reversals=0.0584; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
+- NVDA-USD#19 [equity]: n=431, mean/median=0.29896 / 0.2585 bps per period, simple annualized mean=26.1888%, sign reversals=0.0; 9bps: 34.816 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 61.896 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=102, 480m: r=None t=None n=17
 - META-USD#20 [equity]: n=404, mean/median=0.08152 / 0.0625 bps per period, simple annualized mean=7.1413%, sign reversals=0.0; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
 - TSLA-USD#21 [equity]: n=415, mean/median=0.06185 / 0.0625 bps per period, simple annualized mean=5.418%, sign reversals=0.0; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
 - AMD-USD#22 [equity]: n=422, mean/median=0.05698 / 0.0625 bps per period, simple annualized mean=4.9915%, sign reversals=0.0285; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
-- INTC-USD#23 [equity]: n=420, mean/median=0.06073 / 0.0625 bps per period, simple annualized mean=5.32%, sign reversals=0.0048; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=1
+- INTC-USD#23 [equity]: n=424, mean/median=0.06075 / 0.0625 bps per period, simple annualized mean=5.3214%, sign reversals=0.0047; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=1
 - AVGO-USD#24 [equity]: n=401, mean/median=0.02535 / 0.0625 bps per period, simple annualized mean=2.2202%, sign reversals=0.045; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
-- QCOM-USD#25 [equity]: n=409, mean/median=0.0602 / 0.0625 bps per period, simple annualized mean=5.2733%, sign reversals=0.0441; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
+- QCOM-USD#25 [equity]: n=416, mean/median=0.05935 / 0.0625 bps per period, simple annualized mean=5.1994%, sign reversals=0.0458; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
 - ARM-USD#26 [equity]: n=416, mean/median=0.06174 / 0.0625 bps per period, simple annualized mean=5.4082%, sign reversals=0.0554; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=1, 480m: r=None t=None n=1
-- TSM-USD#27 [equity]: n=370, mean/median=0.02136 / 0.0625 bps per period, simple annualized mean=1.8709%, sign reversals=0.103; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
-- ASML-USD#28 [equity]: n=422, mean/median=0.14408 / 0.0835 bps per period, simple annualized mean=12.6213%, sign reversals=0.019; 9bps: 105.018 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 186.698 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=3, 480m: r=None t=None n=1
-- SNDK-USD#29 [equity]: n=78, mean/median=0.04649 / 0.0625 bps per period, simple annualized mean=4.0728%, sign reversals=0.013; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=3, 480m: r=None t=None n=2
-- DRAM-USD#30 [index]: n=417, mean/median=0.06145 / 0.0625 bps per period, simple annualized mean=5.3828%, sign reversals=0.0433; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=-0.00902 t=-0.061 n=48, 480m: r=None t=None n=8
-- PUMP-USD#31 [crypto]: n=426, mean/median=0.125 / 0.125 bps per period, simple annualized mean=10.95%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=66, 480m: r=None t=None n=10
-- ZEC-USD#32 [crypto]: n=406, mean/median=0.125 / 0.125 bps per period, simple annualized mean=10.95%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
-- XRP-USD#33 [crypto]: n=423, mean/median=0.125 / 0.125 bps per period, simple annualized mean=10.95%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=69, 480m: r=None t=None n=10
-- LIT-USD#34 [crypto]: n=423, mean/median=0.13846 / 0.125 bps per period, simple annualized mean=12.1289%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=66, 480m: r=None t=None n=10
-- KPEPE-USD#35 [crypto]: n=426, mean/median=0.12487 / 0.125 bps per period, simple annualized mean=10.9389%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=58, 480m: r=None t=None n=10
+- TSM-USD#27 [equity]: n=378, mean/median=0.02177 / 0.0625 bps per period, simple annualized mean=1.9071%, sign reversals=0.1061; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
+- ASML-USD#28 [equity]: n=426, mean/median=0.14435 / 0.0835 bps per period, simple annualized mean=12.6451%, sign reversals=0.0188; 9bps: 105.018 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 186.698 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=3, 480m: r=None t=None n=1
+- SNDK-USD#29 [equity]: n=86, mean/median=0.04496 / 0.0625 bps per period, simple annualized mean=3.9385%, sign reversals=0.0235; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=3, 480m: r=None t=None n=2
+- DRAM-USD#30 [index]: n=422, mean/median=0.06158 / 0.0625 bps per period, simple annualized mean=5.3946%, sign reversals=0.0475; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=-0.00931 t=-0.065 n=51, 480m: r=None t=None n=8
+- PUMP-USD#31 [crypto]: n=432, mean/median=0.125 / 0.125 bps per period, simple annualized mean=10.95%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=69, 480m: r=None t=None n=11
+- ZEC-USD#32 [crypto]: n=414, mean/median=0.125 / 0.125 bps per period, simple annualized mean=10.95%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
+- XRP-USD#33 [crypto]: n=428, mean/median=0.125 / 0.125 bps per period, simple annualized mean=10.95%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=72, 480m: r=None t=None n=11
+- LIT-USD#34 [crypto]: n=428, mean/median=0.13955 / 0.125 bps per period, simple annualized mean=12.2248%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=69, 480m: r=None t=None n=11
+- KPEPE-USD#35 [crypto]: n=431, mean/median=0.12487 / 0.125 bps per period, simple annualized mean=10.939%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=61, 480m: r=None t=None n=11
 - HOOD-USD#36 [equity]: n=419, mean/median=0.01144 / 0.0625 bps per period, simple annualized mean=1.0024%, sign reversals=0.1124; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
-- MSTR-USD#37 [equity]: n=426, mean/median=0.06901 / 0.0625 bps per period, simple annualized mean=6.0451%, sign reversals=0.0141; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=1, 480m: r=None t=None n=1
-- CRCL-USD#39 [equity]: n=415, mean/median=0.12345 / 0.0625 bps per period, simple annualized mean=10.8144%, sign reversals=0.0048; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=-0.11447 t=-0.964 n=72, 480m: r=-0.10687 t=-0.356 n=13
-- COIN-USD#40 [equity]: n=411, mean/median=0.05514 / 0.0625 bps per period, simple annualized mean=4.8301%, sign reversals=0.0195; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=2, 480m: r=None t=None n=1
-- RKLB-USD#41 [equity]: n=422, mean/median=0.05237 / 0.0625 bps per period, simple annualized mean=4.5874%, sign reversals=0.0523; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
-- NBIS-USD#43 [equity]: n=400, mean/median=0.07632 / 0.0625 bps per period, simple annualized mean=6.6854%, sign reversals=0.0; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
+- MSTR-USD#37 [equity]: n=430, mean/median=0.06895 / 0.0625 bps per period, simple annualized mean=6.0398%, sign reversals=0.014; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=1, 480m: r=None t=None n=1
+- CRCL-USD#39 [equity]: n=420, mean/median=0.12273 / 0.0625 bps per period, simple annualized mean=10.7508%, sign reversals=0.0048; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=-0.11352 t=-0.976 n=75, 480m: r=-0.10687 t=-0.356 n=13
+- COIN-USD#40 [equity]: n=418, mean/median=0.05526 / 0.0625 bps per period, simple annualized mean=4.8409%, sign reversals=0.0192; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=2, 480m: r=None t=None n=1
+- RKLB-USD#41 [equity]: n=426, mean/median=0.05081 / 0.0625 bps per period, simple annualized mean=4.451%, sign reversals=0.0565; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
+- NBIS-USD#43 [equity]: n=409, mean/median=0.07601 / 0.0625 bps per period, simple annualized mean=6.6588%, sign reversals=0.0; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
 - ORCL-USD#44 [equity]: n=404, mean/median=0.0649 / 0.0625 bps per period, simple annualized mean=5.6856%, sign reversals=0.0149; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
-- PLTR-USD#45 [equity]: n=419, mean/median=0.06161 / 0.0625 bps per period, simple annualized mean=5.3969%, sign reversals=0.0096; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=5, 480m: r=None t=None n=1
+- PLTR-USD#45 [equity]: n=426, mean/median=0.06162 / 0.0625 bps per period, simple annualized mean=5.3982%, sign reversals=0.0094; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=5, 480m: r=None t=None n=1
 - BRENTOIL-USD#46 [commodity]: n=407, mean/median=-0.2408 / 0.0625 bps per period, simple annualized mean=-21.0941%, sign reversals=0.0123; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
 - BABA-USD#47 [equity]: n=391, mean/median=0.01368 / 0.0625 bps per period, simple annualized mean=1.1988%, sign reversals=0.0205; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
 - ZM-USD#48 [equity]: n=413, mean/median=0.06069 / 0.0625 bps per period, simple annualized mean=5.3165%, sign reversals=0.0049; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
 - DELL-USD#49 [equity]: n=420, mean/median=0.08612 / 0.0625 bps per period, simple annualized mean=7.5441%, sign reversals=0.0; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=2, 480m: r=None t=None n=2
-- CXMT-USD#50 [equity]: n=371, mean/median=-0.00114 / 0.0625 bps per period, simple annualized mean=-0.0999%, sign reversals=0.0486; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
-- SAMSUNG-USD#52 [equity]: n=407, mean/median=-0.16044 / 0.0625 bps per period, simple annualized mean=-14.0544%, sign reversals=0.032; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
+- CXMT-USD#50 [equity]: n=384, mean/median=0.00101 / 0.0625 bps per period, simple annualized mean=0.0888%, sign reversals=0.047; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
+- SAMSUNG-USD#52 [equity]: n=421, mean/median=-0.22638 / 0.0625 bps per period, simple annualized mean=-19.8306%, sign reversals=0.031; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
 - CRWV-USD#53 [equity]: n=422, mean/median=0.06242 / 0.0625 bps per period, simple annualized mean=5.4681%, sign reversals=0.1045; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
 - AAVE-USD#54 [crypto]: n=422, mean/median=0.125 / 0.125 bps per period, simple annualized mean=10.95%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
-- UNI-USD#55 [crypto]: n=424, mean/median=0.15061 / 0.125 bps per period, simple annualized mean=13.1938%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=71, 480m: r=None t=None n=10
-- WLD-USD#56 [crypto]: n=426, mean/median=0.12444 / 0.125 bps per period, simple annualized mean=10.9013%, sign reversals=0.0047; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=-0.11069 t=-0.884 n=65, 480m: r=None t=None n=10
-- NEAR-USD#57 [crypto]: n=426, mean/median=0.125 / 0.125 bps per period, simple annualized mean=10.95%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=63, 480m: r=None t=None n=10
-- FARTCOIN-USD#59 [crypto]: n=426, mean/median=0.16038 / 0.125 bps per period, simple annualized mean=14.0494%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=63, 480m: r=None t=None n=10
-- DOGE-USD#60 [crypto]: n=422, mean/median=0.125 / 0.125 bps per period, simple annualized mean=10.95%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=62, 480m: r=None t=None n=10
-- ENA-USD#61 [crypto]: n=426, mean/median=0.125 / 0.125 bps per period, simple annualized mean=10.95%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=61, 480m: r=None t=None n=10
+- UNI-USD#55 [crypto]: n=431, mean/median=0.1502 / 0.125 bps per period, simple annualized mean=13.1574%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=74, 480m: r=None t=None n=11
+- WLD-USD#56 [crypto]: n=432, mean/median=0.12445 / 0.125 bps per period, simple annualized mean=10.902%, sign reversals=0.0046; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=-0.10979 t=-0.904 n=69, 480m: r=None t=None n=11
+- NEAR-USD#57 [crypto]: n=431, mean/median=0.125 / 0.125 bps per period, simple annualized mean=10.95%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=66, 480m: r=None t=None n=10
+- FARTCOIN-USD#59 [crypto]: n=431, mean/median=0.16021 / 0.125 bps per period, simple annualized mean=14.0342%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=66, 480m: r=None t=None n=11
+- DOGE-USD#60 [crypto]: n=428, mean/median=0.125 / 0.125 bps per period, simple annualized mean=10.95%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=65, 480m: r=None t=None n=10
+- ENA-USD#61 [crypto]: n=431, mean/median=0.125 / 0.125 bps per period, simple annualized mean=10.95%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=64, 480m: r=None t=None n=11
 - VVV-USD#64 [crypto]: n=409, mean/median=0.28324 / 0.125 bps per period, simple annualized mean=24.8114%, sign reversals=0.0294; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
-- ZRO-USD#67 [crypto]: n=423, mean/median=0.125 / 0.125 bps per period, simple annualized mean=10.95%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=65, 480m: r=None t=None n=10
-- BNB-USD#68 [crypto]: n=412, mean/median=0.125 / 0.125 bps per period, simple annualized mean=10.95%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
-- PONS-USD#69 [crypto]: n=421, mean/median=0.125 / 0.125 bps per period, simple annualized mean=10.95%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=62, 480m: r=None t=None n=10
-- CASHCAT-USD#70 [crypto]: n=422, mean/median=0.125 / 0.125 bps per period, simple annualized mean=10.95%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=64, 480m: r=None t=None n=10
-- ARB-USD#73 [crypto]: n=426, mean/median=0.12272 / 0.125 bps per period, simple annualized mean=10.7502%, sign reversals=0.0094; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=61, 480m: r=None t=None n=10
-- AVAX-USD#75 [crypto]: n=426, mean/median=0.12457 / 0.125 bps per period, simple annualized mean=10.9121%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=67, 480m: r=None t=None n=10
+- ZRO-USD#67 [crypto]: n=428, mean/median=0.125 / 0.125 bps per period, simple annualized mean=10.95%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=68, 480m: r=None t=None n=10
+- BNB-USD#68 [crypto]: n=416, mean/median=0.125 / 0.125 bps per period, simple annualized mean=10.95%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
+- PONS-USD#69 [crypto]: n=426, mean/median=0.125 / 0.125 bps per period, simple annualized mean=10.95%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=65, 480m: r=None t=None n=10
+- CASHCAT-USD#70 [crypto]: n=428, mean/median=0.125 / 0.125 bps per period, simple annualized mean=10.95%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=67, 480m: r=None t=None n=11
+- ARB-USD#73 [crypto]: n=431, mean/median=0.12275 / 0.125 bps per period, simple annualized mean=10.7525%, sign reversals=0.0093; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=64, 480m: r=None t=None n=11
+- AVAX-USD#75 [crypto]: n=431, mean/median=0.12457 / 0.125 bps per period, simple annualized mean=10.9125%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=70, 480m: r=None t=None n=11
 - XMR-USD#78 [crypto]: n=408, mean/median=-0.88574 / 0.125 bps per period, simple annualized mean=-77.5911%, sign reversals=0.0786; 9bps: 72.0 periods at median |funding|; 2.7% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.2% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
-- LINK-USD#79 [crypto]: n=422, mean/median=0.12668 / 0.125 bps per period, simple annualized mean=11.0971%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=1, 480m: r=None t=None n=1
-- JUP-USD#81 [crypto]: n=426, mean/median=0.12356 / 0.125 bps per period, simple annualized mean=10.8239%, sign reversals=0.0047; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=66, 480m: r=None t=None n=10
-- MORPHO-USD#84 [crypto]: n=426, mean/median=0.125 / 0.125 bps per period, simple annualized mean=10.95%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=71, 480m: r=None t=None n=10
-- CBRS-USD#85 [equity]: n=418, mean/median=-0.14157 / 0.0625 bps per period, simple annualized mean=-12.4017%, sign reversals=0.1199; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=3, 480m: r=None t=None n=1
-- MRVL-USD#86 [equity]: n=419, mean/median=0.06351 / 0.0625 bps per period, simple annualized mean=5.5638%, sign reversals=0.0048; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=1, 480m: r=None t=None n=1
-- EWY-USD#87 [index]: n=410, mean/median=-0.94929 / 0.0625 bps per period, simple annualized mean=-83.158%, sign reversals=0.0244; 9bps: 144.0 periods at median |funding|; 4.2% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 3.7% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
-- NCLD-USD#88 [index]: n=419, mean/median=0.11474 / 0.0625 bps per period, simple annualized mean=10.0515%, sign reversals=0.0; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
-- SOXL-USD#89 [index]: n=426, mean/median=0.15091 / 0.0625 bps per period, simple annualized mean=13.2193%, sign reversals=0.0141; 9bps: 144.0 periods at median |funding|; 0.2% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
-- UNITREE-USD#90 [equity]: n=411, mean/median=0.00497 / 0.0625 bps per period, simple annualized mean=0.4357%, sign reversals=0.0341; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=4, 480m: r=None t=None n=1
-- PRL-USD#96 [crypto]: n=408, mean/median=0.125 / 0.125 bps per period, simple annualized mean=10.95%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=1
-- ANT-USD#97 [equity]: n=128, mean/median=-0.46178 / -0.38575 bps per period, simple annualized mean=-40.4517%, sign reversals=0.1024; 9bps: 23.331 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 41.478 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=-0.06167 t=-0.45 n=55, 480m: r=-0.05617 t=-0.178 n=12
-- NET-USD#98 [equity]: n=375, mean/median=-0.0175 / 0.0625 bps per period, simple annualized mean=-1.5333%, sign reversals=0.0374; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=13, 480m: r=None t=None n=3
-- H100-USD#99 [commodity]: n=425, mean/median=1.55426 / 1.3761 bps per period, simple annualized mean=136.1536%, sign reversals=0.0849; 9bps: 2.645 periods at median |funding|; 12.7% of periods cover one cost; 16bps: 4.702 periods at median |funding|; 2.1% of periods cover one cost; forward sign-vs-mark: 60m: r=0.24619 t=2.17 n=75, 480m: r=0.43699 t=1.374 n=10
-- B300-USD#100 [commodity]: n=402, mean/median=-0.89287 / -0.871 bps per period, simple annualized mean=-78.2153%, sign reversals=0.0574; 9bps: 7.028 periods at median |funding|; 2.0% of periods cover one cost; 16bps: 12.494 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
-- B200-USD#101 [commodity]: n=425, mean/median=-2.03658 / -1.5661 bps per period, simple annualized mean=-178.4041%, sign reversals=0.0142; 9bps: 5.747 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 10.216 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=2, 480m: r=None t=None n=1
+- LINK-USD#79 [crypto]: n=426, mean/median=0.12666 / 0.125 bps per period, simple annualized mean=11.0958%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=1, 480m: r=None t=None n=1
+- JUP-USD#81 [crypto]: n=431, mean/median=0.12358 / 0.125 bps per period, simple annualized mean=10.8254%, sign reversals=0.0047; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=69, 480m: r=None t=None n=11
+- MORPHO-USD#84 [crypto]: n=431, mean/median=0.125 / 0.125 bps per period, simple annualized mean=10.95%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=74, 480m: r=None t=None n=11
+- CBRS-USD#85 [equity]: n=426, mean/median=-0.13831 / 0.0625 bps per period, simple annualized mean=-12.1163%, sign reversals=0.1224; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=3, 480m: r=None t=None n=1
+- MRVL-USD#86 [equity]: n=426, mean/median=0.0635 / 0.0625 bps per period, simple annualized mean=5.5624%, sign reversals=0.0047; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=1, 480m: r=None t=None n=1
+- EWY-USD#87 [index]: n=418, mean/median=-0.92993 / 0.0625 bps per period, simple annualized mean=-81.4617%, sign reversals=0.024; 9bps: 144.0 periods at median |funding|; 4.1% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 3.6% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
+- NCLD-USD#88 [index]: n=423, mean/median=0.11425 / 0.0625 bps per period, simple annualized mean=10.0082%, sign reversals=0.0; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
+- SOXL-USD#89 [index]: n=430, mean/median=0.15008 / 0.0625 bps per period, simple annualized mean=13.1473%, sign reversals=0.014; 9bps: 144.0 periods at median |funding|; 0.2% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
+- UNITREE-USD#90 [equity]: n=415, mean/median=0.00553 / 0.0625 bps per period, simple annualized mean=0.4842%, sign reversals=0.0338; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=4, 480m: r=None t=None n=1
+- PRL-USD#96 [crypto]: n=421, mean/median=0.125 / 0.125 bps per period, simple annualized mean=10.95%, sign reversals=0.0; 9bps: 72.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 128.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=1
+- ANT-USD#97 [equity]: n=133, mean/median=-0.44207 / -0.363 bps per period, simple annualized mean=-38.7251%, sign reversals=0.0985; 9bps: 24.793 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 44.077 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=-0.0458 t=-0.343 n=58, 480m: r=-0.05586 t=-0.186 n=13
+- NET-USD#98 [equity]: n=379, mean/median=-0.01792 / 0.0625 bps per period, simple annualized mean=-1.5698%, sign reversals=0.0423; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=13, 480m: r=None t=None n=3
+- H100-USD#99 [commodity]: n=431, mean/median=1.49877 / 1.2138 bps per period, simple annualized mean=131.2926%, sign reversals=0.086; 9bps: 2.645 periods at median |funding|; 12.5% of periods cover one cost; 16bps: 4.702 periods at median |funding|; 2.1% of periods cover one cost; forward sign-vs-mark: 60m: r=0.26299 t=2.361 n=77, 480m: r=0.4272 t=1.417 n=11
+- B300-USD#100 [commodity]: n=423, mean/median=-0.84168 / -0.8485 bps per period, simple annualized mean=-73.7313%, sign reversals=0.0569; 9bps: 7.042 periods at median |funding|; 1.9% of periods cover one cost; 16bps: 12.52 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
+- B200-USD#101 [commodity]: n=429, mean/median=-2.04404 / -1.5841 bps per period, simple annualized mean=-179.0581%, sign reversals=0.014; 9bps: 5.681 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 10.1 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=2, 480m: r=None t=None n=1
 - OPENAI-USD#102 [pre_ipo]: n=408, mean/median=0.90576 / 0.7771 bps per period, simple annualized mean=79.345%, sign reversals=0.0098; 9bps: 11.582 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 20.589 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
 - DATABRICKS-USD#103 [pre_ipo]: n=410, mean/median=0.06579 / 0.0625 bps per period, simple annualized mean=5.7629%, sign reversals=0.0244; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
-- PERPLEXITY-USD#104 [pre_ipo]: n=373, mean/median=0.06074 / 0.0625 bps per period, simple annualized mean=5.3212%, sign reversals=0.0565; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
+- PERPLEXITY-USD#104 [pre_ipo]: n=387, mean/median=0.06291 / 0.0625 bps per period, simple annualized mean=5.5107%, sign reversals=0.0544; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
 - COGNITION-USD#105 [pre_ipo]: n=383, mean/median=0.06277 / 0.0625 bps per period, simple annualized mean=5.4987%, sign reversals=0.0262; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
-- ANDURIL-USD#106 [pre_ipo]: n=381, mean/median=0.06681 / 0.0625 bps per period, simple annualized mean=5.8523%, sign reversals=0.0632; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
+- ANDURIL-USD#106 [pre_ipo]: n=389, mean/median=0.06672 / 0.0625 bps per period, simple annualized mean=5.8445%, sign reversals=0.0619; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
 - RAMP-USD#107 [pre_ipo]: n=329, mean/median=0.06019 / 0.0625 bps per period, simple annualized mean=5.2728%, sign reversals=0.0366; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
-- REVOLUT-USD#108 [pre_ipo]: n=330, mean/median=0.05269 / 0.0625 bps per period, simple annualized mean=4.6155%, sign reversals=0.0608; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
+- REVOLUT-USD#108 [pre_ipo]: n=333, mean/median=0.05296 / 0.0625 bps per period, simple annualized mean=4.6396%, sign reversals=0.0602; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
 - STRIPE-USD#109 [pre_ipo]: n=331, mean/median=0.062 / 0.0625 bps per period, simple annualized mean=5.431%, sign reversals=0.0303; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
-- DEEPSEEK-USD#110 [pre_ipo]: n=258, mean/median=0.07239 / 0.0625 bps per period, simple annualized mean=6.3413%, sign reversals=0.0156; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
-- H200-USD#111 [commodity]: n=150, mean/median=-0.79155 / -0.20215 bps per period, simple annualized mean=-69.3398%, sign reversals=0.1611; 9bps: 34.884 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 62.016 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
+- DEEPSEEK-USD#110 [pre_ipo]: n=261, mean/median=0.07101 / 0.0625 bps per period, simple annualized mean=6.2201%, sign reversals=0.0192; 9bps: 144.0 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 256.0 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
+- H200-USD#111 [commodity]: n=167, mean/median=-0.72065 / -0.0108 bps per period, simple annualized mean=-63.1291%, sign reversals=0.1747; 9bps: 44.933 periods at median |funding|; 0.0% of periods cover one cost; 16bps: 79.88 periods at median |funding|; 0.0% of periods cover one cost; forward sign-vs-mark: 60m: r=None t=None n=0, 480m: r=None t=None n=0
 - interpretation: Funding coverage reflects the worker's bounded discovered-market sample, not a complete point-in-time census of the venue's Perps universe. Annualized rates are simple estimates using instrument metadata when available, otherwise the median observed settlement interval; they are not compounded returns and do not include price PnL, execution costs, margin, liquidation or capital constraints. Cost coverage uses absolute funding and assumes the receiving side can be held for that period; it is a gross threshold comparison, not net profitability. Predictive samples use the newest settlement in each receipt batch, start only when the funding row was actually received, use non-overlapping windows, and mark-to-mark returns. t statistics are descriptive only; no multiple-testing adjustment is applied and no result is a validated trading edge.
 
 ## Perps hourly archive (compact, kept beyond the 14-day snapshot retention; read-only source)
-- rows: 10964 (89 instruments), 2026-12-06T20:00:00+00:00 .. 2026-12-25T13:00:00+00:00 (18.71 days); added this session: 365; source rows scanned: 22682
+- rows: 11352 (89 instruments), 2026-12-06T20:00:00+00:00 .. 2026-12-25T19:00:00+00:00 (18.96 days); added this session: 388; source rows scanned: 22057
 - one row per instrument and UTC hour (last snapshot at most 180 s before the boundary); gaps stay gaps
 
 ## Perps hourly mark backfill (public API history since launch, research data)
-- ok: rows: 260280 (89 instruments), 2026-05-05T09:00:00+00:00 .. 2026-12-25T13:00:00+00:00 (234.2 days); added now: 445, skipped: 0
+- ok: rows: 260814 (89 instruments), 2026-05-05T09:00:00+00:00 .. 2026-12-25T19:00:00+00:00 (234.4 days); added now: 534, skipped: 0
 - complete: 89/89 instruments (0 settled), not reached in the time budget: 0
-- agreement with our own snapshots: n=10963, |difference| median 1.546 / p95 12.673 / max 155.712 bps
+- agreement with our own snapshots: n=11351, |difference| median 1.518 / p95 12.542 / max 155.712 bps
 - moves of 25% or more between two stored hours: 2 (a wrong mark looks like this, and so does real news); wrong marks left out of the studies: 1
   - SILVER-USD 2026-05-07T10:00:00+00:00, 49 h after its first mark: 79.624 -> 4576.56 (x57.48, 1 h apart), a day later 80.142
   - SILVER-USD 2026-05-07T11:00:00+00:00, 50 h after its first mark: 4576.56 -> 80.351 (x56.96, 1 h apart), a day later 80.464
 
 ## Perps hourly funding backfill (public settlements since launch, research data)
-- partial: 220905 hourly settlements for 81 instruments, 2026-05-06T05:00:00+00:00 .. 2026-12-25T13:00:00+00:00; added now: 19520, off the hour: 6
-- complete: 80/89 instruments; hours with a stored mark: 260280
+- partial: 243472 hourly settlements for 87 instruments, 2026-05-06T05:00:00+00:00 .. 2026-12-25T19:00:00+00:00; added now: 22567, off the hour: 6
+- complete: 86/89 instruments; hours with a stored mark: 260814
 
 ## Perps funding carry since launch (H14; rule registered before the history was read, read-only)
 - funding a long paid, % of the position per year (negative: longs were paid), largest since launch:
@@ -440,13 +440,13 @@
   - H200-USD [commodity] since 2026-12-18: mean -64.6%, median -2.6%, last 30 days -64.6%, longs paid in 49% of hours
   - UNITREE-USD [equity] since 2026-09-16: mean -55.1%, median 5.5%, last 30 days -17.9%, longs paid in 62% of hours
   - PRL-USD [crypto] since 2026-10-19: mean 42.7%, median 11.0%, last 30 days 11.0%, longs paid in 92% of hours
-  - SKHYNIX-USD [equity] since 2026-07-15: mean 26.3%, median 5.5%, last 30 days 15.7%, longs paid in 77% of hours
+  - SKHYNIX-USD [equity] since 2026-07-15: mean 26.1%, median 5.5%, last 30 days 17.7%, longs paid in 77% of hours
   - SOXL-USD [index] since 2026-09-16: mean 18.3%, median 5.5%, last 30 days 22.1%, longs paid in 92% of hours
   - ANT-USD [equity] since 2026-10-29: mean -17.3%, median -17.0%, last 30 days -35.5%, longs paid in 40% of hours
-  - BRENTOIL-USD [commodity] since 2026-08-17: mean -16.3%, median 5.5%, last 30 days -17.0%, longs paid in 78% of hours
+  - BRENTOIL-USD [commodity] since 2026-08-17: mean -16.1%, median 5.5%, last 30 days -17.0%, longs paid in 78% of hours
   - CRCL-USD [equity] since 2026-08-07: mean 16.0%, median 5.5%, last 30 days 15.1%, longs paid in 94% of hours
 - hold the paid side for a day, equal weights, 16 bps when a position opens or turns (bps per day):
-  - median funding >= 0.25 bps/h: 165 days, 4.48 positions a day; funding +12.42 bps (t=11.61, n=165); price +7.45 bps (t=0.28, n=165); net +15.49 bps (t=0.58, n=165); first 60% +26.56 bps (t=0.71, n=99); last 40% -1.11 bps (t=-0.03, n=66) -> not_supported
+  - median funding >= 0.25 bps/h: 165 days, 4.72 positions a day; funding +12.23 bps (t=11.77, n=165); price +9.15 bps (t=0.35, n=165); net +17.04 bps (t=0.66, n=165); first 60% +26.56 bps (t=0.71, n=99); last 40% +2.77 bps (t=0.09, n=66) -> not_supported
     - SKHYNIX-USD: 50 days (43 short), funding +9.48, price +17.97, net +22.66 bps a day
     - GOLD-USD: 37 days (10 short), funding +10.77, price -47.38, net -40.5 bps a day
     - MORPHO-USD: 30 days (0 short), funding +13.81, price -49.34, net -37.13 bps a day
@@ -457,9 +457,9 @@
     - WTIOIL-USD: 28 days (0 short), funding +17.22, price -5.84, net +6.24 bps a day
     - DOGE-USD: 27 days (0 short), funding +6.57, price +74.73, net +77.75 bps a day
     - UNITREE-USD: 27 days (3 short), funding +16.69, price +195.61, net +208.75 bps a day
+    - NVDA-USD: 26 days (26 short), funding +10.19, price -2.81, net +5.53 bps a day
     - B300-USD: 22 days (4 short), funding +25.35, price -37.62, net -13.72 bps a day
-    - BRENTOIL-USD: 22 days (3 short), funding +14.63, price +2.08, net +12.34 bps a day
-  - median funding >= 0.5 bps/h: 138 days, 2.57 positions a day; funding +16.68 bps (t=10.65, n=138); price -25.47 bps (t=-0.7, n=138); net -13.81 bps (t=-0.38, n=138); first 60% -5.72 bps (t=-0.12, n=82); last 40% -25.65 bps (t=-0.46, n=56) -> not_supported
+  - median funding >= 0.5 bps/h: 138 days, 2.63 positions a day; funding +16.50 bps (t=10.99, n=138); price -17.99 bps (t=-0.51, n=138); net -6.44 bps (t=-0.19, n=138); first 60% -5.72 bps (t=-0.12, n=82); last 40% -7.49 bps (t=-0.16, n=56) -> not_supported
     - SKHYNIX-USD: 22 days (18 short), funding +9.86, price -59.76, net -57.17 bps a day
     - B200-USD: 21 days (0 short), funding +54.0, price -64.65, net -11.41 bps a day
     - GOLD-USD: 21 days (4 short), funding +12.89, price -28.41, net -20.86 bps a day
@@ -472,10 +472,12 @@
     - BRENTOIL-USD: 16 days (0 short), funding +14.85, price -13.46, net -3.61 bps a day
     - XMR-USD: 15 days (10 short), funding +33.81, price +105.7, net +134.18 bps a day
     - CASHCAT-USD: 13 days (9 short), funding +8.4, price -233.43, net -232.41 bps a day
-- shorts of assets that can be bought elsewhere, assuming a perfect hedge and 26 bps per opening: 83 days, 13.4% a year of the position; first 60% +6.48 bps (t=2.65, n=49); last 40% -0.36 bps (t=-0.19, n=34) -> not_supported
+- shorts of assets that can be bought elsewhere, assuming a perfect hedge and 26 bps per opening: 92 days, 18.5% a year of the position; first 60% +5.54 bps (t=2.49, n=55); last 40% +4.35 bps (t=2.66, n=37) -> worth_a_paper_model
     - CRCL-USD: 28 days (28 short), funding +8.11, price +142.25, net +4.4 bps a day
+    - NVDA-USD: 26 days (26 short), funding +10.19, price -2.81, net +7.19 bps a day
     - NAS100-USD: 17 days (17 short), funding +23.75, price -17.1, net +19.16 bps a day
     - ZM-USD: 14 days (14 short), funding +12.18, price +20.9, net +4.75 bps a day
+    - GOOG-USD: 12 days (12 short), funding +6.34, price -74.28, net -0.16 bps a day
     - ASML-USD: 10 days (10 short), funding +6.0, price +36.64, net -1.8 bps a day
     - GOLD-USD: 10 days (10 short), funding +8.49, price -5.39, net +0.69 bps a day
     - SOXL-USD: 10 days (10 short), funding +5.63, price -57.09, net -4.77 bps a day
@@ -483,10 +485,8 @@
     - DELL-USD: 6 days (6 short), funding +8.15, price +31.96, net -0.51 bps a day
     - BABA-USD: 3 days (3 short), funding +5.63, price +1.98, net -3.04 bps a day
     - MU-USD: 3 days (3 short), funding +12.45, price +198.39, net +3.78 bps a day
-    - SP500-USD: 3 days (3 short), funding +4.28, price +50.79, net -4.39 bps a day
-    - CRWV-USD: 2 days (2 short), funding +4.63, price +181.3, net -8.37 bps a day
 - days after the first reading, for information only (they never change the verdicts above):
-  - median funding >= 0.25 bps/h: 2 days; funding +32.56 bps (t=2.41, n=2); price -118.01 bps (t=-1.09, n=2); net -92.64 bps (t=-0.97, n=2)
+  - median funding >= 0.25 bps/h: 2 days; funding +36.78 bps (t=3.96, n=2); price -118.37 bps (t=-1.09, n=2); net -89.59 bps (t=-0.91, n=2)
   - median funding >= 0.5 bps/h: 2 days; funding +37.83 bps (t=1.91, n=2); price -201.50 bps (t=-1.45, n=2); net -171.01 bps (t=-1.4, n=2)
   - hedged shorts: 0 days; funding n=0; price n=0; net n=0
 - note: the hedged line ignores price moves by assumption, needs a second venue and the owner's decision; nothing here is approval to trade
@@ -496,10 +496,10 @@
   - SKHYNIX/SKHY: 154 days, 27 trades; net -12.04 bps (t=-1.57, n=154); first 60% -14.01 bps (t=-1.22, n=92); last 40% -9.12 bps (t=-1.07, n=62) -> not_supported
     - since then, for information only: 3 days, 0 trades; net +0.00 bps (t=None, n=3)
   - all 8 pairs: 222 days, 229 trades; net -8.10 bps (t=-2.36, n=222); first 60% -6.76 bps (t=-1.35, n=133); last 40% -10.11 bps (t=-2.39, n=89) -> not_supported
-    - since then, for information only: 3 days, 2 trades; net -9.95 bps (t=-1.19, n=3)
+    - since then, for information only: 3 days, 2 trades; net -13.38 bps (t=-1.99, n=3)
 - per pair, description only (bps per trade):
   - SKHYNIX/SKHY: 27 trades of 50.3 hours; gross -29.2, funding -7.5, net -68.7, 44% profitable; per day -12.04 bps (t=-1.57, n=154); largest hourly move 864.4 bps; 4 settlements unknown
-  - SAMSUNG/SKHYNIX: 23 trades of 57.9 hours; gross -90.8, funding -19.3, net -142.1, 43% profitable; per day -24.05 bps (t=-2.12, n=120); largest hourly move 417.9 bps; 26 settlements unknown
+  - SAMSUNG/SKHYNIX: 23 trades of 57.9 hours; gross -90.8, funding -20.7, net -143.5, 43% profitable; per day -24.05 bps (t=-2.12, n=120); largest hourly move 417.9 bps
   - DRAM/MU: 27 trades of 51.7 hours; gross +4.2, funding -0.5, net -28.3, 52% profitable; per day -5.38 bps (t=-0.65, n=142); largest hourly move 379.7 bps
   - EWY/SAMSUNG: 17 trades of 49.2 hours; gross +101.4, funding -22.5, net +46.9, 59% profitable; per day +8.67 bps (t=0.53, n=92); largest hourly move 1243.2 bps
   - WTIOIL/BRENTOIL: 26 trades of 48.5 hours; gross -27.0, funding +3.7, net -55.3, 35% profitable; per day -11.78 bps (t=-2.85, n=122); largest hourly move 105.2 bps
@@ -509,16 +509,16 @@
 - note: hourly marks, not executable quotes; a candidate is a lead for a forward test at our own bid and ask, never approval to trade
 
 ## Perps slow and cross-sectional momentum (H12; registered before the data was read, hourly marks since launch)
-- data: 89 instruments, 2026-05-05T09:00:00+00:00 .. 2026-12-25T13:00:00+00:00 (234.17 days)
+- data: 89 instruments, 2026-05-05T09:00:00+00:00 .. 2026-12-25T19:00:00+00:00 (234.42 days)
 - net = after 16 bps per round trip on entries/flips and 0.125 bps/h funding on longs; candidate = t >= 3 and positive in the first 60% and the last 40%
-  - 1h ts momentum: gross +0.28 bps (t=0.55, n=4068); net -7.95 bps (t=-15.63, n=4068); first 60% -8.36 bps (t=-16.01, n=2440); last 40% -7.35 bps (t=-7.33, n=1628) -> not_supported
-  - 1h ts contrarian: gross -0.28 bps (t=-0.55, n=4068); net -8.52 bps (t=-16.64, n=4068); first 60% -8.19 bps (t=-15.57, n=2440); last 40% -9.01 bps (t=-8.94, n=1628) -> not_supported
-  - 1h xs momentum: gross -0.21 bps (t=-0.66, n=4068); net -8.59 bps (t=-27.59, n=4068); first 60% -8.89 bps (t=-23.25, n=2440); last 40% -8.14 bps (t=-15.47, n=1628) -> not_supported
-  - 1h xs contrarian: gross +0.21 bps (t=0.66, n=4068); net -8.18 bps (t=-26.15, n=4068); first 60% -8.04 bps (t=-20.88, n=2440); last 40% -8.39 bps (t=-15.91, n=1628) -> not_supported
-  - 4h ts momentum: gross -1.93 bps (t=-0.83, n=1014); net -10.41 bps (t=-4.47, n=1014); first 60% -7.98 bps (t=-3.65, n=608); last 40% -14.05 bps (t=-2.92, n=406) -> not_supported
-  - 4h ts contrarian: gross +1.93 bps (t=0.83, n=1014); net -6.55 bps (t=-2.81, n=1014); first 60% -9.08 bps (t=-4.17, n=608); last 40% -2.77 bps (t=-0.57, n=406) -> not_supported
-  - 4h xs momentum: gross -1.43 bps (t=-1.07, n=1014); net -10.12 bps (t=-7.59, n=1014); first 60% -10.06 bps (t=-5.95, n=608); last 40% -10.22 bps (t=-4.72, n=406) -> not_supported
-  - 4h xs contrarian: gross +1.43 bps (t=1.07, n=1014); net -7.27 bps (t=-5.42, n=1014); first 60% -7.58 bps (t=-4.45, n=608); last 40% -6.80 bps (t=-3.13, n=406) -> not_supported
+  - 1h ts momentum: gross +0.31 bps (t=0.6, n=4074); net -7.93 bps (t=-15.59, n=4074); first 60% -8.36 bps (t=-16.04, n=2444); last 40% -7.28 bps (t=-7.27, n=1630) -> not_supported
+  - 1h ts contrarian: gross -0.31 bps (t=-0.6, n=4074); net -8.54 bps (t=-16.69, n=4074); first 60% -8.18 bps (t=-15.58, n=2444); last 40% -9.08 bps (t=-9.01, n=1630) -> not_supported
+  - 1h xs momentum: gross -0.19 bps (t=-0.61, n=4074); net -8.57 bps (t=-27.54, n=4074); first 60% -8.90 bps (t=-23.29, n=2444); last 40% -8.09 bps (t=-15.36, n=1630) -> not_supported
+  - 1h xs contrarian: gross +0.19 bps (t=0.61, n=4074); net -8.20 bps (t=-26.22, n=4074); first 60% -8.04 bps (t=-20.89, n=2444); last 40% -8.44 bps (t=-16.0, n=1630) -> not_supported
+  - 4h ts momentum: gross -1.99 bps (t=-0.86, n=1015); net -10.48 bps (t=-4.5, n=1015); first 60% -8.51 bps (t=-3.79, n=609); last 40% -13.44 bps (t=-2.83, n=406) -> not_supported
+  - 4h ts contrarian: gross +1.99 bps (t=0.86, n=1015); net -6.48 bps (t=-2.79, n=1015); first 60% -8.53 bps (t=-3.8, n=609); last 40% -3.42 bps (t=-0.72, n=406) -> not_supported
+  - 4h xs momentum: gross -1.47 bps (t=-1.1, n=1015); net -10.16 bps (t=-7.63, n=1015); first 60% -10.29 bps (t=-6.04, n=609); last 40% -9.97 bps (t=-4.66, n=406) -> not_supported
+  - 4h xs contrarian: gross +1.47 bps (t=1.1, n=1015); net -7.22 bps (t=-5.39, n=1015); first 60% -7.33 bps (t=-4.26, n=609); last 40% -7.07 bps (t=-3.3, n=406) -> not_supported
   - 12h ts momentum: gross +18.90 bps (t=2.8, n=338); net +10.24 bps (t=1.52, n=338); first 60% +6.86 bps (t=0.96, n=202); last 40% +15.26 bps (t=1.17, n=136) -> not_supported
   - 12h ts contrarian: gross -18.90 bps (t=-2.8, n=338); net -27.53 bps (t=-4.06, n=338); first 60% -24.52 bps (t=-3.4, n=202); last 40% -32.01 bps (t=-2.45, n=136) -> not_supported
   - 12h xs momentum: gross +8.88 bps (t=2.27, n=338); net -0.07 bps (t=-0.02, n=338); first 60% -1.24 bps (t=-0.25, n=202); last 40% +1.67 bps (t=0.27, n=136) -> not_supported
@@ -541,58 +541,58 @@
 ## Perps GPU-rental momentum at executable prices (H13; pre-registered forward test, read-only)
 - B200-USD, B300-USD, H100-USD, H200-USD; 4h windows; net = buy ask / sell bid, 5 bps assumed fee per side, 0.125 bps/h funding on longs; a candidate must also pass with the published funding
 - in-sample (16 windows): net +15.77 bps (t=0.57, n=16); with published funding +12.96 bps (t=0.47, n=16); mid gross +30.89 bps (t=1.11, n=16); mark gross +30.02 bps (t=1.08, n=16); always long +66.09 bps (t=2.93, n=16)
-- forward (11 windows): net -3.67 bps (t=-0.11, n=11); with published funding -7.20 bps (t=-0.23, n=11); mid gross +21.30 bps (t=0.69, n=11); mark gross +24.37 bps (t=0.78, n=11); always long +28.03 bps (t=0.95, n=11)
-- verdict: pending (11/126); only windows entered from 2026-12-22T12:00:00+00:00 decide (in-sample led to the hypothesis)
+- forward (12 windows): net -8.84 bps (t=-0.29, n=12); with published funding -7.20 bps (t=-0.23, n=11); mid gross +15.23 bps (t=0.53, n=12); mark gross +17.43 bps (t=0.59, n=12); always long +20.79 bps (t=0.75, n=12)
+- verdict: pending (12/126); only windows entered from 2026-12-22T12:00:00+00:00 decide (in-sample led to the hypothesis)
 
 ## Perps hour-scale predictability study (H11; archived history, read-only, in-sample)
-- data: 89 instruments, 2026-05-05T09:00:00+00:00 .. 2026-12-25T13:00:00+00:00 (234.17 days); source: mark_backfill
+- data: 89 instruments, 2026-05-05T09:00:00+00:00 .. 2026-12-25T19:00:00+00:00 (234.42 days); source: mark_backfill
 - rule (frozen): UTC-aligned non-overlapping windows of [1, 4, 12] h; signal = sign of the previous window's mark return; momentum follows it, contrarian fades it; equal-weighted portfolio per window (>= 3 instruments); round trip [9.0, 16.0] bps
-- 1h: 5566 windows, 89 instruments, sign flips in 0.5105 of instrument-windows
-  - mean |move| 51.41 bps (median 26.17); momentum hit rate 0.4945; a sign rule needs a hit rate of 0.5875 at 9 bps, 0.6556 at 16 bps just to pay the cost
-  - momentum: gross +0.11 bps (t=0.27, n=5566); net@9: every window -8.89 bps (t=-21.09, n=5566), on flips -4.50 bps (t=-10.67, n=5566); net@16: every window -15.89 bps (t=-37.7, n=5566), on flips -8.08 bps (t=-19.13, n=5566)
-  - contrarian: gross -0.11 bps (t=-0.27, n=5566); net@9: every window -9.11 bps (t=-21.62, n=5566), on flips -4.72 bps (t=-11.17, n=5566); net@16: every window -16.11 bps (t=-38.23, n=5566), on flips -8.31 bps (t=-19.56, n=5566)
-- 4h: 1387 windows, 89 instruments, sign flips in 0.5131 of instrument-windows
-  - mean |move| 108.62 bps (median 56.18); momentum hit rate 0.4903; a sign rule needs a hit rate of 0.5414 at 9 bps, 0.5737 at 16 bps just to pay the cost
-  - momentum: gross -2.12 bps (t=-1.15, n=1387); net@9: every window -11.12 bps (t=-6.04, n=1387), on flips -6.78 bps (t=-3.68, n=1387); net@16: every window -18.12 bps (t=-9.85, n=1387), on flips -10.41 bps (t=-5.65, n=1387)
-  - contrarian: gross +2.12 bps (t=1.15, n=1387); net@9: every window -6.88 bps (t=-3.74, n=1387), on flips -2.54 bps (t=-1.38, n=1387); net@16: every window -13.88 bps (t=-7.54, n=1387), on flips -6.17 bps (t=-3.35, n=1387)
+- 1h: 5572 windows, 89 instruments, sign flips in 0.5103 of instrument-windows
+  - mean |move| 51.37 bps (median 26.14); momentum hit rate 0.4948; a sign rule needs a hit rate of 0.5876 at 9 bps, 0.6557 at 16 bps just to pay the cost
+  - momentum: gross +0.13 bps (t=0.31, n=5572); net@9: every window -8.87 bps (t=-21.06, n=5572), on flips -4.48 bps (t=-10.63, n=5572); net@16: every window -15.87 bps (t=-37.68, n=5572), on flips -8.06 bps (t=-19.1, n=5572)
+  - contrarian: gross -0.13 bps (t=-0.31, n=5572); net@9: every window -9.13 bps (t=-21.67, n=5572), on flips -4.74 bps (t=-11.21, n=5572); net@16: every window -16.13 bps (t=-38.29, n=5572), on flips -8.32 bps (t=-19.61, n=5572)
+- 4h: 1388 windows, 89 instruments, sign flips in 0.5132 of instrument-windows
+  - mean |move| 108.64 bps (median 56.2); momentum hit rate 0.49; a sign rule needs a hit rate of 0.5414 at 9 bps, 0.5736 at 16 bps just to pay the cost
+  - momentum: gross -2.17 bps (t=-1.18, n=1388); net@9: every window -11.17 bps (t=-6.07, n=1388), on flips -6.83 bps (t=-3.71, n=1388); net@16: every window -18.17 bps (t=-9.88, n=1388), on flips -10.46 bps (t=-5.68, n=1388)
+  - contrarian: gross +2.17 bps (t=1.18, n=1388); net@9: every window -6.83 bps (t=-3.71, n=1388), on flips -2.49 bps (t=-1.36, n=1388); net@16: every window -13.83 bps (t=-7.52, n=1388), on flips -6.12 bps (t=-3.32, n=1388)
 - 12h: 463 windows, 89 instruments, sign flips in 0.4907 of instrument-windows
   - mean |move| 193.91 bps (median 110.49); momentum hit rate 0.5129; a sign rule needs a hit rate of 0.5232 at 9 bps, 0.5413 at 16 bps just to pay the cost
   - momentum: gross +15.84 bps (t=2.93, n=463); net@9: every window +6.84 bps (t=1.27, n=463), on flips +11.42 bps (t=2.12, n=463); net@16: every window -0.16 bps (t=-0.03, n=463), on flips +7.99 bps (t=1.49, n=463)
   - contrarian: gross -15.84 bps (t=-2.93, n=463); net@9: every window -24.84 bps (t=-4.6, n=463), on flips -20.25 bps (t=-3.74, n=463); net@16: every window -31.84 bps (t=-5.9, n=463), on flips -23.69 bps (t=-4.37, n=463)
 - flagged (|t| >= 3, positive net or any instrument cell): 
-  - 1h H100-USD momentum gross: 9.446 bps t=6.14 (n=678)
-  - 1h B300-USD momentum gross: 2.232 bps t=3.03 (n=628)
-  - 1h B200-USD momentum gross: 2.708 bps t=5.83 (n=557)
-  - 1h H200-USD momentum gross: 19.233 bps t=7.19 (n=198)
-  - 4h H100-USD momentum gross: 43.125 bps t=6.38 (n=169)
-  - 4h B200-USD momentum gross: 13.552 bps t=6.89 (n=160)
-  - 4h PERPLEXITY-USD momentum gross: 72.777 bps t=3.14 (n=61)
+  - 1h H100-USD momentum gross: 9.618 bps t=6.3 (n=684)
+  - 1h B300-USD momentum gross: 2.263 bps t=3.09 (n=634)
+  - 1h B200-USD momentum gross: 2.702 bps t=5.86 (n=561)
+  - 1h H200-USD momentum gross: 19.326 bps t=7.27 (n=204)
+  - 4h H100-USD momentum gross: 42.525 bps t=6.3 (n=170)
+  - 4h B200-USD momentum gross: 13.5 bps t=6.9 (n=161)
+  - 4h PERPLEXITY-USD momentum gross: 72.829 bps t=3.19 (n=62)
   - 12h WLD-USD momentum gross: 83.355 bps t=3.3 (n=240)
   - 12h B200-USD momentum gross: 40.328 bps t=5.0 (n=53)
   - 12h PERPLEXITY-USD momentum gross: 242.274 bps t=3.18 (n=24)
   - 12h DEEPSEEK-USD momentum gross: 137.336 bps t=4.0 (n=19)
 - per instrument at 1h, gross momentum (the mirror is its negative), 10 strongest of 89:
-  - 1h H200-USD [commodity]: +19.233 bps (t=7.19, n=198)
-  - 1h H100-USD [commodity]: +9.446 bps (t=6.14, n=678)
-  - 1h B200-USD [commodity]: +2.708 bps (t=5.83, n=557)
-  - 1h B300-USD [commodity]: +2.232 bps (t=3.03, n=628)
-  - 1h SKHYNIX-USD [equity]: +4.001 bps (t=2.82, n=3892)
-  - 1h ZEC-USD [crypto]: +6.22 bps (t=2.79, n=3447)
-  - 1h QCOM-USD [equity]: -2.796 bps (t=-2.66, n=3527)
-  - 1h REVOLUT-USD [pre_ipo]: +12.88 bps (t=2.48, n=166)
-  - 1h PERPLEXITY-USD [pre_ipo]: +17.807 bps (t=2.47, n=143)
-  - 1h DATABRICKS-USD [pre_ipo]: +7.582 bps (t=2.29, n=413)
+  - 1h H200-USD [commodity]: +19.326 bps (t=7.27, n=204)
+  - 1h H100-USD [commodity]: +9.618 bps (t=6.3, n=684)
+  - 1h B200-USD [commodity]: +2.702 bps (t=5.86, n=561)
+  - 1h B300-USD [commodity]: +2.263 bps (t=3.09, n=634)
+  - 1h SKHYNIX-USD [equity]: +4.021 bps (t=2.83, n=3898)
+  - 1h ZEC-USD [crypto]: +6.236 bps (t=2.8, n=3453)
+  - 1h DATABRICKS-USD [pre_ipo]: +8.922 bps (t=2.67, n=419)
+  - 1h QCOM-USD [equity]: -2.786 bps (t=-2.65, n=3533)
+  - 1h PERPLEXITY-USD [pre_ipo]: +17.602 bps (t=2.49, n=146)
+  - 1h REVOLUT-USD [pre_ipo]: +12.63 bps (t=2.48, n=171)
 - per instrument at 4h, gross momentum (the mirror is its negative), 10 strongest of 89:
-  - 4h B200-USD [commodity]: +13.552 bps (t=6.89, n=160)
-  - 4h H100-USD [commodity]: +43.125 bps (t=6.38, n=169)
-  - 4h PERPLEXITY-USD [pre_ipo]: +72.777 bps (t=3.14, n=61)
-  - 4h B300-USD [commodity]: +11.334 bps (t=2.91, n=164)
-  - 4h SPCX-USD [equity]: -13.294 bps (t=-2.87, n=1147)
-  - 4h H200-USD [commodity]: +44.745 bps (t=2.29, n=50)
-  - 4h ZRO-USD [crypto]: -24.537 bps (t=-2.25, n=724)
-  - 4h BRENTOIL-USD [commodity]: +6.651 bps (t=2.22, n=776)
-  - 4h MSFT-USD [equity]: -5.149 bps (t=-2.09, n=938)
-  - 4h BTC-USD [crypto]: -5.79 bps (t=-1.98, n=1244)
+  - 4h B200-USD [commodity]: +13.5 bps (t=6.9, n=161)
+  - 4h H100-USD [commodity]: +42.525 bps (t=6.3, n=170)
+  - 4h PERPLEXITY-USD [pre_ipo]: +72.829 bps (t=3.19, n=62)
+  - 4h B300-USD [commodity]: +11.491 bps (t=2.96, n=165)
+  - 4h SPCX-USD [equity]: -13.305 bps (t=-2.88, n=1148)
+  - 4h ZRO-USD [crypto]: -25.126 bps (t=-2.3, n=725)
+  - 4h BRENTOIL-USD [commodity]: +6.62 bps (t=2.21, n=777)
+  - 4h MSFT-USD [equity]: -5.165 bps (t=-2.1, n=939)
+  - 4h H200-USD [commodity]: +40.199 bps (t=2.04, n=51)
+  - 4h BTC-USD [crypto]: -5.928 bps (t=-2.03, n=1245)
 - per instrument at 12h, gross momentum (the mirror is its negative), 10 strongest of 89:
   - 12h B200-USD [commodity]: +40.328 bps (t=5.0, n=53)
   - 12h DEEPSEEK-USD [pre_ipo]: +137.336 bps (t=4.0, n=19)

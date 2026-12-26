@@ -1,33 +1,33 @@
 {
-  "avg_loss": -0.2777,
-  "avg_win": 0.3428,
+  "avg_loss": -0.2768,
+  "avg_win": 0.3419,
   "by_close_reason": {
     "session_end_flatten": {
-      "net": 1.1731,
-      "trades": 51,
-      "win_rate_pct": 56.9
+      "net": 1.0992,
+      "trades": 54,
+      "win_rate_pct": 55.6
     },
     "stop_loss": {
-      "net": -130.5365,
-      "trades": 521,
+      "net": -131.2457,
+      "trades": 524,
       "win_rate_pct": 0.0
     },
     "take_profit": {
-      "net": 76.1776,
-      "trades": 263,
+      "net": 76.5345,
+      "trades": 264,
       "win_rate_pct": 98.5
     }
   },
   "by_side": {
     "LONG": {
-      "net": -36.2003,
-      "trades": 432,
-      "win_rate_pct": 35.0
+      "net": -36.5298,
+      "trades": 434,
+      "win_rate_pct": 34.8
     },
     "SHORT": {
-      "net": -16.9855,
-      "trades": 403,
-      "win_rate_pct": 34.0
+      "net": -17.0822,
+      "trades": 408,
+      "win_rate_pct": 34.1
     }
   },
   "by_symbol": {
@@ -37,9 +37,9 @@
       "win_rate_pct": 23.1
     },
     "ARB-USD": {
-      "net": 0.6677,
-      "trades": 19,
-      "win_rate_pct": 52.6
+      "net": 0.6194,
+      "trades": 20,
+      "win_rate_pct": 50.0
     },
     "CRCL-USD": {
       "net": 0.2093,
@@ -57,14 +57,14 @@
       "win_rate_pct": 31.8
     },
     "FARTCOIN-USD": {
-      "net": -1.185,
-      "trades": 36,
-      "win_rate_pct": 38.9
+      "net": -1.4114,
+      "trades": 37,
+      "win_rate_pct": 37.8
     },
     "KPEPE-USD": {
-      "net": -1.2783,
-      "trades": 26,
-      "win_rate_pct": 38.5
+      "net": -1.3813,
+      "trades": 27,
+      "win_rate_pct": 37.0
     },
     "MU-USD": {
       "net": -11.9812,
@@ -82,9 +82,9 @@
       "win_rate_pct": 41.2
     },
     "PUMP-USD": {
-      "net": -0.9028,
-      "trades": 55,
-      "win_rate_pct": 38.2
+      "net": -0.5458,
+      "trades": 56,
+      "win_rate_pct": 39.3
     },
     "SKHY-USD": {
       "net": -5.7238,
@@ -102,29 +102,29 @@
       "win_rate_pct": 31.7
     },
     "WLD-USD": {
-      "net": -0.9225,
-      "trades": 12,
-      "win_rate_pct": 25.0
+      "net": -1.0979,
+      "trades": 14,
+      "win_rate_pct": 28.6
     }
   },
   "ci95_lower_above_zero": false,
-  "closed_trades": 835,
+  "closed_trades": 842,
   "databases_read": 20,
-  "entry_fees_total": 10.4127,
-  "funding_total": 0.2933,
-  "gross_pnl_total": -32.0761,
+  "entry_fees_total": 10.5001,
+  "funding_total": 0.2908,
+  "gross_pnl_total": -32.33,
   "interpretation": "descriptive, in-sample; a mean whose 95% interval includes zero is not evidence of an edge, and slicing by symbol/reason multiplies false positives",
-  "max_drawdown_of_closed_sequence": 53.4945,
+  "max_drawdown_of_closed_sequence": 54.0189,
   "mean_net_ci95_approx": [
-    -0.10046,
-    -0.02693
+    -0.10016,
+    -0.02719
   ],
-  "mean_net_per_trade": -0.0637,
-  "median_hold_minutes": 49.7,
-  "net_pnl_total": -53.1859,
-  "payoff_ratio": 1.234,
+  "mean_net_per_trade": -0.06367,
+  "median_hold_minutes": 50.1,
+  "net_pnl_total": -53.612,
+  "payoff_ratio": 1.235,
   "status": "ok",
-  "stdev_net_per_trade": 0.54207,
-  "t_stat_mean_net": -3.395,
-  "win_rate_pct": 34.49
+  "stdev_net_per_trade": 0.54013,
+  "t_stat_mean_net": -3.421,
+  "win_rate_pct": 34.44
 }

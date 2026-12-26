@@ -1266,12 +1266,12 @@
       "symbol": "H200-USD"
     },
     {
-      "annual_last_30d_pct": -17.9,
+      "annual_last_30d_pct": -13.4,
       "annual_median_pct": 5.5,
-      "annual_pct": -55.1,
+      "annual_pct": -54.4,
       "category": "equity",
-      "hours": 2383,
-      "longs_paid_share": 0.621,
+      "hours": 2411,
+      "longs_paid_share": 0.625,
       "since": "2026-09-16",
       "symbol": "UNITREE-USD"
     },
@@ -1326,12 +1326,12 @@
       "symbol": "BRENTOIL-USD"
     },
     {
-      "annual_last_30d_pct": 15.1,
+      "annual_last_30d_pct": 14.6,
       "annual_median_pct": 5.5,
-      "annual_pct": 16.0,
+      "annual_pct": 15.9,
       "category": "equity",
-      "hours": 3361,
-      "longs_paid_share": 0.943,
+      "hours": 3389,
+      "longs_paid_share": 0.942,
       "since": "2026-08-07",
       "symbol": "CRCL-USD"
     },
@@ -1676,11 +1676,11 @@
       "symbol": "DOGE-USD"
     },
     {
-      "annual_last_30d_pct": 13.8,
+      "annual_last_30d_pct": 13.0,
       "annual_median_pct": 5.5,
       "annual_pct": 7.0,
       "category": "commodity",
-      "hours": 5258,
+      "hours": 5286,
       "longs_paid_share": 0.919,
       "since": "2026-05-07",
       "symbol": "SILVER-USD"
@@ -1710,8 +1710,8 @@
       "annual_median_pct": 5.5,
       "annual_pct": 6.7,
       "category": "equity",
-      "hours": 3360,
-      "longs_paid_share": 0.923,
+      "hours": 3388,
+      "longs_paid_share": 0.924,
       "since": "2026-08-07",
       "symbol": "MSTR-USD"
     },
@@ -1866,12 +1866,12 @@
       "symbol": "RAMP-USD"
     },
     {
-      "annual_last_30d_pct": 7.1,
+      "annual_last_30d_pct": 7.7,
       "annual_median_pct": 11.0,
-      "annual_pct": 4.7,
+      "annual_pct": 4.8,
       "category": "crypto",
-      "hours": 3438,
-      "longs_paid_share": 0.782,
+      "hours": 3466,
+      "longs_paid_share": 0.784,
       "since": "2026-08-03",
       "symbol": "PUMP-USD"
     },
@@ -1950,7 +1950,7 @@
       "annual_median_pct": 5.5,
       "annual_pct": 2.5,
       "category": "index",
-      "hours": 5282,
+      "hours": 5310,
       "longs_paid_share": 0.883,
       "since": "2026-05-06",
       "symbol": "SP500-USD"
@@ -2036,22 +2036,22 @@
       "symbol": "LIT-USD"
     },
     {
-      "annual_last_30d_pct": 3.7,
+      "annual_last_30d_pct": 4.7,
       "annual_median_pct": 11.0,
-      "annual_pct": -1.0,
+      "annual_pct": -0.9,
       "category": "crypto",
-      "hours": 3438,
-      "longs_paid_share": 0.605,
+      "hours": 3466,
+      "longs_paid_share": 0.608,
       "since": "2026-08-03",
       "symbol": "XRP-USD"
     },
     {
-      "annual_last_30d_pct": 7.4,
+      "annual_last_30d_pct": 7.1,
       "annual_median_pct": 5.5,
-      "annual_pct": -0.8,
+      "annual_pct": -0.7,
       "category": "commodity",
-      "hours": 5276,
-      "longs_paid_share": 0.8,
+      "hours": 5304,
+      "longs_paid_share": 0.801,
       "since": "2026-05-06",
       "symbol": "GOLD-USD"
     },
@@ -2060,7 +2060,7 @@
       "annual_median_pct": 5.5,
       "annual_pct": 0.6,
       "category": "equity",
-      "hours": 3356,
+      "hours": 3384,
       "longs_paid_share": 0.847,
       "since": "2026-08-07",
       "symbol": "COIN-USD"
@@ -2076,12 +2076,12 @@
       "symbol": "NCLD-USD"
     },
     {
-      "annual_last_30d_pct": 4.6,
+      "annual_last_30d_pct": 5.1,
       "annual_median_pct": 11.0,
       "annual_pct": 0.3,
       "category": "crypto",
-      "hours": 3438,
-      "longs_paid_share": 0.659,
+      "hours": 3466,
+      "longs_paid_share": 0.662,
       "since": "2026-08-03",
       "symbol": "ZEC-USD"
     },

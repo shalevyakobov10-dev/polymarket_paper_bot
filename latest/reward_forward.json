@@ -81,7 +81,7 @@
       "reward_daily_usd": 0.912
     }
   ],
-  "days": 13,
+  "days": 14,
   "fetch": {
     "errors": 0,
     "last_error": null,
@@ -89,22 +89,22 @@
     "requests": 10,
     "truncated_markets": 0
   },
-  "generated_at": "2026-12-25T19:22:01.978218+00:00",
+  "generated_at": "2026-12-26T00:53:43.568371+00:00",
   "markets": 10,
   "modes": {
     "strict": {
       "markets_net_positive": 8,
       "net": {
-        "days": 13,
-        "mean": 66.567775,
-        "sd": 59.604895,
-        "t": 4.03,
+        "days": 14,
+        "mean": 67.671087,
+        "sd": 57.415134,
+        "t": 4.41,
         "worst": -126.310391
       },
       "trading": {
-        "days": 13,
-        "mean": -14.849425,
-        "sd": 59.604895,
+        "days": 14,
+        "mean": -13.746113,
+        "sd": 57.415134,
         "t": -0.9,
         "worst": -207.727591
       }
@@ -112,16 +112,16 @@
     "touch": {
       "markets_net_positive": 7,
       "net": {
-        "days": 13,
-        "mean": 64.992717,
-        "sd": 59.805473,
-        "t": 3.92,
+        "days": 14,
+        "mean": 66.212924,
+        "sd": 57.640341,
+        "t": 4.3,
         "worst": -126.310391
       },
       "trading": {
-        "days": 13,
-        "mean": -16.424483,
-        "sd": 59.805473,
+        "days": 14,
+        "mean": -15.204276,
+        "sd": 57.640341,
         "t": -0.99,
         "worst": -207.727591
       }
@@ -136,12 +136,12 @@
       "reward_daily_usd": 37.0014,
       "strict": {
         "inventory_end": 274.2107,
-        "trading_daily_mean_usd": -7.8538,
+        "trading_daily_mean_usd": -7.2928,
         "worst_day_usd": -102.0991
       },
       "touch": {
         "inventory_end": 274.2107,
-        "trading_daily_mean_usd": -7.8538,
+        "trading_daily_mean_usd": -7.2928,
         "worst_day_usd": -102.0991
       }
     },
@@ -152,12 +152,12 @@
       "reward_daily_usd": 37.0014,
       "strict": {
         "inventory_end": 274.2107,
-        "trading_daily_mean_usd": -7.8538,
+        "trading_daily_mean_usd": -7.2928,
         "worst_day_usd": -102.0991
       },
       "touch": {
         "inventory_end": 274.2107,
-        "trading_daily_mean_usd": -7.8538,
+        "trading_daily_mean_usd": -7.2928,
         "worst_day_usd": -102.0991
       }
     },
@@ -168,44 +168,44 @@
       "reward_daily_usd": 1.6834,
       "strict": {
         "inventory_end": 127.9667,
-        "trading_daily_mean_usd": 2.6684,
+        "trading_daily_mean_usd": 2.4778,
         "worst_day_usd": -10.9127
       },
       "touch": {
         "inventory_end": 107.9867,
-        "trading_daily_mean_usd": 2.486,
+        "trading_daily_mean_usd": 2.3084,
         "worst_day_usd": -10.9127
       }
     },
     {
       "condition_id": "0x648d2923c599233086a8b4aebf7755212c2c97a715e7994d88afc91c1d47fd7a",
-      "events": 589,
+      "events": 614,
       "question": "Jensen Huang announced resignation or removal again by December 31, 2027?",
       "reward_daily_usd": 2.3807,
       "strict": {
         "inventory_end": 404.1626,
-        "trading_daily_mean_usd": -3.9371,
+        "trading_daily_mean_usd": -3.5748,
         "worst_day_usd": -31.87
       },
       "touch": {
         "inventory_end": 430.0226,
-        "trading_daily_mean_usd": -4.4404,
+        "trading_daily_mean_usd": -4.037,
         "worst_day_usd": -36.7245
       }
     },
     {
       "condition_id": "0xd98363a45b90fa855bb23355885be5ef0f525d72ce035ed85d20675f900d4215",
-      "events": 710,
+      "events": 724,
       "question": "Pete Hegseth out as Secretary of Defense by June 30, 2027?",
       "reward_daily_usd": 0.2278,
       "strict": {
         "inventory_end": 20.0,
-        "trading_daily_mean_usd": 0.1271,
+        "trading_daily_mean_usd": 0.1188,
         "worst_day_usd": -0.6129
       },
       "touch": {
         "inventory_end": 0.0,
-        "trading_daily_mean_usd": 0.0915,
+        "trading_daily_mean_usd": 0.085,
         "worst_day_usd": -0.6129
       }
     },
@@ -216,76 +216,76 @@
       "reward_daily_usd": 0.8119,
       "strict": {
         "inventory_end": 6.1266,
-        "trading_daily_mean_usd": 1.2775,
+        "trading_daily_mean_usd": 1.1862,
         "worst_day_usd": -0.0538
       },
       "touch": {
         "inventory_end": 6.1266,
-        "trading_daily_mean_usd": 1.2775,
+        "trading_daily_mean_usd": 1.1862,
         "worst_day_usd": -0.0538
       }
     },
     {
       "condition_id": "0x01ef44d1ad176de7d729f28bff062e2a3e000000000000000000000000000000",
-      "events": 88,
+      "events": 105,
       "question": "Will Anthropic (ANT) guide 2027 revenue above $110B?",
       "reward_daily_usd": 0.2948,
       "strict": {
-        "inventory_end": 29.99,
-        "trading_daily_mean_usd": 0.0331,
+        "inventory_end": 50.99,
+        "trading_daily_mean_usd": 0.0364,
         "worst_day_usd": -2.9561
       },
       "touch": {
-        "inventory_end": 29.99,
-        "trading_daily_mean_usd": 0.0331,
+        "inventory_end": 50.99,
+        "trading_daily_mean_usd": 0.0364,
         "worst_day_usd": -2.9561
       }
     },
     {
       "condition_id": "0x5d0adcceef0930057e2c661ed75450cb44a2a2e165bb5979472d631ae4c91a30",
-      "events": 880,
+      "events": 881,
       "question": "Howard Lutnick out as Secretary of Commerce by March 31, 2027?",
       "reward_daily_usd": 0.1117,
       "strict": {
         "inventory_end": 8.33,
-        "trading_daily_mean_usd": -0.4428,
+        "trading_daily_mean_usd": -0.4122,
         "worst_day_usd": -4.3903
       },
       "touch": {
         "inventory_end": 8.33,
-        "trading_daily_mean_usd": -0.4428,
+        "trading_daily_mean_usd": -0.4122,
         "worst_day_usd": -4.3903
       }
     },
     {
       "condition_id": "0xa099d73e7bc898b6694315460e69c9014158e19e6d1248d017ba2cdef9b11aaa",
-      "events": 225,
+      "events": 227,
       "question": "Will the average Ornn H100 rental price in March 2027 be above $2.80?",
       "reward_daily_usd": 0.9921,
       "strict": {
         "inventory_end": 122.3,
-        "trading_daily_mean_usd": 1.2013,
+        "trading_daily_mean_usd": 1.1382,
         "worst_day_usd": -12.5622
       },
       "touch": {
         "inventory_end": 122.3,
-        "trading_daily_mean_usd": 1.2013,
+        "trading_daily_mean_usd": 1.1382,
         "worst_day_usd": -12.5622
       }
     },
     {
       "condition_id": "0xc872c235b6b218d1c441d03e9db0c5fdb38019fda5f7aab5bdf6e89371ebd673",
-      "events": 170,
+      "events": 171,
       "question": "Will the average Ornn B300 rental price in January 2027 be above $12.50?",
       "reward_daily_usd": 0.912,
       "strict": {
         "inventory_end": 400.0,
-        "trading_daily_mean_usd": -0.0693,
+        "trading_daily_mean_usd": -0.1309,
         "worst_day_usd": -7.7652
       },
       "touch": {
         "inventory_end": 400.0,
-        "trading_daily_mean_usd": -0.9231,
+        "trading_daily_mean_usd": -0.9237,
         "worst_day_usd": -15.2426
       }
     }
@@ -316,9 +316,9 @@
     "volatile_or_unknown_day_change": 149
   },
   "status": "ok",
-  "verdict": "collecting (13/14 full days)",
+  "verdict": "candidate: net positive in both fill bounds with t >= 3; next step is a live-book paper simulation, not money",
   "window": [
     1797033600,
-    1798156800
+    1798243200
   ]
 }

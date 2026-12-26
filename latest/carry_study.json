@@ -1,7 +1,7 @@
 {
   "cells": [
     {
-      "annual_pct": 62.2,
+      "annual_pct": 72.4,
       "by_instrument": [
         {
           "days": 50,
@@ -458,100 +458,108 @@
           "price_bps": -136.64,
           "short_days": 1,
           "symbol": "PLTR-USD"
+        },
+        {
+          "days": 1,
+          "funding_bps": 0.02,
+          "net_bps": 479.99,
+          "price_bps": 495.97,
+          "short_days": 0,
+          "symbol": "SOL-USD"
         }
       ],
-      "days": 165,
+      "days": 166,
       "first_part_bps": {
         "ci95": [
-          -46.829,
-          99.945
+          -41.166,
+          106.566
         ],
-        "mean": 26.558,
+        "mean": 32.7,
         "n": 99,
-        "sd": 372.547,
-        "se": 37.442,
-        "t": 0.71
+        "sd": 374.976,
+        "se": 37.687,
+        "t": 0.87
       },
       "funding_bps": {
         "ci95": [
-          10.194,
-          14.267
+          10.128,
+          14.186
         ],
-        "mean": 12.231,
-        "n": 165,
-        "sd": 13.347,
-        "se": 1.039,
-        "t": 11.77
+        "mean": 12.157,
+        "n": 166,
+        "sd": 13.34,
+        "se": 1.035,
+        "t": 11.74
       },
       "last_part_bps": {
         "ci95": [
-          -60.88,
-          66.412
+          -61.992,
+          63.619
         ],
-        "mean": 2.766,
-        "n": 66,
-        "sd": 263.807,
-        "se": 32.472,
-        "t": 0.09
+        "mean": 0.813,
+        "n": 67,
+        "sd": 262.288,
+        "se": 32.044,
+        "t": 0.03
       },
       "later": {
-        "days": 2,
+        "days": 3,
         "funding_bps": {
           "ci95": [
-            18.575,
-            54.985
+            12.622,
+            46.481
           ],
-          "mean": 36.78,
-          "n": 2,
-          "sd": 13.135,
-          "se": 9.288,
-          "t": 3.96
+          "mean": 29.552,
+          "n": 3,
+          "sd": 14.961,
+          "se": 8.638,
+          "t": 3.42
         },
         "net_bps": {
           "ci95": [
-            -283.442,
-            104.256
+            -197.189,
+            -49.418
           ],
-          "mean": -89.593,
-          "n": 2,
-          "sd": 139.869,
-          "se": 98.902,
-          "t": -0.91
+          "mean": -123.303,
+          "n": 3,
+          "sd": 65.292,
+          "se": 37.697,
+          "t": -3.27
         },
         "price_bps": {
           "ci95": [
-            -330.427,
-            93.68
+            -233.461,
+            -60.82
           ],
-          "mean": -118.373,
-          "n": 2,
-          "sd": 153.004,
-          "se": 108.191,
-          "t": -1.09
+          "mean": -147.141,
+          "n": 3,
+          "sd": 76.281,
+          "se": 44.041,
+          "t": -3.34
         }
       },
       "net_bps": {
         "ci95": [
-          -33.716,
-          67.799
+          -30.916,
+          70.576
         ],
-        "mean": 17.041,
-        "n": 165,
-        "sd": 332.65,
-        "se": 25.897,
-        "t": 0.66
+        "mean": 19.83,
+        "n": 166,
+        "sd": 333.581,
+        "se": 25.891,
+        "t": 0.77
       },
-      "positions_per_day": 4.72,
+      "positions_per_day": 4.69,
       "price_bps": {
         "ci95": [
-          -41.974,
-          60.284
+          -39.056,
+          63.232
         ],
-        "mean": 9.155,
-        "n": 165,
-        "sd": 335.085,
-        "se": 26.086,
-        "t": 0.35
+        "mean": 12.088,
+        "n": 166,
+        "sd": 336.198,
+        "se": 26.094,
+        "t": 0.46
       },
       "threshold_bps_h": 0.25,
       "verdict": "not_supported"
@@ -891,39 +899,39 @@
         "t": -0.16
       },
       "later": {
-        "days": 2,
+        "days": 3,
         "funding_bps": {
           "ci95": [
-            -1.053,
-            76.704
+            4.574,
+            57.132
           ],
-          "mean": 37.825,
-          "n": 2,
-          "sd": 28.052,
-          "se": 19.836,
-          "t": 1.91
+          "mean": 30.853,
+          "n": 3,
+          "sd": 23.223,
+          "se": 13.408,
+          "t": 2.3
         },
         "net_bps": {
           "ci95": [
-            -410.129,
-            68.117
+            -300.089,
+            -20.922
           ],
-          "mean": -171.006,
-          "n": 2,
-          "sd": 172.536,
-          "se": 122.002,
-          "t": -1.4
+          "mean": -160.505,
+          "n": 3,
+          "sd": 123.35,
+          "se": 71.216,
+          "t": -2.25
         },
         "price_bps": {
           "ci95": [
-            -472.966,
-            69.97
+            -342.869,
+            -19.402
           ],
-          "mean": -201.498,
-          "n": 2,
-          "sd": 195.874,
-          "se": 138.504,
-          "t": -1.45
+          "mean": -181.136,
+          "n": 3,
+          "sd": 142.924,
+          "se": 82.517,
+          "t": -2.2
         }
       },
       "net_bps": {
@@ -1144,15 +1152,39 @@
       "t": 2.66
     },
     "later": {
-      "days": 0,
+      "days": 2,
       "funding_bps": {
-        "n": 0
+        "ci95": [
+          13.785,
+          17.921
+        ],
+        "mean": 15.853,
+        "n": 2,
+        "sd": 1.492,
+        "se": 1.055,
+        "t": 15.03
       },
       "net_bps": {
-        "n": 0
+        "ci95": [
+          -24.695,
+          30.401
+        ],
+        "mean": 2.853,
+        "n": 2,
+        "sd": 19.877,
+        "se": 14.055,
+        "t": 0.2
       },
       "price_bps": {
-        "n": 0
+        "ci95": [
+          -613.449,
+          13.006
+        ],
+        "mean": -300.222,
+        "n": 2,
+        "sd": 226.005,
+        "se": 159.81,
+        "t": -1.88
       }
     },
     "net_bps": {
@@ -1346,10 +1378,10 @@
     {
       "annual_last_30d_pct": 1.8,
       "annual_median_pct": 5.5,
-      "annual_pct": -14.0,
+      "annual_pct": -13.9,
       "category": "commodity",
-      "hours": 5257,
-      "longs_paid_share": 0.723,
+      "hours": 5284,
+      "longs_paid_share": 0.724,
       "since": "2026-05-07",
       "symbol": "WTIOIL-USD"
     },
@@ -1404,11 +1436,11 @@
       "symbol": "MRVL-USD"
     },
     {
-      "annual_last_30d_pct": 11.0,
+      "annual_last_30d_pct": 10.7,
       "annual_median_pct": 5.5,
-      "annual_pct": 11.7,
+      "annual_pct": 11.6,
       "category": "equity",
-      "hours": 3100,
+      "hours": 3127,
       "longs_paid_share": 0.952,
       "since": "2026-08-17",
       "symbol": "NBIS-USD"
@@ -1444,12 +1476,12 @@
       "symbol": "DRAM-USD"
     },
     {
-      "annual_last_30d_pct": -1.0,
+      "annual_last_30d_pct": -1.6,
       "annual_median_pct": 5.5,
       "annual_pct": 10.8,
       "category": "index",
-      "hours": 5232,
-      "longs_paid_share": 0.901,
+      "hours": 5259,
+      "longs_paid_share": 0.902,
       "since": "2026-05-08",
       "symbol": "NAS100-USD"
     },
@@ -1474,34 +1506,34 @@
       "symbol": "GOOG-USD"
     },
     {
-      "annual_last_30d_pct": 9.8,
+      "annual_last_30d_pct": 10.6,
+      "annual_median_pct": 11.0,
+      "annual_pct": 10.1,
+      "category": "crypto",
+      "hours": 3995,
+      "longs_paid_share": 0.927,
+      "since": "2026-07-08",
+      "symbol": "HYPE-USD"
+    },
+    {
+      "annual_last_30d_pct": 9.5,
       "annual_median_pct": 5.5,
       "annual_pct": 10.1,
       "category": "equity",
-      "hours": 3099,
-      "longs_paid_share": 0.974,
+      "hours": 3126,
+      "longs_paid_share": 0.973,
       "since": "2026-08-17",
       "symbol": "RKLB-USD"
     },
     {
-      "annual_last_30d_pct": 15.8,
+      "annual_last_30d_pct": 17.6,
       "annual_median_pct": 11.0,
-      "annual_pct": 9.6,
+      "annual_pct": 9.8,
       "category": "crypto",
-      "hours": 4822,
+      "hours": 4849,
       "longs_paid_share": 0.927,
       "since": "2026-05-29",
       "symbol": "BTC-USD"
-    },
-    {
-      "annual_last_30d_pct": 9.5,
-      "annual_median_pct": 11.0,
-      "annual_pct": 9.5,
-      "category": "crypto",
-      "hours": 472,
-      "longs_paid_share": 0.943,
-      "since": "2026-07-08",
-      "symbol": "HYPE-USD"
     },
     {
       "annual_last_30d_pct": 11.8,
@@ -1544,11 +1576,11 @@
       "symbol": "BABA-USD"
     },
     {
-      "annual_last_30d_pct": 7.3,
+      "annual_last_30d_pct": 7.2,
       "annual_median_pct": 5.5,
       "annual_pct": 8.6,
       "category": "equity",
-      "hours": 3100,
+      "hours": 3127,
       "longs_paid_share": 0.978,
       "since": "2026-08-17",
       "symbol": "ORCL-USD"
@@ -1594,16 +1626,6 @@
       "symbol": "ARM-USD"
     },
     {
-      "annual_last_30d_pct": 3.9,
-      "annual_median_pct": 5.5,
-      "annual_pct": 7.4,
-      "category": "equity",
-      "hours": 3044,
-      "longs_paid_share": 0.917,
-      "since": "2026-08-20",
-      "symbol": "CRWV-USD"
-    },
-    {
       "annual_last_30d_pct": 7.2,
       "annual_median_pct": 11.0,
       "annual_pct": 7.4,
@@ -1612,6 +1634,16 @@
       "longs_paid_share": 0.907,
       "since": "2026-08-27",
       "symbol": "ZRO-USD"
+    },
+    {
+      "annual_last_30d_pct": 3.3,
+      "annual_median_pct": 5.5,
+      "annual_pct": 7.3,
+      "category": "equity",
+      "hours": 3071,
+      "longs_paid_share": 0.914,
+      "since": "2026-08-20",
+      "symbol": "CRWV-USD"
     },
     {
       "annual_last_30d_pct": 6.7,
@@ -1704,6 +1736,16 @@
       "symbol": "AMD-USD"
     },
     {
+      "annual_last_30d_pct": 10.8,
+      "annual_median_pct": 11.0,
+      "annual_pct": 6.5,
+      "category": "crypto",
+      "hours": 4847,
+      "longs_paid_share": 0.813,
+      "since": "2026-06-02",
+      "symbol": "ETH-USD"
+    },
+    {
       "annual_last_30d_pct": 8.9,
       "annual_median_pct": 5.5,
       "annual_pct": 6.5,
@@ -1744,16 +1786,6 @@
       "symbol": "DEEPSEEK-USD"
     },
     {
-      "annual_last_30d_pct": 10.8,
-      "annual_median_pct": 11.0,
-      "annual_pct": 6.4,
-      "category": "crypto",
-      "hours": 4820,
-      "longs_paid_share": 0.812,
-      "since": "2026-06-02",
-      "symbol": "ETH-USD"
-    },
-    {
       "annual_last_30d_pct": 5.8,
       "annual_median_pct": 5.5,
       "annual_pct": 5.8,
@@ -1764,12 +1796,12 @@
       "symbol": "ANDURIL-USD"
     },
     {
-      "annual_last_30d_pct": 3.2,
+      "annual_last_30d_pct": 2.9,
       "annual_median_pct": 5.5,
-      "annual_pct": -5.8,
+      "annual_pct": -5.7,
       "category": "equity",
-      "hours": 3040,
-      "longs_paid_share": 0.693,
+      "hours": 3067,
+      "longs_paid_share": 0.696,
       "since": "2026-08-20",
       "symbol": "CXMT-USD"
     },
@@ -1778,8 +1810,8 @@
       "annual_median_pct": 5.5,
       "annual_pct": 5.6,
       "category": "equity",
-      "hours": 3099,
-      "longs_paid_share": 0.903,
+      "hours": 3126,
+      "longs_paid_share": 0.904,
       "since": "2026-08-17",
       "symbol": "PLTR-USD"
     },
@@ -1802,6 +1834,16 @@
       "longs_paid_share": 0.945,
       "since": "2026-12-09",
       "symbol": "PERPLEXITY-USD"
+    },
+    {
+      "annual_last_30d_pct": 5.9,
+      "annual_median_pct": 5.5,
+      "annual_pct": 5.4,
+      "category": "equity",
+      "hours": 4367,
+      "longs_paid_share": 0.921,
+      "since": "2026-06-15",
+      "symbol": "SPCX-USD"
     },
     {
       "annual_last_30d_pct": 5.4,
@@ -1914,6 +1956,16 @@
       "symbol": "SP500-USD"
     },
     {
+      "annual_last_30d_pct": 5.5,
+      "annual_median_pct": 7.6,
+      "annual_pct": 2.4,
+      "category": "crypto",
+      "hours": 4844,
+      "longs_paid_share": 0.653,
+      "since": "2026-06-02",
+      "symbol": "SOL-USD"
+    },
+    {
       "annual_last_30d_pct": 8.9,
       "annual_median_pct": 11.0,
       "annual_pct": -1.5,
@@ -1934,11 +1986,11 @@
       "symbol": "NET-USD"
     },
     {
-      "annual_last_30d_pct": -3.8,
+      "annual_last_30d_pct": -4.0,
       "annual_median_pct": 5.5,
       "annual_pct": 1.4,
       "category": "equity",
-      "hours": 3355,
+      "hours": 3382,
       "longs_paid_share": 0.822,
       "since": "2026-08-07",
       "symbol": "HOOD-USD"

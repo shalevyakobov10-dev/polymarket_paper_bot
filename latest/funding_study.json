@@ -1,7 +1,7 @@
 {
   "instruments": [
     {
-      "annualized_mean_rate_pct_simple": 6.3854,
+      "annualized_mean_rate_pct_simple": 6.3715,
       "annualized_median_rate_pct_simple": 5.475,
       "category": "index",
       "cost_coverage": {
@@ -16,7 +16,7 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 18.833,
+      "coverage_days": 19.125,
       "first_funding_timestamp_ms": 1796691600015,
       "forward": {
         "480m": {
@@ -24,7 +24,7 @@
           "horizon_minutes": 480,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 19,
+          "missing_signal_marks": 21,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -37,7 +37,7 @@
           "horizon_minutes": 60,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 19,
+          "missing_signal_marks": 21,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -46,21 +46,21 @@
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 19,
-      "funding_observations": 453,
+      "forward_signal_batches": 21,
+      "funding_observations": 460,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 1,
-      "last_funding_timestamp_ms": 1798318800031,
-      "mean_absolute_rate_bps": 0.09398,
-      "mean_rate_bps": 0.07289,
+      "last_funding_timestamp_ms": 1798344000028,
+      "mean_absolute_rate_bps": 0.0935,
+      "mean_rate_bps": 0.07273,
       "median_absolute_rate_bps": 0.0625,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.0625,
-      "sign_pairs": 452,
+      "sign_pairs": 459,
       "sign_persistence_share": 0.9956,
       "sign_reversal_share": 0.0044,
-      "snapshot_observations": 18411,
+      "snapshot_observations": 17910,
       "status": "ok",
       "symbol": "SP500-USD"
     },
@@ -124,12 +124,12 @@
       "sign_pairs": 442,
       "sign_persistence_share": 1.0,
       "sign_reversal_share": 0.0,
-      "snapshot_observations": 18411,
+      "snapshot_observations": 17908,
       "status": "ok",
       "symbol": "GOLD-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 0.9863,
+      "annualized_mean_rate_pct_simple": 1.0449,
       "annualized_median_rate_pct_simple": 5.475,
       "category": "commodity",
       "cost_coverage": {
@@ -144,8 +144,72 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 18.875,
+      "coverage_days": 19.125,
       "first_funding_timestamp_ms": 1796673600017,
+      "forward": {
+        "480m": {
+          "correlation": null,
+          "horizon_minutes": 480,
+          "mean_forward_return_bps": null,
+          "mean_sign_adjusted_return_bps": null,
+          "missing_signal_marks": 20,
+          "missing_target_marks": 0,
+          "n": 0,
+          "overlap_candidates_skipped": 0,
+          "sampling": "non_overlapping_received_at_windows",
+          "status": "insufficient_forward_sample",
+          "t_statistic_non_overlapping": null
+        },
+        "60m": {
+          "correlation": null,
+          "horizon_minutes": 60,
+          "mean_forward_return_bps": null,
+          "mean_sign_adjusted_return_bps": null,
+          "missing_signal_marks": 20,
+          "missing_target_marks": 0,
+          "n": 0,
+          "overlap_candidates_skipped": 0,
+          "sampling": "non_overlapping_received_at_windows",
+          "status": "insufficient_forward_sample",
+          "t_statistic_non_overlapping": null
+        }
+      },
+      "forward_signal_batches": 20,
+      "funding_observations": 460,
+      "funding_period_seconds_estimate": 3600.0,
+      "funding_period_source": "instrument_metadata",
+      "instrument_id": 3,
+      "last_funding_timestamp_ms": 1798326000019,
+      "mean_absolute_rate_bps": 0.09039,
+      "mean_rate_bps": 0.01193,
+      "median_absolute_rate_bps": 0.0625,
+      "median_observed_interval_seconds": 3600.0,
+      "median_rate_bps": 0.0625,
+      "sign_pairs": 459,
+      "sign_persistence_share": 0.9542,
+      "sign_reversal_share": 0.0458,
+      "snapshot_observations": 17903,
+      "status": "ok",
+      "symbol": "WTIOIL-USD"
+    },
+    {
+      "annualized_mean_rate_pct_simple": 1.0079,
+      "annualized_median_rate_pct_simple": 5.475,
+      "category": "index",
+      "cost_coverage": {
+        "16": {
+          "periods_at_median_absolute_funding": 256.0,
+          "round_trip_cost_bps": 16.0,
+          "share_single_periods_covering_cost": 0.0
+        },
+        "9": {
+          "periods_at_median_absolute_funding": 144.0,
+          "round_trip_cost_bps": 9.0,
+          "share_single_periods_covering_cost": 0.0
+        }
+      },
+      "coverage_days": 18.708,
+      "first_funding_timestamp_ms": 1796727600018,
       "forward": {
         "480m": {
           "correlation": null,
@@ -175,41 +239,169 @@
         }
       },
       "forward_signal_batches": 19,
-      "funding_observations": 454,
+      "funding_observations": 450,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
-      "instrument_id": 3,
-      "last_funding_timestamp_ms": 1798304400031,
-      "mean_absolute_rate_bps": 0.09076,
-      "mean_rate_bps": 0.01126,
+      "instrument_id": 4,
+      "last_funding_timestamp_ms": 1798344000029,
+      "mean_absolute_rate_bps": 0.083,
+      "mean_rate_bps": 0.01151,
       "median_absolute_rate_bps": 0.0625,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.0625,
-      "sign_pairs": 453,
-      "sign_persistence_share": 0.9536,
-      "sign_reversal_share": 0.0464,
-      "snapshot_observations": 18405,
+      "sign_pairs": 449,
+      "sign_persistence_share": 0.9644,
+      "sign_reversal_share": 0.0356,
+      "snapshot_observations": 17910,
       "status": "ok",
-      "symbol": "WTIOIL-USD"
+      "symbol": "NAS100-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 0.9373,
-      "annualized_median_rate_pct_simple": 5.475,
-      "category": "index",
+      "annualized_mean_rate_pct_simple": 13.0782,
+      "annualized_median_rate_pct_simple": 6.5612,
+      "category": "commodity",
       "cost_coverage": {
         "16": {
-          "periods_at_median_absolute_funding": 256.0,
+          "periods_at_median_absolute_funding": 213.618,
           "round_trip_cost_bps": 16.0,
           "share_single_periods_covering_cost": 0.0
         },
         "9": {
-          "periods_at_median_absolute_funding": 144.0,
+          "periods_at_median_absolute_funding": 120.16,
           "round_trip_cost_bps": 9.0,
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 18.417,
-      "first_funding_timestamp_ms": 1796727600018,
+      "coverage_days": 19.333,
+      "first_funding_timestamp_ms": 1796673600017,
+      "forward": {
+        "480m": {
+          "correlation": null,
+          "horizon_minutes": 480,
+          "mean_forward_return_bps": 4.4416,
+          "mean_sign_adjusted_return_bps": 4.4416,
+          "missing_signal_marks": 0,
+          "missing_target_marks": 4,
+          "n": 15,
+          "overlap_candidates_skipped": 109,
+          "sampling": "non_overlapping_received_at_windows",
+          "status": "descriptive",
+          "t_statistic_non_overlapping": null
+        },
+        "60m": {
+          "correlation": null,
+          "horizon_minutes": 60,
+          "mean_forward_return_bps": 1.3631,
+          "mean_sign_adjusted_return_bps": 1.3631,
+          "missing_signal_marks": 0,
+          "missing_target_marks": 1,
+          "n": 108,
+          "overlap_candidates_skipped": 19,
+          "sampling": "non_overlapping_received_at_windows",
+          "status": "descriptive",
+          "t_statistic_non_overlapping": null
+        }
+      },
+      "forward_signal_batches": 128,
+      "funding_observations": 465,
+      "funding_period_seconds_estimate": 3600.0,
+      "funding_period_source": "instrument_metadata",
+      "instrument_id": 5,
+      "last_funding_timestamp_ms": 1798344000030,
+      "mean_absolute_rate_bps": 0.14929,
+      "mean_rate_bps": 0.14929,
+      "median_absolute_rate_bps": 0.0749,
+      "median_observed_interval_seconds": 3600.0,
+      "median_rate_bps": 0.0749,
+      "sign_pairs": 464,
+      "sign_persistence_share": 1.0,
+      "sign_reversal_share": 0.0,
+      "snapshot_observations": 33490,
+      "status": "ok",
+      "symbol": "SILVER-USD"
+    },
+    {
+      "annualized_mean_rate_pct_simple": 21.6067,
+      "annualized_median_rate_pct_simple": 10.95,
+      "category": "crypto",
+      "cost_coverage": {
+        "16": {
+          "periods_at_median_absolute_funding": 128.0,
+          "round_trip_cost_bps": 16.0,
+          "share_single_periods_covering_cost": 0.0
+        },
+        "9": {
+          "periods_at_median_absolute_funding": 72.0,
+          "round_trip_cost_bps": 9.0,
+          "share_single_periods_covering_cost": 0.0
+        }
+      },
+      "coverage_days": 19.125,
+      "first_funding_timestamp_ms": 1796691600018,
+      "forward": {
+        "480m": {
+          "correlation": null,
+          "horizon_minutes": 480,
+          "mean_forward_return_bps": null,
+          "mean_sign_adjusted_return_bps": null,
+          "missing_signal_marks": 22,
+          "missing_target_marks": 0,
+          "n": 0,
+          "overlap_candidates_skipped": 0,
+          "sampling": "non_overlapping_received_at_windows",
+          "status": "insufficient_forward_sample",
+          "t_statistic_non_overlapping": null
+        },
+        "60m": {
+          "correlation": null,
+          "horizon_minutes": 60,
+          "mean_forward_return_bps": null,
+          "mean_sign_adjusted_return_bps": null,
+          "missing_signal_marks": 22,
+          "missing_target_marks": 0,
+          "n": 0,
+          "overlap_candidates_skipped": 0,
+          "sampling": "non_overlapping_received_at_windows",
+          "status": "insufficient_forward_sample",
+          "t_statistic_non_overlapping": null
+        }
+      },
+      "forward_signal_batches": 22,
+      "funding_observations": 460,
+      "funding_period_seconds_estimate": 3600.0,
+      "funding_period_source": "instrument_metadata",
+      "instrument_id": 6,
+      "last_funding_timestamp_ms": 1798344000032,
+      "mean_absolute_rate_bps": 0.24666,
+      "mean_rate_bps": 0.24665,
+      "median_absolute_rate_bps": 0.125,
+      "median_observed_interval_seconds": 3600.0,
+      "median_rate_bps": 0.125,
+      "sign_pairs": 459,
+      "sign_persistence_share": 0.9956,
+      "sign_reversal_share": 0.0044,
+      "snapshot_observations": 17899,
+      "status": "ok",
+      "symbol": "BTC-USD"
+    },
+    {
+      "annualized_mean_rate_pct_simple": 10.7466,
+      "annualized_median_rate_pct_simple": 10.95,
+      "category": "crypto",
+      "cost_coverage": {
+        "16": {
+          "periods_at_median_absolute_funding": 128.0,
+          "round_trip_cost_bps": 16.0,
+          "share_single_periods_covering_cost": 0.0
+        },
+        "9": {
+          "periods_at_median_absolute_funding": 72.0,
+          "round_trip_cost_bps": 9.0,
+          "share_single_periods_covering_cost": 0.0
+        }
+      },
+      "coverage_days": 18.708,
+      "first_funding_timestamp_ms": 1796720400036,
       "forward": {
         "480m": {
           "correlation": null,
@@ -239,212 +431,20 @@
         }
       },
       "forward_signal_batches": 18,
-      "funding_observations": 443,
-      "funding_period_seconds_estimate": 3600.0,
-      "funding_period_source": "instrument_metadata",
-      "instrument_id": 4,
-      "last_funding_timestamp_ms": 1798318800032,
-      "mean_absolute_rate_bps": 0.08332,
-      "mean_rate_bps": 0.0107,
-      "median_absolute_rate_bps": 0.0625,
-      "median_observed_interval_seconds": 3600.0,
-      "median_rate_bps": 0.0625,
-      "sign_pairs": 442,
-      "sign_persistence_share": 0.9638,
-      "sign_reversal_share": 0.0362,
-      "snapshot_observations": 18411,
-      "status": "ok",
-      "symbol": "NAS100-USD"
-    },
-    {
-      "annualized_mean_rate_pct_simple": 13.1775,
-      "annualized_median_rate_pct_simple": 6.8503,
-      "category": "commodity",
-      "cost_coverage": {
-        "16": {
-          "periods_at_median_absolute_funding": 204.604,
-          "round_trip_cost_bps": 16.0,
-          "share_single_periods_covering_cost": 0.0
-        },
-        "9": {
-          "periods_at_median_absolute_funding": 115.09,
-          "round_trip_cost_bps": 9.0,
-          "share_single_periods_covering_cost": 0.0
-        }
-      },
-      "coverage_days": 19.083,
-      "first_funding_timestamp_ms": 1796673600017,
-      "forward": {
-        "480m": {
-          "correlation": null,
-          "horizon_minutes": 480,
-          "mean_forward_return_bps": 4.9761,
-          "mean_sign_adjusted_return_bps": 4.9761,
-          "missing_signal_marks": 0,
-          "missing_target_marks": 7,
-          "n": 14,
-          "overlap_candidates_skipped": 102,
-          "sampling": "non_overlapping_received_at_windows",
-          "status": "descriptive",
-          "t_statistic_non_overlapping": null
-        },
-        "60m": {
-          "correlation": null,
-          "horizon_minutes": 60,
-          "mean_forward_return_bps": 1.4883,
-          "mean_sign_adjusted_return_bps": 1.4883,
-          "missing_signal_marks": 0,
-          "missing_target_marks": 1,
-          "n": 103,
-          "overlap_candidates_skipped": 19,
-          "sampling": "non_overlapping_received_at_windows",
-          "status": "descriptive",
-          "t_statistic_non_overlapping": null
-        }
-      },
-      "forward_signal_batches": 123,
-      "funding_observations": 459,
-      "funding_period_seconds_estimate": 3600.0,
-      "funding_period_source": "instrument_metadata",
-      "instrument_id": 5,
-      "last_funding_timestamp_ms": 1798322400027,
-      "mean_absolute_rate_bps": 0.15043,
-      "mean_rate_bps": 0.15043,
-      "median_absolute_rate_bps": 0.0782,
-      "median_observed_interval_seconds": 3600.0,
-      "median_rate_bps": 0.0782,
-      "sign_pairs": 458,
-      "sign_persistence_share": 1.0,
-      "sign_reversal_share": 0.0,
-      "snapshot_observations": 33546,
-      "status": "ok",
-      "symbol": "SILVER-USD"
-    },
-    {
-      "annualized_mean_rate_pct_simple": 21.7802,
-      "annualized_median_rate_pct_simple": 10.95,
-      "category": "crypto",
-      "cost_coverage": {
-        "16": {
-          "periods_at_median_absolute_funding": 128.0,
-          "round_trip_cost_bps": 16.0,
-          "share_single_periods_covering_cost": 0.0
-        },
-        "9": {
-          "periods_at_median_absolute_funding": 72.0,
-          "round_trip_cost_bps": 9.0,
-          "share_single_periods_covering_cost": 0.0
-        }
-      },
-      "coverage_days": 18.833,
-      "first_funding_timestamp_ms": 1796691600018,
-      "forward": {
-        "480m": {
-          "correlation": null,
-          "horizon_minutes": 480,
-          "mean_forward_return_bps": null,
-          "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 21,
-          "missing_target_marks": 0,
-          "n": 0,
-          "overlap_candidates_skipped": 0,
-          "sampling": "non_overlapping_received_at_windows",
-          "status": "insufficient_forward_sample",
-          "t_statistic_non_overlapping": null
-        },
-        "60m": {
-          "correlation": null,
-          "horizon_minutes": 60,
-          "mean_forward_return_bps": null,
-          "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 21,
-          "missing_target_marks": 0,
-          "n": 0,
-          "overlap_candidates_skipped": 0,
-          "sampling": "non_overlapping_received_at_windows",
-          "status": "insufficient_forward_sample",
-          "t_statistic_non_overlapping": null
-        }
-      },
-      "forward_signal_batches": 21,
-      "funding_observations": 453,
-      "funding_period_seconds_estimate": 3600.0,
-      "funding_period_source": "instrument_metadata",
-      "instrument_id": 6,
-      "last_funding_timestamp_ms": 1798318800035,
-      "mean_absolute_rate_bps": 0.24864,
-      "mean_rate_bps": 0.24863,
-      "median_absolute_rate_bps": 0.125,
-      "median_observed_interval_seconds": 3600.0,
-      "median_rate_bps": 0.125,
-      "sign_pairs": 452,
-      "sign_persistence_share": 0.9956,
-      "sign_reversal_share": 0.0044,
-      "snapshot_observations": 18400,
-      "status": "ok",
-      "symbol": "BTC-USD"
-    },
-    {
-      "annualized_mean_rate_pct_simple": 10.7434,
-      "annualized_median_rate_pct_simple": 10.95,
-      "category": "crypto",
-      "cost_coverage": {
-        "16": {
-          "periods_at_median_absolute_funding": 128.0,
-          "round_trip_cost_bps": 16.0,
-          "share_single_periods_covering_cost": 0.0
-        },
-        "9": {
-          "periods_at_median_absolute_funding": 72.0,
-          "round_trip_cost_bps": 9.0,
-          "share_single_periods_covering_cost": 0.0
-        }
-      },
-      "coverage_days": 18.417,
-      "first_funding_timestamp_ms": 1796720400036,
-      "forward": {
-        "480m": {
-          "correlation": null,
-          "horizon_minutes": 480,
-          "mean_forward_return_bps": null,
-          "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 16,
-          "missing_target_marks": 0,
-          "n": 0,
-          "overlap_candidates_skipped": 0,
-          "sampling": "non_overlapping_received_at_windows",
-          "status": "insufficient_forward_sample",
-          "t_statistic_non_overlapping": null
-        },
-        "60m": {
-          "correlation": null,
-          "horizon_minutes": 60,
-          "mean_forward_return_bps": null,
-          "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 16,
-          "missing_target_marks": 0,
-          "n": 0,
-          "overlap_candidates_skipped": 0,
-          "sampling": "non_overlapping_received_at_windows",
-          "status": "insufficient_forward_sample",
-          "t_statistic_non_overlapping": null
-        }
-      },
-      "forward_signal_batches": 16,
-      "funding_observations": 443,
+      "funding_observations": 450,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 7,
-      "last_funding_timestamp_ms": 1798311600034,
-      "mean_absolute_rate_bps": 0.12363,
-      "mean_rate_bps": 0.12264,
+      "last_funding_timestamp_ms": 1798336800029,
+      "mean_absolute_rate_bps": 0.12366,
+      "mean_rate_bps": 0.12268,
       "median_absolute_rate_bps": 0.125,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.125,
-      "sign_pairs": 442,
-      "sign_persistence_share": 0.991,
-      "sign_reversal_share": 0.009,
-      "snapshot_observations": 18409,
+      "sign_pairs": 449,
+      "sign_persistence_share": 0.9911,
+      "sign_reversal_share": 0.0089,
+      "snapshot_observations": 17907,
       "status": "ok",
       "symbol": "ETH-USD"
     },
@@ -508,7 +508,7 @@
       "sign_pairs": 449,
       "sign_persistence_share": 0.9287,
       "sign_reversal_share": 0.0713,
-      "snapshot_observations": 21499,
+      "snapshot_observations": 20997,
       "status": "ok",
       "symbol": "SOL-USD"
     },
@@ -528,18 +528,18 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 14.083,
-      "first_funding_timestamp_ms": 1797098400021,
+      "coverage_days": 13.875,
+      "first_funding_timestamp_ms": 1797116400024,
       "forward": {
         "480m": {
           "correlation": null,
           "horizon_minutes": 480,
-          "mean_forward_return_bps": 28.4624,
-          "mean_sign_adjusted_return_bps": 28.4624,
+          "mean_forward_return_bps": 52.7868,
+          "mean_sign_adjusted_return_bps": 52.7868,
           "missing_signal_marks": 18,
-          "missing_target_marks": 2,
-          "n": 20,
-          "overlap_candidates_skipped": 121,
+          "missing_target_marks": 4,
+          "n": 19,
+          "overlap_candidates_skipped": 115,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
           "t_statistic_non_overlapping": null
@@ -547,19 +547,19 @@
         "60m": {
           "correlation": null,
           "horizon_minutes": 60,
-          "mean_forward_return_bps": 4.8455,
-          "mean_sign_adjusted_return_bps": 4.8455,
+          "mean_forward_return_bps": 4.6841,
+          "mean_sign_adjusted_return_bps": 4.6841,
           "missing_signal_marks": 18,
           "missing_target_marks": 7,
-          "n": 84,
-          "overlap_candidates_skipped": 52,
+          "n": 81,
+          "overlap_candidates_skipped": 50,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 161,
-      "funding_observations": 339,
+      "forward_signal_batches": 156,
+      "funding_observations": 334,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 9,
@@ -569,10 +569,10 @@
       "median_absolute_rate_bps": 0.0625,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.0625,
-      "sign_pairs": 338,
+      "sign_pairs": 333,
       "sign_persistence_share": 1.0,
       "sign_reversal_share": 0.0,
-      "snapshot_observations": 18859,
+      "snapshot_observations": 18356,
       "status": "ok",
       "symbol": "SPCX-USD"
     },
@@ -592,7 +592,7 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 18.833,
+      "coverage_days": 18.958,
       "first_funding_timestamp_ms": 1796688000043,
       "forward": {
         "480m": {
@@ -600,7 +600,7 @@
           "horizon_minutes": 480,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 22,
+          "missing_signal_marks": 23,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -613,7 +613,7 @@
           "horizon_minutes": 60,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 22,
+          "missing_signal_marks": 23,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -622,26 +622,26 @@
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 22,
-      "funding_observations": 453,
+      "forward_signal_batches": 23,
+      "funding_observations": 456,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 10,
-      "last_funding_timestamp_ms": 1798315200042,
+      "last_funding_timestamp_ms": 1798326000030,
       "mean_absolute_rate_bps": 0.125,
       "mean_rate_bps": 0.125,
       "median_absolute_rate_bps": 0.125,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.125,
-      "sign_pairs": 452,
+      "sign_pairs": 455,
       "sign_persistence_share": 1.0,
       "sign_reversal_share": 0.0,
-      "snapshot_observations": 18413,
+      "snapshot_observations": 17909,
       "status": "ok",
       "symbol": "HYPE-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 6.8592,
+      "annualized_mean_rate_pct_simple": 6.8468,
       "annualized_median_rate_pct_simple": 5.475,
       "category": "equity",
       "cost_coverage": {
@@ -656,18 +656,18 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 13.792,
-      "first_funding_timestamp_ms": 1797098400022,
+      "coverage_days": 14.125,
+      "first_funding_timestamp_ms": 1797116400025,
       "forward": {
         "480m": {
           "correlation": null,
           "horizon_minutes": 480,
-          "mean_forward_return_bps": 41.9018,
-          "mean_sign_adjusted_return_bps": 41.9018,
-          "missing_signal_marks": 19,
-          "missing_target_marks": 3,
+          "mean_forward_return_bps": 22.4424,
+          "mean_sign_adjusted_return_bps": 22.4424,
+          "missing_signal_marks": 20,
+          "missing_target_marks": 2,
           "n": 19,
-          "overlap_candidates_skipped": 112,
+          "overlap_candidates_skipped": 108,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
           "t_statistic_non_overlapping": null
@@ -675,37 +675,37 @@
         "60m": {
           "correlation": null,
           "horizon_minutes": 60,
-          "mean_forward_return_bps": 9.8818,
-          "mean_sign_adjusted_return_bps": 9.8818,
-          "missing_signal_marks": 19,
+          "mean_forward_return_bps": 10.3518,
+          "mean_sign_adjusted_return_bps": 10.3518,
+          "missing_signal_marks": 20,
           "missing_target_marks": 7,
-          "n": 81,
-          "overlap_candidates_skipped": 46,
+          "n": 78,
+          "overlap_candidates_skipped": 44,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 153,
-      "funding_observations": 332,
+      "forward_signal_batches": 149,
+      "funding_observations": 340,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 11,
-      "last_funding_timestamp_ms": 1798290000036,
-      "mean_absolute_rate_bps": 0.0783,
-      "mean_rate_bps": 0.0783,
+      "last_funding_timestamp_ms": 1798336800031,
+      "mean_absolute_rate_bps": 0.07816,
+      "mean_rate_bps": 0.07816,
       "median_absolute_rate_bps": 0.0625,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.0625,
-      "sign_pairs": 331,
+      "sign_pairs": 339,
       "sign_persistence_share": 1.0,
       "sign_reversal_share": 0.0,
-      "snapshot_observations": 18317,
+      "snapshot_observations": 17816,
       "status": "ok",
       "symbol": "MU-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 6.2257,
+      "annualized_mean_rate_pct_simple": 6.4352,
       "annualized_median_rate_pct_simple": 5.475,
       "category": "equity",
       "cost_coverage": {
@@ -720,18 +720,18 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 13.75,
-      "first_funding_timestamp_ms": 1797098400022,
+      "coverage_days": 14.0,
+      "first_funding_timestamp_ms": 1797116400025,
       "forward": {
         "480m": {
           "correlation": null,
           "horizon_minutes": 480,
-          "mean_forward_return_bps": 6.3098,
-          "mean_sign_adjusted_return_bps": 6.3098,
-          "missing_signal_marks": 15,
-          "missing_target_marks": 3,
-          "n": 14,
-          "overlap_candidates_skipped": 74,
+          "mean_forward_return_bps": 14.193,
+          "mean_sign_adjusted_return_bps": 14.193,
+          "missing_signal_marks": 16,
+          "missing_target_marks": 4,
+          "n": 13,
+          "overlap_candidates_skipped": 69,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
           "t_statistic_non_overlapping": null
@@ -739,32 +739,32 @@
         "60m": {
           "correlation": null,
           "horizon_minutes": 60,
-          "mean_forward_return_bps": 28.8022,
-          "mean_sign_adjusted_return_bps": 28.8022,
-          "missing_signal_marks": 16,
+          "mean_forward_return_bps": 30.7679,
+          "mean_sign_adjusted_return_bps": 30.7679,
+          "missing_signal_marks": 17,
           "missing_target_marks": 6,
-          "n": 56,
-          "overlap_candidates_skipped": 28,
+          "n": 53,
+          "overlap_candidates_skipped": 26,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 106,
-      "funding_observations": 279,
+      "forward_signal_batches": 102,
+      "funding_observations": 285,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 13,
-      "last_funding_timestamp_ms": 1798286400040,
-      "mean_absolute_rate_bps": 0.07107,
-      "mean_rate_bps": 0.07107,
+      "last_funding_timestamp_ms": 1798326000031,
+      "mean_absolute_rate_bps": 0.07346,
+      "mean_rate_bps": 0.07346,
       "median_absolute_rate_bps": 0.0625,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.0625,
-      "sign_pairs": 278,
+      "sign_pairs": 284,
       "sign_persistence_share": 1.0,
       "sign_reversal_share": 0.0,
-      "snapshot_observations": 16891,
+      "snapshot_observations": 16390,
       "status": "ok",
       "symbol": "SKHY-USD"
     },
@@ -828,12 +828,12 @@
       "sign_pairs": 388,
       "sign_persistence_share": 0.8608,
       "sign_reversal_share": 0.1392,
-      "snapshot_observations": 16413,
+      "snapshot_observations": 15957,
       "status": "ok",
       "symbol": "SKHYNIX-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 5.4339,
+      "annualized_mean_rate_pct_simple": 5.4351,
       "annualized_median_rate_pct_simple": 5.475,
       "category": "equity",
       "cost_coverage": {
@@ -848,7 +848,7 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 18.167,
+      "coverage_days": 18.708,
       "first_funding_timestamp_ms": 1796720400038,
       "forward": {
         "480m": {
@@ -856,7 +856,7 @@
           "horizon_minutes": 480,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 18,
+          "missing_signal_marks": 19,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -869,7 +869,7 @@
           "horizon_minutes": 60,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 18,
+          "missing_signal_marks": 19,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -878,21 +878,21 @@
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 18,
-      "funding_observations": 437,
+      "forward_signal_batches": 19,
+      "funding_observations": 450,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 15,
-      "last_funding_timestamp_ms": 1798290000036,
-      "mean_absolute_rate_bps": 0.06218,
-      "mean_rate_bps": 0.06203,
+      "last_funding_timestamp_ms": 1798336800031,
+      "mean_absolute_rate_bps": 0.06219,
+      "mean_rate_bps": 0.06204,
       "median_absolute_rate_bps": 0.0625,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.0625,
-      "sign_pairs": 436,
-      "sign_persistence_share": 0.9954,
-      "sign_reversal_share": 0.0046,
-      "snapshot_observations": 1729,
+      "sign_pairs": 449,
+      "sign_persistence_share": 0.9955,
+      "sign_reversal_share": 0.0045,
+      "snapshot_observations": 1808,
       "status": "ok",
       "symbol": "AAPL-USD"
     },
@@ -956,27 +956,27 @@
       "sign_pairs": 455,
       "sign_persistence_share": 1.0,
       "sign_reversal_share": 0.0,
-      "snapshot_observations": 1745,
+      "snapshot_observations": 1824,
       "status": "ok",
       "symbol": "MSFT-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 21.4019,
-      "annualized_median_rate_pct_simple": 19.9202,
+      "annualized_mean_rate_pct_simple": 21.2821,
+      "annualized_median_rate_pct_simple": 19.1406,
       "category": "equity",
       "cost_coverage": {
         "16": {
-          "periods_at_median_absolute_funding": 70.361,
+          "periods_at_median_absolute_funding": 73.227,
           "round_trip_cost_bps": 16.0,
           "share_single_periods_covering_cost": 0.0
         },
         "9": {
-          "periods_at_median_absolute_funding": 39.578,
+          "periods_at_median_absolute_funding": 41.19,
           "round_trip_cost_bps": 9.0,
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 18.833,
+      "coverage_days": 19.125,
       "first_funding_timestamp_ms": 1796688000044,
       "forward": {
         "480m": {
@@ -984,7 +984,7 @@
           "horizon_minutes": 480,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 12,
+          "missing_signal_marks": 14,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -997,7 +997,7 @@
           "horizon_minutes": 60,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 12,
+          "missing_signal_marks": 14,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -1006,26 +1006,26 @@
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 12,
-      "funding_observations": 453,
+      "forward_signal_batches": 14,
+      "funding_observations": 460,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 17,
-      "last_funding_timestamp_ms": 1798315200042,
-      "mean_absolute_rate_bps": 0.24431,
-      "mean_rate_bps": 0.24431,
-      "median_absolute_rate_bps": 0.2274,
+      "last_funding_timestamp_ms": 1798340400032,
+      "mean_absolute_rate_bps": 0.24295,
+      "mean_rate_bps": 0.24295,
+      "median_absolute_rate_bps": 0.2185,
       "median_observed_interval_seconds": 3600.0,
-      "median_rate_bps": 0.2274,
-      "sign_pairs": 452,
+      "median_rate_bps": 0.2185,
+      "sign_pairs": 459,
       "sign_persistence_share": 1.0,
       "sign_reversal_share": 0.0,
-      "snapshot_observations": 1747,
+      "snapshot_observations": 1826,
       "status": "ok",
       "symbol": "GOOG-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 5.059,
+      "annualized_mean_rate_pct_simple": 5.0689,
       "annualized_median_rate_pct_simple": 5.475,
       "category": "equity",
       "cost_coverage": {
@@ -1040,7 +1040,7 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 18.792,
+      "coverage_days": 19.25,
       "first_funding_timestamp_ms": 1796673600036,
       "forward": {
         "480m": {
@@ -1048,7 +1048,7 @@
           "horizon_minutes": 480,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 21,
+          "missing_signal_marks": 23,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -1061,7 +1061,7 @@
           "horizon_minutes": 60,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 21,
+          "missing_signal_marks": 23,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -1070,52 +1070,52 @@
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 21,
-      "funding_observations": 452,
+      "forward_signal_batches": 23,
+      "funding_observations": 463,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 18,
-      "last_funding_timestamp_ms": 1798297200042,
-      "mean_absolute_rate_bps": 0.07035,
-      "mean_rate_bps": 0.05775,
+      "last_funding_timestamp_ms": 1798336800032,
+      "mean_absolute_rate_bps": 0.07016,
+      "mean_rate_bps": 0.05786,
       "median_absolute_rate_bps": 0.0625,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.0625,
-      "sign_pairs": 451,
-      "sign_persistence_share": 0.9446,
-      "sign_reversal_share": 0.0554,
-      "snapshot_observations": 1742,
+      "sign_pairs": 462,
+      "sign_persistence_share": 0.9459,
+      "sign_reversal_share": 0.0541,
+      "snapshot_observations": 1822,
       "status": "ok",
       "symbol": "AMZN-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 25.0394,
-      "annualized_median_rate_pct_simple": 18.3697,
+      "annualized_mean_rate_pct_simple": 25.0451,
+      "annualized_median_rate_pct_simple": 18.6763,
       "category": "equity",
       "cost_coverage": {
         "16": {
-          "periods_at_median_absolute_funding": 76.299,
+          "periods_at_median_absolute_funding": 75.047,
           "round_trip_cost_bps": 16.0,
           "share_single_periods_covering_cost": 0.0
         },
         "9": {
-          "periods_at_median_absolute_funding": 42.918,
+          "periods_at_median_absolute_funding": 42.214,
           "round_trip_cost_bps": 9.0,
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 19.083,
+      "coverage_days": 19.333,
       "first_funding_timestamp_ms": 1796673600038,
       "forward": {
         "480m": {
           "correlation": null,
           "horizon_minutes": 480,
-          "mean_forward_return_bps": -0.153,
-          "mean_sign_adjusted_return_bps": -0.153,
+          "mean_forward_return_bps": -0.112,
+          "mean_sign_adjusted_return_bps": -0.112,
           "missing_signal_marks": 0,
-          "missing_target_marks": 5,
-          "n": 20,
-          "overlap_candidates_skipped": 141,
+          "missing_target_marks": 2,
+          "n": 21,
+          "overlap_candidates_skipped": 148,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
           "t_statistic_non_overlapping": null
@@ -1123,32 +1123,32 @@
         "60m": {
           "correlation": null,
           "horizon_minutes": 60,
-          "mean_forward_return_bps": -0.5861,
-          "mean_sign_adjusted_return_bps": -0.5861,
+          "mean_forward_return_bps": -0.6451,
+          "mean_sign_adjusted_return_bps": -0.6451,
           "missing_signal_marks": 0,
           "missing_target_marks": 4,
-          "n": 125,
+          "n": 130,
           "overlap_candidates_skipped": 37,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 166,
-      "funding_observations": 459,
+      "forward_signal_batches": 171,
+      "funding_observations": 465,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 19,
-      "last_funding_timestamp_ms": 1798322400033,
-      "mean_absolute_rate_bps": 0.28584,
-      "mean_rate_bps": 0.28584,
-      "median_absolute_rate_bps": 0.2097,
+      "last_funding_timestamp_ms": 1798344000037,
+      "mean_absolute_rate_bps": 0.2859,
+      "mean_rate_bps": 0.2859,
+      "median_absolute_rate_bps": 0.2132,
       "median_observed_interval_seconds": 3600.0,
-      "median_rate_bps": 0.2097,
-      "sign_pairs": 458,
+      "median_rate_bps": 0.2132,
+      "sign_pairs": 464,
       "sign_persistence_share": 1.0,
       "sign_reversal_share": 0.0,
-      "snapshot_observations": 16882,
+      "snapshot_observations": 17407,
       "status": "ok",
       "symbol": "NVDA-USD"
     },
@@ -1212,7 +1212,7 @@
       "sign_pairs": 438,
       "sign_persistence_share": 1.0,
       "sign_reversal_share": 0.0,
-      "snapshot_observations": 1745,
+      "snapshot_observations": 1824,
       "status": "ok",
       "symbol": "META-USD"
     },
@@ -1276,7 +1276,7 @@
       "sign_pairs": 452,
       "sign_persistence_share": 0.9845,
       "sign_reversal_share": 0.0155,
-      "snapshot_observations": 1738,
+      "snapshot_observations": 1817,
       "status": "ok",
       "symbol": "TSLA-USD"
     },
@@ -1340,12 +1340,12 @@
       "sign_pairs": 455,
       "sign_persistence_share": 0.9736,
       "sign_reversal_share": 0.0264,
-      "snapshot_observations": 1743,
+      "snapshot_observations": 1822,
       "status": "ok",
       "symbol": "AMD-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 5.3297,
+      "annualized_mean_rate_pct_simple": 5.3316,
       "annualized_median_rate_pct_simple": 5.475,
       "category": "equity",
       "cost_coverage": {
@@ -1360,7 +1360,7 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 18.625,
+      "coverage_days": 18.875,
       "first_funding_timestamp_ms": 1796695200040,
       "forward": {
         "480m": {
@@ -1368,7 +1368,7 @@
           "horizon_minutes": 480,
           "mean_forward_return_bps": -28.3506,
           "mean_sign_adjusted_return_bps": 28.3506,
-          "missing_signal_marks": 17,
+          "missing_signal_marks": 18,
           "missing_target_marks": 0,
           "n": 1,
           "overlap_candidates_skipped": 1,
@@ -1381,7 +1381,7 @@
           "horizon_minutes": 60,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 18,
+          "missing_signal_marks": 19,
           "missing_target_marks": 1,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -1390,21 +1390,21 @@
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 19,
-      "funding_observations": 448,
+      "forward_signal_batches": 20,
+      "funding_observations": 454,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 23,
-      "last_funding_timestamp_ms": 1798304400040,
-      "mean_absolute_rate_bps": 0.06332,
-      "mean_rate_bps": 0.06084,
+      "last_funding_timestamp_ms": 1798326000035,
+      "mean_absolute_rate_bps": 0.06331,
+      "mean_rate_bps": 0.06086,
       "median_absolute_rate_bps": 0.0625,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.0625,
-      "sign_pairs": 447,
-      "sign_persistence_share": 0.9955,
-      "sign_reversal_share": 0.0045,
-      "snapshot_observations": 1865,
+      "sign_pairs": 453,
+      "sign_persistence_share": 0.9956,
+      "sign_reversal_share": 0.0044,
+      "snapshot_observations": 1944,
       "status": "ok",
       "symbol": "INTC-USD"
     },
@@ -1468,7 +1468,7 @@
       "sign_pairs": 434,
       "sign_persistence_share": 0.9493,
       "sign_reversal_share": 0.0507,
-      "snapshot_observations": 1732,
+      "snapshot_observations": 1811,
       "status": "ok",
       "symbol": "AVGO-USD"
     },
@@ -1532,7 +1532,7 @@
       "sign_pairs": 442,
       "sign_persistence_share": 0.9548,
       "sign_reversal_share": 0.0452,
-      "snapshot_observations": 1744,
+      "snapshot_observations": 1823,
       "status": "ok",
       "symbol": "QCOM-USD"
     },
@@ -1596,12 +1596,12 @@
       "sign_pairs": 450,
       "sign_persistence_share": 0.9333,
       "sign_reversal_share": 0.0667,
-      "snapshot_observations": 1764,
+      "snapshot_observations": 1843,
       "status": "ok",
       "symbol": "ARM-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 2.1532,
+      "annualized_mean_rate_pct_simple": 2.1856,
       "annualized_median_rate_pct_simple": 5.475,
       "category": "equity",
       "cost_coverage": {
@@ -1616,7 +1616,7 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 16.875,
+      "coverage_days": 17.042,
       "first_funding_timestamp_ms": 1796864400079,
       "forward": {
         "480m": {
@@ -1624,7 +1624,7 @@
           "horizon_minutes": 480,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 9,
+          "missing_signal_marks": 10,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -1637,7 +1637,7 @@
           "horizon_minutes": 60,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 9,
+          "missing_signal_marks": 10,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -1646,41 +1646,41 @@
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 9,
-      "funding_observations": 406,
+      "forward_signal_batches": 10,
+      "funding_observations": 410,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 27,
-      "last_funding_timestamp_ms": 1798322400035,
-      "mean_absolute_rate_bps": 0.08546,
-      "mean_rate_bps": 0.02458,
+      "last_funding_timestamp_ms": 1798336800033,
+      "mean_absolute_rate_bps": 0.08524,
+      "mean_rate_bps": 0.02495,
       "median_absolute_rate_bps": 0.0625,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.0625,
-      "sign_pairs": 405,
-      "sign_persistence_share": 0.9012,
-      "sign_reversal_share": 0.0988,
-      "snapshot_observations": 1745,
+      "sign_pairs": 409,
+      "sign_persistence_share": 0.9022,
+      "sign_reversal_share": 0.0978,
+      "snapshot_observations": 1824,
       "status": "ok",
       "symbol": "TSM-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 12.6062,
-      "annualized_median_rate_pct_simple": 7.0255,
+      "annualized_mean_rate_pct_simple": 12.5161,
+      "annualized_median_rate_pct_simple": 6.6751,
       "category": "equity",
       "cost_coverage": {
         "16": {
-          "periods_at_median_absolute_funding": 194.175,
+          "periods_at_median_absolute_funding": 199.501,
           "round_trip_cost_bps": 16.0,
           "share_single_periods_covering_cost": 0.0
         },
         "9": {
-          "periods_at_median_absolute_funding": 109.223,
+          "periods_at_median_absolute_funding": 112.219,
           "round_trip_cost_bps": 9.0,
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 18.75,
+      "coverage_days": 19.083,
       "first_funding_timestamp_ms": 1796680800038,
       "forward": {
         "480m": {
@@ -1688,7 +1688,7 @@
           "horizon_minutes": 480,
           "mean_forward_return_bps": -354.8226,
           "mean_sign_adjusted_return_bps": -354.8226,
-          "missing_signal_marks": 21,
+          "missing_signal_marks": 22,
           "missing_target_marks": 0,
           "n": 1,
           "overlap_candidates_skipped": 5,
@@ -1701,7 +1701,7 @@
           "horizon_minutes": 60,
           "mean_forward_return_bps": -27.4309,
           "mean_sign_adjusted_return_bps": -27.4309,
-          "missing_signal_marks": 22,
+          "missing_signal_marks": 23,
           "missing_target_marks": 0,
           "n": 3,
           "overlap_candidates_skipped": 2,
@@ -1710,26 +1710,26 @@
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 27,
-      "funding_observations": 451,
+      "forward_signal_batches": 28,
+      "funding_observations": 459,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 28,
-      "last_funding_timestamp_ms": 1798300800037,
-      "mean_absolute_rate_bps": 0.1474,
-      "mean_rate_bps": 0.14391,
-      "median_absolute_rate_bps": 0.0824,
+      "last_funding_timestamp_ms": 1798329600040,
+      "mean_absolute_rate_bps": 0.14631,
+      "mean_rate_bps": 0.14288,
+      "median_absolute_rate_bps": 0.0802,
       "median_observed_interval_seconds": 3600.0,
-      "median_rate_bps": 0.0802,
-      "sign_pairs": 450,
-      "sign_persistence_share": 0.9822,
-      "sign_reversal_share": 0.0178,
-      "snapshot_observations": 2058,
+      "median_rate_bps": 0.0762,
+      "sign_pairs": 458,
+      "sign_persistence_share": 0.9825,
+      "sign_reversal_share": 0.0175,
+      "snapshot_observations": 2138,
       "status": "ok",
       "symbol": "ASML-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 4.3359,
+      "annualized_mean_rate_pct_simple": 4.4007,
       "annualized_median_rate_pct_simple": 5.475,
       "category": "equity",
       "cost_coverage": {
@@ -1744,7 +1744,7 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 4.833,
+      "coverage_days": 5.125,
       "first_funding_timestamp_ms": 1797897600035,
       "forward": {
         "480m": {
@@ -1752,7 +1752,7 @@
           "horizon_minutes": 480,
           "mean_forward_return_bps": -206.7308,
           "mean_sign_adjusted_return_bps": -206.7308,
-          "missing_signal_marks": 15,
+          "missing_signal_marks": 16,
           "missing_target_marks": 0,
           "n": 2,
           "overlap_candidates_skipped": 5,
@@ -1765,7 +1765,7 @@
           "horizon_minutes": 60,
           "mean_forward_return_bps": -97.8263,
           "mean_sign_adjusted_return_bps": -97.8263,
-          "missing_signal_marks": 16,
+          "missing_signal_marks": 17,
           "missing_target_marks": 0,
           "n": 3,
           "overlap_candidates_skipped": 3,
@@ -1774,26 +1774,26 @@
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 22,
-      "funding_observations": 116,
+      "forward_signal_batches": 23,
+      "funding_observations": 123,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 29,
-      "last_funding_timestamp_ms": 1798315200045,
-      "mean_absolute_rate_bps": 0.06711,
-      "mean_rate_bps": 0.0495,
+      "last_funding_timestamp_ms": 1798340400035,
+      "mean_absolute_rate_bps": 0.06684,
+      "mean_rate_bps": 0.05024,
       "median_absolute_rate_bps": 0.0625,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.0625,
-      "sign_pairs": 115,
-      "sign_persistence_share": 0.9826,
-      "sign_reversal_share": 0.0174,
-      "snapshot_observations": 2050,
+      "sign_pairs": 122,
+      "sign_persistence_share": 0.9836,
+      "sign_reversal_share": 0.0164,
+      "snapshot_observations": 2129,
       "status": "ok",
       "symbol": "SNDK-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 5.4394,
+      "annualized_mean_rate_pct_simple": 5.4742,
       "annualized_median_rate_pct_simple": 5.475,
       "category": "index",
       "cost_coverage": {
@@ -1808,7 +1808,7 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 18.708,
+      "coverage_days": 18.958,
       "first_funding_timestamp_ms": 1796706000027,
       "forward": {
         "480m": {
@@ -1817,7 +1817,7 @@
           "mean_forward_return_bps": -1.7883,
           "mean_sign_adjusted_return_bps": -1.7883,
           "missing_signal_marks": 3,
-          "missing_target_marks": 2,
+          "missing_target_marks": 7,
           "n": 12,
           "overlap_candidates_skipped": 68,
           "sampling": "non_overlapping_received_at_windows",
@@ -1825,34 +1825,34 @@
           "t_statistic_non_overlapping": null
         },
         "60m": {
-          "correlation": -0.01089,
+          "correlation": -0.01022,
           "horizon_minutes": 60,
-          "mean_forward_return_bps": -0.6523,
-          "mean_sign_adjusted_return_bps": -0.7258,
+          "mean_forward_return_bps": -0.4709,
+          "mean_sign_adjusted_return_bps": -0.5398,
           "missing_signal_marks": 4,
           "missing_target_marks": 1,
-          "n": 74,
+          "n": 79,
           "overlap_candidates_skipped": 6,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
-          "t_statistic_non_overlapping": -0.092
+          "t_statistic_non_overlapping": -0.09
         }
       },
-      "forward_signal_batches": 85,
-      "funding_observations": 450,
+      "forward_signal_batches": 90,
+      "funding_observations": 456,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 30,
-      "last_funding_timestamp_ms": 1798322400035,
-      "mean_absolute_rate_bps": 0.0905,
-      "mean_rate_bps": 0.06209,
+      "last_funding_timestamp_ms": 1798344000039,
+      "mean_absolute_rate_bps": 0.09053,
+      "mean_rate_bps": 0.06249,
       "median_absolute_rate_bps": 0.0625,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.0625,
-      "sign_pairs": 449,
-      "sign_persistence_share": 0.9555,
-      "sign_reversal_share": 0.0445,
-      "snapshot_observations": 9192,
+      "sign_pairs": 455,
+      "sign_persistence_share": 0.956,
+      "sign_reversal_share": 0.044,
+      "snapshot_observations": 9716,
       "status": "ok",
       "symbol": "DRAM-USD"
     },
@@ -1872,18 +1872,18 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 19.083,
+      "coverage_days": 19.333,
       "first_funding_timestamp_ms": 1796673600040,
       "forward": {
         "480m": {
           "correlation": null,
           "horizon_minutes": 480,
-          "mean_forward_return_bps": 82.6392,
-          "mean_sign_adjusted_return_bps": 82.6392,
+          "mean_forward_return_bps": 84.4701,
+          "mean_sign_adjusted_return_bps": 84.4701,
           "missing_signal_marks": 0,
-          "missing_target_marks": 4,
-          "n": 14,
-          "overlap_candidates_skipped": 104,
+          "missing_target_marks": 1,
+          "n": 15,
+          "overlap_candidates_skipped": 112,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
           "t_statistic_non_overlapping": null
@@ -1891,32 +1891,32 @@
         "60m": {
           "correlation": null,
           "horizon_minutes": 60,
-          "mean_forward_return_bps": 13.7777,
-          "mean_sign_adjusted_return_bps": 13.7777,
+          "mean_forward_return_bps": 12.5404,
+          "mean_sign_adjusted_return_bps": 12.5404,
           "missing_signal_marks": 0,
-          "missing_target_marks": 0,
-          "n": 87,
-          "overlap_candidates_skipped": 35,
+          "missing_target_marks": 1,
+          "n": 90,
+          "overlap_candidates_skipped": 37,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 122,
-      "funding_observations": 459,
+      "forward_signal_batches": 128,
+      "funding_observations": 465,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 31,
-      "last_funding_timestamp_ms": 1798322400035,
+      "last_funding_timestamp_ms": 1798344000039,
       "mean_absolute_rate_bps": 0.125,
       "mean_rate_bps": 0.125,
       "median_absolute_rate_bps": 0.125,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.125,
-      "sign_pairs": 458,
+      "sign_pairs": 464,
       "sign_persistence_share": 1.0,
       "sign_reversal_share": 0.0,
-      "snapshot_observations": 16888,
+      "snapshot_observations": 17413,
       "status": "ok",
       "symbol": "PUMP-USD"
     },
@@ -1980,7 +1980,7 @@
       "sign_pairs": 441,
       "sign_persistence_share": 1.0,
       "sign_reversal_share": 0.0,
-      "snapshot_observations": 1738,
+      "snapshot_observations": 1816,
       "status": "ok",
       "symbol": "ZEC-USD"
     },
@@ -2000,18 +2000,18 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 18.917,
+      "coverage_days": 19.208,
       "first_funding_timestamp_ms": 1796684400040,
       "forward": {
         "480m": {
           "correlation": null,
           "horizon_minutes": 480,
-          "mean_forward_return_bps": 61.4236,
-          "mean_sign_adjusted_return_bps": 61.4236,
+          "mean_forward_return_bps": 52.6485,
+          "mean_sign_adjusted_return_bps": 52.6485,
           "missing_signal_marks": 0,
-          "missing_target_marks": 3,
-          "n": 14,
-          "overlap_candidates_skipped": 90,
+          "missing_target_marks": 1,
+          "n": 15,
+          "overlap_candidates_skipped": 96,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
           "t_statistic_non_overlapping": null
@@ -2019,37 +2019,37 @@
         "60m": {
           "correlation": null,
           "horizon_minutes": 60,
-          "mean_forward_return_bps": 6.451,
-          "mean_sign_adjusted_return_bps": 6.451,
+          "mean_forward_return_bps": 6.0167,
+          "mean_sign_adjusted_return_bps": 6.0167,
           "missing_signal_marks": 0,
-          "missing_target_marks": 0,
-          "n": 94,
+          "missing_target_marks": 1,
+          "n": 98,
           "overlap_candidates_skipped": 13,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 107,
-      "funding_observations": 455,
+      "forward_signal_batches": 112,
+      "funding_observations": 462,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 33,
-      "last_funding_timestamp_ms": 1798318800043,
+      "last_funding_timestamp_ms": 1798344000039,
       "mean_absolute_rate_bps": 0.125,
       "mean_rate_bps": 0.125,
       "median_absolute_rate_bps": 0.125,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.125,
-      "sign_pairs": 454,
+      "sign_pairs": 461,
       "sign_persistence_share": 1.0,
       "sign_reversal_share": 0.0,
-      "snapshot_observations": 16841,
+      "snapshot_observations": 17366,
       "status": "ok",
       "symbol": "XRP-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 12.3335,
+      "annualized_mean_rate_pct_simple": 12.3156,
       "annualized_median_rate_pct_simple": 10.95,
       "category": "crypto",
       "cost_coverage": {
@@ -2064,18 +2064,18 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 18.958,
+      "coverage_days": 19.208,
       "first_funding_timestamp_ms": 1796684400040,
       "forward": {
         "480m": {
           "correlation": null,
           "horizon_minutes": 480,
-          "mean_forward_return_bps": 63.0351,
-          "mean_sign_adjusted_return_bps": 63.0351,
+          "mean_forward_return_bps": 76.217,
+          "mean_sign_adjusted_return_bps": 76.217,
           "missing_signal_marks": 0,
-          "missing_target_marks": 4,
-          "n": 14,
-          "overlap_candidates_skipped": 91,
+          "missing_target_marks": 1,
+          "n": 15,
+          "overlap_candidates_skipped": 98,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
           "t_statistic_non_overlapping": null
@@ -2083,37 +2083,37 @@
         "60m": {
           "correlation": null,
           "horizon_minutes": 60,
-          "mean_forward_return_bps": 9.9157,
-          "mean_sign_adjusted_return_bps": 9.9157,
+          "mean_forward_return_bps": 9.5063,
+          "mean_sign_adjusted_return_bps": 9.5063,
           "missing_signal_marks": 0,
           "missing_target_marks": 1,
-          "n": 90,
-          "overlap_candidates_skipped": 18,
+          "n": 93,
+          "overlap_candidates_skipped": 20,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 109,
-      "funding_observations": 456,
+      "forward_signal_batches": 114,
+      "funding_observations": 462,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 34,
-      "last_funding_timestamp_ms": 1798322400035,
-      "mean_absolute_rate_bps": 0.14079,
-      "mean_rate_bps": 0.14079,
+      "last_funding_timestamp_ms": 1798344000039,
+      "mean_absolute_rate_bps": 0.14059,
+      "mean_rate_bps": 0.14059,
       "median_absolute_rate_bps": 0.125,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.125,
-      "sign_pairs": 455,
+      "sign_pairs": 461,
       "sign_persistence_share": 1.0,
       "sign_reversal_share": 0.0,
-      "snapshot_observations": 16884,
+      "snapshot_observations": 17409,
       "status": "ok",
       "symbol": "LIT-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 10.9397,
+      "annualized_mean_rate_pct_simple": 10.9398,
       "annualized_median_rate_pct_simple": 10.95,
       "category": "crypto",
       "cost_coverage": {
@@ -2128,18 +2128,18 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 19.083,
+      "coverage_days": 19.292,
       "first_funding_timestamp_ms": 1796673600040,
       "forward": {
         "480m": {
           "correlation": null,
           "horizon_minutes": 480,
-          "mean_forward_return_bps": -12.7088,
-          "mean_sign_adjusted_return_bps": -12.7088,
+          "mean_forward_return_bps": -30.084,
+          "mean_sign_adjusted_return_bps": -30.084,
           "missing_signal_marks": 0,
-          "missing_target_marks": 4,
-          "n": 14,
-          "overlap_candidates_skipped": 94,
+          "missing_target_marks": 0,
+          "n": 15,
+          "overlap_candidates_skipped": 102,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
           "t_statistic_non_overlapping": null
@@ -2147,32 +2147,32 @@
         "60m": {
           "correlation": null,
           "horizon_minutes": 60,
-          "mean_forward_return_bps": 0.0466,
-          "mean_sign_adjusted_return_bps": 0.0466,
+          "mean_forward_return_bps": 0.6098,
+          "mean_sign_adjusted_return_bps": 0.6098,
           "missing_signal_marks": 0,
-          "missing_target_marks": 2,
-          "n": 81,
-          "overlap_candidates_skipped": 29,
+          "missing_target_marks": 1,
+          "n": 85,
+          "overlap_candidates_skipped": 31,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 112,
-      "funding_observations": 459,
+      "forward_signal_batches": 117,
+      "funding_observations": 464,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 35,
-      "last_funding_timestamp_ms": 1798322400035,
+      "last_funding_timestamp_ms": 1798340400036,
       "mean_absolute_rate_bps": 0.12488,
       "mean_rate_bps": 0.12488,
       "median_absolute_rate_bps": 0.125,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.125,
-      "sign_pairs": 458,
+      "sign_pairs": 463,
       "sign_persistence_share": 1.0,
       "sign_reversal_share": 0.0,
-      "snapshot_observations": 16827,
+      "snapshot_observations": 17352,
       "status": "ok",
       "symbol": "KPEPE-USD"
     },
@@ -2236,12 +2236,76 @@
       "sign_pairs": 446,
       "sign_persistence_share": 0.8857,
       "sign_reversal_share": 0.1143,
-      "snapshot_observations": 1734,
+      "snapshot_observations": 1813,
       "status": "ok",
       "symbol": "HOOD-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 6.0099,
+      "annualized_mean_rate_pct_simple": 5.9973,
+      "annualized_median_rate_pct_simple": 5.475,
+      "category": "equity",
+      "cost_coverage": {
+        "16": {
+          "periods_at_median_absolute_funding": 256.0,
+          "round_trip_cost_bps": 16.0,
+          "share_single_periods_covering_cost": 0.0
+        },
+        "9": {
+          "periods_at_median_absolute_funding": 144.0,
+          "round_trip_cost_bps": 9.0,
+          "share_single_periods_covering_cost": 0.0
+        }
+      },
+      "coverage_days": 19.333,
+      "first_funding_timestamp_ms": 1796673600040,
+      "forward": {
+        "480m": {
+          "correlation": null,
+          "horizon_minutes": 480,
+          "mean_forward_return_bps": 712.1963,
+          "mean_sign_adjusted_return_bps": 712.1963,
+          "missing_signal_marks": 20,
+          "missing_target_marks": 0,
+          "n": 1,
+          "overlap_candidates_skipped": 2,
+          "sampling": "non_overlapping_received_at_windows",
+          "status": "insufficient_forward_sample",
+          "t_statistic_non_overlapping": null
+        },
+        "60m": {
+          "correlation": null,
+          "horizon_minutes": 60,
+          "mean_forward_return_bps": 41.2967,
+          "mean_sign_adjusted_return_bps": 41.2967,
+          "missing_signal_marks": 21,
+          "missing_target_marks": 0,
+          "n": 1,
+          "overlap_candidates_skipped": 1,
+          "sampling": "non_overlapping_received_at_windows",
+          "status": "insufficient_forward_sample",
+          "t_statistic_non_overlapping": null
+        }
+      },
+      "forward_signal_batches": 23,
+      "funding_observations": 465,
+      "funding_period_seconds_estimate": 3600.0,
+      "funding_period_source": "instrument_metadata",
+      "instrument_id": 37,
+      "last_funding_timestamp_ms": 1798344000039,
+      "mean_absolute_rate_bps": 0.0688,
+      "mean_rate_bps": 0.06846,
+      "median_absolute_rate_bps": 0.0625,
+      "median_observed_interval_seconds": 3600.0,
+      "median_rate_bps": 0.0625,
+      "sign_pairs": 464,
+      "sign_persistence_share": 0.9871,
+      "sign_reversal_share": 0.0129,
+      "snapshot_observations": 1908,
+      "status": "ok",
+      "symbol": "MSTR-USD"
+    },
+    {
+      "annualized_mean_rate_pct_simple": 10.3557,
       "annualized_median_rate_pct_simple": 5.475,
       "category": "equity",
       "cost_coverage": {
@@ -2257,70 +2321,6 @@
         }
       },
       "coverage_days": 18.875,
-      "first_funding_timestamp_ms": 1796673600040,
-      "forward": {
-        "480m": {
-          "correlation": null,
-          "horizon_minutes": 480,
-          "mean_forward_return_bps": 712.1963,
-          "mean_sign_adjusted_return_bps": 712.1963,
-          "missing_signal_marks": 19,
-          "missing_target_marks": 0,
-          "n": 1,
-          "overlap_candidates_skipped": 2,
-          "sampling": "non_overlapping_received_at_windows",
-          "status": "insufficient_forward_sample",
-          "t_statistic_non_overlapping": null
-        },
-        "60m": {
-          "correlation": null,
-          "horizon_minutes": 60,
-          "mean_forward_return_bps": 41.2967,
-          "mean_sign_adjusted_return_bps": 41.2967,
-          "missing_signal_marks": 20,
-          "missing_target_marks": 0,
-          "n": 1,
-          "overlap_candidates_skipped": 1,
-          "sampling": "non_overlapping_received_at_windows",
-          "status": "insufficient_forward_sample",
-          "t_statistic_non_overlapping": null
-        }
-      },
-      "forward_signal_batches": 22,
-      "funding_observations": 454,
-      "funding_period_seconds_estimate": 3600.0,
-      "funding_period_source": "instrument_metadata",
-      "instrument_id": 37,
-      "last_funding_timestamp_ms": 1798304400041,
-      "mean_absolute_rate_bps": 0.06895,
-      "mean_rate_bps": 0.06861,
-      "median_absolute_rate_bps": 0.0625,
-      "median_observed_interval_seconds": 3600.0,
-      "median_rate_bps": 0.0625,
-      "sign_pairs": 453,
-      "sign_persistence_share": 0.9868,
-      "sign_reversal_share": 0.0132,
-      "snapshot_observations": 1829,
-      "status": "ok",
-      "symbol": "MSTR-USD"
-    },
-    {
-      "annualized_mean_rate_pct_simple": 10.4211,
-      "annualized_median_rate_pct_simple": 5.475,
-      "category": "equity",
-      "cost_coverage": {
-        "16": {
-          "periods_at_median_absolute_funding": 256.0,
-          "round_trip_cost_bps": 16.0,
-          "share_single_periods_covering_cost": 0.0
-        },
-        "9": {
-          "periods_at_median_absolute_funding": 144.0,
-          "round_trip_cost_bps": 9.0,
-          "share_single_periods_covering_cost": 0.0
-        }
-      },
-      "coverage_days": 18.625,
       "first_funding_timestamp_ms": 1796713200067,
       "forward": {
         "480m": {
@@ -2329,7 +2329,7 @@
           "mean_forward_return_bps": 47.508,
           "mean_sign_adjusted_return_bps": 32.2441,
           "missing_signal_marks": 2,
-          "missing_target_marks": 5,
+          "missing_target_marks": 9,
           "n": 17,
           "overlap_candidates_skipped": 100,
           "sampling": "non_overlapping_received_at_windows",
@@ -2337,39 +2337,39 @@
           "t_statistic_non_overlapping": -0.485
         },
         "60m": {
-          "correlation": -0.10261,
+          "correlation": -0.10073,
           "horizon_minutes": 60,
-          "mean_forward_return_bps": -2.9022,
-          "mean_sign_adjusted_return_bps": -4.7819,
+          "mean_forward_return_bps": -2.5482,
+          "mean_sign_adjusted_return_bps": -4.3535,
           "missing_signal_marks": 5,
           "missing_target_marks": 3,
-          "n": 97,
+          "n": 101,
           "overlap_candidates_skipped": 19,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
-          "t_statistic_non_overlapping": -1.005
+          "t_statistic_non_overlapping": -1.007
         }
       },
-      "forward_signal_batches": 124,
-      "funding_observations": 448,
+      "forward_signal_batches": 128,
+      "funding_observations": 454,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 39,
-      "last_funding_timestamp_ms": 1798322400037,
-      "mean_absolute_rate_bps": 0.12212,
-      "mean_rate_bps": 0.11896,
+      "last_funding_timestamp_ms": 1798344000040,
+      "mean_absolute_rate_bps": 0.12133,
+      "mean_rate_bps": 0.11822,
       "median_absolute_rate_bps": 0.0625,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.0625,
-      "sign_pairs": 447,
-      "sign_persistence_share": 0.9955,
-      "sign_reversal_share": 0.0045,
-      "snapshot_observations": 13379,
+      "sign_pairs": 453,
+      "sign_persistence_share": 0.9956,
+      "sign_reversal_share": 0.0044,
+      "snapshot_observations": 13890,
       "status": "ok",
       "symbol": "CRCL-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 4.8586,
+      "annualized_mean_rate_pct_simple": 4.8899,
       "annualized_median_rate_pct_simple": 5.475,
       "category": "equity",
       "cost_coverage": {
@@ -2384,7 +2384,7 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 17.875,
+      "coverage_days": 18.833,
       "first_funding_timestamp_ms": 1796713200067,
       "forward": {
         "480m": {
@@ -2392,7 +2392,7 @@
           "horizon_minutes": 480,
           "mean_forward_return_bps": -54.0932,
           "mean_sign_adjusted_return_bps": -54.0932,
-          "missing_signal_marks": 10,
+          "missing_signal_marks": 11,
           "missing_target_marks": 0,
           "n": 2,
           "overlap_candidates_skipped": 7,
@@ -2405,7 +2405,7 @@
           "horizon_minutes": 60,
           "mean_forward_return_bps": 47.1676,
           "mean_sign_adjusted_return_bps": 47.1676,
-          "missing_signal_marks": 12,
+          "missing_signal_marks": 13,
           "missing_target_marks": 0,
           "n": 4,
           "overlap_candidates_skipped": 3,
@@ -2414,21 +2414,21 @@
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 19,
-      "funding_observations": 430,
+      "forward_signal_batches": 20,
+      "funding_observations": 453,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 40,
-      "last_funding_timestamp_ms": 1798257600040,
-      "mean_absolute_rate_bps": 0.066,
-      "mean_rate_bps": 0.05546,
+      "last_funding_timestamp_ms": 1798340400037,
+      "mean_absolute_rate_bps": 0.06582,
+      "mean_rate_bps": 0.05582,
       "median_absolute_rate_bps": 0.0625,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.0625,
-      "sign_pairs": 429,
-      "sign_persistence_share": 0.9814,
-      "sign_reversal_share": 0.0186,
-      "snapshot_observations": 2125,
+      "sign_pairs": 452,
+      "sign_persistence_share": 0.9823,
+      "sign_reversal_share": 0.0177,
+      "snapshot_observations": 2204,
       "status": "ok",
       "symbol": "COIN-USD"
     },
@@ -2492,12 +2492,12 @@
       "sign_pairs": 444,
       "sign_persistence_share": 0.9414,
       "sign_reversal_share": 0.0586,
-      "snapshot_observations": 1740,
+      "snapshot_observations": 1820,
       "status": "ok",
       "symbol": "RKLB-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 6.625,
+      "annualized_mean_rate_pct_simple": 6.5606,
       "annualized_median_rate_pct_simple": 5.475,
       "category": "equity",
       "cost_coverage": {
@@ -2512,7 +2512,7 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 17.5,
+      "coverage_days": 18.542,
       "first_funding_timestamp_ms": 1796738400059,
       "forward": {
         "480m": {
@@ -2520,7 +2520,7 @@
           "horizon_minutes": 480,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 17,
+          "missing_signal_marks": 18,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -2533,7 +2533,7 @@
           "horizon_minutes": 60,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 17,
+          "missing_signal_marks": 18,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -2542,21 +2542,21 @@
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 17,
-      "funding_observations": 421,
+      "forward_signal_batches": 18,
+      "funding_observations": 446,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 43,
-      "last_funding_timestamp_ms": 1798250400039,
-      "mean_absolute_rate_bps": 0.07563,
-      "mean_rate_bps": 0.07563,
+      "last_funding_timestamp_ms": 1798340400037,
+      "mean_absolute_rate_bps": 0.07489,
+      "mean_rate_bps": 0.07489,
       "median_absolute_rate_bps": 0.0625,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.0625,
-      "sign_pairs": 420,
+      "sign_pairs": 445,
       "sign_persistence_share": 1.0,
       "sign_reversal_share": 0.0,
-      "snapshot_observations": 1726,
+      "snapshot_observations": 1805,
       "status": "ok",
       "symbol": "NBIS-USD"
     },
@@ -2620,12 +2620,12 @@
       "sign_pairs": 437,
       "sign_persistence_share": 0.9863,
       "sign_reversal_share": 0.0137,
-      "snapshot_observations": 1732,
+      "snapshot_observations": 1811,
       "status": "ok",
       "symbol": "ORCL-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 5.4021,
+      "annualized_mean_rate_pct_simple": 5.4039,
       "annualized_median_rate_pct_simple": 5.475,
       "category": "equity",
       "cost_coverage": {
@@ -2640,7 +2640,7 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 18.667,
+      "coverage_days": 19.125,
       "first_funding_timestamp_ms": 1796684400041,
       "forward": {
         "480m": {
@@ -2648,7 +2648,7 @@
           "horizon_minutes": 480,
           "mean_forward_return_bps": 106.0838,
           "mean_sign_adjusted_return_bps": 106.0838,
-          "missing_signal_marks": 19,
+          "missing_signal_marks": 20,
           "missing_target_marks": 0,
           "n": 1,
           "overlap_candidates_skipped": 7,
@@ -2661,7 +2661,7 @@
           "horizon_minutes": 60,
           "mean_forward_return_bps": -7.7718,
           "mean_sign_adjusted_return_bps": -7.7718,
-          "missing_signal_marks": 20,
+          "missing_signal_marks": 21,
           "missing_target_marks": 0,
           "n": 5,
           "overlap_candidates_skipped": 2,
@@ -2670,26 +2670,26 @@
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 27,
-      "funding_observations": 449,
+      "forward_signal_batches": 28,
+      "funding_observations": 460,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 45,
-      "last_funding_timestamp_ms": 1798297200047,
-      "mean_absolute_rate_bps": 0.06196,
-      "mean_rate_bps": 0.06167,
+      "last_funding_timestamp_ms": 1798336800035,
+      "mean_absolute_rate_bps": 0.06198,
+      "mean_rate_bps": 0.06169,
       "median_absolute_rate_bps": 0.0625,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.0625,
-      "sign_pairs": 448,
-      "sign_persistence_share": 0.9911,
-      "sign_reversal_share": 0.0089,
-      "snapshot_observations": 2204,
+      "sign_pairs": 459,
+      "sign_persistence_share": 0.9913,
+      "sign_reversal_share": 0.0087,
+      "snapshot_observations": 2283,
       "status": "ok",
       "symbol": "PLTR-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": -21.0941,
+      "annualized_mean_rate_pct_simple": -18.2175,
       "annualized_median_rate_pct_simple": 5.475,
       "category": "commodity",
       "cost_coverage": {
@@ -2704,7 +2704,7 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 16.917,
+      "coverage_days": 18.875,
       "first_funding_timestamp_ms": 1796695200042,
       "forward": {
         "480m": {
@@ -2712,7 +2712,7 @@
           "horizon_minutes": 480,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 10,
+          "missing_signal_marks": 11,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -2725,7 +2725,7 @@
           "horizon_minutes": 60,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 10,
+          "missing_signal_marks": 11,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -2734,26 +2734,26 @@
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 10,
-      "funding_observations": 407,
+      "forward_signal_batches": 11,
+      "funding_observations": 454,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 46,
-      "last_funding_timestamp_ms": 1798156800086,
-      "mean_absolute_rate_bps": 0.33692,
-      "mean_rate_bps": -0.2408,
+      "last_funding_timestamp_ms": 1798326000037,
+      "mean_absolute_rate_bps": 0.30995,
+      "mean_rate_bps": -0.20796,
       "median_absolute_rate_bps": 0.0625,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.0625,
-      "sign_pairs": 406,
-      "sign_persistence_share": 0.9877,
-      "sign_reversal_share": 0.0123,
-      "snapshot_observations": 1752,
+      "sign_pairs": 453,
+      "sign_persistence_share": 0.989,
+      "sign_reversal_share": 0.011,
+      "snapshot_observations": 1831,
       "status": "ok",
       "symbol": "BRENTOIL-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 1.6046,
+      "annualized_mean_rate_pct_simple": 1.6922,
       "annualized_median_rate_pct_simple": 5.475,
       "category": "equity",
       "cost_coverage": {
@@ -2768,7 +2768,7 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 17.958,
+      "coverage_days": 18.375,
       "first_funding_timestamp_ms": 1796752800032,
       "forward": {
         "480m": {
@@ -2776,7 +2776,7 @@
           "horizon_minutes": 480,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 12,
+          "missing_signal_marks": 13,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -2789,7 +2789,7 @@
           "horizon_minutes": 60,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 12,
+          "missing_signal_marks": 13,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -2798,90 +2798,26 @@
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 12,
-      "funding_observations": 432,
+      "forward_signal_batches": 13,
+      "funding_observations": 442,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 47,
-      "last_funding_timestamp_ms": 1798304400042,
-      "mean_absolute_rate_bps": 0.09945,
-      "mean_rate_bps": 0.01832,
+      "last_funding_timestamp_ms": 1798340400038,
+      "mean_absolute_rate_bps": 0.09861,
+      "mean_rate_bps": 0.01932,
       "median_absolute_rate_bps": 0.0625,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.0625,
-      "sign_pairs": 431,
-      "sign_persistence_share": 0.9814,
-      "sign_reversal_share": 0.0186,
-      "snapshot_observations": 1746,
+      "sign_pairs": 441,
+      "sign_persistence_share": 0.9819,
+      "sign_reversal_share": 0.0181,
+      "snapshot_observations": 1826,
       "status": "ok",
       "symbol": "BABA-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 5.3283,
-      "annualized_median_rate_pct_simple": 5.475,
-      "category": "equity",
-      "cost_coverage": {
-        "16": {
-          "periods_at_median_absolute_funding": 256.0,
-          "round_trip_cost_bps": 16.0,
-          "share_single_periods_covering_cost": 0.0
-        },
-        "9": {
-          "periods_at_median_absolute_funding": 144.0,
-          "round_trip_cost_bps": 9.0,
-          "share_single_periods_covering_cost": 0.0
-        }
-      },
-      "coverage_days": 18.542,
-      "first_funding_timestamp_ms": 1796716800042,
-      "forward": {
-        "480m": {
-          "correlation": null,
-          "horizon_minutes": 480,
-          "mean_forward_return_bps": null,
-          "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 20,
-          "missing_target_marks": 0,
-          "n": 0,
-          "overlap_candidates_skipped": 0,
-          "sampling": "non_overlapping_received_at_windows",
-          "status": "insufficient_forward_sample",
-          "t_statistic_non_overlapping": null
-        },
-        "60m": {
-          "correlation": null,
-          "horizon_minutes": 60,
-          "mean_forward_return_bps": null,
-          "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 20,
-          "missing_target_marks": 0,
-          "n": 0,
-          "overlap_candidates_skipped": 0,
-          "sampling": "non_overlapping_received_at_windows",
-          "status": "insufficient_forward_sample",
-          "t_statistic_non_overlapping": null
-        }
-      },
-      "forward_signal_batches": 20,
-      "funding_observations": 446,
-      "funding_period_seconds_estimate": 3600.0,
-      "funding_period_source": "instrument_metadata",
-      "instrument_id": 48,
-      "last_funding_timestamp_ms": 1798318800044,
-      "mean_absolute_rate_bps": 0.0664,
-      "mean_rate_bps": 0.06082,
-      "median_absolute_rate_bps": 0.0625,
-      "median_observed_interval_seconds": 3600.0,
-      "median_rate_bps": 0.0625,
-      "sign_pairs": 445,
-      "sign_persistence_share": 0.9955,
-      "sign_reversal_share": 0.0045,
-      "snapshot_observations": 1745,
-      "status": "ok",
-      "symbol": "ZM-USD"
-    },
-    {
-      "annualized_mean_rate_pct_simple": 7.7195,
+      "annualized_mean_rate_pct_simple": 5.3305,
       "annualized_median_rate_pct_simple": 5.475,
       "category": "equity",
       "cost_coverage": {
@@ -2897,6 +2833,70 @@
         }
       },
       "coverage_days": 18.833,
+      "first_funding_timestamp_ms": 1796716800042,
+      "forward": {
+        "480m": {
+          "correlation": null,
+          "horizon_minutes": 480,
+          "mean_forward_return_bps": null,
+          "mean_sign_adjusted_return_bps": null,
+          "missing_signal_marks": 22,
+          "missing_target_marks": 0,
+          "n": 0,
+          "overlap_candidates_skipped": 0,
+          "sampling": "non_overlapping_received_at_windows",
+          "status": "insufficient_forward_sample",
+          "t_statistic_non_overlapping": null
+        },
+        "60m": {
+          "correlation": null,
+          "horizon_minutes": 60,
+          "mean_forward_return_bps": null,
+          "mean_sign_adjusted_return_bps": null,
+          "missing_signal_marks": 22,
+          "missing_target_marks": 0,
+          "n": 0,
+          "overlap_candidates_skipped": 0,
+          "sampling": "non_overlapping_received_at_windows",
+          "status": "insufficient_forward_sample",
+          "t_statistic_non_overlapping": null
+        }
+      },
+      "forward_signal_batches": 22,
+      "funding_observations": 453,
+      "funding_period_seconds_estimate": 3600.0,
+      "funding_period_source": "instrument_metadata",
+      "instrument_id": 48,
+      "last_funding_timestamp_ms": 1798344000041,
+      "mean_absolute_rate_bps": 0.06634,
+      "mean_rate_bps": 0.06085,
+      "median_absolute_rate_bps": 0.0625,
+      "median_observed_interval_seconds": 3600.0,
+      "median_rate_bps": 0.0625,
+      "sign_pairs": 452,
+      "sign_persistence_share": 0.9956,
+      "sign_reversal_share": 0.0044,
+      "snapshot_observations": 1825,
+      "status": "ok",
+      "symbol": "ZM-USD"
+    },
+    {
+      "annualized_mean_rate_pct_simple": 7.877,
+      "annualized_median_rate_pct_simple": 5.475,
+      "category": "equity",
+      "cost_coverage": {
+        "16": {
+          "periods_at_median_absolute_funding": 256.0,
+          "round_trip_cost_bps": 16.0,
+          "share_single_periods_covering_cost": 0.0
+        },
+        "9": {
+          "periods_at_median_absolute_funding": 144.0,
+          "round_trip_cost_bps": 9.0,
+          "share_single_periods_covering_cost": 0.0
+        }
+      },
+      "coverage_days": 19.125,
       "first_funding_timestamp_ms": 1796691600043,
       "forward": {
         "480m": {
@@ -2904,7 +2904,7 @@
           "horizon_minutes": 480,
           "mean_forward_return_bps": 46.9954,
           "mean_sign_adjusted_return_bps": 46.9954,
-          "missing_signal_marks": 11,
+          "missing_signal_marks": 13,
           "missing_target_marks": 0,
           "n": 2,
           "overlap_candidates_skipped": 7,
@@ -2917,7 +2917,7 @@
           "horizon_minutes": 60,
           "mean_forward_return_bps": 0.3552,
           "mean_sign_adjusted_return_bps": 0.3552,
-          "missing_signal_marks": 16,
+          "missing_signal_marks": 18,
           "missing_target_marks": 0,
           "n": 2,
           "overlap_candidates_skipped": 2,
@@ -2926,26 +2926,26 @@
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 20,
-      "funding_observations": 453,
+      "forward_signal_batches": 22,
+      "funding_observations": 460,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 49,
-      "last_funding_timestamp_ms": 1798318800045,
-      "mean_absolute_rate_bps": 0.08812,
-      "mean_rate_bps": 0.08812,
+      "last_funding_timestamp_ms": 1798344000041,
+      "mean_absolute_rate_bps": 0.08992,
+      "mean_rate_bps": 0.08992,
       "median_absolute_rate_bps": 0.0625,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.0625,
-      "sign_pairs": 452,
+      "sign_pairs": 459,
       "sign_persistence_share": 1.0,
       "sign_reversal_share": 0.0,
-      "snapshot_observations": 1885,
+      "snapshot_observations": 1965,
       "status": "ok",
       "symbol": "DELL-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 0.4791,
+      "annualized_mean_rate_pct_simple": 0.5622,
       "annualized_median_rate_pct_simple": 5.475,
       "category": "equity",
       "cost_coverage": {
@@ -2960,7 +2960,7 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 17.208,
+      "coverage_days": 17.5,
       "first_funding_timestamp_ms": 1796828400073,
       "forward": {
         "480m": {
@@ -2968,7 +2968,7 @@
           "horizon_minutes": 480,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 12,
+          "missing_signal_marks": 13,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -2981,7 +2981,7 @@
           "horizon_minutes": 60,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 12,
+          "missing_signal_marks": 13,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -2990,26 +2990,26 @@
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 12,
-      "funding_observations": 414,
+      "forward_signal_batches": 13,
+      "funding_observations": 421,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 50,
-      "last_funding_timestamp_ms": 1798315200047,
-      "mean_absolute_rate_bps": 0.1141,
-      "mean_rate_bps": 0.00547,
+      "last_funding_timestamp_ms": 1798340400038,
+      "mean_absolute_rate_bps": 0.11324,
+      "mean_rate_bps": 0.00642,
       "median_absolute_rate_bps": 0.0625,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.0625,
-      "sign_pairs": 413,
-      "sign_persistence_share": 0.9564,
-      "sign_reversal_share": 0.0436,
-      "snapshot_observations": 1743,
+      "sign_pairs": 420,
+      "sign_persistence_share": 0.9571,
+      "sign_reversal_share": 0.0429,
+      "snapshot_observations": 1822,
       "status": "ok",
       "symbol": "CXMT-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": -29.6071,
+      "annualized_mean_rate_pct_simple": -31.814,
       "annualized_median_rate_pct_simple": 5.475,
       "category": "equity",
       "cost_coverage": {
@@ -3024,7 +3024,7 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 18.75,
+      "coverage_days": 19.042,
       "first_funding_timestamp_ms": 1796695200042,
       "forward": {
         "480m": {
@@ -3032,7 +3032,7 @@
           "horizon_minutes": 480,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 12,
+          "missing_signal_marks": 14,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -3045,7 +3045,7 @@
           "horizon_minutes": 60,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 12,
+          "missing_signal_marks": 14,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -3054,21 +3054,21 @@
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 12,
-      "funding_observations": 451,
+      "forward_signal_batches": 14,
+      "funding_observations": 458,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 52,
-      "last_funding_timestamp_ms": 1798315200047,
-      "mean_absolute_rate_bps": 0.52128,
-      "mean_rate_bps": -0.33798,
+      "last_funding_timestamp_ms": 1798340400038,
+      "mean_absolute_rate_bps": 0.54367,
+      "mean_rate_bps": -0.36317,
       "median_absolute_rate_bps": 0.0625,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.0625,
-      "sign_pairs": 450,
-      "sign_persistence_share": 0.9711,
-      "sign_reversal_share": 0.0289,
-      "snapshot_observations": 1733,
+      "sign_pairs": 457,
+      "sign_persistence_share": 0.9716,
+      "sign_reversal_share": 0.0284,
+      "snapshot_observations": 1812,
       "status": "ok",
       "symbol": "SAMSUNG-USD"
     },
@@ -3132,7 +3132,7 @@
       "sign_pairs": 456,
       "sign_persistence_share": 0.8904,
       "sign_reversal_share": 0.1096,
-      "snapshot_observations": 1731,
+      "snapshot_observations": 1810,
       "status": "ok",
       "symbol": "CRWV-USD"
     },
@@ -3196,12 +3196,12 @@
       "sign_pairs": 435,
       "sign_persistence_share": 1.0,
       "sign_reversal_share": 0.0,
-      "snapshot_observations": 1739,
+      "snapshot_observations": 1819,
       "status": "ok",
       "symbol": "AAVE-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 13.3877,
+      "annualized_mean_rate_pct_simple": 13.3577,
       "annualized_median_rate_pct_simple": 10.95,
       "category": "crypto",
       "cost_coverage": {
@@ -3216,18 +3216,18 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 19.083,
+      "coverage_days": 19.333,
       "first_funding_timestamp_ms": 1796673600042,
       "forward": {
         "480m": {
           "correlation": null,
           "horizon_minutes": 480,
-          "mean_forward_return_bps": 7.6681,
-          "mean_sign_adjusted_return_bps": 7.6681,
+          "mean_forward_return_bps": 7.661,
+          "mean_sign_adjusted_return_bps": 7.661,
           "missing_signal_marks": 0,
-          "missing_target_marks": 4,
-          "n": 14,
-          "overlap_candidates_skipped": 88,
+          "missing_target_marks": 2,
+          "n": 15,
+          "overlap_candidates_skipped": 94,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
           "t_statistic_non_overlapping": null
@@ -3235,37 +3235,37 @@
         "60m": {
           "correlation": null,
           "horizon_minutes": 60,
-          "mean_forward_return_bps": 1.3362,
-          "mean_sign_adjusted_return_bps": 1.3362,
+          "mean_forward_return_bps": 1.5655,
+          "mean_sign_adjusted_return_bps": 1.5655,
           "missing_signal_marks": 0,
           "missing_target_marks": 1,
-          "n": 96,
+          "n": 101,
           "overlap_candidates_skipped": 9,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 106,
-      "funding_observations": 459,
+      "forward_signal_batches": 111,
+      "funding_observations": 465,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 55,
-      "last_funding_timestamp_ms": 1798322400038,
-      "mean_absolute_rate_bps": 0.15283,
-      "mean_rate_bps": 0.15283,
+      "last_funding_timestamp_ms": 1798344000042,
+      "mean_absolute_rate_bps": 0.15248,
+      "mean_rate_bps": 0.15248,
       "median_absolute_rate_bps": 0.125,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.125,
-      "sign_pairs": 458,
+      "sign_pairs": 464,
       "sign_persistence_share": 1.0,
       "sign_reversal_share": 0.0,
-      "snapshot_observations": 16871,
+      "snapshot_observations": 17396,
       "status": "ok",
       "symbol": "UNI-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 10.9048,
+      "annualized_mean_rate_pct_simple": 10.9054,
       "annualized_median_rate_pct_simple": 10.95,
       "category": "crypto",
       "cost_coverage": {
@@ -3280,51 +3280,51 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 19.083,
+      "coverage_days": 19.333,
       "first_funding_timestamp_ms": 1796673600043,
       "forward": {
         "480m": {
           "correlation": null,
           "horizon_minutes": 480,
-          "mean_forward_return_bps": 54.91,
-          "mean_sign_adjusted_return_bps": 54.91,
+          "mean_forward_return_bps": 43.0369,
+          "mean_sign_adjusted_return_bps": 43.0369,
           "missing_signal_marks": 0,
-          "missing_target_marks": 6,
-          "n": 14,
-          "overlap_candidates_skipped": 95,
+          "missing_target_marks": 3,
+          "n": 15,
+          "overlap_candidates_skipped": 102,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
           "t_statistic_non_overlapping": null
         },
         "60m": {
-          "correlation": -0.1092,
+          "correlation": -0.10846,
           "horizon_minutes": 60,
-          "mean_forward_return_bps": 7.9656,
-          "mean_sign_adjusted_return_bps": 4.9262,
+          "mean_forward_return_bps": 6.1715,
+          "mean_sign_adjusted_return_bps": 3.2615,
           "missing_signal_marks": 0,
           "missing_target_marks": 2,
-          "n": 90,
-          "overlap_candidates_skipped": 23,
+          "n": 94,
+          "overlap_candidates_skipped": 24,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
-          "t_statistic_non_overlapping": -1.031
+          "t_statistic_non_overlapping": -1.046
         }
       },
-      "forward_signal_batches": 115,
-      "funding_observations": 459,
+      "forward_signal_batches": 120,
+      "funding_observations": 465,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 56,
-      "last_funding_timestamp_ms": 1798322400038,
-      "mean_absolute_rate_bps": 0.12473,
-      "mean_rate_bps": 0.12448,
+      "last_funding_timestamp_ms": 1798344000042,
+      "mean_absolute_rate_bps": 0.12474,
+      "mean_rate_bps": 0.12449,
       "median_absolute_rate_bps": 0.125,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.125,
-      "sign_pairs": 458,
-      "sign_persistence_share": 0.9956,
-      "sign_reversal_share": 0.0044,
-      "snapshot_observations": 16838,
+      "sign_pairs": 464,
+      "sign_persistence_share": 0.9957,
+      "sign_reversal_share": 0.0043,
+      "snapshot_observations": 17363,
       "status": "ok",
       "symbol": "WLD-USD"
     },
@@ -3344,7 +3344,7 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 19.042,
+      "coverage_days": 19.333,
       "first_funding_timestamp_ms": 1796673600043,
       "forward": {
         "480m": {
@@ -3353,7 +3353,7 @@
           "mean_forward_return_bps": 43.8647,
           "mean_sign_adjusted_return_bps": 43.8647,
           "missing_signal_marks": 0,
-          "missing_target_marks": 2,
+          "missing_target_marks": 7,
           "n": 14,
           "overlap_candidates_skipped": 86,
           "sampling": "non_overlapping_received_at_windows",
@@ -3363,37 +3363,37 @@
         "60m": {
           "correlation": null,
           "horizon_minutes": 60,
-          "mean_forward_return_bps": 8.3861,
-          "mean_sign_adjusted_return_bps": 8.3861,
+          "mean_forward_return_bps": 7.2757,
+          "mean_sign_adjusted_return_bps": 7.2757,
           "missing_signal_marks": 0,
-          "missing_target_marks": 1,
-          "n": 88,
+          "missing_target_marks": 2,
+          "n": 92,
           "overlap_candidates_skipped": 13,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 102,
-      "funding_observations": 458,
+      "forward_signal_batches": 107,
+      "funding_observations": 465,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 57,
-      "last_funding_timestamp_ms": 1798318800046,
+      "last_funding_timestamp_ms": 1798344000042,
       "mean_absolute_rate_bps": 0.125,
       "mean_rate_bps": 0.125,
       "median_absolute_rate_bps": 0.125,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.125,
-      "sign_pairs": 457,
+      "sign_pairs": 464,
       "sign_persistence_share": 1.0,
       "sign_reversal_share": 0.0,
-      "snapshot_observations": 16821,
+      "snapshot_observations": 17346,
       "status": "ok",
       "symbol": "NEAR-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 13.9411,
+      "annualized_mean_rate_pct_simple": 13.9025,
       "annualized_median_rate_pct_simple": 10.95,
       "category": "crypto",
       "cost_coverage": {
@@ -3408,7 +3408,7 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 19.083,
+      "coverage_days": 19.333,
       "first_funding_timestamp_ms": 1796673600043,
       "forward": {
         "480m": {
@@ -3417,7 +3417,7 @@
           "mean_forward_return_bps": 20.6168,
           "mean_sign_adjusted_return_bps": 20.6168,
           "missing_signal_marks": 0,
-          "missing_target_marks": 2,
+          "missing_target_marks": 8,
           "n": 14,
           "overlap_candidates_skipped": 100,
           "sampling": "non_overlapping_received_at_windows",
@@ -3427,32 +3427,32 @@
         "60m": {
           "correlation": null,
           "horizon_minutes": 60,
-          "mean_forward_return_bps": -3.1561,
-          "mean_sign_adjusted_return_bps": -3.1561,
+          "mean_forward_return_bps": -3.8964,
+          "mean_sign_adjusted_return_bps": -3.8964,
           "missing_signal_marks": 0,
           "missing_target_marks": 1,
-          "n": 83,
-          "overlap_candidates_skipped": 32,
+          "n": 87,
+          "overlap_candidates_skipped": 34,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 116,
-      "funding_observations": 459,
+      "forward_signal_batches": 122,
+      "funding_observations": 465,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 59,
-      "last_funding_timestamp_ms": 1798322400038,
-      "mean_absolute_rate_bps": 0.15915,
-      "mean_rate_bps": 0.15915,
+      "last_funding_timestamp_ms": 1798344000042,
+      "mean_absolute_rate_bps": 0.1587,
+      "mean_rate_bps": 0.1587,
       "median_absolute_rate_bps": 0.125,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.125,
-      "sign_pairs": 458,
+      "sign_pairs": 464,
       "sign_persistence_share": 1.0,
       "sign_reversal_share": 0.0,
-      "snapshot_observations": 16826,
+      "snapshot_observations": 17351,
       "status": "ok",
       "symbol": "FARTCOIN-USD"
     },
@@ -3472,7 +3472,7 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 18.917,
+      "coverage_days": 19.167,
       "first_funding_timestamp_ms": 1796688000053,
       "forward": {
         "480m": {
@@ -3481,7 +3481,7 @@
           "mean_forward_return_bps": 17.1463,
           "mean_sign_adjusted_return_bps": 17.1463,
           "missing_signal_marks": 0,
-          "missing_target_marks": 1,
+          "missing_target_marks": 5,
           "n": 14,
           "overlap_candidates_skipped": 98,
           "sampling": "non_overlapping_received_at_windows",
@@ -3491,32 +3491,32 @@
         "60m": {
           "correlation": null,
           "horizon_minutes": 60,
-          "mean_forward_return_bps": 7.3462,
-          "mean_sign_adjusted_return_bps": 7.3462,
+          "mean_forward_return_bps": 7.0536,
+          "mean_sign_adjusted_return_bps": 7.0536,
           "missing_signal_marks": 0,
           "missing_target_marks": 1,
-          "n": 82,
+          "n": 86,
           "overlap_candidates_skipped": 30,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 113,
-      "funding_observations": 455,
+      "forward_signal_batches": 117,
+      "funding_observations": 461,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 60,
-      "last_funding_timestamp_ms": 1798322400038,
+      "last_funding_timestamp_ms": 1798344000042,
       "mean_absolute_rate_bps": 0.125,
       "mean_rate_bps": 0.125,
       "median_absolute_rate_bps": 0.125,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.125,
-      "sign_pairs": 454,
+      "sign_pairs": 460,
       "sign_persistence_share": 1.0,
       "sign_reversal_share": 0.0,
-      "snapshot_observations": 16857,
+      "snapshot_observations": 17382,
       "status": "ok",
       "symbol": "DOGE-USD"
     },
@@ -3536,7 +3536,7 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 19.083,
+      "coverage_days": 19.333,
       "first_funding_timestamp_ms": 1796673600043,
       "forward": {
         "480m": {
@@ -3545,7 +3545,7 @@
           "mean_forward_return_bps": 40.0844,
           "mean_sign_adjusted_return_bps": 40.0844,
           "missing_signal_marks": 0,
-          "missing_target_marks": 3,
+          "missing_target_marks": 8,
           "n": 14,
           "overlap_candidates_skipped": 92,
           "sampling": "non_overlapping_received_at_windows",
@@ -3555,37 +3555,37 @@
         "60m": {
           "correlation": null,
           "horizon_minutes": 60,
-          "mean_forward_return_bps": 12.5433,
-          "mean_sign_adjusted_return_bps": 12.5433,
+          "mean_forward_return_bps": 10.8392,
+          "mean_sign_adjusted_return_bps": 10.8392,
           "missing_signal_marks": 0,
           "missing_target_marks": 1,
-          "n": 83,
-          "overlap_candidates_skipped": 25,
+          "n": 87,
+          "overlap_candidates_skipped": 26,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 109,
-      "funding_observations": 459,
+      "forward_signal_batches": 114,
+      "funding_observations": 465,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 61,
-      "last_funding_timestamp_ms": 1798322400038,
+      "last_funding_timestamp_ms": 1798344000042,
       "mean_absolute_rate_bps": 0.125,
       "mean_rate_bps": 0.125,
       "median_absolute_rate_bps": 0.125,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.125,
-      "sign_pairs": 458,
+      "sign_pairs": 464,
       "sign_persistence_share": 1.0,
       "sign_reversal_share": 0.0,
-      "snapshot_observations": 16888,
+      "snapshot_observations": 17413,
       "status": "ok",
       "symbol": "ENA-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 22.4134,
+      "annualized_mean_rate_pct_simple": 22.1106,
       "annualized_median_rate_pct_simple": 10.95,
       "category": "crypto",
       "cost_coverage": {
@@ -3600,7 +3600,7 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 18.5,
+      "coverage_days": 18.667,
       "first_funding_timestamp_ms": 1796724000038,
       "forward": {
         "480m": {
@@ -3608,7 +3608,7 @@
           "horizon_minutes": 480,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 19,
+          "missing_signal_marks": 20,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -3621,7 +3621,7 @@
           "horizon_minutes": 60,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 19,
+          "missing_signal_marks": 20,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -3630,21 +3630,21 @@
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 19,
-      "funding_observations": 445,
+      "forward_signal_batches": 20,
+      "funding_observations": 449,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 64,
-      "last_funding_timestamp_ms": 1798322400038,
-      "mean_absolute_rate_bps": 0.27445,
-      "mean_rate_bps": 0.25586,
+      "last_funding_timestamp_ms": 1798336800037,
+      "mean_absolute_rate_bps": 0.27318,
+      "mean_rate_bps": 0.2524,
       "median_absolute_rate_bps": 0.125,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.125,
-      "sign_pairs": 444,
-      "sign_persistence_share": 0.9437,
-      "sign_reversal_share": 0.0563,
-      "snapshot_observations": 1733,
+      "sign_pairs": 448,
+      "sign_persistence_share": 0.9442,
+      "sign_reversal_share": 0.0558,
+      "snapshot_observations": 1812,
       "status": "ok",
       "symbol": "VVV-USD"
     },
@@ -3664,7 +3664,7 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 18.958,
+      "coverage_days": 19.208,
       "first_funding_timestamp_ms": 1796684400042,
       "forward": {
         "480m": {
@@ -3673,7 +3673,7 @@
           "mean_forward_return_bps": 29.3448,
           "mean_sign_adjusted_return_bps": 29.3448,
           "missing_signal_marks": 0,
-          "missing_target_marks": 2,
+          "missing_target_marks": 6,
           "n": 14,
           "overlap_candidates_skipped": 89,
           "sampling": "non_overlapping_received_at_windows",
@@ -3683,32 +3683,32 @@
         "60m": {
           "correlation": null,
           "horizon_minutes": 60,
-          "mean_forward_return_bps": -5.2872,
-          "mean_sign_adjusted_return_bps": -5.2872,
+          "mean_forward_return_bps": -5.2251,
+          "mean_sign_adjusted_return_bps": -5.2251,
           "missing_signal_marks": 0,
           "missing_target_marks": 2,
-          "n": 89,
+          "n": 93,
           "overlap_candidates_skipped": 14,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 105,
-      "funding_observations": 456,
+      "forward_signal_batches": 109,
+      "funding_observations": 462,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 67,
-      "last_funding_timestamp_ms": 1798322400038,
+      "last_funding_timestamp_ms": 1798344000042,
       "mean_absolute_rate_bps": 0.125,
       "mean_rate_bps": 0.125,
       "median_absolute_rate_bps": 0.125,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.125,
-      "sign_pairs": 455,
+      "sign_pairs": 461,
       "sign_persistence_share": 1.0,
       "sign_reversal_share": 0.0,
-      "snapshot_observations": 16830,
+      "snapshot_observations": 17355,
       "status": "ok",
       "symbol": "ZRO-USD"
     },
@@ -3728,7 +3728,7 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 17.708,
+      "coverage_days": 18.667,
       "first_funding_timestamp_ms": 1796716800043,
       "forward": {
         "480m": {
@@ -3736,7 +3736,7 @@
           "horizon_minutes": 480,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 17,
+          "missing_signal_marks": 18,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -3749,7 +3749,7 @@
           "horizon_minutes": 60,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 17,
+          "missing_signal_marks": 18,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -3758,21 +3758,21 @@
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 17,
-      "funding_observations": 426,
+      "forward_signal_batches": 18,
+      "funding_observations": 449,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 68,
-      "last_funding_timestamp_ms": 1798246800040,
+      "last_funding_timestamp_ms": 1798329600043,
       "mean_absolute_rate_bps": 0.125,
       "mean_rate_bps": 0.125,
       "median_absolute_rate_bps": 0.125,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.125,
-      "sign_pairs": 425,
+      "sign_pairs": 448,
       "sign_persistence_share": 1.0,
       "sign_reversal_share": 0.0,
-      "snapshot_observations": 1734,
+      "snapshot_observations": 1814,
       "status": "ok",
       "symbol": "BNB-USD"
     },
@@ -3792,7 +3792,7 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 18.875,
+      "coverage_days": 19.125,
       "first_funding_timestamp_ms": 1796691600044,
       "forward": {
         "480m": {
@@ -3801,7 +3801,7 @@
           "mean_forward_return_bps": -92.9485,
           "mean_sign_adjusted_return_bps": -92.9485,
           "missing_signal_marks": 0,
-          "missing_target_marks": 2,
+          "missing_target_marks": 7,
           "n": 14,
           "overlap_candidates_skipped": 85,
           "sampling": "non_overlapping_received_at_windows",
@@ -3811,32 +3811,32 @@
         "60m": {
           "correlation": null,
           "horizon_minutes": 60,
-          "mean_forward_return_bps": -15.2808,
-          "mean_sign_adjusted_return_bps": -15.2808,
+          "mean_forward_return_bps": -15.6044,
+          "mean_sign_adjusted_return_bps": -15.6044,
           "missing_signal_marks": 0,
           "missing_target_marks": 1,
-          "n": 88,
-          "overlap_candidates_skipped": 12,
+          "n": 92,
+          "overlap_candidates_skipped": 13,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 101,
-      "funding_observations": 454,
+      "forward_signal_batches": 106,
+      "funding_observations": 460,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 69,
-      "last_funding_timestamp_ms": 1798322400039,
+      "last_funding_timestamp_ms": 1798344000042,
       "mean_absolute_rate_bps": 0.125,
       "mean_rate_bps": 0.125,
       "median_absolute_rate_bps": 0.125,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.125,
-      "sign_pairs": 453,
+      "sign_pairs": 459,
       "sign_persistence_share": 1.0,
       "sign_reversal_share": 0.0,
-      "snapshot_observations": 16876,
+      "snapshot_observations": 17401,
       "status": "ok",
       "symbol": "PONS-USD"
     },
@@ -3856,18 +3856,18 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 18.917,
+      "coverage_days": 19.208,
       "first_funding_timestamp_ms": 1796684400043,
       "forward": {
         "480m": {
           "correlation": null,
           "horizon_minutes": 480,
-          "mean_forward_return_bps": 16.0569,
-          "mean_sign_adjusted_return_bps": 16.0569,
+          "mean_forward_return_bps": 26.1524,
+          "mean_sign_adjusted_return_bps": 26.1524,
           "missing_signal_marks": 0,
-          "missing_target_marks": 3,
-          "n": 14,
-          "overlap_candidates_skipped": 91,
+          "missing_target_marks": 1,
+          "n": 15,
+          "overlap_candidates_skipped": 98,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
           "t_statistic_non_overlapping": null
@@ -3875,37 +3875,37 @@
         "60m": {
           "correlation": null,
           "horizon_minutes": 60,
-          "mean_forward_return_bps": -14.3691,
-          "mean_sign_adjusted_return_bps": -14.3691,
+          "mean_forward_return_bps": -13.9507,
+          "mean_sign_adjusted_return_bps": -13.9507,
           "missing_signal_marks": 0,
-          "missing_target_marks": 0,
-          "n": 90,
-          "overlap_candidates_skipped": 18,
+          "missing_target_marks": 1,
+          "n": 93,
+          "overlap_candidates_skipped": 20,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 108,
-      "funding_observations": 455,
+      "forward_signal_batches": 114,
+      "funding_observations": 462,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 70,
-      "last_funding_timestamp_ms": 1798318800048,
+      "last_funding_timestamp_ms": 1798344000043,
       "mean_absolute_rate_bps": 0.125,
       "mean_rate_bps": 0.125,
       "median_absolute_rate_bps": 0.125,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.125,
-      "sign_pairs": 454,
+      "sign_pairs": 461,
       "sign_persistence_share": 1.0,
       "sign_reversal_share": 0.0,
-      "snapshot_observations": 16851,
+      "snapshot_observations": 17376,
       "status": "ok",
       "symbol": "CASHCAT-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 10.7646,
+      "annualized_mean_rate_pct_simple": 10.767,
       "annualized_median_rate_pct_simple": 10.95,
       "category": "crypto",
       "cost_coverage": {
@@ -3920,18 +3920,18 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 19.083,
+      "coverage_days": 19.333,
       "first_funding_timestamp_ms": 1796673600043,
       "forward": {
         "480m": {
           "correlation": null,
           "horizon_minutes": 480,
-          "mean_forward_return_bps": -31.539,
-          "mean_sign_adjusted_return_bps": -31.539,
+          "mean_forward_return_bps": -38.8012,
+          "mean_sign_adjusted_return_bps": -38.8012,
           "missing_signal_marks": 0,
-          "missing_target_marks": 4,
-          "n": 14,
-          "overlap_candidates_skipped": 95,
+          "missing_target_marks": 1,
+          "n": 15,
+          "overlap_candidates_skipped": 102,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
           "t_statistic_non_overlapping": null
@@ -3939,37 +3939,37 @@
         "60m": {
           "correlation": null,
           "horizon_minutes": 60,
-          "mean_forward_return_bps": -0.4699,
-          "mean_sign_adjusted_return_bps": -0.4699,
+          "mean_forward_return_bps": -1.5199,
+          "mean_sign_adjusted_return_bps": -1.5199,
           "missing_signal_marks": 0,
           "missing_target_marks": 2,
-          "n": 84,
-          "overlap_candidates_skipped": 27,
+          "n": 88,
+          "overlap_candidates_skipped": 28,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 113,
-      "funding_observations": 459,
+      "forward_signal_batches": 118,
+      "funding_observations": 465,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 73,
-      "last_funding_timestamp_ms": 1798322400039,
-      "mean_absolute_rate_bps": 0.12404,
-      "mean_rate_bps": 0.12288,
+      "last_funding_timestamp_ms": 1798344000043,
+      "mean_absolute_rate_bps": 0.12405,
+      "mean_rate_bps": 0.12291,
       "median_absolute_rate_bps": 0.125,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.125,
-      "sign_pairs": 458,
-      "sign_persistence_share": 0.9913,
-      "sign_reversal_share": 0.0087,
-      "snapshot_observations": 16838,
+      "sign_pairs": 464,
+      "sign_persistence_share": 0.9914,
+      "sign_reversal_share": 0.0086,
+      "snapshot_observations": 17363,
       "status": "ok",
       "symbol": "ARB-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 10.9148,
+      "annualized_mean_rate_pct_simple": 10.9153,
       "annualized_median_rate_pct_simple": 10.95,
       "category": "crypto",
       "cost_coverage": {
@@ -3984,18 +3984,18 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 19.083,
+      "coverage_days": 19.333,
       "first_funding_timestamp_ms": 1796673600043,
       "forward": {
         "480m": {
           "correlation": null,
           "horizon_minutes": 480,
-          "mean_forward_return_bps": -10.3665,
-          "mean_sign_adjusted_return_bps": -10.3665,
+          "mean_forward_return_bps": -15.1012,
+          "mean_sign_adjusted_return_bps": -15.1012,
           "missing_signal_marks": 0,
-          "missing_target_marks": 4,
-          "n": 14,
-          "overlap_candidates_skipped": 81,
+          "missing_target_marks": 1,
+          "n": 15,
+          "overlap_candidates_skipped": 86,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
           "t_statistic_non_overlapping": null
@@ -4003,32 +4003,32 @@
         "60m": {
           "correlation": null,
           "horizon_minutes": 60,
-          "mean_forward_return_bps": -3.738,
-          "mean_sign_adjusted_return_bps": -3.738,
+          "mean_forward_return_bps": -3.5689,
+          "mean_sign_adjusted_return_bps": -3.5689,
           "missing_signal_marks": 0,
           "missing_target_marks": 1,
-          "n": 90,
+          "n": 93,
           "overlap_candidates_skipped": 8,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 99,
-      "funding_observations": 459,
+      "forward_signal_batches": 102,
+      "funding_observations": 465,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 75,
-      "last_funding_timestamp_ms": 1798322400039,
+      "last_funding_timestamp_ms": 1798344000043,
       "mean_absolute_rate_bps": 0.1246,
       "mean_rate_bps": 0.1246,
       "median_absolute_rate_bps": 0.125,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.125,
-      "sign_pairs": 458,
+      "sign_pairs": 464,
       "sign_persistence_share": 1.0,
       "sign_reversal_share": 0.0,
-      "snapshot_observations": 16760,
+      "snapshot_observations": 17271,
       "status": "ok",
       "symbol": "AVAX-USD"
     },
@@ -4092,12 +4092,12 @@
       "sign_pairs": 442,
       "sign_persistence_share": 0.9208,
       "sign_reversal_share": 0.0792,
-      "snapshot_observations": 1771,
+      "snapshot_observations": 1850,
       "status": "ok",
       "symbol": "XMR-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 11.0868,
+      "annualized_mean_rate_pct_simple": 11.0847,
       "annualized_median_rate_pct_simple": 10.95,
       "category": "crypto",
       "cost_coverage": {
@@ -4112,7 +4112,7 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 19.042,
+      "coverage_days": 19.333,
       "first_funding_timestamp_ms": 1796673600043,
       "forward": {
         "480m": {
@@ -4120,7 +4120,7 @@
           "horizon_minutes": 480,
           "mean_forward_return_bps": 201.4983,
           "mean_sign_adjusted_return_bps": 201.4983,
-          "missing_signal_marks": 23,
+          "missing_signal_marks": 24,
           "missing_target_marks": 0,
           "n": 1,
           "overlap_candidates_skipped": 1,
@@ -4133,7 +4133,7 @@
           "horizon_minutes": 60,
           "mean_forward_return_bps": 6.4591,
           "mean_sign_adjusted_return_bps": 6.4591,
-          "missing_signal_marks": 23,
+          "missing_signal_marks": 24,
           "missing_target_marks": 1,
           "n": 1,
           "overlap_candidates_skipped": 0,
@@ -4142,26 +4142,26 @@
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 25,
-      "funding_observations": 454,
+      "forward_signal_batches": 26,
+      "funding_observations": 461,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 79,
-      "last_funding_timestamp_ms": 1798318800048,
-      "mean_absolute_rate_bps": 0.12656,
-      "mean_rate_bps": 0.12656,
+      "last_funding_timestamp_ms": 1798344000043,
+      "mean_absolute_rate_bps": 0.12654,
+      "mean_rate_bps": 0.12654,
       "median_absolute_rate_bps": 0.125,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.125,
-      "sign_pairs": 453,
+      "sign_pairs": 460,
       "sign_persistence_share": 1.0,
       "sign_reversal_share": 0.0,
-      "snapshot_observations": 3249,
+      "snapshot_observations": 3328,
       "status": "ok",
       "symbol": "LINK-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 10.833,
+      "annualized_mean_rate_pct_simple": 10.8345,
       "annualized_median_rate_pct_simple": 10.95,
       "category": "crypto",
       "cost_coverage": {
@@ -4176,7 +4176,7 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 19.083,
+      "coverage_days": 19.333,
       "first_funding_timestamp_ms": 1796673600044,
       "forward": {
         "480m": {
@@ -4185,7 +4185,7 @@
           "mean_forward_return_bps": 24.5331,
           "mean_sign_adjusted_return_bps": 24.5331,
           "missing_signal_marks": 0,
-          "missing_target_marks": 2,
+          "missing_target_marks": 7,
           "n": 14,
           "overlap_candidates_skipped": 90,
           "sampling": "non_overlapping_received_at_windows",
@@ -4195,32 +4195,32 @@
         "60m": {
           "correlation": null,
           "horizon_minutes": 60,
-          "mean_forward_return_bps": -2.3248,
-          "mean_sign_adjusted_return_bps": -2.3248,
+          "mean_forward_return_bps": -2.7774,
+          "mean_sign_adjusted_return_bps": -2.7774,
           "missing_signal_marks": 0,
           "missing_target_marks": 2,
-          "n": 88,
-          "overlap_candidates_skipped": 16,
+          "n": 92,
+          "overlap_candidates_skipped": 17,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 106,
-      "funding_observations": 459,
+      "forward_signal_batches": 111,
+      "funding_observations": 465,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 81,
-      "last_funding_timestamp_ms": 1798322400039,
+      "last_funding_timestamp_ms": 1798344000043,
       "mean_absolute_rate_bps": 0.12456,
-      "mean_rate_bps": 0.12366,
+      "mean_rate_bps": 0.12368,
       "median_absolute_rate_bps": 0.125,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.125,
-      "sign_pairs": 458,
-      "sign_persistence_share": 0.9956,
-      "sign_reversal_share": 0.0044,
-      "snapshot_observations": 16838,
+      "sign_pairs": 464,
+      "sign_persistence_share": 0.9957,
+      "sign_reversal_share": 0.0043,
+      "snapshot_observations": 17363,
       "status": "ok",
       "symbol": "JUP-USD"
     },
@@ -4240,18 +4240,18 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 19.083,
+      "coverage_days": 19.333,
       "first_funding_timestamp_ms": 1796673600044,
       "forward": {
         "480m": {
           "correlation": null,
           "horizon_minutes": 480,
-          "mean_forward_return_bps": 0.0246,
-          "mean_sign_adjusted_return_bps": 0.0246,
+          "mean_forward_return_bps": -2.3765,
+          "mean_sign_adjusted_return_bps": -2.3765,
           "missing_signal_marks": 0,
-          "missing_target_marks": 6,
-          "n": 14,
-          "overlap_candidates_skipped": 90,
+          "missing_target_marks": 3,
+          "n": 15,
+          "overlap_candidates_skipped": 97,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
           "t_statistic_non_overlapping": null
@@ -4259,37 +4259,37 @@
         "60m": {
           "correlation": null,
           "horizon_minutes": 60,
-          "mean_forward_return_bps": -0.7784,
-          "mean_sign_adjusted_return_bps": -0.7784,
+          "mean_forward_return_bps": -1.9474,
+          "mean_sign_adjusted_return_bps": -1.9474,
           "missing_signal_marks": 1,
           "missing_target_marks": 2,
-          "n": 95,
+          "n": 100,
           "overlap_candidates_skipped": 12,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 110,
-      "funding_observations": 459,
+      "forward_signal_batches": 115,
+      "funding_observations": 465,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 84,
-      "last_funding_timestamp_ms": 1798322400039,
+      "last_funding_timestamp_ms": 1798344000043,
       "mean_absolute_rate_bps": 0.125,
       "mean_rate_bps": 0.125,
       "median_absolute_rate_bps": 0.125,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.125,
-      "sign_pairs": 458,
+      "sign_pairs": 464,
       "sign_persistence_share": 1.0,
       "sign_reversal_share": 0.0,
-      "snapshot_observations": 16835,
+      "snapshot_observations": 17360,
       "status": "ok",
       "symbol": "MORPHO-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": -11.4049,
+      "annualized_mean_rate_pct_simple": -11.2162,
       "annualized_median_rate_pct_simple": 5.475,
       "category": "equity",
       "cost_coverage": {
@@ -4304,7 +4304,7 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 18.875,
+      "coverage_days": 19.042,
       "first_funding_timestamp_ms": 1796691600044,
       "forward": {
         "480m": {
@@ -4312,7 +4312,7 @@
           "horizon_minutes": 480,
           "mean_forward_return_bps": 28.6444,
           "mean_sign_adjusted_return_bps": 28.6444,
-          "missing_signal_marks": 19,
+          "missing_signal_marks": 20,
           "missing_target_marks": 0,
           "n": 1,
           "overlap_candidates_skipped": 5,
@@ -4325,7 +4325,7 @@
           "horizon_minutes": 60,
           "mean_forward_return_bps": 26.005,
           "mean_sign_adjusted_return_bps": 26.005,
-          "missing_signal_marks": 19,
+          "missing_signal_marks": 20,
           "missing_target_marks": 0,
           "n": 3,
           "overlap_candidates_skipped": 3,
@@ -4334,21 +4334,21 @@
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 25,
-      "funding_observations": 454,
+      "forward_signal_batches": 26,
+      "funding_observations": 458,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 85,
-      "last_funding_timestamp_ms": 1798322400039,
-      "mean_absolute_rate_bps": 0.2502,
-      "mean_rate_bps": -0.13019,
+      "last_funding_timestamp_ms": 1798336800037,
+      "mean_absolute_rate_bps": 0.24903,
+      "mean_rate_bps": -0.12804,
       "median_absolute_rate_bps": 0.0625,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.0625,
-      "sign_pairs": 453,
-      "sign_persistence_share": 0.8764,
-      "sign_reversal_share": 0.1236,
-      "snapshot_observations": 2168,
+      "sign_pairs": 457,
+      "sign_persistence_share": 0.8775,
+      "sign_reversal_share": 0.1225,
+      "snapshot_observations": 2247,
       "status": "ok",
       "symbol": "CBRS-USD"
     },
@@ -4412,92 +4412,28 @@
       "sign_pairs": 448,
       "sign_persistence_share": 0.9955,
       "sign_reversal_share": 0.0045,
-      "snapshot_observations": 1818,
+      "snapshot_observations": 1897,
       "status": "ok",
       "symbol": "MRVL-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": -77.6818,
+      "annualized_mean_rate_pct_simple": -75.2795,
       "annualized_median_rate_pct_simple": 5.475,
       "category": "index",
       "cost_coverage": {
         "16": {
           "periods_at_median_absolute_funding": 256.0,
           "round_trip_cost_bps": 16.0,
-          "share_single_periods_covering_cost": 0.0343
+          "share_single_periods_covering_cost": 0.0333
         },
         "9": {
           "periods_at_median_absolute_funding": 144.0,
           "round_trip_cost_bps": 9.0,
-          "share_single_periods_covering_cost": 0.0389
+          "share_single_periods_covering_cost": 0.0378
         }
       },
-      "coverage_days": 18.167,
+      "coverage_days": 18.708,
       "first_funding_timestamp_ms": 1796720400044,
-      "forward": {
-        "480m": {
-          "correlation": null,
-          "horizon_minutes": 480,
-          "mean_forward_return_bps": null,
-          "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 13,
-          "missing_target_marks": 0,
-          "n": 0,
-          "overlap_candidates_skipped": 0,
-          "sampling": "non_overlapping_received_at_windows",
-          "status": "insufficient_forward_sample",
-          "t_statistic_non_overlapping": null
-        },
-        "60m": {
-          "correlation": null,
-          "horizon_minutes": 60,
-          "mean_forward_return_bps": null,
-          "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 13,
-          "missing_target_marks": 0,
-          "n": 0,
-          "overlap_candidates_skipped": 0,
-          "sampling": "non_overlapping_received_at_windows",
-          "status": "insufficient_forward_sample",
-          "t_statistic_non_overlapping": null
-        }
-      },
-      "forward_signal_batches": 13,
-      "funding_observations": 437,
-      "funding_period_seconds_estimate": 3600.0,
-      "funding_period_source": "instrument_metadata",
-      "instrument_id": 87,
-      "last_funding_timestamp_ms": 1798290000044,
-      "mean_absolute_rate_bps": 1.01378,
-      "mean_rate_bps": -0.88678,
-      "median_absolute_rate_bps": 0.0625,
-      "median_observed_interval_seconds": 3600.0,
-      "median_rate_bps": 0.0625,
-      "sign_pairs": 436,
-      "sign_persistence_share": 0.9771,
-      "sign_reversal_share": 0.0229,
-      "snapshot_observations": 1737,
-      "status": "ok",
-      "symbol": "EWY-USD"
-    },
-    {
-      "annualized_mean_rate_pct_simple": 9.7552,
-      "annualized_median_rate_pct_simple": 5.475,
-      "category": "index",
-      "cost_coverage": {
-        "16": {
-          "periods_at_median_absolute_funding": 256.0,
-          "round_trip_cost_bps": 16.0,
-          "share_single_periods_covering_cost": 0.0
-        },
-        "9": {
-          "periods_at_median_absolute_funding": 144.0,
-          "round_trip_cost_bps": 9.0,
-          "share_single_periods_covering_cost": 0.0
-        }
-      },
-      "coverage_days": 18.625,
-      "first_funding_timestamp_ms": 1796691600045,
       "forward": {
         "480m": {
           "correlation": null,
@@ -4527,20 +4463,84 @@
         }
       },
       "forward_signal_batches": 15,
-      "funding_observations": 448,
+      "funding_observations": 450,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
-      "instrument_id": 88,
-      "last_funding_timestamp_ms": 1798300800040,
-      "mean_absolute_rate_bps": 0.11136,
-      "mean_rate_bps": 0.11136,
+      "instrument_id": 87,
+      "last_funding_timestamp_ms": 1798336800037,
+      "mean_absolute_rate_bps": 0.98629,
+      "mean_rate_bps": -0.85936,
       "median_absolute_rate_bps": 0.0625,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.0625,
-      "sign_pairs": 447,
+      "sign_pairs": 449,
+      "sign_persistence_share": 0.9777,
+      "sign_reversal_share": 0.0223,
+      "snapshot_observations": 1816,
+      "status": "ok",
+      "symbol": "EWY-USD"
+    },
+    {
+      "annualized_mean_rate_pct_simple": 9.6801,
+      "annualized_median_rate_pct_simple": 5.475,
+      "category": "index",
+      "cost_coverage": {
+        "16": {
+          "periods_at_median_absolute_funding": 256.0,
+          "round_trip_cost_bps": 16.0,
+          "share_single_periods_covering_cost": 0.0
+        },
+        "9": {
+          "periods_at_median_absolute_funding": 144.0,
+          "round_trip_cost_bps": 9.0,
+          "share_single_periods_covering_cost": 0.0
+        }
+      },
+      "coverage_days": 18.958,
+      "first_funding_timestamp_ms": 1796691600045,
+      "forward": {
+        "480m": {
+          "correlation": null,
+          "horizon_minutes": 480,
+          "mean_forward_return_bps": null,
+          "mean_sign_adjusted_return_bps": null,
+          "missing_signal_marks": 16,
+          "missing_target_marks": 0,
+          "n": 0,
+          "overlap_candidates_skipped": 0,
+          "sampling": "non_overlapping_received_at_windows",
+          "status": "insufficient_forward_sample",
+          "t_statistic_non_overlapping": null
+        },
+        "60m": {
+          "correlation": null,
+          "horizon_minutes": 60,
+          "mean_forward_return_bps": null,
+          "mean_sign_adjusted_return_bps": null,
+          "missing_signal_marks": 16,
+          "missing_target_marks": 0,
+          "n": 0,
+          "overlap_candidates_skipped": 0,
+          "sampling": "non_overlapping_received_at_windows",
+          "status": "insufficient_forward_sample",
+          "t_statistic_non_overlapping": null
+        }
+      },
+      "forward_signal_batches": 16,
+      "funding_observations": 456,
+      "funding_period_seconds_estimate": 3600.0,
+      "funding_period_source": "instrument_metadata",
+      "instrument_id": 88,
+      "last_funding_timestamp_ms": 1798329600044,
+      "mean_absolute_rate_bps": 0.1105,
+      "mean_rate_bps": 0.1105,
+      "median_absolute_rate_bps": 0.0625,
+      "median_observed_interval_seconds": 3600.0,
+      "median_rate_bps": 0.0625,
+      "sign_pairs": 455,
       "sign_persistence_share": 1.0,
       "sign_reversal_share": 0.0,
-      "snapshot_observations": 1742,
+      "snapshot_observations": 1822,
       "status": "ok",
       "symbol": "NCLD-USD"
     },
@@ -4604,7 +4604,7 @@
       "sign_pairs": 457,
       "sign_persistence_share": 0.9869,
       "sign_reversal_share": 0.0131,
-      "snapshot_observations": 1763,
+      "snapshot_observations": 1842,
       "status": "ok",
       "symbol": "SOXL-USD"
     },
@@ -4668,7 +4668,7 @@
       "sign_pairs": 441,
       "sign_persistence_share": 0.9683,
       "sign_reversal_share": 0.0317,
-      "snapshot_observations": 2097,
+      "snapshot_observations": 2177,
       "status": "ok",
       "symbol": "UNITREE-USD"
     },
@@ -4688,7 +4688,7 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 18.75,
+      "coverage_days": 19.042,
       "first_funding_timestamp_ms": 1796695200044,
       "forward": {
         "480m": {
@@ -4696,7 +4696,7 @@
           "horizon_minutes": 480,
           "mean_forward_return_bps": -47.2026,
           "mean_sign_adjusted_return_bps": -47.2026,
-          "missing_signal_marks": 16,
+          "missing_signal_marks": 17,
           "missing_target_marks": 0,
           "n": 1,
           "overlap_candidates_skipped": 0,
@@ -4709,7 +4709,7 @@
           "horizon_minutes": 60,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 16,
+          "missing_signal_marks": 17,
           "missing_target_marks": 1,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -4718,41 +4718,41 @@
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 17,
-      "funding_observations": 451,
+      "forward_signal_batches": 18,
+      "funding_observations": 458,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 96,
-      "last_funding_timestamp_ms": 1798315200050,
+      "last_funding_timestamp_ms": 1798340400041,
       "mean_absolute_rate_bps": 0.125,
       "mean_rate_bps": 0.125,
       "median_absolute_rate_bps": 0.125,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.125,
-      "sign_pairs": 450,
+      "sign_pairs": 457,
       "sign_persistence_share": 1.0,
       "sign_reversal_share": 0.0,
-      "snapshot_observations": 1810,
+      "snapshot_observations": 1889,
       "status": "ok",
       "symbol": "PRL-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": -31.0494,
-      "annualized_median_rate_pct_simple": -25.3514,
+      "annualized_mean_rate_pct_simple": -29.7585,
+      "annualized_median_rate_pct_simple": -23.3542,
       "category": "equity",
       "cost_coverage": {
         "16": {
-          "periods_at_median_absolute_funding": 55.287,
+          "periods_at_median_absolute_funding": 60.015,
           "round_trip_cost_bps": 16.0,
           "share_single_periods_covering_cost": 0.0
         },
         "9": {
-          "periods_at_median_absolute_funding": 31.099,
+          "periods_at_median_absolute_funding": 33.758,
           "round_trip_cost_bps": 9.0,
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 6.667,
+      "coverage_days": 6.917,
       "first_funding_timestamp_ms": 1797746400040,
       "forward": {
         "480m": {
@@ -4761,7 +4761,7 @@
           "mean_forward_return_bps": 12.6079,
           "mean_sign_adjusted_return_bps": -22.0755,
           "missing_signal_marks": 5,
-          "missing_target_marks": 2,
+          "missing_target_marks": 7,
           "n": 16,
           "overlap_candidates_skipped": 81,
           "sampling": "non_overlapping_received_at_windows",
@@ -4769,39 +4769,39 @@
           "t_statistic_non_overlapping": -0.218
         },
         "60m": {
-          "correlation": -0.03211,
+          "correlation": -0.02702,
           "horizon_minutes": 60,
-          "mean_forward_return_bps": -1.7995,
-          "mean_sign_adjusted_return_bps": -3.3722,
+          "mean_forward_return_bps": -1.484,
+          "mean_sign_adjusted_return_bps": -2.9607,
           "missing_signal_marks": 7,
           "missing_target_marks": 4,
-          "n": 77,
+          "n": 82,
           "overlap_candidates_skipped": 16,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
-          "t_statistic_non_overlapping": -0.278
+          "t_statistic_non_overlapping": -0.242
         }
       },
-      "forward_signal_batches": 104,
-      "funding_observations": 161,
+      "forward_signal_batches": 109,
+      "funding_observations": 167,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 97,
-      "last_funding_timestamp_ms": 1798322400042,
-      "mean_absolute_rate_bps": 0.39122,
-      "mean_rate_bps": -0.35444,
-      "median_absolute_rate_bps": 0.2894,
+      "last_funding_timestamp_ms": 1798344000045,
+      "mean_absolute_rate_bps": 0.37917,
+      "mean_rate_bps": -0.33971,
+      "median_absolute_rate_bps": 0.2666,
       "median_observed_interval_seconds": 3600.0,
-      "median_rate_bps": -0.2894,
-      "sign_pairs": 160,
-      "sign_persistence_share": 0.9187,
-      "sign_reversal_share": 0.0813,
-      "snapshot_observations": 12569,
+      "median_rate_bps": -0.2666,
+      "sign_pairs": 166,
+      "sign_persistence_share": 0.9217,
+      "sign_reversal_share": 0.0783,
+      "snapshot_observations": 13080,
       "status": "ok",
       "symbol": "ANT-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": -1.1801,
+      "annualized_mean_rate_pct_simple": -0.1339,
       "annualized_median_rate_pct_simple": 5.475,
       "category": "equity",
       "cost_coverage": {
@@ -4816,7 +4816,7 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 16.25,
+      "coverage_days": 17.208,
       "first_funding_timestamp_ms": 1796857200065,
       "forward": {
         "480m": {
@@ -4824,7 +4824,7 @@
           "horizon_minutes": 480,
           "mean_forward_return_bps": -8.3382,
           "mean_sign_adjusted_return_bps": -8.3382,
-          "missing_signal_marks": 11,
+          "missing_signal_marks": 12,
           "missing_target_marks": 0,
           "n": 3,
           "overlap_candidates_skipped": 25,
@@ -4837,7 +4837,7 @@
           "horizon_minutes": 60,
           "mean_forward_return_bps": -9.1449,
           "mean_sign_adjusted_return_bps": -9.1449,
-          "missing_signal_marks": 11,
+          "missing_signal_marks": 12,
           "missing_target_marks": 2,
           "n": 13,
           "overlap_candidates_skipped": 13,
@@ -4846,85 +4846,85 @@
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 39,
-      "funding_observations": 391,
+      "forward_signal_batches": 40,
+      "funding_observations": 414,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 98,
-      "last_funding_timestamp_ms": 1798261200043,
-      "mean_absolute_rate_bps": 0.14486,
-      "mean_rate_bps": -0.01347,
+      "last_funding_timestamp_ms": 1798344000046,
+      "mean_absolute_rate_bps": 0.14801,
+      "mean_rate_bps": -0.00153,
       "median_absolute_rate_bps": 0.0625,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.0625,
-      "sign_pairs": 390,
-      "sign_persistence_share": 0.959,
-      "sign_reversal_share": 0.041,
-      "snapshot_observations": 3607,
+      "sign_pairs": 413,
+      "sign_persistence_share": 0.9613,
+      "sign_reversal_share": 0.0387,
+      "snapshot_observations": 3687,
       "status": "ok",
       "symbol": "NET-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 111.1508,
-      "annualized_median_rate_pct_simple": 82.817,
+      "annualized_mean_rate_pct_simple": 105.3993,
+      "annualized_median_rate_pct_simple": 68.2316,
       "category": "commodity",
       "cost_coverage": {
         "16": {
           "periods_at_median_absolute_funding": 4.719,
           "round_trip_cost_bps": 16.0,
-          "share_single_periods_covering_cost": 0.0196
+          "share_single_periods_covering_cost": 0.0194
         },
         "9": {
           "periods_at_median_absolute_funding": 2.655,
           "round_trip_cost_bps": 9.0,
-          "share_single_periods_covering_cost": 0.1198
+          "share_single_periods_covering_cost": 0.1183
         }
       },
-      "coverage_days": 19.083,
+      "coverage_days": 19.333,
       "first_funding_timestamp_ms": 1796673600047,
       "forward": {
         "480m": {
-          "correlation": 0.38187,
+          "correlation": 0.33843,
           "horizon_minutes": 480,
-          "mean_forward_return_bps": -9.9607,
-          "mean_sign_adjusted_return_bps": 58.3489,
+          "mean_forward_return_bps": -12.5524,
+          "mean_sign_adjusted_return_bps": 51.2033,
           "missing_signal_marks": 0,
-          "missing_target_marks": 5,
-          "n": 14,
-          "overlap_candidates_skipped": 95,
+          "missing_target_marks": 2,
+          "n": 15,
+          "overlap_candidates_skipped": 102,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
-          "t_statistic_non_overlapping": 1.431
+          "t_statistic_non_overlapping": 1.297
         },
         "60m": {
-          "correlation": 0.22859,
+          "correlation": 0.24116,
           "horizon_minutes": 60,
-          "mean_forward_return_bps": -4.1,
-          "mean_sign_adjusted_return_bps": 11.3939,
+          "mean_forward_return_bps": -5.5978,
+          "mean_sign_adjusted_return_bps": 12.2544,
           "missing_signal_marks": 0,
           "missing_target_marks": 1,
-          "n": 99,
+          "n": 104,
           "overlap_candidates_skipped": 14,
           "sampling": "non_overlapping_received_at_windows",
           "status": "descriptive",
-          "t_statistic_non_overlapping": 2.313
+          "t_statistic_non_overlapping": 2.51
         }
       },
-      "forward_signal_batches": 114,
-      "funding_observations": 459,
+      "forward_signal_batches": 119,
+      "funding_observations": 465,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 99,
-      "last_funding_timestamp_ms": 1798322400042,
-      "mean_absolute_rate_bps": 4.41479,
-      "mean_rate_bps": 1.26884,
+      "last_funding_timestamp_ms": 1798344000046,
+      "mean_absolute_rate_bps": 4.40782,
+      "mean_rate_bps": 1.20319,
       "median_absolute_rate_bps": 3.3902,
       "median_observed_interval_seconds": 3600.0,
-      "median_rate_bps": 0.9454,
-      "sign_pairs": 458,
-      "sign_persistence_share": 0.917,
-      "sign_reversal_share": 0.083,
-      "snapshot_observations": 16871,
+      "median_rate_bps": 0.7789,
+      "sign_pairs": 464,
+      "sign_persistence_share": 0.9159,
+      "sign_reversal_share": 0.0841,
+      "snapshot_observations": 17396,
       "status": "ok",
       "symbol": "H100-USD"
     },
@@ -4988,7 +4988,7 @@
       "sign_pairs": 452,
       "sign_persistence_share": 0.9425,
       "sign_reversal_share": 0.0575,
-      "snapshot_observations": 1746,
+      "snapshot_observations": 1825,
       "status": "ok",
       "symbol": "B300-USD"
     },
@@ -5052,7 +5052,7 @@
       "sign_pairs": 452,
       "sign_persistence_share": 0.9867,
       "sign_reversal_share": 0.0133,
-      "snapshot_observations": 2000,
+      "snapshot_observations": 2079,
       "status": "ok",
       "symbol": "B200-USD"
     },
@@ -5116,12 +5116,12 @@
       "sign_pairs": 421,
       "sign_persistence_share": 0.9905,
       "sign_reversal_share": 0.0095,
-      "snapshot_observations": 1735,
+      "snapshot_observations": 1815,
       "status": "ok",
       "symbol": "OPENAI-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 7.4865,
+      "annualized_mean_rate_pct_simple": 7.7363,
       "annualized_median_rate_pct_simple": 5.475,
       "category": "pre_ipo",
       "cost_coverage": {
@@ -5136,18 +5136,18 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 18.417,
+      "coverage_days": 18.708,
       "first_funding_timestamp_ms": 1796727600036,
       "forward": {
         "480m": {
           "correlation": null,
           "horizon_minutes": 480,
-          "mean_forward_return_bps": null,
-          "mean_sign_adjusted_return_bps": null,
+          "mean_forward_return_bps": 384.8813,
+          "mean_sign_adjusted_return_bps": -384.8813,
           "missing_signal_marks": 13,
-          "missing_target_marks": 2,
-          "n": 0,
-          "overlap_candidates_skipped": 0,
+          "missing_target_marks": 0,
+          "n": 1,
+          "overlap_candidates_skipped": 2,
           "sampling": "non_overlapping_received_at_windows",
           "status": "insufficient_forward_sample",
           "t_statistic_non_overlapping": null
@@ -5157,7 +5157,7 @@
           "horizon_minutes": 60,
           "mean_forward_return_bps": 163.6322,
           "mean_sign_adjusted_return_bps": -163.6322,
-          "missing_signal_marks": 13,
+          "missing_signal_marks": 14,
           "missing_target_marks": 0,
           "n": 1,
           "overlap_candidates_skipped": 1,
@@ -5166,21 +5166,21 @@
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 15,
-      "funding_observations": 443,
+      "forward_signal_batches": 16,
+      "funding_observations": 450,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 103,
-      "last_funding_timestamp_ms": 1798318800050,
-      "mean_absolute_rate_bps": 0.2476,
-      "mean_rate_bps": 0.08546,
+      "last_funding_timestamp_ms": 1798344000046,
+      "mean_absolute_rate_bps": 0.24793,
+      "mean_rate_bps": 0.08831,
       "median_absolute_rate_bps": 0.0625,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.0625,
-      "sign_pairs": 442,
-      "sign_persistence_share": 0.9593,
-      "sign_reversal_share": 0.0407,
-      "snapshot_observations": 1798,
+      "sign_pairs": 449,
+      "sign_persistence_share": 0.9599,
+      "sign_reversal_share": 0.0401,
+      "snapshot_observations": 1878,
       "status": "ok",
       "symbol": "DATABRICKS-USD"
     },
@@ -5244,12 +5244,12 @@
       "sign_pairs": 407,
       "sign_persistence_share": 0.9435,
       "sign_reversal_share": 0.0565,
-      "snapshot_observations": 1741,
+      "snapshot_observations": 1820,
       "status": "ok",
       "symbol": "PERPLEXITY-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 5.5394,
+      "annualized_mean_rate_pct_simple": 5.6484,
       "annualized_median_rate_pct_simple": 5.475,
       "category": "pre_ipo",
       "cost_coverage": {
@@ -5264,7 +5264,7 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 16.458,
+      "coverage_days": 17.417,
       "first_funding_timestamp_ms": 1796824800043,
       "forward": {
         "480m": {
@@ -5272,7 +5272,7 @@
           "horizon_minutes": 480,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 20,
+          "missing_signal_marks": 21,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -5285,7 +5285,7 @@
           "horizon_minutes": 60,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 20,
+          "missing_signal_marks": 21,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -5294,26 +5294,26 @@
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 20,
-      "funding_observations": 396,
+      "forward_signal_batches": 21,
+      "funding_observations": 419,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 105,
-      "last_funding_timestamp_ms": 1798246800044,
-      "mean_absolute_rate_bps": 0.06672,
-      "mean_rate_bps": 0.06324,
+      "last_funding_timestamp_ms": 1798329600047,
+      "mean_absolute_rate_bps": 0.06878,
+      "mean_rate_bps": 0.06448,
       "median_absolute_rate_bps": 0.0625,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.0625,
-      "sign_pairs": 395,
-      "sign_persistence_share": 0.9747,
-      "sign_reversal_share": 0.0253,
-      "snapshot_observations": 1726,
+      "sign_pairs": 418,
+      "sign_persistence_share": 0.9713,
+      "sign_reversal_share": 0.0287,
+      "snapshot_observations": 1806,
       "status": "ok",
       "symbol": "COGNITION-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 5.8197,
+      "annualized_mean_rate_pct_simple": 5.8165,
       "annualized_median_rate_pct_simple": 5.475,
       "category": "pre_ipo",
       "cost_coverage": {
@@ -5328,7 +5328,7 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 17.333,
+      "coverage_days": 17.5,
       "first_funding_timestamp_ms": 1796824800043,
       "forward": {
         "480m": {
@@ -5336,7 +5336,7 @@
           "horizon_minutes": 480,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 17,
+          "missing_signal_marks": 18,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -5349,7 +5349,7 @@
           "horizon_minutes": 60,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 17,
+          "missing_signal_marks": 18,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -5358,21 +5358,21 @@
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 17,
-      "funding_observations": 417,
+      "forward_signal_batches": 18,
+      "funding_observations": 421,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 106,
-      "last_funding_timestamp_ms": 1798322400043,
-      "mean_absolute_rate_bps": 0.08071,
-      "mean_rate_bps": 0.06644,
+      "last_funding_timestamp_ms": 1798336800041,
+      "mean_absolute_rate_bps": 0.08054,
+      "mean_rate_bps": 0.0664,
       "median_absolute_rate_bps": 0.0625,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.0625,
-      "sign_pairs": 416,
-      "sign_persistence_share": 0.9423,
-      "sign_reversal_share": 0.0577,
-      "snapshot_observations": 1719,
+      "sign_pairs": 420,
+      "sign_persistence_share": 0.9429,
+      "sign_reversal_share": 0.0571,
+      "snapshot_observations": 1798,
       "status": "ok",
       "symbol": "ANDURIL-USD"
     },
@@ -5436,7 +5436,7 @@
       "sign_pairs": 362,
       "sign_persistence_share": 0.9613,
       "sign_reversal_share": 0.0387,
-      "snapshot_observations": 1672,
+      "snapshot_observations": 1750,
       "status": "ok",
       "symbol": "RAMP-USD"
     },
@@ -5500,12 +5500,12 @@
       "sign_pairs": 357,
       "sign_persistence_share": 0.9328,
       "sign_reversal_share": 0.0672,
-      "snapshot_observations": 1732,
+      "snapshot_observations": 1812,
       "status": "ok",
       "symbol": "REVOLUT-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 5.5753,
+      "annualized_mean_rate_pct_simple": 5.7933,
       "annualized_median_rate_pct_simple": 5.475,
       "category": "pre_ipo",
       "cost_coverage": {
@@ -5520,7 +5520,7 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 14.375,
+      "coverage_days": 15.25,
       "first_funding_timestamp_ms": 1797012000065,
       "forward": {
         "480m": {
@@ -5528,7 +5528,7 @@
           "horizon_minutes": 480,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 12,
+          "missing_signal_marks": 13,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -5541,7 +5541,7 @@
           "horizon_minutes": 60,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 12,
+          "missing_signal_marks": 13,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -5550,26 +5550,26 @@
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 12,
-      "funding_observations": 346,
+      "forward_signal_batches": 13,
+      "funding_observations": 367,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 109,
-      "last_funding_timestamp_ms": 1798254000045,
-      "mean_absolute_rate_bps": 0.06942,
-      "mean_rate_bps": 0.06364,
+      "last_funding_timestamp_ms": 1798329600047,
+      "mean_absolute_rate_bps": 0.07158,
+      "mean_rate_bps": 0.06613,
       "median_absolute_rate_bps": 0.0625,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.0625,
-      "sign_pairs": 345,
-      "sign_persistence_share": 0.9652,
-      "sign_reversal_share": 0.0348,
-      "snapshot_observations": 1727,
+      "sign_pairs": 366,
+      "sign_persistence_share": 0.9672,
+      "sign_reversal_share": 0.0328,
+      "snapshot_observations": 1806,
       "status": "ok",
       "symbol": "STRIPE-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": 6.0492,
+      "annualized_mean_rate_pct_simple": 6.1643,
       "annualized_median_rate_pct_simple": 5.475,
       "category": "pre_ipo",
       "cost_coverage": {
@@ -5584,7 +5584,7 @@
           "share_single_periods_covering_cost": 0.0
         }
       },
-      "coverage_days": 12.083,
+      "coverage_days": 12.375,
       "first_funding_timestamp_ms": 1797274800062,
       "forward": {
         "480m": {
@@ -5592,7 +5592,7 @@
           "horizon_minutes": 480,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 16,
+          "missing_signal_marks": 18,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -5605,7 +5605,7 @@
           "horizon_minutes": 60,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 16,
+          "missing_signal_marks": 18,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -5614,41 +5614,41 @@
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 16,
-      "funding_observations": 291,
+      "forward_signal_batches": 18,
+      "funding_observations": 298,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 110,
-      "last_funding_timestamp_ms": 1798318800051,
-      "mean_absolute_rate_bps": 0.07835,
-      "mean_rate_bps": 0.06905,
+      "last_funding_timestamp_ms": 1798344000047,
+      "mean_absolute_rate_bps": 0.07944,
+      "mean_rate_bps": 0.07037,
       "median_absolute_rate_bps": 0.0625,
       "median_observed_interval_seconds": 3600.0,
       "median_rate_bps": 0.0625,
-      "sign_pairs": 290,
-      "sign_persistence_share": 0.969,
-      "sign_reversal_share": 0.031,
-      "snapshot_observations": 1747,
+      "sign_pairs": 297,
+      "sign_persistence_share": 0.9663,
+      "sign_reversal_share": 0.0337,
+      "snapshot_observations": 1827,
       "status": "ok",
       "symbol": "DEEPSEEK-USD"
     },
     {
-      "annualized_mean_rate_pct_simple": -113.5499,
-      "annualized_median_rate_pct_simple": -22.6008,
+      "annualized_mean_rate_pct_simple": -92.2705,
+      "annualized_median_rate_pct_simple": -17.7083,
       "category": "commodity",
       "cost_coverage": {
         "16": {
-          "periods_at_median_absolute_funding": 55.382,
+          "periods_at_median_absolute_funding": 54.973,
           "round_trip_cost_bps": 16.0,
           "share_single_periods_covering_cost": 0.0
         },
         "9": {
-          "periods_at_median_absolute_funding": 31.153,
+          "periods_at_median_absolute_funding": 30.923,
           "round_trip_cost_bps": 9.0,
-          "share_single_periods_covering_cost": 0.026
+          "share_single_periods_covering_cost": 0.03
         }
       },
-      "coverage_days": 7.958,
+      "coverage_days": 8.292,
       "first_funding_timestamp_ms": 1797624000039,
       "forward": {
         "480m": {
@@ -5656,7 +5656,7 @@
           "horizon_minutes": 480,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 17,
+          "missing_signal_marks": 18,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -5669,7 +5669,7 @@
           "horizon_minutes": 60,
           "mean_forward_return_bps": null,
           "mean_sign_adjusted_return_bps": null,
-          "missing_signal_marks": 17,
+          "missing_signal_marks": 18,
           "missing_target_marks": 0,
           "n": 0,
           "overlap_candidates_skipped": 0,
@@ -5678,21 +5678,21 @@
           "t_statistic_non_overlapping": null
         }
       },
-      "forward_signal_batches": 17,
-      "funding_observations": 192,
+      "forward_signal_batches": 18,
+      "funding_observations": 200,
       "funding_period_seconds_estimate": 3600.0,
       "funding_period_source": "instrument_metadata",
       "instrument_id": 111,
-      "last_funding_timestamp_ms": 1798311600047,
-      "mean_absolute_rate_bps": 1.41784,
-      "mean_rate_bps": -1.29623,
-      "median_absolute_rate_bps": 0.2889,
+      "last_funding_timestamp_ms": 1798340400044,
+      "mean_absolute_rate_bps": 1.55219,
+      "mean_rate_bps": -1.05332,
+      "median_absolute_rate_bps": 0.29105,
       "median_observed_interval_seconds": 3600.0,
-      "median_rate_bps": -0.258,
-      "sign_pairs": 191,
-      "sign_persistence_share": 0.8325,
-      "sign_reversal_share": 0.1675,
-      "snapshot_observations": 1749,
+      "median_rate_bps": -0.20215,
+      "sign_pairs": 199,
+      "sign_persistence_share": 0.8392,
+      "sign_reversal_share": 0.1608,
+      "snapshot_observations": 1828,
       "status": "ok",
       "symbol": "H200-USD"
     }
@@ -5708,7 +5708,7 @@
       60,
       480
     ],
-    "funding_rows": 37904,
+    "funding_rows": 38460,
     "funding_universe_scope": "bounded_discovered_market_sample_not_full_venue_census",
     "instruments_meeting_minimum_sample": 89,
     "instruments_with_funding": 89,
@@ -5720,7 +5720,7 @@
       9.0,
       16.0
     ],
-    "total_unconflicted_funding_observations": 37904,
-    "usable_funding_rows": 37904
+    "total_unconflicted_funding_observations": 38460,
+    "usable_funding_rows": 38460
   }
 }

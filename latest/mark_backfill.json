@@ -1,12 +1,12 @@
 {
   "agreement": {
     "max_abs_diff_bps": 155.712,
-    "median_abs_diff_bps": 1.325,
-    "n": 13690,
-    "p95_abs_diff_bps": 11.928
+    "median_abs_diff_bps": 1.287,
+    "n": 14055,
+    "p95_abs_diff_bps": 11.882
   },
   "complete": 89,
-  "days": 235.8,
+  "days": 236.0,
   "failures": [],
   "first": "2026-05-05T09:00:00+00:00",
   "instruments": 89,
@@ -32,10 +32,10 @@
       "symbol": "SILVER-USD"
     }
   ],
-  "last": "2026-12-27T04:00:00+00:00",
+  "last": "2026-12-27T09:00:00+00:00",
   "not_reached": 0,
-  "rows": 263751,
-  "rows_added": 534,
+  "rows": 264196,
+  "rows_added": 445,
   "rows_skipped": 0,
   "settled_instruments": 0,
   "status": "ok",

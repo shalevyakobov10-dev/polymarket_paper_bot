@@ -1,12 +1,12 @@
 {
   "agreement": {
     "max_abs_diff_bps": 155.712,
-    "median_abs_diff_bps": 1.291,
-    "n": 15778,
-    "p95_abs_diff_bps": 12.019
+    "median_abs_diff_bps": 1.329,
+    "n": 16134,
+    "p95_abs_diff_bps": 12.364
   },
   "complete": 89,
-  "days": 237.2,
+  "days": 237.4,
   "failures": [],
   "first": "2026-05-05T09:00:00+00:00",
   "instruments": 89,
@@ -30,11 +30,21 @@
       "hours_since_first": 50,
       "ratio": 56.96,
       "symbol": "SILVER-USD"
+    },
+    {
+      "a_day_later": 356.3,
+      "after": 364.26,
+      "before": 455.62,
+      "hour": "2026-12-28T17:00:00+00:00",
+      "hours_between": 1,
+      "hours_since_first": 335,
+      "ratio": 1.25,
+      "symbol": "DEEPSEEK-USD"
     }
   ],
-  "last": "2026-12-28T13:00:00+00:00",
+  "last": "2026-12-28T19:00:00+00:00",
   "not_reached": 0,
-  "rows": 266688,
+  "rows": 267222,
   "rows_added": 534,
   "rows_skipped": 0,
   "settled_instruments": 0,

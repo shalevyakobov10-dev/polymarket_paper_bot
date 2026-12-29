@@ -1,12 +1,12 @@
 {
   "agreement": {
-    "max_abs_diff_bps": 155.712,
-    "median_abs_diff_bps": 1.355,
-    "n": 16549,
-    "p95_abs_diff_bps": 12.614
+    "max_abs_diff_bps": 292.405,
+    "median_abs_diff_bps": 1.365,
+    "n": 16930,
+    "p95_abs_diff_bps": 12.712
   },
   "complete": 89,
-  "days": 237.6,
+  "days": 237.9,
   "failures": [],
   "first": "2026-05-05T09:00:00+00:00",
   "instruments": 89,
@@ -32,7 +32,7 @@
       "symbol": "SILVER-USD"
     },
     {
-      "a_day_later": 379.22,
+      "a_day_later": 356.08,
       "after": 364.26,
       "before": 455.62,
       "hour": "2026-12-28T17:00:00+00:00",
@@ -42,10 +42,10 @@
       "symbol": "DEEPSEEK-USD"
     }
   ],
-  "last": "2026-12-29T00:00:00+00:00",
+  "last": "2026-12-29T06:00:00+00:00",
   "not_reached": 0,
-  "rows": 267667,
-  "rows_added": 445,
+  "rows": 268201,
+  "rows_added": 534,
   "rows_skipped": 0,
   "settled_instruments": 0,
   "status": "ok",

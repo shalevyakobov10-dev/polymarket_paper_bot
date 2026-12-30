@@ -1,272 +1,272 @@
 {
   "flagged": [
-    "1h H100-USD momentum gross: 11.321 bps t=7.79 (n=795)",
-    "1h B300-USD momentum gross: 2.428 bps t=3.62 (n=746)",
-    "1h B200-USD momentum gross: 2.547 bps t=5.7 (n=655)",
-    "1h DATABRICKS-USD momentum gross: 15.175 bps t=4.14 (n=501)",
-    "1h REVOLUT-USD momentum gross: 30.185 bps t=3.76 (n=259)",
-    "1h H200-USD momentum gross: 22.62 bps t=10.36 (n=318)",
-    "4h H100-USD momentum gross: 44.015 bps t=6.46 (n=199)",
-    "4h B300-USD momentum gross: 11.07 bps t=3.17 (n=193)",
-    "4h B200-USD momentum gross: 12.435 bps t=6.89 (n=189)",
-    "4h PERPLEXITY-USD momentum gross: 107.992 bps t=3.66 (n=87)",
-    "4h H200-USD momentum gross: 55.367 bps t=3.51 (n=80)",
+    "1h H100-USD momentum gross: 11.033 bps t=7.57 (n=800)",
+    "1h B300-USD momentum gross: 2.371 bps t=3.56 (n=751)",
+    "1h B200-USD momentum gross: 2.606 bps t=5.85 (n=660)",
+    "1h DATABRICKS-USD momentum gross: 15.854 bps t=4.33 (n=506)",
+    "1h REVOLUT-USD momentum gross: 28.1 bps t=3.23 (n=264)",
+    "1h H200-USD momentum gross: 22.646 bps t=10.43 (n=323)",
+    "4h H100-USD momentum gross: 43.55 bps t=6.38 (n=201)",
+    "4h B300-USD momentum gross: 11.113 bps t=3.21 (n=195)",
+    "4h B200-USD momentum gross: 12.609 bps t=7.04 (n=191)",
+    "4h PERPLEXITY-USD momentum gross: 111.24 bps t=3.81 (n=89)",
+    "4h H200-USD momentum gross: 51.435 bps t=3.29 (n=82)",
     "12h WLD-USD momentum gross: 79.698 bps t=3.26 (n=250)",
     "12h B200-USD momentum gross: 35.485 bps t=4.78 (n=63)"
   ],
   "horizons": [
     {
       "breakeven": {
-        "mean_abs_move_bps": 50.92,
-        "median_abs_move_bps": 25.81,
-        "momentum_hit_rate": 0.4944,
-        "n": 266157,
-        "needed_hit_rate_at_16bps": 0.6571,
-        "needed_hit_rate_at_9bps": 0.5884
+        "mean_abs_move_bps": 50.95,
+        "median_abs_move_bps": 25.83,
+        "momentum_hit_rate": 0.4947,
+        "n": 266601,
+        "needed_hit_rate_at_16bps": 0.657,
+        "needed_hit_rate_at_9bps": 0.5883
       },
-      "flip_share": 0.511,
+      "flip_share": 0.5106,
       "horizon_h": 1,
       "instruments": 89,
       "instruments_detail": [
         {
           "category": "index",
           "instrument_id": 1,
-          "momentum_gross_bps": -0.268,
+          "momentum_gross_bps": -0.249,
           "symbol": "SP500-USD",
-          "t": -1.24,
-          "windows": 5614
+          "t": -1.15,
+          "windows": 5619
         },
         {
           "category": "commodity",
           "instrument_id": 2,
-          "momentum_gross_bps": -0.273,
+          "momentum_gross_bps": -0.279,
           "symbol": "GOLD-USD",
-          "t": -0.8,
-          "windows": 5546
+          "t": -0.82,
+          "windows": 5551
         },
         {
           "category": "commodity",
           "instrument_id": 3,
-          "momentum_gross_bps": -0.211,
+          "momentum_gross_bps": -0.2,
           "symbol": "WTIOIL-USD",
-          "t": -0.3,
-          "windows": 5674
+          "t": -0.29,
+          "windows": 5679
         },
         {
           "category": "index",
           "instrument_id": 4,
-          "momentum_gross_bps": -0.132,
+          "momentum_gross_bps": -0.108,
           "symbol": "NAS100-USD",
-          "t": -0.38,
-          "windows": 5662
+          "t": -0.31,
+          "windows": 5667
         },
         {
           "category": "commodity",
           "instrument_id": 5,
-          "momentum_gross_bps": -1.199,
+          "momentum_gross_bps": -1.21,
           "symbol": "SILVER-USD",
-          "t": -1.81,
-          "windows": 5645
+          "t": -1.83,
+          "windows": 5650
         },
         {
           "category": "crypto",
           "instrument_id": 6,
-          "momentum_gross_bps": 1.337,
+          "momentum_gross_bps": 1.345,
           "symbol": "BTC-USD",
-          "t": 1.83,
-          "windows": 5121
+          "t": 1.84,
+          "windows": 5126
         },
         {
           "category": "crypto",
           "instrument_id": 7,
-          "momentum_gross_bps": 0.619,
+          "momentum_gross_bps": 0.632,
           "symbol": "ETH-USD",
-          "t": 0.69,
-          "windows": 5039
+          "t": 0.71,
+          "windows": 5044
         },
         {
           "category": "crypto",
           "instrument_id": 8,
-          "momentum_gross_bps": -0.275,
+          "momentum_gross_bps": -0.254,
           "symbol": "SOL-USD",
-          "t": -0.28,
-          "windows": 5035
+          "t": -0.26,
+          "windows": 5040
         },
         {
           "category": "equity",
           "instrument_id": 9,
-          "momentum_gross_bps": -0.71,
+          "momentum_gross_bps": -0.649,
           "symbol": "SPCX-USD",
-          "t": -0.62,
-          "windows": 4697
+          "t": -0.57,
+          "windows": 4702
         },
         {
           "category": "crypto",
           "instrument_id": 10,
-          "momentum_gross_bps": -0.17,
+          "momentum_gross_bps": -0.148,
           "symbol": "HYPE-USD",
-          "t": -0.13,
-          "windows": 4185
+          "t": -0.11,
+          "windows": 4190
         },
         {
           "category": "equity",
           "instrument_id": 11,
-          "momentum_gross_bps": -0.508,
+          "momentum_gross_bps": -0.45,
           "symbol": "MU-USD",
-          "t": -0.37,
-          "windows": 4124
+          "t": -0.33,
+          "windows": 4129
         },
         {
           "category": "equity",
           "instrument_id": 13,
-          "momentum_gross_bps": 1.32,
+          "momentum_gross_bps": 1.376,
           "symbol": "SKHY-USD",
-          "t": 0.89,
-          "windows": 3986
+          "t": 0.93,
+          "windows": 3990
         },
         {
           "category": "equity",
           "instrument_id": 14,
-          "momentum_gross_bps": 3.752,
+          "momentum_gross_bps": 3.808,
           "symbol": "SKHYNIX-USD",
-          "t": 2.71,
-          "windows": 4013
+          "t": 2.75,
+          "windows": 4018
         },
         {
           "category": "equity",
           "instrument_id": 15,
-          "momentum_gross_bps": -0.673,
+          "momentum_gross_bps": -0.663,
           "symbol": "AAPL-USD",
-          "t": -1.46,
-          "windows": 3850
+          "t": -1.44,
+          "windows": 3855
         },
         {
           "category": "equity",
           "instrument_id": 16,
-          "momentum_gross_bps": -0.978,
+          "momentum_gross_bps": -0.999,
           "symbol": "MSFT-USD",
-          "t": -1.64,
-          "windows": 3866
+          "t": -1.68,
+          "windows": 3871
         },
         {
           "category": "equity",
           "instrument_id": 17,
-          "momentum_gross_bps": 0.299,
+          "momentum_gross_bps": 0.324,
           "symbol": "GOOG-USD",
-          "t": 0.47,
-          "windows": 3874
+          "t": 0.51,
+          "windows": 3879
         },
         {
           "category": "equity",
           "instrument_id": 18,
-          "momentum_gross_bps": -0.313,
+          "momentum_gross_bps": -0.286,
           "symbol": "AMZN-USD",
-          "t": -0.48,
-          "windows": 3845
+          "t": -0.43,
+          "windows": 3850
         },
         {
           "category": "equity",
           "instrument_id": 19,
-          "momentum_gross_bps": -0.385,
+          "momentum_gross_bps": -0.333,
           "symbol": "NVDA-USD",
-          "t": -0.38,
-          "windows": 3859
+          "t": -0.33,
+          "windows": 3864
         },
         {
           "category": "equity",
           "instrument_id": 20,
-          "momentum_gross_bps": -0.747,
+          "momentum_gross_bps": -0.706,
           "symbol": "META-USD",
-          "t": -0.94,
-          "windows": 3895
+          "t": -0.89,
+          "windows": 3900
         },
         {
           "category": "equity",
           "instrument_id": 21,
-          "momentum_gross_bps": 0.087,
+          "momentum_gross_bps": 0.093,
           "symbol": "TSLA-USD",
-          "t": 0.1,
-          "windows": 3870
+          "t": 0.11,
+          "windows": 3875
         },
         {
           "category": "equity",
           "instrument_id": 22,
-          "momentum_gross_bps": -0.262,
+          "momentum_gross_bps": -0.269,
           "symbol": "AMD-USD",
           "t": -0.2,
-          "windows": 3696
+          "windows": 3701
         },
         {
           "category": "equity",
           "instrument_id": 23,
-          "momentum_gross_bps": 1.187,
+          "momentum_gross_bps": 1.246,
           "symbol": "INTC-USD",
-          "t": 0.86,
-          "windows": 3682
+          "t": 0.9,
+          "windows": 3687
         },
         {
           "category": "equity",
           "instrument_id": 24,
-          "momentum_gross_bps": -1.678,
+          "momentum_gross_bps": -1.628,
           "symbol": "AVGO-USD",
-          "t": -1.84,
-          "windows": 3692
+          "t": -1.78,
+          "windows": 3697
         },
         {
           "category": "equity",
           "instrument_id": 25,
-          "momentum_gross_bps": -2.724,
+          "momentum_gross_bps": -2.677,
           "symbol": "QCOM-USD",
-          "t": -2.67,
-          "windows": 3646
+          "t": -2.63,
+          "windows": 3651
         },
         {
           "category": "equity",
           "instrument_id": 26,
-          "momentum_gross_bps": -0.699,
+          "momentum_gross_bps": -0.62,
           "symbol": "ARM-USD",
-          "t": -0.48,
-          "windows": 3690
+          "t": -0.43,
+          "windows": 3695
         },
         {
           "category": "equity",
           "instrument_id": 27,
-          "momentum_gross_bps": 0.168,
+          "momentum_gross_bps": 0.208,
           "symbol": "TSM-USD",
-          "t": 0.21,
-          "windows": 3691
+          "t": 0.26,
+          "windows": 3696
         },
         {
           "category": "equity",
           "instrument_id": 28,
-          "momentum_gross_bps": -0.231,
+          "momentum_gross_bps": -0.226,
           "symbol": "ASML-USD",
-          "t": -0.28,
-          "windows": 3656
+          "t": -0.27,
+          "windows": 3661
         },
         {
           "category": "equity",
           "instrument_id": 29,
-          "momentum_gross_bps": 0.2,
+          "momentum_gross_bps": 0.119,
           "symbol": "SNDK-USD",
-          "t": 0.11,
-          "windows": 3676
+          "t": 0.07,
+          "windows": 3681
         },
         {
           "category": "index",
           "instrument_id": 30,
-          "momentum_gross_bps": 0.091,
+          "momentum_gross_bps": 0.142,
           "symbol": "DRAM-USD",
-          "t": 0.07,
-          "windows": 3702
+          "t": 0.11,
+          "windows": 3707
         },
         {
           "category": "crypto",
           "instrument_id": 31,
-          "momentum_gross_bps": 1.004,
+          "momentum_gross_bps": 1.039,
           "symbol": "PUMP-USD",
-          "t": 0.43,
-          "windows": 3534
+          "t": 0.44,
+          "windows": 3539
         },
         {
           "category": "crypto",
@@ -274,231 +274,231 @@
           "momentum_gross_bps": 6.068,
           "symbol": "ZEC-USD",
           "t": 2.79,
-          "windows": 3569
+          "windows": 3574
         },
         {
           "category": "crypto",
           "instrument_id": 33,
-          "momentum_gross_bps": -0.246,
+          "momentum_gross_bps": -0.207,
           "symbol": "XRP-USD",
-          "t": -0.2,
-          "windows": 3568
+          "t": -0.17,
+          "windows": 3573
         },
         {
           "category": "crypto",
           "instrument_id": 34,
-          "momentum_gross_bps": 0.973,
+          "momentum_gross_bps": 1.089,
           "symbol": "LIT-USD",
-          "t": 0.41,
-          "windows": 3565
+          "t": 0.46,
+          "windows": 3570
         },
         {
           "category": "crypto",
           "instrument_id": 35,
-          "momentum_gross_bps": 0.88,
+          "momentum_gross_bps": 0.874,
           "symbol": "KPEPE-USD",
           "t": 0.47,
-          "windows": 3511
+          "windows": 3516
         },
         {
           "category": "equity",
           "instrument_id": 36,
-          "momentum_gross_bps": -0.048,
+          "momentum_gross_bps": 0.038,
           "symbol": "HOOD-USD",
-          "t": -0.04,
-          "windows": 3488
-        },
-        {
-          "category": "equity",
-          "instrument_id": 37,
-          "momentum_gross_bps": 3.187,
-          "symbol": "MSTR-USD",
-          "t": 2.03,
+          "t": 0.03,
           "windows": 3493
         },
         {
           "category": "equity",
+          "instrument_id": 37,
+          "momentum_gross_bps": 3.168,
+          "symbol": "MSTR-USD",
+          "t": 2.02,
+          "windows": 3498
+        },
+        {
+          "category": "equity",
           "instrument_id": 39,
-          "momentum_gross_bps": 1.88,
+          "momentum_gross_bps": 1.967,
           "symbol": "CRCL-USD",
-          "t": 1.28,
-          "windows": 3495
+          "t": 1.33,
+          "windows": 3500
         },
         {
           "category": "equity",
           "instrument_id": 40,
-          "momentum_gross_bps": 1.556,
+          "momentum_gross_bps": 1.615,
           "symbol": "COIN-USD",
-          "t": 1.2,
-          "windows": 3465
+          "t": 1.25,
+          "windows": 3470
         },
         {
           "category": "equity",
           "instrument_id": 41,
-          "momentum_gross_bps": -0.678,
+          "momentum_gross_bps": -0.807,
           "symbol": "RKLB-USD",
-          "t": -0.44,
-          "windows": 3229
+          "t": -0.53,
+          "windows": 3234
         },
         {
           "category": "equity",
           "instrument_id": 43,
-          "momentum_gross_bps": 0.39,
+          "momentum_gross_bps": 0.5,
           "symbol": "NBIS-USD",
-          "t": 0.18,
-          "windows": 3217
+          "t": 0.23,
+          "windows": 3222
         },
         {
           "category": "equity",
           "instrument_id": 44,
-          "momentum_gross_bps": -0.111,
+          "momentum_gross_bps": -0.136,
           "symbol": "ORCL-USD",
-          "t": -0.09,
-          "windows": 3191
+          "t": -0.11,
+          "windows": 3196
         },
         {
           "category": "equity",
           "instrument_id": 45,
-          "momentum_gross_bps": -1.794,
+          "momentum_gross_bps": -1.748,
           "symbol": "PLTR-USD",
-          "t": -1.83,
-          "windows": 3191
+          "t": -1.78,
+          "windows": 3196
         },
         {
           "category": "commodity",
           "instrument_id": 46,
-          "momentum_gross_bps": 0.716,
+          "momentum_gross_bps": 0.72,
           "symbol": "BRENTOIL-USD",
-          "t": 0.95,
-          "windows": 3230
+          "t": 0.96,
+          "windows": 3235
         },
         {
           "category": "equity",
           "instrument_id": 47,
-          "momentum_gross_bps": -0.385,
+          "momentum_gross_bps": -0.379,
           "symbol": "BABA-USD",
-          "t": -0.44,
-          "windows": 3079
+          "t": -0.43,
+          "windows": 3084
         },
         {
           "category": "equity",
           "instrument_id": 48,
-          "momentum_gross_bps": -0.465,
+          "momentum_gross_bps": -0.481,
           "symbol": "ZM-USD",
-          "t": -0.53,
-          "windows": 2893
+          "t": -0.55,
+          "windows": 2898
         },
         {
           "category": "equity",
           "instrument_id": 49,
-          "momentum_gross_bps": 0.126,
+          "momentum_gross_bps": 0.182,
           "symbol": "DELL-USD",
-          "t": 0.08,
-          "windows": 3172
+          "t": 0.12,
+          "windows": 3177
         },
         {
           "category": "equity",
           "instrument_id": 50,
-          "momentum_gross_bps": 1.054,
+          "momentum_gross_bps": 1.061,
           "symbol": "CXMT-USD",
-          "t": 0.84,
-          "windows": 3175
+          "t": 0.85,
+          "windows": 3180
         },
         {
           "category": "equity",
           "instrument_id": 52,
-          "momentum_gross_bps": 2.612,
+          "momentum_gross_bps": 2.668,
           "symbol": "SAMSUNG-USD",
-          "t": 2.13,
-          "windows": 3156
+          "t": 2.18,
+          "windows": 3161
         },
         {
           "category": "equity",
           "instrument_id": 53,
-          "momentum_gross_bps": -1.439,
+          "momentum_gross_bps": -1.251,
           "symbol": "CRWV-USD",
-          "t": -0.7,
-          "windows": 3186
+          "t": -0.61,
+          "windows": 3191
         },
         {
           "category": "crypto",
           "instrument_id": 54,
-          "momentum_gross_bps": -0.65,
+          "momentum_gross_bps": -0.563,
           "symbol": "AAVE-USD",
-          "t": -0.39,
-          "windows": 3002
+          "t": -0.34,
+          "windows": 3007
         },
         {
           "category": "crypto",
           "instrument_id": 55,
-          "momentum_gross_bps": 1.329,
+          "momentum_gross_bps": 1.372,
           "symbol": "UNI-USD",
-          "t": 0.64,
-          "windows": 3019
+          "t": 0.66,
+          "windows": 3024
         },
         {
           "category": "crypto",
           "instrument_id": 56,
-          "momentum_gross_bps": -0.032,
+          "momentum_gross_bps": 0.017,
           "symbol": "WLD-USD",
-          "t": -0.01,
-          "windows": 3020
+          "t": 0.01,
+          "windows": 3025
         },
         {
           "category": "crypto",
           "instrument_id": 57,
-          "momentum_gross_bps": 1.687,
+          "momentum_gross_bps": 1.749,
           "symbol": "NEAR-USD",
-          "t": 0.7,
-          "windows": 3020
+          "t": 0.72,
+          "windows": 3025
         },
         {
           "category": "crypto",
           "instrument_id": 59,
-          "momentum_gross_bps": 1.43,
+          "momentum_gross_bps": 1.636,
           "symbol": "FARTCOIN-USD",
-          "t": 0.66,
-          "windows": 3000
+          "t": 0.75,
+          "windows": 3005
         },
         {
           "category": "crypto",
           "instrument_id": 60,
-          "momentum_gross_bps": 1.326,
+          "momentum_gross_bps": 1.346,
           "symbol": "DOGE-USD",
-          "t": 0.95,
-          "windows": 3019
+          "t": 0.97,
+          "windows": 3024
         },
         {
           "category": "crypto",
           "instrument_id": 61,
-          "momentum_gross_bps": 3.29,
+          "momentum_gross_bps": 3.373,
           "symbol": "ENA-USD",
-          "t": 1.32,
-          "windows": 3017
+          "t": 1.35,
+          "windows": 3022
         },
         {
           "category": "crypto",
           "instrument_id": 64,
-          "momentum_gross_bps": -0.141,
+          "momentum_gross_bps": -0.007,
           "symbol": "VVV-USD",
-          "t": -0.05,
-          "windows": 3019
+          "t": -0.0,
+          "windows": 3024
         },
         {
           "category": "crypto",
           "instrument_id": 67,
-          "momentum_gross_bps": -4.991,
+          "momentum_gross_bps": -5.142,
           "symbol": "ZRO-USD",
-          "t": -1.87,
-          "windows": 3011
+          "t": -1.92,
+          "windows": 3016
         },
         {
           "category": "crypto",
           "instrument_id": 68,
-          "momentum_gross_bps": 0.736,
+          "momentum_gross_bps": 0.755,
           "symbol": "BNB-USD",
-          "t": 0.74,
-          "windows": 3019
+          "t": 0.76,
+          "windows": 3024
         },
         {
           "category": "crypto",
@@ -506,1204 +506,1204 @@
           "momentum_gross_bps": -1.273,
           "symbol": "PONS-USD",
           "t": -0.34,
-          "windows": 2658
+          "windows": 2663
         },
         {
           "category": "crypto",
           "instrument_id": 70,
-          "momentum_gross_bps": -4.027,
+          "momentum_gross_bps": -4.033,
           "symbol": "CASHCAT-USD",
           "t": -1.02,
-          "windows": 2644
+          "windows": 2649
         },
         {
           "category": "crypto",
           "instrument_id": 73,
-          "momentum_gross_bps": -0.363,
+          "momentum_gross_bps": -0.245,
           "symbol": "ARB-USD",
-          "t": -0.15,
-          "windows": 2656
-        },
-        {
-          "category": "crypto",
-          "instrument_id": 75,
-          "momentum_gross_bps": 0.173,
-          "symbol": "AVAX-USD",
-          "t": 0.1,
+          "t": -0.1,
           "windows": 2661
         },
         {
           "category": "crypto",
+          "instrument_id": 75,
+          "momentum_gross_bps": 0.253,
+          "symbol": "AVAX-USD",
+          "t": 0.15,
+          "windows": 2666
+        },
+        {
+          "category": "crypto",
           "instrument_id": 78,
-          "momentum_gross_bps": 1.697,
+          "momentum_gross_bps": 1.755,
           "symbol": "XMR-USD",
-          "t": 0.88,
-          "windows": 2657
+          "t": 0.91,
+          "windows": 2662
         },
         {
           "category": "crypto",
           "instrument_id": 79,
-          "momentum_gross_bps": 0.836,
+          "momentum_gross_bps": 0.849,
           "symbol": "LINK-USD",
-          "t": 0.54,
-          "windows": 2644
+          "t": 0.55,
+          "windows": 2649
         },
         {
           "category": "crypto",
           "instrument_id": 81,
-          "momentum_gross_bps": 4.311,
+          "momentum_gross_bps": 4.359,
           "symbol": "JUP-USD",
-          "t": 2.01,
-          "windows": 2655
+          "t": 2.03,
+          "windows": 2660
         },
         {
           "category": "crypto",
           "instrument_id": 84,
-          "momentum_gross_bps": 0.71,
+          "momentum_gross_bps": 0.585,
           "symbol": "MORPHO-USD",
-          "t": 0.37,
-          "windows": 2652
+          "t": 0.31,
+          "windows": 2657
         },
         {
           "category": "equity",
           "instrument_id": 85,
-          "momentum_gross_bps": -0.902,
+          "momentum_gross_bps": -0.796,
           "symbol": "CBRS-USD",
-          "t": -0.39,
-          "windows": 2492
+          "t": -0.34,
+          "windows": 2497
         },
         {
           "category": "equity",
           "instrument_id": 86,
-          "momentum_gross_bps": -1.659,
+          "momentum_gross_bps": -1.597,
           "symbol": "MRVL-USD",
-          "t": -0.9,
-          "windows": 2496
+          "t": -0.86,
+          "windows": 2501
         },
         {
           "category": "index",
           "instrument_id": 87,
-          "momentum_gross_bps": -0.399,
+          "momentum_gross_bps": -0.342,
           "symbol": "EWY-USD",
-          "t": -0.33,
-          "windows": 2483
+          "t": -0.28,
+          "windows": 2488
         },
         {
           "category": "index",
           "instrument_id": 88,
-          "momentum_gross_bps": 1.775,
+          "momentum_gross_bps": 2.026,
           "symbol": "NCLD-USD",
-          "t": 0.69,
-          "windows": 2148
+          "t": 0.78,
+          "windows": 2153
         },
         {
           "category": "index",
           "instrument_id": 89,
-          "momentum_gross_bps": -0.153,
+          "momentum_gross_bps": 0.025,
           "symbol": "SOXL-USD",
-          "t": -0.04,
-          "windows": 2493
+          "t": 0.01,
+          "windows": 2498
         },
         {
           "category": "equity",
           "instrument_id": 90,
-          "momentum_gross_bps": -0.005,
+          "momentum_gross_bps": 0.025,
           "symbol": "UNITREE-USD",
-          "t": -0.0,
-          "windows": 2510
+          "t": 0.01,
+          "windows": 2515
         },
         {
           "category": "crypto",
           "instrument_id": 96,
-          "momentum_gross_bps": 9.103,
+          "momentum_gross_bps": 8.896,
           "symbol": "PRL-USD",
-          "t": 2.16,
-          "windows": 1815
+          "t": 2.12,
+          "windows": 1820
         },
         {
           "category": "equity",
           "instrument_id": 97,
-          "momentum_gross_bps": -1.919,
+          "momentum_gross_bps": -2.227,
           "symbol": "ANT-USD",
-          "t": -0.71,
-          "windows": 1482
+          "t": -0.82,
+          "windows": 1487
         },
         {
           "category": "equity",
           "instrument_id": 98,
-          "momentum_gross_bps": 4.604,
+          "momentum_gross_bps": 5.117,
           "symbol": "NET-USD",
-          "t": 1.35,
-          "windows": 541
+          "t": 1.51,
+          "windows": 546
         },
         {
           "category": "commodity",
           "instrument_id": 99,
-          "momentum_gross_bps": 11.321,
+          "momentum_gross_bps": 11.033,
           "symbol": "H100-USD",
-          "t": 7.79,
-          "windows": 795
+          "t": 7.57,
+          "windows": 800
         },
         {
           "category": "commodity",
           "instrument_id": 100,
-          "momentum_gross_bps": 2.428,
+          "momentum_gross_bps": 2.371,
           "symbol": "B300-USD",
-          "t": 3.62,
-          "windows": 746
+          "t": 3.56,
+          "windows": 751
         },
         {
           "category": "commodity",
           "instrument_id": 101,
-          "momentum_gross_bps": 2.547,
+          "momentum_gross_bps": 2.606,
           "symbol": "B200-USD",
-          "t": 5.7,
-          "windows": 655
+          "t": 5.85,
+          "windows": 660
         },
         {
           "category": "pre_ipo",
           "instrument_id": 102,
-          "momentum_gross_bps": -0.513,
+          "momentum_gross_bps": -0.205,
           "symbol": "OPENAI-USD",
-          "t": -0.2,
-          "windows": 771
+          "t": -0.08,
+          "windows": 776
         },
         {
           "category": "pre_ipo",
           "instrument_id": 103,
-          "momentum_gross_bps": 15.175,
+          "momentum_gross_bps": 15.854,
           "symbol": "DATABRICKS-USD",
-          "t": 4.14,
-          "windows": 501
+          "t": 4.33,
+          "windows": 506
         },
         {
           "category": "pre_ipo",
           "instrument_id": 104,
-          "momentum_gross_bps": 31.09,
+          "momentum_gross_bps": 33.557,
           "symbol": "PERPLEXITY-USD",
-          "t": 2.41,
-          "windows": 225
+          "t": 2.64,
+          "windows": 230
         },
         {
           "category": "pre_ipo",
           "instrument_id": 105,
-          "momentum_gross_bps": 13.981,
+          "momentum_gross_bps": 13.548,
           "symbol": "COGNITION-USD",
-          "t": 2.19,
-          "windows": 217
-        },
-        {
-          "category": "pre_ipo",
-          "instrument_id": 106,
-          "momentum_gross_bps": 18.668,
-          "symbol": "ANDURIL-USD",
-          "t": 2.8,
+          "t": 2.16,
           "windows": 222
         },
         {
           "category": "pre_ipo",
+          "instrument_id": 106,
+          "momentum_gross_bps": 21.369,
+          "symbol": "ANDURIL-USD",
+          "t": 2.99,
+          "windows": 227
+        },
+        {
+          "category": "pre_ipo",
           "instrument_id": 107,
-          "momentum_gross_bps": 23.556,
+          "momentum_gross_bps": 27.629,
           "symbol": "RAMP-USD",
-          "t": 2.45,
-          "windows": 223
+          "t": 2.87,
+          "windows": 228
         },
         {
           "category": "pre_ipo",
           "instrument_id": 108,
-          "momentum_gross_bps": 30.185,
+          "momentum_gross_bps": 28.1,
           "symbol": "REVOLUT-USD",
-          "t": 3.76,
-          "windows": 259
+          "t": 3.23,
+          "windows": 264
         },
         {
           "category": "pre_ipo",
           "instrument_id": 109,
-          "momentum_gross_bps": 10.336,
+          "momentum_gross_bps": 10.403,
           "symbol": "STRIPE-USD",
-          "t": 1.06,
-          "windows": 259
+          "t": 1.09,
+          "windows": 264
         },
         {
           "category": "pre_ipo",
           "instrument_id": 110,
-          "momentum_gross_bps": 23.627,
+          "momentum_gross_bps": 23.04,
           "symbol": "DEEPSEEK-USD",
           "t": 1.59,
-          "windows": 197
+          "windows": 202
         },
         {
           "category": "commodity",
           "instrument_id": 111,
-          "momentum_gross_bps": 22.62,
+          "momentum_gross_bps": 22.646,
           "symbol": "H200-USD",
-          "t": 10.36,
-          "windows": 318
+          "t": 10.43,
+          "windows": 323
         }
       ],
       "signals": {
         "contrarian": {
           "gross_bps": {
             "ci95": [
-              -1.001,
-              0.621
+              -1.023,
+              0.599
             ],
-            "mean": -0.19,
-            "n": 5688,
-            "sd": 31.22,
+            "mean": -0.212,
+            "n": 5693,
+            "sd": 31.218,
             "se": 0.414,
-            "t": -0.46
+            "t": -0.51
           },
           "net_every_window_16bps": {
             "ci95": [
-              -17.001,
-              -15.379
+              -17.023,
+              -15.401
             ],
-            "mean": -16.19,
-            "n": 5688,
-            "sd": 31.22,
+            "mean": -16.212,
+            "n": 5693,
+            "sd": 31.218,
             "se": 0.414,
-            "t": -39.11
+            "t": -39.18
           },
           "net_every_window_9bps": {
             "ci95": [
-              -10.001,
-              -8.379
+              -10.023,
+              -8.401
             ],
-            "mean": -9.19,
-            "n": 5688,
-            "sd": 31.22,
+            "mean": -9.212,
+            "n": 5693,
+            "sd": 31.218,
             "se": 0.414,
-            "t": -22.2
+            "t": -22.27
           },
           "net_on_flips_16bps": {
             "ci95": [
-              -9.207,
-              -7.572
+              -9.227,
+              -7.592
             ],
-            "mean": -8.39,
-            "n": 5688,
-            "sd": 31.466,
+            "mean": -8.409,
+            "n": 5693,
+            "sd": 31.462,
             "se": 0.417,
-            "t": -20.11
+            "t": -20.17
           },
           "net_on_flips_9bps": {
             "ci95": [
-              -5.616,
-              -3.988
+              -5.637,
+              -4.01
             ],
-            "mean": -4.802,
-            "n": 5688,
-            "sd": 31.319,
+            "mean": -4.823,
+            "n": 5693,
+            "sd": 31.316,
             "se": 0.415,
-            "t": -11.56
+            "t": -11.62
           }
         },
         "momentum": {
           "gross_bps": {
             "ci95": [
-              -0.621,
-              1.001
+              -0.599,
+              1.023
             ],
-            "mean": 0.19,
-            "n": 5688,
-            "sd": 31.22,
+            "mean": 0.212,
+            "n": 5693,
+            "sd": 31.218,
             "se": 0.414,
-            "t": 0.46
+            "t": 0.51
           },
           "net_every_window_16bps": {
             "ci95": [
-              -16.621,
-              -14.999
+              -16.599,
+              -14.977
             ],
-            "mean": -15.81,
-            "n": 5688,
-            "sd": 31.22,
+            "mean": -15.788,
+            "n": 5693,
+            "sd": 31.218,
             "se": 0.414,
-            "t": -38.19
+            "t": -38.16
           },
           "net_every_window_9bps": {
             "ci95": [
-              -9.621,
-              -7.999
+              -9.599,
+              -7.977
             ],
-            "mean": -8.81,
-            "n": 5688,
-            "sd": 31.22,
+            "mean": -8.788,
+            "n": 5693,
+            "sd": 31.218,
             "se": 0.414,
-            "t": -21.28
+            "t": -21.24
           },
           "net_on_flips_16bps": {
             "ci95": [
-              -8.823,
-              -7.196
+              -8.797,
+              -7.172
             ],
-            "mean": -8.01,
-            "n": 5688,
+            "mean": -7.985,
+            "n": 5693,
             "sd": 31.293,
             "se": 0.415,
-            "t": -19.3
+            "t": -19.25
           },
           "net_on_flips_9bps": {
             "ci95": [
-              -5.234,
-              -3.611
+              -5.209,
+              -3.587
             ],
-            "mean": -4.422,
-            "n": 5688,
-            "sd": 31.222,
+            "mean": -4.398,
+            "n": 5693,
+            "sd": 31.221,
             "se": 0.414,
-            "t": -10.68
+            "t": -10.63
           }
         }
       },
       "sufficient": true,
-      "windows": 5688
+      "windows": 5693
     },
     {
       "breakeven": {
-        "mean_abs_move_bps": 108.07,
-        "median_abs_move_bps": 55.67,
-        "momentum_hit_rate": 0.492,
-        "n": 66929,
-        "needed_hit_rate_at_16bps": 0.574,
+        "mean_abs_move_bps": 108.2,
+        "median_abs_move_bps": 55.76,
+        "momentum_hit_rate": 0.4921,
+        "n": 67107,
+        "needed_hit_rate_at_16bps": 0.5739,
         "needed_hit_rate_at_9bps": 0.5416
       },
-      "flip_share": 0.5121,
+      "flip_share": 0.5118,
       "horizon_h": 4,
       "instruments": 89,
       "instruments_detail": [
         {
           "category": "index",
           "instrument_id": 1,
-          "momentum_gross_bps": -1.549,
+          "momentum_gross_bps": -1.537,
           "symbol": "SP500-USD",
-          "t": -1.76,
-          "windows": 1407
+          "t": -1.75,
+          "windows": 1409
         },
         {
           "category": "commodity",
           "instrument_id": 2,
-          "momentum_gross_bps": 0.473,
+          "momentum_gross_bps": 0.433,
           "symbol": "GOLD-USD",
-          "t": 0.36,
-          "windows": 1406
+          "t": 0.33,
+          "windows": 1408
         },
         {
           "category": "commodity",
           "instrument_id": 3,
-          "momentum_gross_bps": 3.059,
+          "momentum_gross_bps": 3.005,
           "symbol": "WTIOIL-USD",
-          "t": 1.15,
-          "windows": 1416
+          "t": 1.13,
+          "windows": 1418
         },
         {
           "category": "index",
           "instrument_id": 4,
-          "momentum_gross_bps": -2.035,
+          "momentum_gross_bps": -2.04,
           "symbol": "NAS100-USD",
-          "t": -1.44,
-          "windows": 1415
+          "t": -1.45,
+          "windows": 1417
         },
         {
           "category": "commodity",
           "instrument_id": 5,
-          "momentum_gross_bps": 0.691,
+          "momentum_gross_bps": 0.604,
           "symbol": "SILVER-USD",
-          "t": 0.26,
-          "windows": 1414
+          "t": 0.23,
+          "windows": 1416
         },
         {
           "category": "crypto",
           "instrument_id": 6,
-          "momentum_gross_bps": -6.033,
+          "momentum_gross_bps": -6.067,
           "symbol": "BTC-USD",
-          "t": -2.09,
-          "windows": 1274
+          "t": -2.11,
+          "windows": 1276
         },
         {
           "category": "crypto",
           "instrument_id": 7,
-          "momentum_gross_bps": -1.311,
+          "momentum_gross_bps": -1.234,
           "symbol": "ETH-USD",
-          "t": -0.36,
-          "windows": 1254
+          "t": -0.34,
+          "windows": 1256
         },
         {
           "category": "crypto",
           "instrument_id": 8,
-          "momentum_gross_bps": -3.308,
+          "momentum_gross_bps": -3.203,
           "symbol": "SOL-USD",
-          "t": -0.87,
-          "windows": 1255
+          "t": -0.85,
+          "windows": 1257
         },
         {
           "category": "equity",
           "instrument_id": 9,
-          "momentum_gross_bps": -13.147,
+          "momentum_gross_bps": -13.455,
           "symbol": "SPCX-USD",
-          "t": -2.91,
-          "windows": 1177
+          "t": -2.97,
+          "windows": 1179
         },
         {
           "category": "crypto",
           "instrument_id": 10,
-          "momentum_gross_bps": -3.909,
+          "momentum_gross_bps": -3.917,
           "symbol": "HYPE-USD",
           "t": -0.74,
-          "windows": 1044
+          "windows": 1046
         },
         {
           "category": "equity",
           "instrument_id": 11,
-          "momentum_gross_bps": -6.848,
+          "momentum_gross_bps": -6.975,
           "symbol": "MU-USD",
-          "t": -1.19,
-          "windows": 1031
+          "t": -1.22,
+          "windows": 1033
         },
         {
           "category": "equity",
           "instrument_id": 13,
-          "momentum_gross_bps": -5.914,
+          "momentum_gross_bps": -5.952,
           "symbol": "SKHY-USD",
           "t": -0.97,
-          "windows": 996
+          "windows": 998
         },
         {
           "category": "equity",
           "instrument_id": 14,
-          "momentum_gross_bps": 2.921,
+          "momentum_gross_bps": 2.838,
           "symbol": "SKHYNIX-USD",
-          "t": 0.49,
-          "windows": 1001
+          "t": 0.47,
+          "windows": 1003
         },
         {
           "category": "equity",
           "instrument_id": 15,
-          "momentum_gross_bps": -1.34,
+          "momentum_gross_bps": -1.215,
           "symbol": "AAPL-USD",
-          "t": -0.73,
-          "windows": 966
-        },
-        {
-          "category": "equity",
-          "instrument_id": 16,
-          "momentum_gross_bps": -5.175,
-          "symbol": "MSFT-USD",
-          "t": -2.16,
+          "t": -0.66,
           "windows": 968
         },
         {
           "category": "equity",
-          "instrument_id": 17,
-          "momentum_gross_bps": -3.414,
-          "symbol": "GOOG-USD",
-          "t": -1.3,
+          "instrument_id": 16,
+          "momentum_gross_bps": -5.268,
+          "symbol": "MSFT-USD",
+          "t": -2.21,
           "windows": 970
+        },
+        {
+          "category": "equity",
+          "instrument_id": 17,
+          "momentum_gross_bps": -3.503,
+          "symbol": "GOOG-USD",
+          "t": -1.33,
+          "windows": 972
         },
         {
           "category": "equity",
           "instrument_id": 18,
-          "momentum_gross_bps": -0.367,
+          "momentum_gross_bps": -0.297,
           "symbol": "AMZN-USD",
-          "t": -0.14,
-          "windows": 967
+          "t": -0.11,
+          "windows": 969
         },
         {
           "category": "equity",
           "instrument_id": 19,
-          "momentum_gross_bps": -0.857,
+          "momentum_gross_bps": -0.983,
           "symbol": "NVDA-USD",
-          "t": -0.19,
-          "windows": 965
+          "t": -0.22,
+          "windows": 967
         },
         {
           "category": "equity",
           "instrument_id": 20,
-          "momentum_gross_bps": -1.27,
+          "momentum_gross_bps": -1.304,
           "symbol": "META-USD",
-          "t": -0.43,
-          "windows": 970
+          "t": -0.44,
+          "windows": 972
         },
         {
           "category": "equity",
           "instrument_id": 21,
-          "momentum_gross_bps": -1.436,
+          "momentum_gross_bps": -1.457,
           "symbol": "TSLA-USD",
-          "t": -0.41,
-          "windows": 971
+          "t": -0.42,
+          "windows": 973
         },
         {
           "category": "equity",
           "instrument_id": 22,
-          "momentum_gross_bps": -1.825,
+          "momentum_gross_bps": -1.761,
           "symbol": "AMD-USD",
-          "t": -0.33,
-          "windows": 923
-        },
-        {
-          "category": "equity",
-          "instrument_id": 23,
-          "momentum_gross_bps": -8.447,
-          "symbol": "INTC-USD",
-          "t": -1.47,
-          "windows": 920
-        },
-        {
-          "category": "equity",
-          "instrument_id": 24,
-          "momentum_gross_bps": -4.953,
-          "symbol": "AVGO-USD",
-          "t": -1.39,
-          "windows": 921
-        },
-        {
-          "category": "equity",
-          "instrument_id": 25,
-          "momentum_gross_bps": -4.001,
-          "symbol": "QCOM-USD",
-          "t": -1.04,
-          "windows": 923
-        },
-        {
-          "category": "equity",
-          "instrument_id": 26,
-          "momentum_gross_bps": 3.97,
-          "symbol": "ARM-USD",
-          "t": 0.67,
+          "t": -0.32,
           "windows": 925
         },
         {
           "category": "equity",
-          "instrument_id": 27,
-          "momentum_gross_bps": -2.286,
-          "symbol": "TSM-USD",
-          "t": -0.67,
+          "instrument_id": 23,
+          "momentum_gross_bps": -8.538,
+          "symbol": "INTC-USD",
+          "t": -1.49,
+          "windows": 922
+        },
+        {
+          "category": "equity",
+          "instrument_id": 24,
+          "momentum_gross_bps": -4.993,
+          "symbol": "AVGO-USD",
+          "t": -1.4,
           "windows": 923
         },
         {
           "category": "equity",
+          "instrument_id": 25,
+          "momentum_gross_bps": -3.776,
+          "symbol": "QCOM-USD",
+          "t": -0.98,
+          "windows": 925
+        },
+        {
+          "category": "equity",
+          "instrument_id": 26,
+          "momentum_gross_bps": 3.677,
+          "symbol": "ARM-USD",
+          "t": 0.62,
+          "windows": 927
+        },
+        {
+          "category": "equity",
+          "instrument_id": 27,
+          "momentum_gross_bps": -2.444,
+          "symbol": "TSM-USD",
+          "t": -0.72,
+          "windows": 925
+        },
+        {
+          "category": "equity",
           "instrument_id": 28,
-          "momentum_gross_bps": -4.826,
+          "momentum_gross_bps": -4.892,
           "symbol": "ASML-USD",
-          "t": -1.39,
-          "windows": 920
+          "t": -1.41,
+          "windows": 922
         },
         {
           "category": "equity",
           "instrument_id": 29,
-          "momentum_gross_bps": -3.894,
+          "momentum_gross_bps": -3.987,
           "symbol": "SNDK-USD",
-          "t": -0.51,
-          "windows": 920
+          "t": -0.53,
+          "windows": 922
         },
         {
           "category": "index",
           "instrument_id": 30,
-          "momentum_gross_bps": -7.121,
+          "momentum_gross_bps": -7.236,
           "symbol": "DRAM-USD",
-          "t": -1.29,
-          "windows": 922
+          "t": -1.31,
+          "windows": 924
         },
         {
           "category": "crypto",
           "instrument_id": 31,
-          "momentum_gross_bps": -7.912,
+          "momentum_gross_bps": -8.073,
           "symbol": "PUMP-USD",
-          "t": -0.85,
-          "windows": 886
-        },
-        {
-          "category": "crypto",
-          "instrument_id": 32,
-          "momentum_gross_bps": 5.661,
-          "symbol": "ZEC-USD",
-          "t": 0.6,
-          "windows": 889
-        },
-        {
-          "category": "crypto",
-          "instrument_id": 33,
-          "momentum_gross_bps": -1.916,
-          "symbol": "XRP-USD",
-          "t": -0.39,
-          "windows": 889
-        },
-        {
-          "category": "crypto",
-          "instrument_id": 34,
-          "momentum_gross_bps": 2.523,
-          "symbol": "LIT-USD",
-          "t": 0.26,
+          "t": -0.87,
           "windows": 888
         },
         {
           "category": "crypto",
+          "instrument_id": 32,
+          "momentum_gross_bps": 5.584,
+          "symbol": "ZEC-USD",
+          "t": 0.59,
+          "windows": 891
+        },
+        {
+          "category": "crypto",
+          "instrument_id": 33,
+          "momentum_gross_bps": -1.741,
+          "symbol": "XRP-USD",
+          "t": -0.36,
+          "windows": 891
+        },
+        {
+          "category": "crypto",
+          "instrument_id": 34,
+          "momentum_gross_bps": 3.431,
+          "symbol": "LIT-USD",
+          "t": 0.35,
+          "windows": 890
+        },
+        {
+          "category": "crypto",
           "instrument_id": 35,
-          "momentum_gross_bps": 4.768,
+          "momentum_gross_bps": 4.645,
           "symbol": "KPEPE-USD",
-          "t": 0.62,
-          "windows": 878
+          "t": 0.6,
+          "windows": 880
         },
         {
           "category": "equity",
           "instrument_id": 36,
-          "momentum_gross_bps": 6.357,
+          "momentum_gross_bps": 6.225,
           "symbol": "HOOD-USD",
-          "t": 1.22,
-          "windows": 871
+          "t": 1.2,
+          "windows": 873
         },
         {
           "category": "equity",
           "instrument_id": 37,
-          "momentum_gross_bps": -1.061,
+          "momentum_gross_bps": -0.939,
           "symbol": "MSTR-USD",
-          "t": -0.16,
-          "windows": 870
+          "t": -0.14,
+          "windows": 872
         },
         {
           "category": "equity",
           "instrument_id": 39,
-          "momentum_gross_bps": -2.498,
+          "momentum_gross_bps": -2.754,
           "symbol": "CRCL-USD",
-          "t": -0.39,
-          "windows": 871
+          "t": -0.44,
+          "windows": 873
         },
         {
           "category": "equity",
           "instrument_id": 40,
-          "momentum_gross_bps": 1.979,
+          "momentum_gross_bps": 2.01,
           "symbol": "COIN-USD",
           "t": 0.35,
-          "windows": 870
+          "windows": 872
         },
         {
           "category": "equity",
           "instrument_id": 41,
-          "momentum_gross_bps": 3.355,
+          "momentum_gross_bps": 3.14,
           "symbol": "RKLB-USD",
-          "t": 0.52,
-          "windows": 808
+          "t": 0.49,
+          "windows": 810
         },
         {
           "category": "equity",
           "instrument_id": 43,
-          "momentum_gross_bps": -5.121,
+          "momentum_gross_bps": -5.385,
           "symbol": "NBIS-USD",
-          "t": -0.58,
-          "windows": 807
+          "t": -0.61,
+          "windows": 809
         },
         {
           "category": "equity",
           "instrument_id": 44,
-          "momentum_gross_bps": -3.968,
+          "momentum_gross_bps": -3.978,
           "symbol": "ORCL-USD",
-          "t": -0.82,
-          "windows": 803
+          "t": -0.83,
+          "windows": 805
         },
         {
           "category": "equity",
           "instrument_id": 45,
-          "momentum_gross_bps": -3.222,
+          "momentum_gross_bps": -3.204,
           "symbol": "PLTR-USD",
           "t": -0.8,
-          "windows": 801
+          "windows": 803
         },
         {
           "category": "commodity",
           "instrument_id": 46,
-          "momentum_gross_bps": 6.433,
+          "momentum_gross_bps": 6.531,
           "symbol": "BRENTOIL-USD",
-          "t": 2.21,
-          "windows": 806
+          "t": 2.25,
+          "windows": 808
         },
         {
           "category": "equity",
           "instrument_id": 47,
-          "momentum_gross_bps": 0.364,
+          "momentum_gross_bps": 0.55,
           "symbol": "BABA-USD",
-          "t": 0.11,
-          "windows": 787
+          "t": 0.16,
+          "windows": 789
         },
         {
           "category": "equity",
           "instrument_id": 48,
-          "momentum_gross_bps": -3.541,
+          "momentum_gross_bps": -3.633,
           "symbol": "ZM-USD",
-          "t": -1.07,
-          "windows": 769
+          "t": -1.1,
+          "windows": 771
         },
         {
           "category": "equity",
           "instrument_id": 49,
-          "momentum_gross_bps": -0.502,
+          "momentum_gross_bps": -0.598,
           "symbol": "DELL-USD",
-          "t": -0.08,
-          "windows": 795
+          "t": -0.09,
+          "windows": 797
         },
         {
           "category": "equity",
           "instrument_id": 50,
-          "momentum_gross_bps": -1.189,
+          "momentum_gross_bps": -1.511,
           "symbol": "CXMT-USD",
-          "t": -0.24,
-          "windows": 796
+          "t": -0.3,
+          "windows": 798
         },
         {
           "category": "equity",
           "instrument_id": 52,
-          "momentum_gross_bps": 1.551,
+          "momentum_gross_bps": 1.455,
           "symbol": "SAMSUNG-USD",
-          "t": 0.29,
-          "windows": 794
+          "t": 0.28,
+          "windows": 796
         },
         {
           "category": "equity",
           "instrument_id": 53,
-          "momentum_gross_bps": -1.026,
+          "momentum_gross_bps": -1.343,
           "symbol": "CRWV-USD",
-          "t": -0.12,
-          "windows": 796
+          "t": -0.16,
+          "windows": 798
         },
         {
           "category": "crypto",
           "instrument_id": 54,
-          "momentum_gross_bps": -2.691,
+          "momentum_gross_bps": -2.776,
           "symbol": "AAVE-USD",
-          "t": -0.4,
-          "windows": 753
+          "t": -0.42,
+          "windows": 755
         },
         {
           "category": "crypto",
           "instrument_id": 55,
-          "momentum_gross_bps": -6.757,
+          "momentum_gross_bps": -6.499,
           "symbol": "UNI-USD",
-          "t": -0.81,
-          "windows": 754
+          "t": -0.78,
+          "windows": 756
         },
         {
           "category": "crypto",
           "instrument_id": 56,
-          "momentum_gross_bps": -2.384,
+          "momentum_gross_bps": -2.653,
           "symbol": "WLD-USD",
-          "t": -0.27,
-          "windows": 752
+          "t": -0.3,
+          "windows": 754
         },
         {
           "category": "crypto",
           "instrument_id": 57,
-          "momentum_gross_bps": -3.386,
+          "momentum_gross_bps": -2.831,
           "symbol": "NEAR-USD",
-          "t": -0.34,
-          "windows": 752
+          "t": -0.29,
+          "windows": 754
         },
         {
           "category": "crypto",
           "instrument_id": 59,
-          "momentum_gross_bps": -2.78,
+          "momentum_gross_bps": -2.039,
           "symbol": "FARTCOIN-USD",
-          "t": -0.31,
-          "windows": 752
+          "t": -0.23,
+          "windows": 754
         },
         {
           "category": "crypto",
           "instrument_id": 60,
-          "momentum_gross_bps": -3.043,
+          "momentum_gross_bps": -2.93,
           "symbol": "DOGE-USD",
-          "t": -0.54,
-          "windows": 754
+          "t": -0.52,
+          "windows": 756
         },
         {
           "category": "crypto",
           "instrument_id": 61,
-          "momentum_gross_bps": -5.551,
+          "momentum_gross_bps": -5.217,
           "symbol": "ENA-USD",
-          "t": -0.56,
-          "windows": 754
+          "t": -0.53,
+          "windows": 756
         },
         {
           "category": "crypto",
           "instrument_id": 64,
-          "momentum_gross_bps": 7.337,
+          "momentum_gross_bps": 7.508,
           "symbol": "VVV-USD",
-          "t": 0.66,
-          "windows": 754
+          "t": 0.67,
+          "windows": 756
         },
         {
           "category": "crypto",
           "instrument_id": 67,
-          "momentum_gross_bps": -24.744,
+          "momentum_gross_bps": -24.5,
           "symbol": "ZRO-USD",
-          "t": -2.33,
-          "windows": 754
+          "t": -2.31,
+          "windows": 756
         },
         {
           "category": "crypto",
           "instrument_id": 68,
-          "momentum_gross_bps": -5.968,
+          "momentum_gross_bps": -5.882,
           "symbol": "BNB-USD",
-          "t": -1.46,
-          "windows": 754
+          "t": -1.44,
+          "windows": 756
         },
         {
           "category": "crypto",
           "instrument_id": 69,
-          "momentum_gross_bps": -19.271,
+          "momentum_gross_bps": -19.006,
           "symbol": "PONS-USD",
-          "t": -1.31,
-          "windows": 664
+          "t": -1.29,
+          "windows": 666
         },
         {
           "category": "crypto",
           "instrument_id": 70,
-          "momentum_gross_bps": -14.005,
+          "momentum_gross_bps": -13.721,
           "symbol": "CASHCAT-USD",
-          "t": -0.89,
-          "windows": 664
+          "t": -0.88,
+          "windows": 666
         },
         {
           "category": "crypto",
           "instrument_id": 73,
-          "momentum_gross_bps": -3.276,
+          "momentum_gross_bps": -2.999,
           "symbol": "ARB-USD",
-          "t": -0.32,
-          "windows": 661
+          "t": -0.3,
+          "windows": 663
         },
         {
           "category": "crypto",
           "instrument_id": 75,
-          "momentum_gross_bps": -5.799,
+          "momentum_gross_bps": -5.577,
           "symbol": "AVAX-USD",
-          "t": -0.79,
-          "windows": 664
+          "t": -0.77,
+          "windows": 666
         },
         {
           "category": "crypto",
           "instrument_id": 78,
-          "momentum_gross_bps": -5.378,
+          "momentum_gross_bps": -5.73,
           "symbol": "XMR-USD",
-          "t": -0.69,
-          "windows": 664
+          "t": -0.73,
+          "windows": 666
         },
         {
           "category": "crypto",
           "instrument_id": 79,
-          "momentum_gross_bps": -0.948,
+          "momentum_gross_bps": -0.889,
           "symbol": "LINK-USD",
-          "t": -0.15,
-          "windows": 663
+          "t": -0.14,
+          "windows": 665
         },
         {
           "category": "crypto",
           "instrument_id": 81,
-          "momentum_gross_bps": -4.499,
+          "momentum_gross_bps": -4.719,
           "symbol": "JUP-USD",
-          "t": -0.51,
-          "windows": 662
+          "t": -0.54,
+          "windows": 664
         },
         {
           "category": "crypto",
           "instrument_id": 84,
-          "momentum_gross_bps": -13.388,
+          "momentum_gross_bps": -13.621,
           "symbol": "MORPHO-USD",
-          "t": -1.74,
-          "windows": 663
+          "t": -1.78,
+          "windows": 665
         },
         {
           "category": "equity",
           "instrument_id": 85,
-          "momentum_gross_bps": 12.485,
+          "momentum_gross_bps": 11.841,
           "symbol": "CBRS-USD",
-          "t": 1.3,
-          "windows": 625
+          "t": 1.24,
+          "windows": 627
         },
         {
           "category": "equity",
           "instrument_id": 86,
-          "momentum_gross_bps": -3.115,
+          "momentum_gross_bps": -3.197,
           "symbol": "MRVL-USD",
-          "t": -0.39,
-          "windows": 623
+          "t": -0.4,
+          "windows": 625
         },
         {
           "category": "index",
           "instrument_id": 87,
-          "momentum_gross_bps": -1.691,
+          "momentum_gross_bps": -1.811,
           "symbol": "EWY-USD",
-          "t": -0.32,
-          "windows": 626
+          "t": -0.35,
+          "windows": 628
         },
         {
           "category": "index",
           "instrument_id": 88,
-          "momentum_gross_bps": -8.791,
+          "momentum_gross_bps": -7.8,
           "symbol": "NCLD-USD",
-          "t": -0.89,
-          "windows": 578
+          "t": -0.79,
+          "windows": 580
         },
         {
           "category": "index",
           "instrument_id": 89,
-          "momentum_gross_bps": -10.826,
+          "momentum_gross_bps": -11.139,
           "symbol": "SOXL-USD",
-          "t": -0.66,
-          "windows": 625
+          "t": -0.68,
+          "windows": 627
         },
         {
           "category": "equity",
           "instrument_id": 90,
-          "momentum_gross_bps": -3.213,
+          "momentum_gross_bps": -3.175,
           "symbol": "UNITREE-USD",
-          "t": -0.46,
-          "windows": 627
+          "t": -0.45,
+          "windows": 629
         },
         {
           "category": "crypto",
           "instrument_id": 96,
-          "momentum_gross_bps": -13.795,
+          "momentum_gross_bps": -13.547,
           "symbol": "PRL-USD",
-          "t": -0.79,
-          "windows": 453
+          "t": -0.78,
+          "windows": 455
         },
         {
           "category": "equity",
           "instrument_id": 97,
-          "momentum_gross_bps": -13.501,
+          "momentum_gross_bps": -14.452,
           "symbol": "ANT-USD",
-          "t": -1.3,
-          "windows": 370
+          "t": -1.39,
+          "windows": 372
         },
         {
           "category": "equity",
           "instrument_id": 98,
-          "momentum_gross_bps": 10.321,
+          "momentum_gross_bps": 11.39,
           "symbol": "NET-USD",
-          "t": 0.77,
-          "windows": 135
+          "t": 0.84,
+          "windows": 137
         },
         {
           "category": "commodity",
           "instrument_id": 99,
-          "momentum_gross_bps": 44.015,
+          "momentum_gross_bps": 43.55,
           "symbol": "H100-USD",
-          "t": 6.46,
-          "windows": 199
+          "t": 6.38,
+          "windows": 201
         },
         {
           "category": "commodity",
           "instrument_id": 100,
-          "momentum_gross_bps": 11.07,
+          "momentum_gross_bps": 11.113,
           "symbol": "B300-USD",
-          "t": 3.17,
-          "windows": 193
+          "t": 3.21,
+          "windows": 195
         },
         {
           "category": "commodity",
           "instrument_id": 101,
-          "momentum_gross_bps": 12.435,
+          "momentum_gross_bps": 12.609,
           "symbol": "B200-USD",
-          "t": 6.89,
-          "windows": 189
+          "t": 7.04,
+          "windows": 191
         },
         {
           "category": "pre_ipo",
           "instrument_id": 102,
-          "momentum_gross_bps": 1.357,
+          "momentum_gross_bps": 0.97,
           "symbol": "OPENAI-USD",
-          "t": 0.14,
-          "windows": 193
+          "t": 0.1,
+          "windows": 195
         },
         {
           "category": "pre_ipo",
           "instrument_id": 103,
-          "momentum_gross_bps": 17.197,
+          "momentum_gross_bps": 19.71,
           "symbol": "DATABRICKS-USD",
-          "t": 0.87,
-          "windows": 156
+          "t": 1.0,
+          "windows": 158
         },
         {
           "category": "pre_ipo",
           "instrument_id": 104,
-          "momentum_gross_bps": 107.992,
+          "momentum_gross_bps": 111.24,
           "symbol": "PERPLEXITY-USD",
-          "t": 3.66,
-          "windows": 87
-        },
-        {
-          "category": "pre_ipo",
-          "instrument_id": 105,
-          "momentum_gross_bps": 27.894,
-          "symbol": "COGNITION-USD",
-          "t": 1.07,
-          "windows": 83
-        },
-        {
-          "category": "pre_ipo",
-          "instrument_id": 106,
-          "momentum_gross_bps": 51.26,
-          "symbol": "ANDURIL-USD",
-          "t": 1.99,
-          "windows": 83
-        },
-        {
-          "category": "pre_ipo",
-          "instrument_id": 107,
-          "momentum_gross_bps": 28.27,
-          "symbol": "RAMP-USD",
-          "t": 0.79,
-          "windows": 73
-        },
-        {
-          "category": "pre_ipo",
-          "instrument_id": 108,
-          "momentum_gross_bps": 49.857,
-          "symbol": "REVOLUT-USD",
-          "t": 1.47,
-          "windows": 93
-        },
-        {
-          "category": "pre_ipo",
-          "instrument_id": 109,
-          "momentum_gross_bps": -23.984,
-          "symbol": "STRIPE-USD",
-          "t": -0.73,
+          "t": 3.81,
           "windows": 89
         },
         {
           "category": "pre_ipo",
+          "instrument_id": 105,
+          "momentum_gross_bps": 27.159,
+          "symbol": "COGNITION-USD",
+          "t": 1.05,
+          "windows": 85
+        },
+        {
+          "category": "pre_ipo",
+          "instrument_id": 106,
+          "momentum_gross_bps": 64.319,
+          "symbol": "ANDURIL-USD",
+          "t": 2.14,
+          "windows": 85
+        },
+        {
+          "category": "pre_ipo",
+          "instrument_id": 107,
+          "momentum_gross_bps": 25.834,
+          "symbol": "RAMP-USD",
+          "t": 0.67,
+          "windows": 75
+        },
+        {
+          "category": "pre_ipo",
+          "instrument_id": 108,
+          "momentum_gross_bps": 54.113,
+          "symbol": "REVOLUT-USD",
+          "t": 1.63,
+          "windows": 95
+        },
+        {
+          "category": "pre_ipo",
+          "instrument_id": 109,
+          "momentum_gross_bps": -20.143,
+          "symbol": "STRIPE-USD",
+          "t": -0.62,
+          "windows": 91
+        },
+        {
+          "category": "pre_ipo",
           "instrument_id": 110,
-          "momentum_gross_bps": 71.223,
+          "momentum_gross_bps": 68.087,
           "symbol": "DEEPSEEK-USD",
-          "t": 1.35,
-          "windows": 73
+          "t": 1.33,
+          "windows": 75
         },
         {
           "category": "commodity",
           "instrument_id": 111,
-          "momentum_gross_bps": 55.367,
+          "momentum_gross_bps": 51.435,
           "symbol": "H200-USD",
-          "t": 3.51,
-          "windows": 80
+          "t": 3.29,
+          "windows": 82
         }
       ],
       "signals": {
         "contrarian": {
           "gross_bps": {
             "ci95": [
-              -1.736,
-              5.364
+              -1.75,
+              5.343
             ],
-            "mean": 1.814,
-            "n": 1417,
-            "sd": 68.182,
-            "se": 1.811,
-            "t": 1.0
+            "mean": 1.797,
+            "n": 1419,
+            "sd": 68.158,
+            "se": 1.809,
+            "t": 0.99
           },
           "net_every_window_16bps": {
             "ci95": [
-              -17.736,
-              -10.636
+              -17.75,
+              -10.657
             ],
-            "mean": -14.186,
-            "n": 1417,
-            "sd": 68.182,
-            "se": 1.811,
-            "t": -7.83
+            "mean": -14.203,
+            "n": 1419,
+            "sd": 68.158,
+            "se": 1.809,
+            "t": -7.85
           },
           "net_every_window_9bps": {
             "ci95": [
-              -10.736,
-              -3.636
+              -10.75,
+              -3.657
             ],
-            "mean": -7.186,
-            "n": 1417,
-            "sd": 68.182,
-            "se": 1.811,
-            "t": -3.97
+            "mean": -7.203,
+            "n": 1419,
+            "sd": 68.158,
+            "se": 1.809,
+            "t": -3.98
           },
           "net_on_flips_16bps": {
             "ci95": [
-              -10.021,
-              -2.91
+              -10.033,
+              -2.929
             ],
-            "mean": -6.466,
-            "n": 1417,
-            "sd": 68.288,
-            "se": 1.814,
-            "t": -3.56
+            "mean": -6.481,
+            "n": 1419,
+            "sd": 68.267,
+            "se": 1.812,
+            "t": -3.58
           },
           "net_on_flips_9bps": {
             "ci95": [
-              -6.396,
-              0.709
+              -6.408,
+              0.689
             ],
-            "mean": -2.843,
-            "n": 1417,
-            "sd": 68.222,
-            "se": 1.812,
-            "t": -1.57
+            "mean": -2.859,
+            "n": 1419,
+            "sd": 68.199,
+            "se": 1.81,
+            "t": -1.58
           }
         },
         "momentum": {
           "gross_bps": {
             "ci95": [
-              -5.364,
-              1.736
+              -5.343,
+              1.75
             ],
-            "mean": -1.814,
-            "n": 1417,
-            "sd": 68.182,
-            "se": 1.811,
-            "t": -1.0
+            "mean": -1.797,
+            "n": 1419,
+            "sd": 68.158,
+            "se": 1.809,
+            "t": -0.99
           },
           "net_every_window_16bps": {
             "ci95": [
-              -21.364,
-              -14.264
+              -21.343,
+              -14.25
             ],
-            "mean": -17.814,
-            "n": 1417,
-            "sd": 68.182,
-            "se": 1.811,
-            "t": -9.83
+            "mean": -17.797,
+            "n": 1419,
+            "sd": 68.158,
+            "se": 1.809,
+            "t": -9.84
           },
           "net_every_window_9bps": {
             "ci95": [
-              -14.364,
-              -7.264
+              -14.343,
+              -7.25
             ],
-            "mean": -10.814,
-            "n": 1417,
-            "sd": 68.182,
-            "se": 1.811,
+            "mean": -10.797,
+            "n": 1419,
+            "sd": 68.158,
+            "se": 1.809,
             "t": -5.97
           },
           "net_on_flips_16bps": {
             "ci95": [
-              -13.646,
-              -6.54
+              -13.623,
+              -6.525
             ],
-            "mean": -10.093,
-            "n": 1417,
-            "sd": 68.242,
-            "se": 1.813,
-            "t": -5.57
+            "mean": -10.074,
+            "n": 1419,
+            "sd": 68.215,
+            "se": 1.811,
+            "t": -5.56
           },
           "net_on_flips_9bps": {
             "ci95": [
-              -10.022,
-              -2.92
+              -10.0,
+              -2.906
             ],
-            "mean": -6.471,
-            "n": 1417,
-            "sd": 68.196,
-            "se": 1.812,
+            "mean": -6.453,
+            "n": 1419,
+            "sd": 68.17,
+            "se": 1.81,
             "t": -3.57
           }
         }
       },
       "sufficient": true,
-      "windows": 1417
+      "windows": 1419
     },
     {
       "breakeven": {
@@ -2571,9 +2571,9 @@
   },
   "source": "mark_backfill",
   "span": {
-    "days": 239.25,
+    "days": 239.46,
     "first": "2026-05-05T09:00:00+00:00",
-    "last": "2026-12-30T15:00:00+00:00"
+    "last": "2026-12-30T20:00:00+00:00"
   },
   "status": "ok"
 }

@@ -86,10 +86,10 @@
     "errors": 0,
     "last_error": null,
     "markets_with_trades": 10,
-    "requests": 11,
+    "requests": 12,
     "truncated_markets": 0
   },
-  "generated_at": "2026-12-31T13:11:40.797510+00:00",
+  "generated_at": "2026-12-31T18:41:38.320381+00:00",
   "markets": 10,
   "modes": {
     "strict": {

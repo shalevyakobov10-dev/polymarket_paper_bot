@@ -4,10 +4,10 @@
   "first": "2026-05-06T05:00:00+00:00",
   "instruments": 89,
   "irregular": 0,
-  "last": "2026-12-31T13:00:00+00:00",
-  "mark_hours": 273096,
-  "rows": 268407,
-  "rows_added": 504,
+  "last": "2026-12-31T18:00:00+00:00",
+  "mark_hours": 273541,
+  "rows": 268785,
+  "rows_added": 378,
   "status": "ok",
   "stored_instruments": 89
 }

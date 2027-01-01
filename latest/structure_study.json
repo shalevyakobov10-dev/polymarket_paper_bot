@@ -5,97 +5,97 @@
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -84.544,
-            -22.282
+            -82.784,
+            -11.688
           ],
-          "mean": -53.413,
-          "n": 29,
-          "sd": 85.533,
-          "se": 15.883,
-          "t": -3.36
+          "mean": -47.236,
+          "n": 25,
+          "sd": 90.683,
+          "se": 18.137,
+          "t": -2.6
         },
-        "mean_slippage_bps": 0.58,
+        "mean_slippage_bps": 1.42,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -92.809,
-              -31.168
+              -91.993,
+              -21.317
             ],
-            "mean": -61.989,
-            "n": 29,
-            "sd": 84.681,
-            "se": 15.725,
-            "t": -3.94
+            "mean": -56.655,
+            "n": 25,
+            "sd": 90.148,
+            "se": 18.03,
+            "t": -3.14
           },
           "5": {
             "ci95": [
-              -94.809,
-              -33.168
+              -93.993,
+              -23.317
             ],
-            "mean": -63.989,
-            "n": 29,
-            "sd": 84.681,
-            "se": 15.725,
-            "t": -4.07
+            "mean": -58.655,
+            "n": 25,
+            "sd": 90.148,
+            "se": 18.03,
+            "t": -3.25
           }
         },
         "outcomes": {
-          "gap": 25,
-          "open_at_end": 1,
-          "stop": 25,
+          "gap": 24,
+          "open_at_end": 2,
+          "stop": 21,
           "take": 4
         },
-        "take_rate": 0.1379,
-        "trades": 55,
-        "z_vs_baseline": -2.23
+        "take_rate": 0.16,
+        "trades": 51,
+        "z_vs_baseline": -1.84
       },
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -63.763,
-            23.262
+            -73.771,
+            9.605
           ],
-          "mean": -20.25,
+          "mean": -32.083,
           "n": 23,
-          "sd": 106.468,
-          "se": 22.2,
-          "t": -0.91
+          "sd": 102.004,
+          "se": 21.269,
+          "t": -1.51
         },
-        "mean_slippage_bps": 4.5,
+        "mean_slippage_bps": 12.14,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -76.56,
-              11.056
+              -99.904,
+              -4.537
             ],
-            "mean": -32.752,
+            "mean": -52.22,
             "n": 23,
-            "sd": 107.191,
-            "se": 22.351,
-            "t": -1.47
+            "sd": 116.674,
+            "se": 24.328,
+            "t": -2.15
           },
           "5": {
             "ci95": [
-              -78.56,
-              9.056
+              -101.904,
+              -6.537
             ],
-            "mean": -34.752,
+            "mean": -54.22,
             "n": 23,
-            "sd": 107.191,
-            "se": 22.351,
-            "t": -1.55
+            "sd": 116.674,
+            "se": 24.328,
+            "t": -2.23
           }
         },
         "outcomes": {
-          "gap": 25,
-          "open_at_end": 1,
-          "stop": 17,
-          "take": 6
+          "gap": 24,
+          "open_at_end": 2,
+          "stop": 18,
+          "take": 5
         },
-        "take_rate": 0.2609,
+        "take_rate": 0.2174,
         "trades": 49,
-        "z_vs_baseline": -0.74
+        "z_vs_baseline": -1.18
       }
     },
     "crypto": {
@@ -103,97 +103,97 @@
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -29.309,
-            -14.957
+            -27.449,
+            -13.155
           ],
-          "mean": -22.133,
-          "n": 915,
-          "sd": 110.747,
-          "se": 3.661,
-          "t": -6.05
+          "mean": -20.302,
+          "n": 972,
+          "sd": 113.686,
+          "se": 3.646,
+          "t": -5.57
         },
-        "mean_slippage_bps": 13.45,
+        "mean_slippage_bps": 10.7,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -57.64,
-              -29.532
+              -49.029,
+              -28.982
             ],
-            "mean": -43.586,
-            "n": 915,
-            "sd": 216.894,
-            "se": 7.17,
-            "t": -6.08
+            "mean": -39.006,
+            "n": 972,
+            "sd": 159.441,
+            "se": 5.114,
+            "t": -7.63
           },
           "5": {
             "ci95": [
-              -59.64,
-              -31.532
+              -51.029,
+              -30.982
             ],
-            "mean": -45.586,
-            "n": 915,
-            "sd": 216.894,
-            "se": 7.17,
-            "t": -6.36
+            "mean": -41.006,
+            "n": 972,
+            "sd": 159.441,
+            "se": 5.114,
+            "t": -8.02
           }
         },
         "outcomes": {
           "gap": 223,
-          "open_at_end": 16,
-          "stop": 673,
-          "take": 242
+          "open_at_end": 18,
+          "stop": 705,
+          "take": 267
         },
-        "take_rate": 0.2645,
-        "trades": 1154,
-        "z_vs_baseline": -4.42
+        "take_rate": 0.2747,
+        "trades": 1213,
+        "z_vs_baseline": -3.88
       },
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -1.122,
-            15.054
+            -1.524,
+            14.305
           ],
-          "mean": 6.966,
-          "n": 877,
-          "sd": 122.205,
-          "se": 4.127,
-          "t": 1.69
+          "mean": 6.39,
+          "n": 939,
+          "sd": 123.735,
+          "se": 4.038,
+          "t": 1.58
         },
-        "mean_slippage_bps": 15.25,
+        "mean_slippage_bps": 8.15,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -32.423,
-              -0.141
+              -19.125,
+              -0.392
             ],
-            "mean": -16.282,
-            "n": 877,
-            "sd": 243.88,
-            "se": 8.235,
-            "t": -1.98
+            "mean": -9.759,
+            "n": 939,
+            "sd": 146.437,
+            "se": 4.779,
+            "t": -2.04
           },
           "5": {
             "ci95": [
-              -34.423,
-              -2.141
+              -21.125,
+              -2.392
             ],
-            "mean": -18.282,
-            "n": 877,
-            "sd": 243.88,
-            "se": 8.235,
-            "t": -2.22
+            "mean": -11.759,
+            "n": 939,
+            "sd": 146.437,
+            "se": 4.779,
+            "t": -2.46
           }
         },
         "outcomes": {
           "gap": 225,
-          "open_at_end": 17,
-          "stop": 550,
-          "take": 327
+          "open_at_end": 18,
+          "stop": 592,
+          "take": 347
         },
-        "take_rate": 0.3729,
-        "trades": 1119,
-        "z_vs_baseline": 2.48
+        "take_rate": 0.3695,
+        "trades": 1182,
+        "z_vs_baseline": 2.35
       }
     },
     "equity": {
@@ -237,11 +237,12 @@
         },
         "outcomes": {
           "gap": 22,
+          "open_at_end": 2,
           "stop": 14,
           "take": 2
         },
         "take_rate": 0.125,
-        "trades": 38,
+        "trades": 40,
         "z_vs_baseline": -1.77
       },
       "momentum": {
@@ -284,11 +285,12 @@
         },
         "outcomes": {
           "gap": 21,
+          "open_at_end": 2,
           "stop": 8,
           "take": 6
         },
         "take_rate": 0.4286,
-        "trades": 35,
+        "trades": 37,
         "z_vs_baseline": 0.76
       }
     },
@@ -297,94 +299,94 @@
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -91.159,
-            -71.665
+            -106.622,
+            -74.717
           ],
-          "mean": -81.412,
-          "n": 3,
-          "sd": 8.613,
-          "se": 4.973,
-          "t": -16.37
+          "mean": -90.67,
+          "n": 5,
+          "sd": 18.199,
+          "se": 8.139,
+          "t": -11.14
         },
-        "mean_slippage_bps": 7.41,
+        "mean_slippage_bps": -32.05,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -109.779,
-              -83.861
+              -105.013,
+              -28.234
             ],
-            "mean": -96.82,
-            "n": 3,
-            "sd": 11.452,
-            "se": 6.612,
-            "t": -14.64
+            "mean": -66.624,
+            "n": 5,
+            "sd": 43.797,
+            "se": 19.586,
+            "t": -3.4
           },
           "5": {
             "ci95": [
-              -111.779,
-              -85.861
+              -107.013,
+              -30.234
             ],
-            "mean": -98.82,
-            "n": 3,
-            "sd": 11.452,
-            "se": 6.612,
-            "t": -14.95
+            "mean": -68.624,
+            "n": 5,
+            "sd": 43.797,
+            "se": 19.586,
+            "t": -3.5
           }
         },
         "outcomes": {
           "gap": 8,
-          "stop": 3
+          "stop": 5
         },
         "take_rate": 0.0,
-        "trades": 11,
-        "z_vs_baseline": -1.22
+        "trades": 13,
+        "z_vs_baseline": -1.58
       },
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -112.366,
-            17.995
+            -121.83,
+            57.948
           ],
-          "mean": -47.186,
-          "n": 7,
-          "sd": 87.986,
-          "se": 33.255,
-          "t": -1.42
+          "mean": -31.941,
+          "n": 5,
+          "sd": 102.55,
+          "se": 45.862,
+          "t": -0.7
         },
-        "mean_slippage_bps": -28.44,
+        "mean_slippage_bps": 3.72,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -88.352,
-              34.856
+              -134.785,
+              47.472
             ],
-            "mean": -26.748,
-            "n": 7,
-            "sd": 83.157,
-            "se": 31.431,
-            "t": -0.85
+            "mean": -43.656,
+            "n": 5,
+            "sd": 103.964,
+            "se": 46.494,
+            "t": -0.94
           },
           "5": {
             "ci95": [
-              -90.352,
-              32.856
+              -136.785,
+              45.472
             ],
-            "mean": -28.748,
-            "n": 7,
-            "sd": 83.157,
-            "se": 31.431,
-            "t": -0.91
+            "mean": -45.656,
+            "n": 5,
+            "sd": 103.964,
+            "se": 46.494,
+            "t": -0.98
           }
         },
         "outcomes": {
-          "gap": 8,
-          "stop": 6,
+          "gap": 7,
+          "stop": 4,
           "take": 1
         },
-        "take_rate": 0.1429,
-        "trades": 15,
-        "z_vs_baseline": -1.07
+        "take_rate": 0.2,
+        "trades": 12,
+        "z_vs_baseline": -0.63
       }
     },
     "pre_ipo": {
@@ -463,8 +465,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 920,
-      "span_hours": 64.6,
+      "snapshots": 921,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "AAVE-USD": {
@@ -486,8 +488,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 2.18,
-      "median_spread_bps": 4.4,
+      "median_entry_slippage_bps": 2.13,
+      "median_spread_bps": 4.38,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -505,8 +507,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 898,
-      "span_hours": 64.6,
+      "snapshots": 900,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "AMD-USD": {
@@ -528,8 +530,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 1.98,
-      "median_spread_bps": 3.95,
+      "median_entry_slippage_bps": 1.88,
+      "median_spread_bps": 3.89,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -548,7 +550,7 @@
         "trades": 0
       },
       "snapshots": 917,
-      "span_hours": 64.6,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "AMZN-USD": {
@@ -570,7 +572,7 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 1.11,
+      "median_entry_slippage_bps": 1.1,
       "median_spread_bps": 1.85,
       "momentum": {
         "baseline_take_rate": 0.3333,
@@ -589,8 +591,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 922,
-      "span_hours": 64.6,
+      "snapshots": 923,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "ANDURIL-USD": {
@@ -612,8 +614,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 22.1,
-      "median_spread_bps": 214.42,
+      "median_entry_slippage_bps": 36.75,
+      "median_spread_bps": 152.23,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -631,8 +633,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 901,
-      "span_hours": 64.6,
+      "snapshots": 902,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "ANT-USD": {
@@ -654,8 +656,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 1.38,
-      "median_spread_bps": 2.66,
+      "median_entry_slippage_bps": 1.16,
+      "median_spread_bps": 2.62,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -673,8 +675,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 915,
-      "span_hours": 64.6,
+      "snapshots": 916,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "ARB-USD": {
@@ -683,102 +685,102 @@
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -68.595,
-            0.066
+            -58.621,
+            14.027
           ],
-          "mean": -34.264,
-          "n": 36,
-          "sd": 105.093,
-          "se": 17.516,
-          "t": -1.96
+          "mean": -22.297,
+          "n": 37,
+          "sd": 112.73,
+          "se": 18.533,
+          "t": -1.2
         },
-        "mean_slippage_bps": 8.41,
+        "mean_slippage_bps": 8.98,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -85.706,
-              -15.652
+              -75.945,
+              -2.61
             ],
-            "mean": -50.679,
-            "n": 36,
-            "sd": 107.225,
-            "se": 17.871,
-            "t": -2.84
+            "mean": -39.277,
+            "n": 37,
+            "sd": 113.795,
+            "se": 18.708,
+            "t": -2.1
           },
           "5": {
             "ci95": [
-              -87.706,
-              -17.652
+              -77.945,
+              -4.61
             ],
-            "mean": -52.679,
-            "n": 36,
-            "sd": 107.225,
-            "se": 17.871,
-            "t": -2.95
+            "mean": -41.277,
+            "n": 37,
+            "sd": 113.795,
+            "se": 18.708,
+            "t": -2.21
           }
         },
         "outcomes": {
           "gap": 12,
           "open_at_end": 1,
-          "stop": 28,
-          "take": 8
+          "stop": 27,
+          "take": 10
         },
-        "take_rate": 0.2222,
-        "trades": 49,
-        "z_vs_baseline": -1.41
+        "take_rate": 0.2703,
+        "trades": 50,
+        "z_vs_baseline": -0.81
       },
-      "median_entry_slippage_bps": 3.35,
-      "median_spread_bps": 7.42,
+      "median_entry_slippage_bps": 3.2,
+      "median_spread_bps": 7.43,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -9.7,
-            65.558
+            -19.083,
+            53.432
           ],
-          "mean": 27.929,
-          "n": 40,
-          "sd": 121.423,
-          "se": 19.199,
-          "t": 1.45
+          "mean": 17.175,
+          "n": 42,
+          "sd": 119.884,
+          "se": 18.499,
+          "t": 0.93
         },
-        "mean_slippage_bps": 7.24,
+        "mean_slippage_bps": 7.09,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -25.005,
-              50.389
+              -34.144,
+              38.312
             ],
-            "mean": 12.692,
-            "n": 40,
-            "sd": 121.641,
-            "se": 19.233,
-            "t": 0.66
+            "mean": 2.084,
+            "n": 42,
+            "sd": 119.787,
+            "se": 18.484,
+            "t": 0.11
           },
           "5": {
             "ci95": [
-              -27.005,
-              48.389
+              -36.144,
+              36.312
             ],
-            "mean": 10.692,
-            "n": 40,
-            "sd": 121.641,
-            "se": 19.233,
-            "t": 0.56
+            "mean": 0.084,
+            "n": 42,
+            "sd": 119.787,
+            "se": 18.484,
+            "t": 0.0
           }
         },
         "outcomes": {
           "gap": 12,
           "open_at_end": 1,
-          "stop": 22,
-          "take": 18
+          "stop": 25,
+          "take": 17
         },
-        "take_rate": 0.45,
-        "trades": 53,
-        "z_vs_baseline": 1.57
+        "take_rate": 0.4048,
+        "trades": 55,
+        "z_vs_baseline": 0.98
       },
-      "snapshots": 6070,
-      "span_hours": 64.7,
+      "snapshots": 6071,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "ARM-USD": {
@@ -800,8 +802,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 1.73,
-      "median_spread_bps": 3.99,
+      "median_entry_slippage_bps": 1.76,
+      "median_spread_bps": 4.01,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -820,7 +822,7 @@
         "trades": 0
       },
       "snapshots": 913,
-      "span_hours": 64.6,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "ASML-USD": {
@@ -842,8 +844,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 2.17,
-      "median_spread_bps": 3.68,
+      "median_entry_slippage_bps": 1.85,
+      "median_spread_bps": 3.69,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -862,7 +864,7 @@
         "trades": 0
       },
       "snapshots": 914,
-      "span_hours": 64.6,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "AVAX-USD": {
@@ -906,67 +908,67 @@
           }
         },
         "outcomes": {
-          "gap": 13,
+          "gap": 14,
           "open_at_end": 1,
           "stop": 15,
           "take": 3
         },
         "take_rate": 0.1667,
-        "trades": 32,
+        "trades": 33,
         "z_vs_baseline": -1.5
       },
-      "median_entry_slippage_bps": 3.13,
-      "median_spread_bps": 6.39,
+      "median_entry_slippage_bps": 3.21,
+      "median_spread_bps": 6.27,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -15.233,
-            110.913
+            -26.385,
+            91.708
           ],
-          "mean": 47.84,
-          "n": 15,
-          "sd": 124.632,
-          "se": 32.18,
-          "t": 1.49
+          "mean": 32.662,
+          "n": 17,
+          "sd": 124.212,
+          "se": 30.126,
+          "t": 1.08
         },
-        "mean_slippage_bps": 4.54,
+        "mean_slippage_bps": 3.6,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -28.384,
-              98.984
+              -38.107,
+              80.24
             ],
-            "mean": 35.3,
-            "n": 15,
-            "sd": 125.84,
-            "se": 32.492,
-            "t": 1.09
+            "mean": 21.067,
+            "n": 17,
+            "sd": 124.479,
+            "se": 30.191,
+            "t": 0.7
           },
           "5": {
             "ci95": [
-              -30.384,
-              96.984
+              -40.107,
+              78.24
             ],
-            "mean": 33.3,
-            "n": 15,
-            "sd": 125.84,
-            "se": 32.492,
-            "t": 1.02
+            "mean": 19.067,
+            "n": 17,
+            "sd": 124.479,
+            "se": 30.191,
+            "t": 0.63
           }
         },
         "outcomes": {
-          "gap": 13,
+          "gap": 14,
           "open_at_end": 1,
-          "stop": 7,
+          "stop": 9,
           "take": 8
         },
-        "take_rate": 0.5333,
-        "trades": 29,
-        "z_vs_baseline": 1.64
+        "take_rate": 0.4706,
+        "trades": 32,
+        "z_vs_baseline": 1.2
       },
-      "snapshots": 5978,
-      "span_hours": 64.7,
+      "snapshots": 5980,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "AVGO-USD": {
@@ -988,8 +990,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 1.92,
-      "median_spread_bps": 3.75,
+      "median_entry_slippage_bps": 2.0,
+      "median_spread_bps": 3.77,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -1008,7 +1010,7 @@
         "trades": 0
       },
       "snapshots": 915,
-      "span_hours": 64.6,
+      "span_hours": 64.8,
       "thin_book_share": 0.0
     },
     "B200-USD": {
@@ -1030,7 +1032,7 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 1.29,
+      "median_entry_slippage_bps": 1.3,
       "median_spread_bps": 1.32,
       "momentum": {
         "baseline_take_rate": 0.3333,
@@ -1049,8 +1051,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 919,
-      "span_hours": 64.7,
+      "snapshots": 918,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "B300-USD": {
@@ -1072,7 +1074,7 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 1.07,
+      "median_entry_slippage_bps": 1.06,
       "median_spread_bps": 1.07,
       "momentum": {
         "baseline_take_rate": 0.3333,
@@ -1091,8 +1093,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 915,
-      "span_hours": 64.6,
+      "snapshots": 916,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "BABA-USD": {
@@ -1114,8 +1116,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 3.64,
-      "median_spread_bps": 6.12,
+      "median_entry_slippage_bps": 3.65,
+      "median_spread_bps": 7.27,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -1134,7 +1136,7 @@
         "trades": 0
       },
       "snapshots": 916,
-      "span_hours": 64.6,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "BNB-USD": {
@@ -1156,8 +1158,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 2.63,
-      "median_spread_bps": 5.49,
+      "median_entry_slippage_bps": 2.71,
+      "median_spread_bps": 5.82,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -1176,7 +1178,7 @@
         "trades": 0
       },
       "snapshots": 898,
-      "span_hours": 64.6,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "BRENTOIL-USD": {
@@ -1198,8 +1200,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 2.72,
-      "median_spread_bps": 5.27,
+      "median_entry_slippage_bps": 2.33,
+      "median_spread_bps": 5.17,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -1217,8 +1219,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 914,
-      "span_hours": 64.7,
+      "snapshots": 911,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "BTC-USD": {
@@ -1260,7 +1262,7 @@
         "trades": 0
       },
       "snapshots": 910,
-      "span_hours": 64.6,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "CASHCAT-USD": {
@@ -1269,102 +1271,102 @@
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -51.113,
-            6.647
+            -55.059,
+            -4.292
           ],
-          "mean": -22.233,
-          "n": 59,
-          "sd": 113.178,
-          "se": 14.735,
-          "t": -1.51
+          "mean": -29.676,
+          "n": 84,
+          "sd": 118.696,
+          "se": 12.951,
+          "t": -2.29
         },
-        "mean_slippage_bps": 10.92,
+        "mean_slippage_bps": 8.57,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -69.413,
-              -12.902
+              -71.197,
+              -21.299
             ],
-            "mean": -41.157,
-            "n": 59,
-            "sd": 110.732,
-            "se": 14.416,
-            "t": -2.85
+            "mean": -46.248,
+            "n": 84,
+            "sd": 116.665,
+            "se": 12.729,
+            "t": -3.63
           },
           "5": {
             "ci95": [
-              -71.413,
-              -14.902
+              -73.197,
+              -23.299
             ],
-            "mean": -43.157,
-            "n": 59,
-            "sd": 110.732,
-            "se": 14.416,
-            "t": -2.99
+            "mean": -48.248,
+            "n": 84,
+            "sd": 116.665,
+            "se": 12.729,
+            "t": -3.79
           }
         },
         "outcomes": {
           "gap": 11,
           "open_at_end": 1,
-          "stop": 44,
-          "take": 15
+          "stop": 63,
+          "take": 21
         },
-        "take_rate": 0.2542,
-        "trades": 71,
-        "z_vs_baseline": -1.29
+        "take_rate": 0.25,
+        "trades": 96,
+        "z_vs_baseline": -1.62
       },
-      "median_entry_slippage_bps": 4.11,
-      "median_spread_bps": 6.5,
+      "median_entry_slippage_bps": 4.3,
+      "median_spread_bps": 6.45,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -33.796,
-            26.609
+            -20.909,
+            34.719
           ],
-          "mean": -3.593,
-          "n": 71,
-          "sd": 129.842,
-          "se": 15.409,
-          "t": -0.23
+          "mean": 6.905,
+          "n": 90,
+          "sd": 134.626,
+          "se": 14.191,
+          "t": 0.49
         },
-        "mean_slippage_bps": 7.67,
+        "mean_slippage_bps": 10.01,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -48.52,
-              10.003
+              -38.381,
+              16.18
             ],
-            "mean": -19.259,
-            "n": 71,
-            "sd": 125.796,
-            "se": 14.929,
-            "t": -1.29
+            "mean": -11.101,
+            "n": 90,
+            "sd": 132.044,
+            "se": 13.919,
+            "t": -0.8
           },
           "5": {
             "ci95": [
-              -50.52,
-              8.003
+              -40.381,
+              14.18
             ],
-            "mean": -21.259,
-            "n": 71,
-            "sd": 125.796,
-            "se": 14.929,
-            "t": -1.42
+            "mean": -13.101,
+            "n": 90,
+            "sd": 132.044,
+            "se": 13.919,
+            "t": -0.94
           }
         },
         "outcomes": {
           "gap": 11,
           "open_at_end": 1,
-          "stop": 46,
-          "take": 25
+          "stop": 55,
+          "take": 35
         },
-        "take_rate": 0.3521,
-        "trades": 83,
-        "z_vs_baseline": 0.34
+        "take_rate": 0.3889,
+        "trades": 102,
+        "z_vs_baseline": 1.12
       },
       "snapshots": 6104,
-      "span_hours": 64.7,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "CBRS-USD": {
@@ -1386,8 +1388,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 4.19,
-      "median_spread_bps": 7.89,
+      "median_entry_slippage_bps": 4.41,
+      "median_spread_bps": 8.36,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -1405,8 +1407,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 911,
-      "span_hours": 64.6,
+      "snapshots": 913,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "COGNITION-USD": {
@@ -1428,8 +1430,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 1.83,
-      "median_spread_bps": 53.69,
+      "median_entry_slippage_bps": 2.74,
+      "median_spread_bps": 60.19,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -1447,8 +1449,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 905,
-      "span_hours": 64.6,
+      "snapshots": 907,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "COIN-USD": {
@@ -1470,7 +1472,7 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 2.05,
+      "median_entry_slippage_bps": 2.1,
       "median_spread_bps": 4.22,
       "momentum": {
         "baseline_take_rate": 0.3333,
@@ -1489,8 +1491,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 920,
-      "span_hours": 64.6,
+      "snapshots": 921,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "CRCL-USD": {
@@ -1534,16 +1536,17 @@
           }
         },
         "outcomes": {
-          "gap": 12,
+          "gap": 13,
+          "open_at_end": 1,
           "stop": 9,
           "take": 2
         },
         "take_rate": 0.1818,
-        "trades": 23,
+        "trades": 25,
         "z_vs_baseline": -1.07
       },
-      "median_entry_slippage_bps": 1.46,
-      "median_spread_bps": 3.42,
+      "median_entry_slippage_bps": 1.58,
+      "median_spread_bps": 3.41,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -1583,16 +1586,17 @@
           }
         },
         "outcomes": {
-          "gap": 12,
+          "gap": 13,
+          "open_at_end": 1,
           "stop": 4,
           "take": 4
         },
         "take_rate": 0.5,
-        "trades": 20,
+        "trades": 22,
         "z_vs_baseline": 1.0
       },
-      "snapshots": 3188,
-      "span_hours": 64.6,
+      "snapshots": 3593,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "CRWV-USD": {
@@ -1614,8 +1618,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 3.41,
-      "median_spread_bps": 7.01,
+      "median_entry_slippage_bps": 3.53,
+      "median_spread_bps": 7.2,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -1633,8 +1637,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 917,
-      "span_hours": 64.6,
+      "snapshots": 915,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "CXMT-USD": {
@@ -1656,8 +1660,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 3.38,
-      "median_spread_bps": 6.86,
+      "median_entry_slippage_bps": 3.54,
+      "median_spread_bps": 6.96,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -1675,8 +1679,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 919,
-      "span_hours": 64.6,
+      "snapshots": 917,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "DATABRICKS-USD": {
@@ -1698,8 +1702,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 4.3,
-      "median_spread_bps": 211.41,
+      "median_entry_slippage_bps": 4.43,
+      "median_spread_bps": 215.38,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -1717,8 +1721,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 916,
-      "span_hours": 64.6,
+      "snapshots": 918,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "DEEPSEEK-USD": {
@@ -1741,7 +1745,7 @@
         "trades": 0
       },
       "median_entry_slippage_bps": 4.05,
-      "median_spread_bps": 8.07,
+      "median_spread_bps": 8.35,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -1759,8 +1763,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 915,
-      "span_hours": 64.6,
+      "snapshots": 913,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "DELL-USD": {
@@ -1782,8 +1786,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 2.09,
-      "median_spread_bps": 4.72,
+      "median_entry_slippage_bps": 2.79,
+      "median_spread_bps": 4.77,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -1801,8 +1805,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 920,
-      "span_hours": 64.6,
+      "snapshots": 921,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "DOGE-USD": {
@@ -1811,38 +1815,38 @@
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -99.172,
-            -41.819
+            -98.74,
+            -41.442
           ],
-          "mean": -70.496,
+          "mean": -70.091,
           "n": 18,
-          "sd": 62.074,
-          "se": 14.631,
-          "t": -4.82
+          "sd": 62.014,
+          "se": 14.617,
+          "t": -4.8
         },
-        "mean_slippage_bps": 5.79,
+        "mean_slippage_bps": 5.84,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -113.606,
-              -54.956
+              -113.238,
+              -54.631
             ],
-            "mean": -84.281,
+            "mean": -83.935,
             "n": 18,
-            "sd": 63.477,
-            "se": 14.962,
-            "t": -5.63
+            "sd": 63.431,
+            "se": 14.951,
+            "t": -5.61
           },
           "5": {
             "ci95": [
-              -115.606,
-              -56.956
+              -115.238,
+              -56.631
             ],
-            "mean": -86.281,
+            "mean": -85.935,
             "n": 18,
-            "sd": 63.477,
-            "se": 14.962,
-            "t": -5.77
+            "sd": 63.431,
+            "se": 14.951,
+            "t": -5.75
           }
         },
         "outcomes": {
@@ -1855,8 +1859,8 @@
         "trades": 30,
         "z_vs_baseline": -2.5
       },
-      "median_entry_slippage_bps": 2.32,
-      "median_spread_bps": 4.49,
+      "median_entry_slippage_bps": 2.29,
+      "median_spread_bps": 4.39,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -1905,8 +1909,8 @@
         "trades": 26,
         "z_vs_baseline": 1.32
       },
-      "snapshots": 6103,
-      "span_hours": 64.7,
+      "snapshots": 6104,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "DRAM-USD": {
@@ -1915,99 +1919,99 @@
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -91.159,
-            -71.665
+            -106.622,
+            -74.717
           ],
-          "mean": -81.412,
-          "n": 3,
-          "sd": 8.613,
-          "se": 4.973,
-          "t": -16.37
+          "mean": -90.67,
+          "n": 5,
+          "sd": 18.199,
+          "se": 8.139,
+          "t": -11.14
         },
-        "mean_slippage_bps": 7.41,
+        "mean_slippage_bps": -32.05,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -109.779,
-              -83.861
+              -105.013,
+              -28.234
             ],
-            "mean": -96.82,
-            "n": 3,
-            "sd": 11.452,
-            "se": 6.612,
-            "t": -14.64
+            "mean": -66.624,
+            "n": 5,
+            "sd": 43.797,
+            "se": 19.586,
+            "t": -3.4
           },
           "5": {
             "ci95": [
-              -111.779,
-              -85.861
+              -107.013,
+              -30.234
             ],
-            "mean": -98.82,
-            "n": 3,
-            "sd": 11.452,
-            "se": 6.612,
-            "t": -14.95
+            "mean": -68.624,
+            "n": 5,
+            "sd": 43.797,
+            "se": 19.586,
+            "t": -3.5
           }
         },
         "outcomes": {
-          "gap": 8,
-          "stop": 3
+          "gap": 7,
+          "stop": 5
         },
         "take_rate": 0.0,
-        "trades": 11,
-        "z_vs_baseline": -1.22
+        "trades": 12,
+        "z_vs_baseline": -1.58
       },
-      "median_entry_slippage_bps": 3.19,
-      "median_spread_bps": 5.98,
+      "median_entry_slippage_bps": 2.93,
+      "median_spread_bps": 5.96,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -112.366,
-            17.995
+            -121.83,
+            57.948
           ],
-          "mean": -47.186,
-          "n": 7,
-          "sd": 87.986,
-          "se": 33.255,
-          "t": -1.42
+          "mean": -31.941,
+          "n": 5,
+          "sd": 102.55,
+          "se": 45.862,
+          "t": -0.7
         },
-        "mean_slippage_bps": -28.44,
+        "mean_slippage_bps": 3.72,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -88.352,
-              34.856
+              -134.785,
+              47.472
             ],
-            "mean": -26.748,
-            "n": 7,
-            "sd": 83.157,
-            "se": 31.431,
-            "t": -0.85
+            "mean": -43.656,
+            "n": 5,
+            "sd": 103.964,
+            "se": 46.494,
+            "t": -0.94
           },
           "5": {
             "ci95": [
-              -90.352,
-              32.856
+              -136.785,
+              45.472
             ],
-            "mean": -28.748,
-            "n": 7,
-            "sd": 83.157,
-            "se": 31.431,
-            "t": -0.91
+            "mean": -45.656,
+            "n": 5,
+            "sd": 103.964,
+            "se": 46.494,
+            "t": -0.98
           }
         },
         "outcomes": {
-          "gap": 8,
-          "stop": 6,
+          "gap": 6,
+          "stop": 4,
           "take": 1
         },
-        "take_rate": 0.1429,
-        "trades": 15,
-        "z_vs_baseline": -1.07
+        "take_rate": 0.2,
+        "trades": 11,
+        "z_vs_baseline": -0.63
       },
-      "snapshots": 3976,
-      "span_hours": 64.7,
+      "snapshots": 3545,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "ENA-USD": {
@@ -2016,102 +2020,102 @@
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -74.431,
-            -21.87
+            -68.821,
+            -13.191
           ],
-          "mean": -48.15,
-          "n": 49,
-          "sd": 93.859,
-          "se": 13.408,
-          "t": -3.59
+          "mean": -41.006,
+          "n": 51,
+          "sd": 101.347,
+          "se": 14.191,
+          "t": -2.89
         },
-        "mean_slippage_bps": 6.58,
+        "mean_slippage_bps": 6.34,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -89.811,
-              -35.65
+              -83.903,
+              -26.798
             ],
-            "mean": -62.73,
-            "n": 49,
-            "sd": 96.715,
-            "se": 13.816,
-            "t": -4.54
+            "mean": -55.35,
+            "n": 51,
+            "sd": 104.034,
+            "se": 14.568,
+            "t": -3.8
           },
           "5": {
             "ci95": [
-              -91.811,
-              -37.65
+              -85.903,
+              -28.798
             ],
-            "mean": -64.73,
-            "n": 49,
-            "sd": 96.715,
-            "se": 13.816,
-            "t": -4.69
-          }
-        },
-        "outcomes": {
-          "gap": 10,
-          "open_at_end": 1,
-          "stop": 41,
-          "take": 8
-        },
-        "take_rate": 0.1633,
-        "trades": 60,
-        "z_vs_baseline": -2.53
-      },
-      "median_entry_slippage_bps": 2.2,
-      "median_spread_bps": 4.13,
-      "momentum": {
-        "baseline_take_rate": 0.3333,
-        "gross_bps": {
-          "ci95": [
-            -3.197,
-            69.638
-          ],
-          "mean": 33.221,
-          "n": 45,
-          "sd": 124.641,
-          "se": 18.58,
-          "t": 1.79
-        },
-        "mean_slippage_bps": 1.76,
-        "net_bps_by_fee_bps": {
-          "4": {
-            "ci95": [
-              -13.939,
-              60.859
-            ],
-            "mean": 23.46,
-            "n": 45,
-            "sd": 128.0,
-            "se": 19.081,
-            "t": 1.23
-          },
-          "5": {
-            "ci95": [
-              -15.939,
-              58.859
-            ],
-            "mean": 21.46,
-            "n": 45,
-            "sd": 128.0,
-            "se": 19.081,
-            "t": 1.12
+            "mean": -57.35,
+            "n": 51,
+            "sd": 104.034,
+            "se": 14.568,
+            "t": -3.94
           }
         },
         "outcomes": {
           "gap": 11,
           "open_at_end": 1,
-          "stop": 24,
-          "take": 21
+          "stop": 41,
+          "take": 10
         },
-        "take_rate": 0.4667,
-        "trades": 57,
-        "z_vs_baseline": 1.9
+        "take_rate": 0.1961,
+        "trades": 63,
+        "z_vs_baseline": -2.08
+      },
+      "median_entry_slippage_bps": 2.01,
+      "median_spread_bps": 4.11,
+      "momentum": {
+        "baseline_take_rate": 0.3333,
+        "gross_bps": {
+          "ci95": [
+            -7.938,
+            59.263
+          ],
+          "mean": 25.663,
+          "n": 53,
+          "sd": 124.803,
+          "se": 17.143,
+          "t": 1.5
+        },
+        "mean_slippage_bps": 2.07,
+        "net_bps_by_fee_bps": {
+          "4": {
+            "ci95": [
+              -18.753,
+              49.945
+            ],
+            "mean": 15.596,
+            "n": 53,
+            "sd": 127.585,
+            "se": 17.525,
+            "t": 0.89
+          },
+          "5": {
+            "ci95": [
+              -20.753,
+              47.945
+            ],
+            "mean": 13.596,
+            "n": 53,
+            "sd": 127.585,
+            "se": 17.525,
+            "t": 0.78
+          }
+        },
+        "outcomes": {
+          "gap": 11,
+          "open_at_end": 1,
+          "stop": 30,
+          "take": 23
+        },
+        "take_rate": 0.434,
+        "trades": 65,
+        "z_vs_baseline": 1.55
       },
       "snapshots": 6104,
-      "span_hours": 64.7,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "ETH-USD": {
@@ -2133,7 +2137,7 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 0.31,
+      "median_entry_slippage_bps": 0.32,
       "median_spread_bps": 0.63,
       "momentum": {
         "baseline_take_rate": 0.3333,
@@ -2152,8 +2156,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 915,
-      "span_hours": 64.6,
+      "snapshots": 916,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "EWY-USD": {
@@ -2175,8 +2179,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 4.04,
-      "median_spread_bps": 8.05,
+      "median_entry_slippage_bps": 4.05,
+      "median_spread_bps": 8.06,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -2194,8 +2198,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 919,
-      "span_hours": 64.6,
+      "snapshots": 920,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "FARTCOIN-USD": {
@@ -2204,102 +2208,102 @@
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -58.747,
-            -8.245
+            -44.542,
+            4.659
           ],
-          "mean": -33.496,
-          "n": 72,
-          "sd": 109.317,
-          "se": 12.883,
-          "t": -2.6
+          "mean": -19.941,
+          "n": 93,
+          "sd": 121.04,
+          "se": 12.551,
+          "t": -1.59
         },
-        "mean_slippage_bps": 6.27,
+        "mean_slippage_bps": 7.95,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -72.978,
-              -22.551
+              -59.956,
+              -11.826
             ],
-            "mean": -47.765,
-            "n": 72,
-            "sd": 109.155,
-            "se": 12.864,
-            "t": -3.71
+            "mean": -35.891,
+            "n": 93,
+            "sd": 118.408,
+            "se": 12.278,
+            "t": -2.92
           },
           "5": {
             "ci95": [
-              -74.978,
-              -24.551
+              -61.956,
+              -13.826
             ],
-            "mean": -49.765,
-            "n": 72,
-            "sd": 109.155,
-            "se": 12.864,
-            "t": -3.87
+            "mean": -37.891,
+            "n": 93,
+            "sd": 118.408,
+            "se": 12.278,
+            "t": -3.09
           }
         },
         "outcomes": {
           "gap": 12,
           "open_at_end": 1,
-          "stop": 55,
-          "take": 17
+          "stop": 67,
+          "take": 26
         },
-        "take_rate": 0.2361,
-        "trades": 85,
-        "z_vs_baseline": -1.75
+        "take_rate": 0.2796,
+        "trades": 106,
+        "z_vs_baseline": -1.1
       },
-      "median_entry_slippage_bps": 3.11,
-      "median_spread_bps": 6.02,
+      "median_entry_slippage_bps": 3.02,
+      "median_spread_bps": 6.25,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -7.084,
-            52.397
+            -7.866,
+            47.333
           ],
-          "mean": 22.657,
-          "n": 70,
-          "sd": 126.954,
-          "se": 15.174,
-          "t": 1.49
+          "mean": 19.734,
+          "n": 91,
+          "sd": 134.328,
+          "se": 14.081,
+          "t": 1.4
         },
-        "mean_slippage_bps": 6.35,
+        "mean_slippage_bps": 6.81,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -21.737,
-              38.341
+              -23.0,
+              32.856
             ],
-            "mean": 8.302,
-            "n": 70,
-            "sd": 128.228,
-            "se": 15.326,
-            "t": 0.54
+            "mean": 4.928,
+            "n": 91,
+            "sd": 135.927,
+            "se": 14.249,
+            "t": 0.35
           },
           "5": {
             "ci95": [
-              -23.737,
-              36.341
+              -25.0,
+              30.856
             ],
-            "mean": 6.302,
-            "n": 70,
-            "sd": 128.228,
-            "se": 15.326,
-            "t": 0.41
+            "mean": 2.928,
+            "n": 91,
+            "sd": 135.927,
+            "se": 14.249,
+            "t": 0.21
           }
         },
         "outcomes": {
           "gap": 12,
           "open_at_end": 1,
-          "stop": 39,
-          "take": 31
+          "stop": 52,
+          "take": 39
         },
-        "take_rate": 0.4429,
-        "trades": 83,
-        "z_vs_baseline": 1.94
+        "take_rate": 0.4286,
+        "trades": 104,
+        "z_vs_baseline": 1.93
       },
-      "snapshots": 6073,
-      "span_hours": 64.7,
+      "snapshots": 6074,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "GOLD-USD": {
@@ -2321,7 +2325,7 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 0.28,
+      "median_entry_slippage_bps": 0.14,
       "median_spread_bps": 0.28,
       "momentum": {
         "baseline_take_rate": 0.3333,
@@ -2341,7 +2345,7 @@
         "trades": 0
       },
       "snapshots": 915,
-      "span_hours": 64.6,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "GOOG-USD": {
@@ -2363,8 +2367,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 1.06,
-      "median_spread_bps": 2.1,
+      "median_entry_slippage_bps": 1.07,
+      "median_spread_bps": 2.11,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -2382,8 +2386,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 917,
-      "span_hours": 64.7,
+      "snapshots": 915,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "H100-USD": {
@@ -2392,102 +2396,102 @@
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -93.626,
-            16.368
+            -90.833,
+            56.287
           ],
-          "mean": -38.629,
-          "n": 14,
-          "sd": 104.99,
-          "se": 28.06,
-          "t": -1.38
+          "mean": -17.273,
+          "n": 10,
+          "sd": 118.682,
+          "se": 37.53,
+          "t": -0.46
         },
-        "mean_slippage_bps": 2.43,
+        "mean_slippage_bps": 5.28,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -103.285,
-              5.17
+              -104.102,
+              43.001
             ],
-            "mean": -49.057,
-            "n": 14,
-            "sd": 103.52,
-            "se": 27.667,
-            "t": -1.77
+            "mean": -30.55,
+            "n": 10,
+            "sd": 118.668,
+            "se": 37.526,
+            "t": -0.81
           },
           "5": {
             "ci95": [
-              -105.285,
-              3.17
+              -106.102,
+              41.001
             ],
-            "mean": -51.057,
-            "n": 14,
-            "sd": 103.52,
-            "se": 27.667,
-            "t": -1.85
+            "mean": -32.55,
+            "n": 10,
+            "sd": 118.668,
+            "se": 37.526,
+            "t": -0.87
           }
         },
         "outcomes": {
           "gap": 11,
           "open_at_end": 1,
-          "stop": 11,
+          "stop": 7,
           "take": 3
         },
-        "take_rate": 0.2143,
-        "trades": 26,
-        "z_vs_baseline": -0.94
+        "take_rate": 0.3,
+        "trades": 22,
+        "z_vs_baseline": -0.22
       },
       "median_entry_slippage_bps": 3.66,
-      "median_spread_bps": 3.82,
+      "median_spread_bps": 3.83,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -100.012,
-            68.52
+            -126.456,
+            12.94
           ],
-          "mean": -15.746,
+          "mean": -56.758,
           "n": 7,
-          "sd": 113.748,
-          "se": 42.993,
-          "t": -0.37
+          "sd": 94.083,
+          "se": 35.56,
+          "t": -1.6
         },
-        "mean_slippage_bps": -3.28,
+        "mean_slippage_bps": 21.94,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -100.135,
-              59.209
+              -187.056,
+              13.65
             ],
-            "mean": -20.463,
+            "mean": -86.703,
             "n": 7,
-            "sd": 107.547,
-            "se": 40.649,
-            "t": -0.5
+            "sd": 135.464,
+            "se": 51.2,
+            "t": -1.69
           },
           "5": {
             "ci95": [
-              -102.135,
-              57.209
+              -189.056,
+              11.65
             ],
-            "mean": -22.463,
+            "mean": -88.703,
             "n": 7,
-            "sd": 107.547,
-            "se": 40.649,
-            "t": -0.55
+            "sd": 135.464,
+            "se": 51.2,
+            "t": -1.73
           }
         },
         "outcomes": {
           "gap": 11,
           "open_at_end": 1,
-          "stop": 5,
-          "take": 2
+          "stop": 6,
+          "take": 1
         },
-        "take_rate": 0.2857,
+        "take_rate": 0.1429,
         "trades": 19,
-        "z_vs_baseline": -0.27
+        "z_vs_baseline": -1.07
       },
       "snapshots": 6101,
-      "span_hours": 64.7,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "H200-USD": {
@@ -2509,8 +2513,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 16.81,
-      "median_spread_bps": 35.41,
+      "median_entry_slippage_bps": 17.83,
+      "median_spread_bps": 35.43,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -2528,8 +2532,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 916,
-      "span_hours": 64.7,
+      "snapshots": 915,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "HOOD-USD": {
@@ -2551,8 +2555,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 1.81,
-      "median_spread_bps": 4.02,
+      "median_entry_slippage_bps": 1.86,
+      "median_spread_bps": 4.03,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -2570,8 +2574,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 916,
-      "span_hours": 64.7,
+      "snapshots": 915,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "HYPE-USD": {
@@ -2593,7 +2597,7 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 1.11,
+      "median_entry_slippage_bps": 0.88,
       "median_spread_bps": 2.31,
       "momentum": {
         "baseline_take_rate": 0.3333,
@@ -2612,8 +2616,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 918,
-      "span_hours": 64.7,
+      "snapshots": 919,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "INTC-USD": {
@@ -2635,8 +2639,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 1.04,
-      "median_spread_bps": 2.14,
+      "median_entry_slippage_bps": 1.08,
+      "median_spread_bps": 2.16,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -2654,8 +2658,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 919,
-      "span_hours": 64.7,
+      "snapshots": 917,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "JUP-USD": {
@@ -2664,102 +2668,102 @@
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -54.775,
-            10.604
+            -50.052,
+            16.854
           ],
-          "mean": -22.086,
+          "mean": -16.599,
           "n": 44,
-          "sd": 110.632,
-          "se": 16.678,
-          "t": -1.32
+          "sd": 113.215,
+          "se": 17.068,
+          "t": -0.97
         },
-        "mean_slippage_bps": 8.4,
+        "mean_slippage_bps": 7.99,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -71.916,
-              -5.061
+              -67.048,
+              1.862
             ],
-            "mean": -38.489,
+            "mean": -32.593,
             "n": 44,
-            "sd": 113.129,
-            "se": 17.055,
-            "t": -2.26
+            "sd": 116.607,
+            "se": 17.579,
+            "t": -1.85
           },
           "5": {
             "ci95": [
-              -73.916,
-              -7.061
+              -69.048,
+              -0.138
             ],
-            "mean": -40.489,
+            "mean": -34.593,
             "n": 44,
-            "sd": 113.129,
-            "se": 17.055,
-            "t": -2.37
+            "sd": 116.607,
+            "se": 17.579,
+            "t": -1.97
           }
         },
         "outcomes": {
           "gap": 12,
           "open_at_end": 1,
-          "stop": 32,
-          "take": 12
+          "stop": 31,
+          "take": 13
         },
-        "take_rate": 0.2727,
+        "take_rate": 0.2955,
         "trades": 57,
-        "z_vs_baseline": -0.85
+        "z_vs_baseline": -0.53
       },
-      "median_entry_slippage_bps": 4.14,
-      "median_spread_bps": 8.37,
+      "median_entry_slippage_bps": 4.02,
+      "median_spread_bps": 8.36,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -21.06,
-            60.547
+            -28.668,
+            42.737
           ],
-          "mean": 19.744,
-          "n": 36,
-          "sd": 124.909,
-          "se": 20.818,
-          "t": 0.95
+          "mean": 7.034,
+          "n": 44,
+          "sd": 120.829,
+          "se": 18.216,
+          "t": 0.39
         },
-        "mean_slippage_bps": 8.87,
+        "mean_slippage_bps": 8.33,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -38.593,
-              44.339
+              -45.306,
+              26.71
             ],
-            "mean": 2.873,
-            "n": 36,
-            "sd": 126.937,
-            "se": 21.156,
-            "t": 0.14
+            "mean": -9.298,
+            "n": 44,
+            "sd": 121.862,
+            "se": 18.371,
+            "t": -0.51
           },
           "5": {
             "ci95": [
-              -40.593,
-              42.339
+              -47.306,
+              24.71
             ],
-            "mean": 0.873,
-            "n": 36,
-            "sd": 126.937,
-            "se": 21.156,
-            "t": 0.04
+            "mean": -11.298,
+            "n": 44,
+            "sd": 121.862,
+            "se": 18.371,
+            "t": -0.61
           }
         },
         "outcomes": {
           "gap": 12,
           "open_at_end": 1,
-          "stop": 21,
-          "take": 15
+          "stop": 28,
+          "take": 16
         },
-        "take_rate": 0.4167,
-        "trades": 49,
-        "z_vs_baseline": 1.06
+        "take_rate": 0.3636,
+        "trades": 57,
+        "z_vs_baseline": 0.43
       },
       "snapshots": 6074,
-      "span_hours": 64.7,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "KPEPE-USD": {
@@ -2768,102 +2772,102 @@
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -74.07,
-            22.777
+            -74.682,
+            18.383
           ],
-          "mean": -25.647,
-          "n": 22,
-          "sd": 115.88,
-          "se": 24.706,
-          "t": -1.04
+          "mean": -28.149,
+          "n": 23,
+          "sd": 113.858,
+          "se": 23.741,
+          "t": -1.19
         },
-        "mean_slippage_bps": 11.18,
+        "mean_slippage_bps": 11.28,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -94.968,
-              5.31
+              -95.605,
+              0.743
             ],
-            "mean": -44.829,
-            "n": 22,
-            "sd": 119.986,
-            "se": 25.581,
-            "t": -1.75
+            "mean": -47.431,
+            "n": 23,
+            "sd": 117.875,
+            "se": 24.579,
+            "t": -1.93
           },
           "5": {
             "ci95": [
-              -96.968,
-              3.31
+              -97.605,
+              -1.257
             ],
-            "mean": -46.829,
-            "n": 22,
-            "sd": 119.986,
-            "se": 25.581,
-            "t": -1.83
+            "mean": -49.431,
+            "n": 23,
+            "sd": 117.875,
+            "se": 24.579,
+            "t": -2.01
           }
         },
         "outcomes": {
           "gap": 11,
           "open_at_end": 1,
-          "stop": 16,
+          "stop": 17,
           "take": 6
         },
-        "take_rate": 0.2727,
-        "trades": 34,
-        "z_vs_baseline": -0.6
+        "take_rate": 0.2609,
+        "trades": 35,
+        "z_vs_baseline": -0.74
       },
-      "median_entry_slippage_bps": 2.69,
-      "median_spread_bps": 7.73,
+      "median_entry_slippage_bps": 3.03,
+      "median_spread_bps": 7.8,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -47.395,
-            41.873
+            -40.207,
+            51.088
           ],
-          "mean": -2.761,
+          "mean": 5.44,
           "n": 28,
-          "sd": 120.5,
-          "se": 22.772,
-          "t": -0.12
+          "sd": 123.238,
+          "se": 23.29,
+          "t": 0.23
         },
-        "mean_slippage_bps": 7.4,
+        "mean_slippage_bps": 7.98,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -62.791,
-              26.478
+              -56.106,
+              35.032
             ],
-            "mean": -18.157,
+            "mean": -10.537,
             "n": 28,
-            "sd": 120.501,
-            "se": 22.773,
-            "t": -0.8
+            "sd": 123.025,
+            "se": 23.25,
+            "t": -0.45
           },
           "5": {
             "ci95": [
-              -64.791,
-              24.478
+              -58.106,
+              33.032
             ],
-            "mean": -20.157,
+            "mean": -12.537,
             "n": 28,
-            "sd": 120.501,
-            "se": 22.773,
-            "t": -0.89
+            "sd": 123.025,
+            "se": 23.25,
+            "t": -0.54
           }
         },
         "outcomes": {
           "gap": 11,
           "open_at_end": 1,
-          "stop": 19,
-          "take": 9
+          "stop": 18,
+          "take": 10
         },
-        "take_rate": 0.3214,
+        "take_rate": 0.3571,
         "trades": 40,
-        "z_vs_baseline": -0.13
+        "z_vs_baseline": 0.27
       },
-      "snapshots": 6103,
-      "span_hours": 64.7,
+      "snapshots": 6104,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "LINK-USD": {
@@ -2872,100 +2876,102 @@
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -88.551,
-            -28.2
+            -88.124,
+            -29.99
           ],
-          "mean": -58.376,
-          "n": 26,
-          "sd": 78.503,
-          "se": 15.396,
-          "t": -3.79
+          "mean": -59.057,
+          "n": 27,
+          "sd": 77.06,
+          "se": 14.83,
+          "t": -3.98
         },
-        "mean_slippage_bps": 7.33,
+        "mean_slippage_bps": 7.55,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -104.437,
-              -42.969
+              -104.232,
+              -44.979
             ],
-            "mean": -73.703,
-            "n": 26,
-            "sd": 79.956,
-            "se": 15.681,
-            "t": -4.7
+            "mean": -74.605,
+            "n": 27,
+            "sd": 78.543,
+            "se": 15.116,
+            "t": -4.94
           },
           "5": {
             "ci95": [
-              -106.437,
-              -44.969
+              -106.232,
+              -46.979
             ],
-            "mean": -75.703,
-            "n": 26,
-            "sd": 79.956,
-            "se": 15.681,
-            "t": -4.83
+            "mean": -76.605,
+            "n": 27,
+            "sd": 78.543,
+            "se": 15.116,
+            "t": -5.07
           }
         },
         "outcomes": {
           "gap": 12,
-          "stop": 23,
+          "open_at_end": 1,
+          "stop": 24,
           "take": 3
         },
-        "take_rate": 0.1154,
-        "trades": 38,
-        "z_vs_baseline": -2.36
+        "take_rate": 0.1111,
+        "trades": 40,
+        "z_vs_baseline": -2.45
       },
-      "median_entry_slippage_bps": 4.0,
-      "median_spread_bps": 7.98,
+      "median_entry_slippage_bps": 3.99,
+      "median_spread_bps": 7.96,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -4.275,
-            103.298
+            5.162,
+            118.584
           ],
-          "mean": 49.512,
-          "n": 21,
-          "sd": 125.755,
-          "se": 27.442,
-          "t": 1.8
+          "mean": 61.873,
+          "n": 19,
+          "sd": 126.121,
+          "se": 28.934,
+          "t": 2.14
         },
-        "mean_slippage_bps": 6.01,
+        "mean_slippage_bps": 5.86,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -18.547,
-              89.546
+              -8.916,
+              104.935
             ],
-            "mean": 35.499,
-            "n": 21,
-            "sd": 126.363,
-            "se": 27.575,
-            "t": 1.29
+            "mean": 48.009,
+            "n": 19,
+            "sd": 126.598,
+            "se": 29.044,
+            "t": 1.65
           },
           "5": {
             "ci95": [
-              -20.547,
-              87.546
+              -10.916,
+              102.935
             ],
-            "mean": 33.499,
-            "n": 21,
-            "sd": 126.363,
-            "se": 27.575,
-            "t": 1.21
+            "mean": 46.009,
+            "n": 19,
+            "sd": 126.598,
+            "se": 29.044,
+            "t": 1.58
           }
         },
         "outcomes": {
           "gap": 13,
-          "stop": 10,
+          "open_at_end": 1,
+          "stop": 8,
           "take": 11
         },
-        "take_rate": 0.5238,
-        "trades": 34,
-        "z_vs_baseline": 1.85
+        "take_rate": 0.5789,
+        "trades": 33,
+        "z_vs_baseline": 2.27
       },
-      "snapshots": 5964,
-      "span_hours": 64.7,
+      "snapshots": 5966,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "LIT-USD": {
@@ -2974,102 +2980,102 @@
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -28.529,
-            20.1
+            -31.392,
+            18.411
           ],
-          "mean": -4.215,
-          "n": 96,
-          "sd": 121.548,
-          "se": 12.405,
-          "t": -0.34
+          "mean": -6.49,
+          "n": 89,
+          "sd": 119.856,
+          "se": 12.705,
+          "t": -0.51
         },
-        "mean_slippage_bps": 69.34,
+        "mean_slippage_bps": 46.09,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -199.231,
-              36.119
+              -141.638,
+              20.481
             ],
-            "mean": -81.556,
-            "n": 96,
-            "sd": 588.253,
-            "se": 60.038,
-            "t": -1.36
+            "mean": -60.579,
+            "n": 89,
+            "sd": 390.159,
+            "se": 41.357,
+            "t": -1.46
           },
           "5": {
             "ci95": [
-              -201.231,
-              34.119
+              -143.638,
+              18.481
             ],
-            "mean": -83.556,
-            "n": 96,
-            "sd": 588.253,
-            "se": 60.038,
-            "t": -1.39
+            "mean": -62.579,
+            "n": 89,
+            "sd": 390.159,
+            "se": 41.357,
+            "t": -1.51
           }
         },
         "outcomes": {
           "gap": 11,
           "open_at_end": 1,
-          "stop": 64,
-          "take": 32
+          "stop": 60,
+          "take": 29
         },
-        "take_rate": 0.3333,
-        "trades": 108,
-        "z_vs_baseline": 0.0
+        "take_rate": 0.3258,
+        "trades": 101,
+        "z_vs_baseline": -0.15
       },
-      "median_entry_slippage_bps": 3.34,
-      "median_spread_bps": 7.06,
+      "median_entry_slippage_bps": 3.26,
+      "median_spread_bps": 7.07,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -31.342,
-            18.747
+            -28.807,
+            25.577
           ],
-          "mean": -6.297,
-          "n": 94,
-          "sd": 123.887,
-          "se": 12.778,
-          "t": -0.49
+          "mean": -1.615,
+          "n": 82,
+          "sd": 125.629,
+          "se": 13.873,
+          "t": -0.12
         },
-        "mean_slippage_bps": 70.58,
+        "mean_slippage_bps": 7.25,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -207.34,
-              37.576
+              -44.045,
+              10.317
             ],
-            "mean": -84.882,
-            "n": 94,
-            "sd": 605.753,
-            "se": 62.479,
-            "t": -1.36
+            "mean": -16.864,
+            "n": 82,
+            "sd": 125.58,
+            "se": 13.868,
+            "t": -1.22
           },
           "5": {
             "ci95": [
-              -209.34,
-              35.576
+              -46.045,
+              8.317
             ],
-            "mean": -86.882,
-            "n": 94,
-            "sd": 605.753,
-            "se": 62.479,
-            "t": -1.39
+            "mean": -18.864,
+            "n": 82,
+            "sd": 125.58,
+            "se": 13.868,
+            "t": -1.36
           }
         },
         "outcomes": {
           "gap": 11,
           "open_at_end": 1,
-          "stop": 62,
-          "take": 32
+          "stop": 53,
+          "take": 29
         },
-        "take_rate": 0.3404,
-        "trades": 106,
-        "z_vs_baseline": 0.15
+        "take_rate": 0.3537,
+        "trades": 94,
+        "z_vs_baseline": 0.39
       },
       "snapshots": 6104,
-      "span_hours": 64.7,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "META-USD": {
@@ -3091,7 +3097,7 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 0.77,
+      "median_entry_slippage_bps": 0.91,
       "median_spread_bps": 1.85,
       "momentum": {
         "baseline_take_rate": 0.3333,
@@ -3110,8 +3116,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 916,
-      "span_hours": 64.6,
+      "snapshots": 917,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "MORPHO-USD": {
@@ -3120,103 +3126,103 @@
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -41.63,
-            38.91
+            -38.358,
+            39.92
           ],
-          "mean": -1.36,
-          "n": 34,
-          "sd": 119.803,
-          "se": 20.546,
-          "t": -0.07
+          "mean": 0.781,
+          "n": 36,
+          "sd": 119.813,
+          "se": 19.969,
+          "t": 0.04
         },
-        "mean_slippage_bps": 8.32,
+        "mean_slippage_bps": 8.47,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -58.29,
-              22.94
+              -55.086,
+              23.714
             ],
-            "mean": -17.675,
-            "n": 34,
-            "sd": 120.829,
-            "se": 20.722,
-            "t": -0.85
+            "mean": -15.686,
+            "n": 36,
+            "sd": 120.612,
+            "se": 20.102,
+            "t": -0.78
           },
           "5": {
             "ci95": [
-              -60.29,
-              20.94
+              -57.086,
+              21.714
             ],
-            "mean": -19.675,
-            "n": 34,
-            "sd": 120.829,
-            "se": 20.722,
-            "t": -0.95
+            "mean": -17.686,
+            "n": 36,
+            "sd": 120.612,
+            "se": 20.102,
+            "t": -0.88
           }
         },
         "outcomes": {
           "gap": 12,
           "open_at_end": 1,
-          "stop": 22,
-          "take": 12
+          "stop": 23,
+          "take": 13
         },
-        "take_rate": 0.3529,
-        "trades": 47,
-        "z_vs_baseline": 0.24
+        "take_rate": 0.3611,
+        "trades": 49,
+        "z_vs_baseline": 0.35
       },
-      "median_entry_slippage_bps": 3.44,
-      "median_spread_bps": 7.44,
+      "median_entry_slippage_bps": 3.88,
+      "median_spread_bps": 7.55,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -35.59,
-            46.836
+            -34.085,
+            44.15
           ],
-          "mean": 5.623,
-          "n": 33,
-          "sd": 120.792,
-          "se": 21.027,
-          "t": 0.27
+          "mean": 5.033,
+          "n": 36,
+          "sd": 119.747,
+          "se": 19.958,
+          "t": 0.25
         },
-        "mean_slippage_bps": 6.48,
+        "mean_slippage_bps": 7.1,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -49.786,
-              32.063
+              -48.965,
+              28.829
             ],
-            "mean": -8.862,
-            "n": 33,
-            "sd": 119.945,
-            "se": 20.88,
-            "t": -0.42
+            "mean": -10.068,
+            "n": 36,
+            "sd": 119.073,
+            "se": 19.846,
+            "t": -0.51
           },
           "5": {
             "ci95": [
-              -51.786,
-              30.063
+              -50.965,
+              26.829
             ],
-            "mean": -10.862,
-            "n": 33,
-            "sd": 119.945,
-            "se": 20.88,
-            "t": -0.52
+            "mean": -12.068,
+            "n": 36,
+            "sd": 119.073,
+            "se": 19.846,
+            "t": -0.61
           }
         },
         "outcomes": {
           "gap": 12,
           "open_at_end": 1,
-          "stop": 21,
-          "take": 12
+          "stop": 23,
+          "take": 13
         },
-        "take_rate": 0.3636,
-        "trades": 46,
-        "z_vs_baseline": 0.37
+        "take_rate": 0.3611,
+        "trades": 49,
+        "z_vs_baseline": 0.35
       },
       "snapshots": 6072,
-      "span_hours": 64.7,
-      "thin_book_share": 0.003
+      "span_hours": 65.0,
+      "thin_book_share": 0.0
     },
     "MRVL-USD": {
       "category": "equity",
@@ -3237,8 +3243,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 3.76,
-      "median_spread_bps": 7.05,
+      "median_entry_slippage_bps": 3.2,
+      "median_spread_bps": 7.06,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -3257,7 +3263,7 @@
         "trades": 0
       },
       "snapshots": 917,
-      "span_hours": 64.6,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "MSFT-USD": {
@@ -3299,7 +3305,7 @@
         "trades": 0
       },
       "snapshots": 919,
-      "span_hours": 64.6,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "MSTR-USD": {
@@ -3322,7 +3328,7 @@
         "trades": 0
       },
       "median_entry_slippage_bps": 1.07,
-      "median_spread_bps": 2.1,
+      "median_spread_bps": 2.11,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -3340,8 +3346,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 915,
-      "span_hours": 64.6,
+      "snapshots": 917,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "MU-USD": {
@@ -3363,8 +3369,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 0.98,
-      "median_spread_bps": 1.76,
+      "median_entry_slippage_bps": 0.92,
+      "median_spread_bps": 1.72,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -3382,8 +3388,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 919,
-      "span_hours": 64.6,
+      "snapshots": 918,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "NAS100-USD": {
@@ -3405,8 +3411,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 0.23,
-      "median_spread_bps": 0.36,
+      "median_entry_slippage_bps": 0.25,
+      "median_spread_bps": 0.37,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -3424,8 +3430,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 912,
-      "span_hours": 64.6,
+      "snapshots": 913,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "NBIS-USD": {
@@ -3447,8 +3453,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 2.27,
-      "median_spread_bps": 4.54,
+      "median_entry_slippage_bps": 2.32,
+      "median_spread_bps": 4.56,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -3466,8 +3472,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 914,
-      "span_hours": 64.7,
+      "snapshots": 912,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "NCLD-USD": {
@@ -3489,8 +3495,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 4.34,
-      "median_spread_bps": 7.54,
+      "median_entry_slippage_bps": 4.0,
+      "median_spread_bps": 7.78,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -3508,8 +3514,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 916,
-      "span_hours": 64.6,
+      "snapshots": 914,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "NEAR-USD": {
@@ -3518,102 +3524,102 @@
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -44.349,
-            6.067
+            -36.363,
+            13.796
           ],
-          "mean": -19.141,
-          "n": 72,
-          "sd": 109.131,
-          "se": 12.861,
-          "t": -1.49
+          "mean": -11.284,
+          "n": 78,
+          "sd": 113.008,
+          "se": 12.796,
+          "t": -0.88
         },
-        "mean_slippage_bps": 6.23,
+        "mean_slippage_bps": 6.24,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -58.764,
-              -7.979
+              -50.699,
+              -0.349
             ],
-            "mean": -33.372,
-            "n": 72,
-            "sd": 109.931,
-            "se": 12.956,
-            "t": -2.58
+            "mean": -25.524,
+            "n": 78,
+            "sd": 113.439,
+            "se": 12.844,
+            "t": -1.99
           },
           "5": {
             "ci95": [
-              -60.764,
-              -9.979
+              -52.699,
+              -2.349
             ],
-            "mean": -35.372,
-            "n": 72,
-            "sd": 109.931,
-            "se": 12.956,
-            "t": -2.73
+            "mean": -27.524,
+            "n": 78,
+            "sd": 113.439,
+            "se": 12.844,
+            "t": -2.14
           }
         },
         "outcomes": {
           "gap": 12,
           "open_at_end": 1,
-          "stop": 52,
-          "take": 20
+          "stop": 54,
+          "take": 24
         },
-        "take_rate": 0.2778,
-        "trades": 85,
-        "z_vs_baseline": -1.0
+        "take_rate": 0.3077,
+        "trades": 91,
+        "z_vs_baseline": -0.48
       },
-      "median_entry_slippage_bps": 2.4,
-      "median_spread_bps": 4.88,
+      "median_entry_slippage_bps": 2.38,
+      "median_spread_bps": 4.91,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -34.054,
-            21.869
+            -33.576,
+            23.306
           ],
-          "mean": -6.092,
-          "n": 65,
-          "sd": 115.017,
-          "se": 14.266,
-          "t": -0.43
+          "mean": -5.135,
+          "n": 64,
+          "sd": 116.086,
+          "se": 14.511,
+          "t": -0.35
         },
-        "mean_slippage_bps": 5.44,
+        "mean_slippage_bps": 4.34,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -47.919,
-              8.86
+              -46.214,
+              11.262
             ],
-            "mean": -19.53,
-            "n": 65,
-            "sd": 116.777,
-            "se": 14.484,
-            "t": -1.35
+            "mean": -17.476,
+            "n": 64,
+            "sd": 117.298,
+            "se": 14.662,
+            "t": -1.19
           },
           "5": {
             "ci95": [
-              -49.919,
-              6.86
+              -48.214,
+              9.262
             ],
-            "mean": -21.53,
-            "n": 65,
-            "sd": 116.777,
-            "se": 14.484,
-            "t": -1.49
+            "mean": -19.476,
+            "n": 64,
+            "sd": 117.298,
+            "se": 14.662,
+            "t": -1.33
           }
         },
         "outcomes": {
           "gap": 12,
           "open_at_end": 1,
-          "stop": 45,
+          "stop": 44,
           "take": 20
         },
-        "take_rate": 0.3077,
-        "trades": 78,
-        "z_vs_baseline": -0.44
+        "take_rate": 0.3125,
+        "trades": 77,
+        "z_vs_baseline": -0.35
       },
       "snapshots": 6070,
-      "span_hours": 64.7,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "NET-USD": {
@@ -3635,8 +3641,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 2.51,
-      "median_spread_bps": 4.02,
+      "median_entry_slippage_bps": 2.19,
+      "median_spread_bps": 4.4,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -3654,8 +3660,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 913,
-      "span_hours": 64.6,
+      "snapshots": 914,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "NVDA-USD": {
@@ -3699,7 +3705,8 @@
           }
         },
         "outcomes": {
-          "gap": 10,
+          "gap": 9,
+          "open_at_end": 1,
           "stop": 5
         },
         "take_rate": 0.0,
@@ -3707,7 +3714,7 @@
         "z_vs_baseline": -1.58
       },
       "median_entry_slippage_bps": 1.48,
-      "median_spread_bps": 2.93,
+      "median_spread_bps": 2.94,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -3747,7 +3754,8 @@
           }
         },
         "outcomes": {
-          "gap": 9,
+          "gap": 8,
+          "open_at_end": 1,
           "stop": 4,
           "take": 2
         },
@@ -3756,7 +3764,7 @@
         "z_vs_baseline": 0.0
       },
       "snapshots": 6101,
-      "span_hours": 64.7,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "OPENAI-USD": {
@@ -3778,8 +3786,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 7.09,
-      "median_spread_bps": 9.4,
+      "median_entry_slippage_bps": 5.05,
+      "median_spread_bps": 8.74,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -3797,8 +3805,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 908,
-      "span_hours": 64.6,
+      "snapshots": 909,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "ORCL-USD": {
@@ -3820,7 +3828,7 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 1.77,
+      "median_entry_slippage_bps": 1.8,
       "median_spread_bps": 4.33,
       "momentum": {
         "baseline_take_rate": 0.3333,
@@ -3839,8 +3847,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 913,
-      "span_hours": 64.6,
+      "snapshots": 911,
+      "span_hours": 64.8,
       "thin_book_share": 0.0
     },
     "PERPLEXITY-USD": {
@@ -3862,8 +3870,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 3.62,
-      "median_spread_bps": 77.14,
+      "median_entry_slippage_bps": 4.39,
+      "median_spread_bps": 84.04,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -3882,7 +3890,7 @@
         "trades": 0
       },
       "snapshots": 914,
-      "span_hours": 64.6,
+      "span_hours": 64.8,
       "thin_book_share": 0.0
     },
     "PLTR-USD": {
@@ -3904,7 +3912,7 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 1.91,
+      "median_entry_slippage_bps": 1.92,
       "median_spread_bps": 4.18,
       "momentum": {
         "baseline_take_rate": 0.3333,
@@ -3923,8 +3931,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 918,
-      "span_hours": 64.6,
+      "snapshots": 919,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "PONS-USD": {
@@ -3933,102 +3941,102 @@
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -53.1,
-            -7.213
+            -49.786,
+            -1.049
           ],
-          "mean": -30.157,
-          "n": 78,
-          "sd": 103.385,
-          "se": 11.706,
-          "t": -2.58
+          "mean": -25.417,
+          "n": 75,
+          "sd": 107.67,
+          "se": 12.433,
+          "t": -2.04
         },
-        "mean_slippage_bps": 10.31,
+        "mean_slippage_bps": 10.46,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -71.156,
-              -25.78
+              -67.71,
+              -20.036
             ],
-            "mean": -48.468,
-            "n": 78,
-            "sd": 102.233,
-            "se": 11.576,
-            "t": -4.19
+            "mean": -43.873,
+            "n": 75,
+            "sd": 105.324,
+            "se": 12.162,
+            "t": -3.61
           },
           "5": {
             "ci95": [
-              -73.156,
-              -27.78
+              -69.71,
+              -22.036
             ],
-            "mean": -50.468,
-            "n": 78,
-            "sd": 102.233,
-            "se": 11.576,
-            "t": -4.36
+            "mean": -45.873,
+            "n": 75,
+            "sd": 105.324,
+            "se": 12.162,
+            "t": -3.77
           }
         },
         "outcomes": {
           "gap": 11,
           "open_at_end": 1,
-          "stop": 60,
-          "take": 18
+          "stop": 56,
+          "take": 19
         },
-        "take_rate": 0.2308,
-        "trades": 90,
-        "z_vs_baseline": -1.92
+        "take_rate": 0.2533,
+        "trades": 87,
+        "z_vs_baseline": -1.47
       },
-      "median_entry_slippage_bps": 3.53,
-      "median_spread_bps": 7.13,
+      "median_entry_slippage_bps": 3.54,
+      "median_spread_bps": 7.1,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -1.313,
-            64.508
+            -20.756,
+            42.029
           ],
-          "mean": 31.597,
-          "n": 58,
-          "sd": 127.877,
-          "se": 16.791,
-          "t": 1.88
+          "mean": 10.637,
+          "n": 62,
+          "sd": 126.114,
+          "se": 16.016,
+          "t": 0.66
         },
-        "mean_slippage_bps": 8.21,
+        "mean_slippage_bps": 7.94,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -16.945,
-              47.722
+              -36.383,
+              25.771
             ],
-            "mean": 15.389,
-            "n": 58,
-            "sd": 125.634,
-            "se": 16.497,
-            "t": 0.93
+            "mean": -5.306,
+            "n": 62,
+            "sd": 124.847,
+            "se": 15.856,
+            "t": -0.33
           },
           "5": {
             "ci95": [
-              -18.945,
-              45.722
+              -38.383,
+              23.771
             ],
-            "mean": 13.389,
-            "n": 58,
-            "sd": 125.634,
-            "se": 16.497,
-            "t": 0.81
+            "mean": -7.306,
+            "n": 62,
+            "sd": 124.847,
+            "se": 15.856,
+            "t": -0.46
           }
         },
         "outcomes": {
           "gap": 11,
           "open_at_end": 1,
-          "stop": 31,
-          "take": 27
+          "stop": 38,
+          "take": 24
         },
-        "take_rate": 0.4655,
-        "trades": 70,
-        "z_vs_baseline": 2.14
+        "take_rate": 0.3871,
+        "trades": 74,
+        "z_vs_baseline": 0.9
       },
       "snapshots": 6104,
-      "span_hours": 64.7,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "PRL-USD": {
@@ -4037,100 +4045,77 @@
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -109.182,
-            18.976
+            -83.281,
+            -72.337
           ],
-          "mean": -45.103,
-          "n": 7,
-          "sd": 86.499,
-          "se": 32.693,
-          "t": -1.38
+          "mean": -77.809,
+          "n": 2,
+          "sd": 3.948,
+          "se": 2.792,
+          "t": -27.87
         },
-        "mean_slippage_bps": -17.75,
+        "mean_slippage_bps": -11.97,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -139.506,
-              68.799
+              -116.006,
+              -31.675
             ],
-            "mean": -35.353,
-            "n": 7,
-            "sd": 140.593,
-            "se": 53.139,
-            "t": -0.67
+            "mean": -73.841,
+            "n": 2,
+            "sd": 30.424,
+            "se": 21.513,
+            "t": -3.43
           },
           "5": {
             "ci95": [
-              -141.506,
-              66.799
+              -118.006,
+              -33.675
             ],
-            "mean": -37.353,
-            "n": 7,
-            "sd": 140.593,
-            "se": 53.139,
-            "t": -0.7
+            "mean": -75.841,
+            "n": 2,
+            "sd": 30.424,
+            "se": 21.513,
+            "t": -3.53
           }
         },
         "outcomes": {
-          "gap": 8,
-          "stop": 6,
-          "take": 1
+          "gap": 7,
+          "stop": 2
         },
-        "take_rate": 0.1429,
-        "trades": 15,
-        "z_vs_baseline": -1.07
+        "take_rate": 0.0,
+        "trades": 9,
+        "z_vs_baseline": -1.0
       },
-      "median_entry_slippage_bps": 5.55,
-      "median_spread_bps": 9.11,
+      "median_entry_slippage_bps": 6.92,
+      "median_spread_bps": 9.05,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
-          "ci95": [
-            -69.793,
-            114.836
-          ],
-          "mean": 22.521,
-          "n": 7,
-          "sd": 124.613,
-          "se": 47.099,
-          "t": 0.48
+          "mean": -75.699,
+          "n": 1
         },
-        "mean_slippage_bps": 47.54,
+        "mean_slippage_bps": 26.82,
         "net_bps_by_fee_bps": {
           "4": {
-            "ci95": [
-              -161.273,
-              95.231
-            ],
-            "mean": -33.021,
-            "n": 7,
-            "sd": 173.123,
-            "se": 65.435,
-            "t": -0.5
+            "mean": -110.517,
+            "n": 1
           },
           "5": {
-            "ci95": [
-              -163.273,
-              93.231
-            ],
-            "mean": -35.021,
-            "n": 7,
-            "sd": 173.123,
-            "se": 65.435,
-            "t": -0.54
+            "mean": -112.517,
+            "n": 1
           }
         },
         "outcomes": {
-          "gap": 6,
-          "stop": 4,
-          "take": 3
+          "gap": 5,
+          "stop": 1
         },
-        "take_rate": 0.4286,
-        "trades": 13,
-        "z_vs_baseline": 0.53
+        "take_rate": 0.0,
+        "trades": 6,
+        "z_vs_baseline": -0.71
       },
-      "snapshots": 1733,
-      "span_hours": 64.7,
+      "snapshots": 1316,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "PUMP-USD": {
@@ -4139,102 +4124,102 @@
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -14.672,
-            37.686
+            -19.205,
+            33.417
           ],
-          "mean": 11.507,
-          "n": 90,
-          "sd": 126.713,
-          "se": 13.357,
-          "t": 0.86
+          "mean": 7.106,
+          "n": 94,
+          "sd": 130.149,
+          "se": 13.424,
+          "t": 0.53
         },
-        "mean_slippage_bps": 4.49,
+        "mean_slippage_bps": 4.78,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -27.327,
-              25.368
+              -31.928,
+              20.581
             ],
-            "mean": -0.979,
-            "n": 90,
-            "sd": 127.528,
-            "se": 13.443,
-            "t": -0.07
+            "mean": -5.673,
+            "n": 94,
+            "sd": 129.869,
+            "se": 13.395,
+            "t": -0.42
           },
           "5": {
             "ci95": [
-              -29.327,
-              23.368
+              -33.928,
+              18.581
             ],
-            "mean": -2.979,
-            "n": 90,
-            "sd": 127.528,
-            "se": 13.443,
-            "t": -0.22
+            "mean": -7.673,
+            "n": 94,
+            "sd": 129.869,
+            "se": 13.395,
+            "t": -0.57
           }
         },
         "outcomes": {
           "gap": 11,
           "open_at_end": 1,
-          "stop": 54,
-          "take": 36
+          "stop": 57,
+          "take": 37
         },
-        "take_rate": 0.4,
-        "trades": 102,
-        "z_vs_baseline": 1.34
+        "take_rate": 0.3936,
+        "trades": 106,
+        "z_vs_baseline": 1.24
       },
-      "median_entry_slippage_bps": 2.74,
-      "median_spread_bps": 2.91,
+      "median_entry_slippage_bps": 2.73,
+      "median_spread_bps": 2.9,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -43.724,
-            -0.342
+            -37.226,
+            7.646
           ],
-          "mean": -22.033,
-          "n": 102,
-          "sd": 111.77,
-          "se": 11.067,
-          "t": -1.99
+          "mean": -14.79,
+          "n": 105,
+          "sd": 117.298,
+          "se": 11.447,
+          "t": -1.29
         },
-        "mean_slippage_bps": 25.3,
+        "mean_slippage_bps": 24.81,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -106.041,
-              -4.622
+              -97.574,
+              2.382
             ],
-            "mean": -55.332,
-            "n": 102,
-            "sd": 261.296,
-            "se": 25.872,
-            "t": -2.14
+            "mean": -47.596,
+            "n": 105,
+            "sd": 261.287,
+            "se": 25.499,
+            "t": -1.87
           },
           "5": {
             "ci95": [
-              -108.041,
-              -6.622
+              -99.574,
+              0.382
             ],
-            "mean": -57.332,
-            "n": 102,
-            "sd": 261.296,
-            "se": 25.872,
-            "t": -2.22
+            "mean": -49.596,
+            "n": 105,
+            "sd": 261.287,
+            "se": 25.499,
+            "t": -1.95
           }
         },
         "outcomes": {
           "gap": 11,
           "open_at_end": 1,
           "stop": 76,
-          "take": 26
+          "take": 29
         },
-        "take_rate": 0.2549,
-        "trades": 114,
-        "z_vs_baseline": -1.68
+        "take_rate": 0.2762,
+        "trades": 117,
+        "z_vs_baseline": -1.24
       },
-      "snapshots": 6103,
-      "span_hours": 64.7,
+      "snapshots": 6104,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "QCOM-USD": {
@@ -4256,8 +4241,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 1.86,
-      "median_spread_bps": 3.74,
+      "median_entry_slippage_bps": 1.88,
+      "median_spread_bps": 3.75,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -4275,8 +4260,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 915,
-      "span_hours": 64.6,
+      "snapshots": 913,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "RAMP-USD": {
@@ -4298,8 +4283,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 39.16,
-      "median_spread_bps": 94.37,
+      "median_entry_slippage_bps": 68.08,
+      "median_spread_bps": 142.56,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -4317,8 +4302,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 917,
-      "span_hours": 64.6,
+      "snapshots": 910,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "REVOLUT-USD": {
@@ -4340,8 +4325,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 3.89,
-      "median_spread_bps": 38.69,
+      "median_entry_slippage_bps": 3.87,
+      "median_spread_bps": 8.85,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -4359,8 +4344,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 903,
-      "span_hours": 64.6,
+      "snapshots": 902,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "RKLB-USD": {
@@ -4382,8 +4367,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 3.71,
-      "median_spread_bps": 7.82,
+      "median_entry_slippage_bps": 3.55,
+      "median_spread_bps": 7.69,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -4401,8 +4386,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 920,
-      "span_hours": 64.7,
+      "snapshots": 918,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "SAMSUNG-USD": {
@@ -4424,8 +4409,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 3.1,
-      "median_spread_bps": 6.81,
+      "median_entry_slippage_bps": 3.12,
+      "median_spread_bps": 6.82,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -4444,7 +4429,7 @@
         "trades": 0
       },
       "snapshots": 916,
-      "span_hours": 64.6,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "SILVER-USD": {
@@ -4488,65 +4473,65 @@
           }
         },
         "outcomes": {
-          "gap": 10,
+          "gap": 9,
           "stop": 14,
           "take": 1
         },
         "take_rate": 0.0667,
-        "trades": 25,
+        "trades": 24,
         "z_vs_baseline": -2.19
       },
       "median_entry_slippage_bps": 0.47,
-      "median_spread_bps": 0.73,
+      "median_spread_bps": 0.71,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -69.959,
-            63.872
+            -68.179,
+            64.582
           ],
-          "mean": -3.044,
+          "mean": -1.798,
           "n": 12,
-          "sd": 118.266,
-          "se": 34.141,
-          "t": -0.09
+          "sd": 117.321,
+          "se": 33.868,
+          "t": -0.05
         },
-        "mean_slippage_bps": 9.4,
+        "mean_slippage_bps": 9.32,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -90.129,
-              49.234
+              -87.749,
+              49.506
             ],
-            "mean": -20.448,
+            "mean": -19.121,
             "n": 12,
-            "sd": 123.156,
-            "se": 35.552,
-            "t": -0.58
+            "sd": 121.292,
+            "se": 35.014,
+            "t": -0.55
           },
           "5": {
             "ci95": [
-              -92.129,
-              47.234
+              -89.749,
+              47.506
             ],
-            "mean": -22.448,
+            "mean": -21.121,
             "n": 12,
-            "sd": 123.156,
-            "se": 35.552,
-            "t": -0.63
+            "sd": 121.292,
+            "se": 35.014,
+            "t": -0.6
           }
         },
         "outcomes": {
-          "gap": 10,
+          "gap": 9,
           "stop": 8,
           "take": 4
         },
         "take_rate": 0.3333,
-        "trades": 22,
+        "trades": 21,
         "z_vs_baseline": 0.0
       },
       "snapshots": 6102,
-      "span_hours": 64.7,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "SKHY-USD": {
@@ -4568,8 +4553,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 2.59,
-      "median_spread_bps": 5.09,
+      "median_entry_slippage_bps": 2.58,
+      "median_spread_bps": 4.36,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -4587,8 +4572,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 913,
-      "span_hours": 64.7,
+      "snapshots": 912,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "SKHYNIX-USD": {
@@ -4610,8 +4595,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 2.98,
-      "median_spread_bps": 6.6,
+      "median_entry_slippage_bps": 3.06,
+      "median_spread_bps": 6.56,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -4629,8 +4614,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 917,
-      "span_hours": 64.6,
+      "snapshots": 916,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "SNDK-USD": {
@@ -4652,7 +4637,7 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 0.23,
+      "median_entry_slippage_bps": 0.24,
       "median_spread_bps": 0.12,
       "momentum": {
         "baseline_take_rate": 0.3333,
@@ -4672,7 +4657,7 @@
         "trades": 0
       },
       "snapshots": 912,
-      "span_hours": 64.6,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "SOL-USD": {
@@ -4723,8 +4708,8 @@
         "trades": 18,
         "z_vs_baseline": -2.0
       },
-      "median_entry_slippage_bps": 0.83,
-      "median_spread_bps": 1.65,
+      "median_entry_slippage_bps": 0.82,
+      "median_spread_bps": 1.66,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -4773,7 +4758,7 @@
         "z_vs_baseline": -0.43
       },
       "snapshots": 2872,
-      "span_hours": 64.7,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "SOXL-USD": {
@@ -4792,11 +4777,13 @@
             "n": 0
           }
         },
-        "outcomes": {},
-        "trades": 0
+        "outcomes": {
+          "gap": 1
+        },
+        "trades": 1
       },
-      "median_entry_slippage_bps": 2.86,
-      "median_spread_bps": 5.92,
+      "median_entry_slippage_bps": 2.94,
+      "median_spread_bps": 5.91,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -4811,11 +4798,13 @@
             "n": 0
           }
         },
-        "outcomes": {},
-        "trades": 0
+        "outcomes": {
+          "gap": 1
+        },
+        "trades": 1
       },
-      "snapshots": 916,
-      "span_hours": 64.7,
+      "snapshots": 933,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "SP500-USD": {
@@ -4857,7 +4846,7 @@
         "trades": 0
       },
       "snapshots": 915,
-      "span_hours": 64.6,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "SPCX-USD": {
@@ -4899,7 +4888,7 @@
         "trades": 0
       },
       "snapshots": 917,
-      "span_hours": 64.6,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "STRIPE-USD": {
@@ -4921,8 +4910,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 5.37,
-      "median_spread_bps": 94.49,
+      "median_entry_slippage_bps": 12.95,
+      "median_spread_bps": 296.2,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -4940,8 +4929,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 899,
-      "span_hours": 64.6,
+      "snapshots": 898,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "TSLA-USD": {
@@ -4963,7 +4952,7 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 0.76,
+      "median_entry_slippage_bps": 0.51,
       "median_spread_bps": 1.04,
       "momentum": {
         "baseline_take_rate": 0.3333,
@@ -4982,8 +4971,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 912,
-      "span_hours": 64.6,
+      "snapshots": 911,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "TSM-USD": {
@@ -5005,8 +4994,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 1.45,
-      "median_spread_bps": 2.93,
+      "median_entry_slippage_bps": 1.17,
+      "median_spread_bps": 2.88,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -5025,7 +5014,7 @@
         "trades": 0
       },
       "snapshots": 921,
-      "span_hours": 64.6,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "UNI-USD": {
@@ -5034,102 +5023,102 @@
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -71.228,
-            -6.87
+            -62.557,
+            3.63
           ],
-          "mean": -39.049,
-          "n": 34,
-          "sd": 95.732,
-          "se": 16.418,
-          "t": -2.38
+          "mean": -29.463,
+          "n": 37,
+          "sd": 102.703,
+          "se": 16.884,
+          "t": -1.75
         },
-        "mean_slippage_bps": 4.82,
+        "mean_slippage_bps": 6.54,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -84.275,
-              -19.457
+              -76.707,
+              -11.293
             ],
-            "mean": -51.866,
-            "n": 34,
-            "sd": 96.415,
-            "se": 16.535,
-            "t": -3.14
+            "mean": -44.0,
+            "n": 37,
+            "sd": 101.506,
+            "se": 16.687,
+            "t": -2.64
           },
           "5": {
             "ci95": [
-              -86.275,
-              -21.457
+              -78.707,
+              -13.293
             ],
-            "mean": -53.866,
-            "n": 34,
-            "sd": 96.415,
-            "se": 16.535,
-            "t": -3.26
+            "mean": -46.0,
+            "n": 37,
+            "sd": 101.506,
+            "se": 16.687,
+            "t": -2.76
           }
         },
         "outcomes": {
           "gap": 11,
           "open_at_end": 1,
-          "stop": 28,
-          "take": 6
+          "stop": 29,
+          "take": 8
         },
-        "take_rate": 0.1765,
-        "trades": 46,
-        "z_vs_baseline": -1.94
+        "take_rate": 0.2162,
+        "trades": 49,
+        "z_vs_baseline": -1.51
       },
       "median_entry_slippage_bps": 2.69,
-      "median_spread_bps": 5.62,
+      "median_spread_bps": 5.81,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -44.026,
-            38.557
+            -48.829,
+            25.971
           ],
-          "mean": -2.735,
-          "n": 31,
-          "sd": 117.297,
-          "se": 21.067,
-          "t": -0.13
+          "mean": -11.429,
+          "n": 35,
+          "sd": 112.889,
+          "se": 19.082,
+          "t": -0.6
         },
-        "mean_slippage_bps": 2.86,
+        "mean_slippage_bps": 1.62,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -55.154,
-              27.968
+              -58.487,
+              16.39
             ],
-            "mean": -13.593,
-            "n": 31,
-            "sd": 118.062,
-            "se": 21.205,
-            "t": -0.64
+            "mean": -21.048,
+            "n": 35,
+            "sd": 113.004,
+            "se": 19.101,
+            "t": -1.1
           },
           "5": {
             "ci95": [
-              -57.154,
-              25.968
+              -60.487,
+              14.39
             ],
-            "mean": -15.593,
-            "n": 31,
-            "sd": 118.062,
-            "se": 21.205,
-            "t": -0.74
+            "mean": -23.048,
+            "n": 35,
+            "sd": 113.004,
+            "se": 19.101,
+            "t": -1.21
           }
         },
         "outcomes": {
           "gap": 11,
           "open_at_end": 1,
-          "stop": 21,
+          "stop": 25,
           "take": 10
         },
-        "take_rate": 0.3226,
-        "trades": 43,
-        "z_vs_baseline": -0.13
+        "take_rate": 0.2857,
+        "trades": 47,
+        "z_vs_baseline": -0.6
       },
       "snapshots": 6101,
-      "span_hours": 64.7,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "UNITREE-USD": {
@@ -5151,8 +5140,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 3.45,
-      "median_spread_bps": 6.81,
+      "median_entry_slippage_bps": 3.5,
+      "median_spread_bps": 6.86,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -5171,7 +5160,7 @@
         "trades": 0
       },
       "snapshots": 909,
-      "span_hours": 64.6,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "VVV-USD": {
@@ -5193,8 +5182,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 3.23,
-      "median_spread_bps": 6.1,
+      "median_entry_slippage_bps": 3.17,
+      "median_spread_bps": 6.25,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -5212,8 +5201,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 913,
-      "span_hours": 64.6,
+      "snapshots": 914,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "WLD-USD": {
@@ -5222,102 +5211,102 @@
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -47.055,
-            6.95
+            -43.375,
+            12.348
           ],
-          "mean": -20.052,
-          "n": 71,
-          "sd": 116.085,
-          "se": 13.777,
-          "t": -1.46
+          "mean": -15.513,
+          "n": 70,
+          "sd": 118.932,
+          "se": 14.215,
+          "t": -1.09
         },
-        "mean_slippage_bps": 7.25,
+        "mean_slippage_bps": 6.95,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -62.538,
-              -8.07
+              -58.404,
+              -2.524
             ],
-            "mean": -35.304,
-            "n": 71,
-            "sd": 117.079,
-            "se": 13.895,
-            "t": -2.54
+            "mean": -30.464,
+            "n": 70,
+            "sd": 119.267,
+            "se": 14.255,
+            "t": -2.14
           },
           "5": {
             "ci95": [
-              -64.538,
-              -10.07
+              -60.404,
+              -4.524
             ],
-            "mean": -37.304,
-            "n": 71,
-            "sd": 117.079,
-            "se": 13.895,
-            "t": -2.68
+            "mean": -32.464,
+            "n": 70,
+            "sd": 119.267,
+            "se": 14.255,
+            "t": -2.28
           }
         },
         "outcomes": {
           "gap": 11,
           "open_at_end": 1,
-          "stop": 51,
-          "take": 20
+          "stop": 49,
+          "take": 21
         },
-        "take_rate": 0.2817,
-        "trades": 83,
-        "z_vs_baseline": -0.92
+        "take_rate": 0.3,
+        "trades": 82,
+        "z_vs_baseline": -0.59
       },
-      "median_entry_slippage_bps": 2.5,
-      "median_spread_bps": 4.97,
+      "median_entry_slippage_bps": 2.54,
+      "median_spread_bps": 4.82,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -11.88,
-            56.285
+            -13.6,
+            52.947
           ],
-          "mean": 22.203,
-          "n": 53,
-          "sd": 126.593,
-          "se": 17.389,
-          "t": 1.28
+          "mean": 19.673,
+          "n": 56,
+          "sd": 127.038,
+          "se": 16.976,
+          "t": 1.16
         },
-        "mean_slippage_bps": 4.82,
+        "mean_slippage_bps": 5.12,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -24.347,
-              43.109
+              -26.317,
+              39.423
             ],
-            "mean": 9.381,
-            "n": 53,
-            "sd": 125.277,
-            "se": 17.208,
-            "t": 0.55
+            "mean": 6.553,
+            "n": 56,
+            "sd": 125.499,
+            "se": 16.771,
+            "t": 0.39
           },
           "5": {
             "ci95": [
-              -26.347,
-              41.109
+              -28.317,
+              37.423
             ],
-            "mean": 7.381,
-            "n": 53,
-            "sd": 125.277,
-            "se": 17.208,
-            "t": 0.43
+            "mean": 4.553,
+            "n": 56,
+            "sd": 125.499,
+            "se": 16.771,
+            "t": 0.27
           }
         },
         "outcomes": {
           "gap": 12,
           "open_at_end": 1,
-          "stop": 30,
-          "take": 23
+          "stop": 32,
+          "take": 24
         },
-        "take_rate": 0.434,
-        "trades": 66,
-        "z_vs_baseline": 1.55
+        "take_rate": 0.4286,
+        "trades": 69,
+        "z_vs_baseline": 1.51
       },
       "snapshots": 6072,
-      "span_hours": 64.7,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "WTIOIL-USD": {
@@ -5337,12 +5326,13 @@
           }
         },
         "outcomes": {
-          "gap": 4
+          "gap": 4,
+          "open_at_end": 1
         },
-        "trades": 4
+        "trades": 5
       },
-      "median_entry_slippage_bps": 1.36,
-      "median_spread_bps": 2.61,
+      "median_entry_slippage_bps": 1.49,
+      "median_spread_bps": 2.97,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -5383,14 +5373,15 @@
         },
         "outcomes": {
           "gap": 4,
+          "open_at_end": 1,
           "stop": 4
         },
         "take_rate": 0.0,
-        "trades": 8,
+        "trades": 9,
         "z_vs_baseline": -1.41
       },
-      "snapshots": 2956,
-      "span_hours": 64.7,
+      "snapshots": 3388,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "XMR-USD": {
@@ -5412,8 +5403,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 1.77,
-      "median_spread_bps": 3.53,
+      "median_entry_slippage_bps": 2.05,
+      "median_spread_bps": 3.9,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
@@ -5431,8 +5422,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 912,
-      "span_hours": 64.6,
+      "snapshots": 911,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "XRP-USD": {
@@ -5441,102 +5432,102 @@
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -83.64,
-            37.781
+            -84.369,
+            28.9
           ],
-          "mean": -22.929,
-          "n": 12,
-          "sd": 107.3,
-          "se": 30.975,
-          "t": -0.74
+          "mean": -27.735,
+          "n": 13,
+          "sd": 104.183,
+          "se": 28.895,
+          "t": -0.96
         },
-        "mean_slippage_bps": 2.23,
+        "mean_slippage_bps": 2.26,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -94.025,
-              27.7
+              -94.78,
+              18.784
             ],
-            "mean": -33.162,
-            "n": 12,
-            "sd": 107.569,
-            "se": 31.052,
-            "t": -1.07
+            "mean": -37.998,
+            "n": 13,
+            "sd": 104.455,
+            "se": 28.97,
+            "t": -1.31
           },
           "5": {
             "ci95": [
-              -96.025,
-              25.7
+              -96.78,
+              16.784
             ],
-            "mean": -35.162,
-            "n": 12,
-            "sd": 107.569,
-            "se": 31.052,
-            "t": -1.13
+            "mean": -39.998,
+            "n": 13,
+            "sd": 104.455,
+            "se": 28.97,
+            "t": -1.38
           }
         },
         "outcomes": {
           "gap": 11,
           "open_at_end": 1,
-          "stop": 9,
+          "stop": 10,
           "take": 3
         },
-        "take_rate": 0.25,
-        "trades": 24,
-        "z_vs_baseline": -0.61
+        "take_rate": 0.2308,
+        "trades": 25,
+        "z_vs_baseline": -0.78
       },
-      "median_entry_slippage_bps": 0.88,
-      "median_spread_bps": 1.77,
+      "median_entry_slippage_bps": 0.82,
+      "median_spread_bps": 1.76,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -45.895,
-            106.884
+            -40.14,
+            122.371
           ],
-          "mean": 30.495,
-          "n": 11,
-          "sd": 129.263,
-          "se": 38.974,
-          "t": 0.78
+          "mean": 41.115,
+          "n": 10,
+          "sd": 131.099,
+          "se": 41.457,
+          "t": 0.99
         },
-        "mean_slippage_bps": 0.68,
+        "mean_slippage_bps": 0.41,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -54.335,
-              97.961
+              -48.096,
+              113.515
             ],
-            "mean": 21.813,
-            "n": 11,
-            "sd": 128.854,
-            "se": 38.851,
-            "t": 0.56
+            "mean": 32.71,
+            "n": 10,
+            "sd": 130.373,
+            "se": 41.227,
+            "t": 0.79
           },
           "5": {
             "ci95": [
-              -56.335,
-              95.961
+              -50.096,
+              111.515
             ],
-            "mean": 19.813,
-            "n": 11,
-            "sd": 128.854,
-            "se": 38.851,
-            "t": 0.51
+            "mean": 30.71,
+            "n": 10,
+            "sd": 130.373,
+            "se": 41.227,
+            "t": 0.74
           }
         },
         "outcomes": {
           "gap": 11,
           "open_at_end": 1,
-          "stop": 6,
+          "stop": 5,
           "take": 5
         },
-        "take_rate": 0.4545,
-        "trades": 23,
-        "z_vs_baseline": 0.85
+        "take_rate": 0.5,
+        "trades": 22,
+        "z_vs_baseline": 1.12
       },
       "snapshots": 6104,
-      "span_hours": 64.7,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "ZEC-USD": {
@@ -5558,7 +5549,7 @@
         "outcomes": {},
         "trades": 0
       },
-      "median_entry_slippage_bps": 0.78,
+      "median_entry_slippage_bps": 0.84,
       "median_spread_bps": 1.95,
       "momentum": {
         "baseline_take_rate": 0.3333,
@@ -5577,8 +5568,8 @@
         "outcomes": {},
         "trades": 0
       },
-      "snapshots": 916,
-      "span_hours": 64.6,
+      "snapshots": 915,
+      "span_hours": 64.9,
       "thin_book_share": 0.0
     },
     "ZM-USD": {
@@ -5620,7 +5611,7 @@
         "trades": 0
       },
       "snapshots": 917,
-      "span_hours": 64.6,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     },
     "ZRO-USD": {
@@ -5629,101 +5620,102 @@
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -37.136,
-            17.017
+            -44.216,
+            5.692
           ],
-          "mean": -10.059,
-          "n": 69,
-          "sd": 114.752,
-          "se": 13.815,
-          "t": -0.73
+          "mean": -19.262,
+          "n": 75,
+          "sd": 110.258,
+          "se": 12.732,
+          "t": -1.51
         },
-        "mean_slippage_bps": 5.32,
+        "mean_slippage_bps": 5.0,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -50.383,
-              3.614
+              -56.998,
+              -7.526
             ],
-            "mean": -23.384,
-            "n": 69,
-            "sd": 114.421,
-            "se": 13.775,
-            "t": -1.7
+            "mean": -32.262,
+            "n": 75,
+            "sd": 109.295,
+            "se": 12.62,
+            "t": -2.56
           },
           "5": {
             "ci95": [
-              -52.383,
-              1.614
+              -58.998,
+              -9.526
             ],
-            "mean": -25.384,
-            "n": 69,
-            "sd": 114.421,
-            "se": 13.775,
-            "t": -1.84
+            "mean": -34.262,
+            "n": 75,
+            "sd": 109.295,
+            "se": 12.62,
+            "t": -2.71
           }
         },
         "outcomes": {
-          "gap": 11,
-          "stop": 48,
-          "take": 21
+          "gap": 10,
+          "open_at_end": 1,
+          "stop": 55,
+          "take": 20
         },
-        "take_rate": 0.3043,
-        "trades": 80,
-        "z_vs_baseline": -0.51
+        "take_rate": 0.2667,
+        "trades": 86,
+        "z_vs_baseline": -1.22
       },
-      "median_entry_slippage_bps": 3.29,
-      "median_spread_bps": 5.29,
+      "median_entry_slippage_bps": 2.74,
+      "median_spread_bps": 5.27,
       "momentum": {
         "baseline_take_rate": 0.3333,
         "gross_bps": {
           "ci95": [
-            -39.847,
-            13.062
+            -37.536,
+            14.084
           ],
-          "mean": -13.392,
-          "n": 72,
-          "sd": 114.527,
-          "se": 13.497,
-          "t": -0.99
+          "mean": -11.726,
+          "n": 79,
+          "sd": 117.041,
+          "se": 13.168,
+          "t": -0.89
         },
-        "mean_slippage_bps": 3.57,
+        "mean_slippage_bps": 3.42,
         "net_bps_by_fee_bps": {
           "4": {
             "ci95": [
-              -51.176,
-              1.246
+              -48.585,
+              2.3
             ],
-            "mean": -24.965,
-            "n": 72,
-            "sd": 113.473,
-            "se": 13.373,
-            "t": -1.87
+            "mean": -23.142,
+            "n": 79,
+            "sd": 115.376,
+            "se": 12.981,
+            "t": -1.78
           },
           "5": {
             "ci95": [
-              -53.176,
-              -0.754
+              -50.585,
+              0.3
             ],
-            "mean": -26.965,
-            "n": 72,
-            "sd": 113.473,
-            "se": 13.373,
-            "t": -2.02
+            "mean": -25.142,
+            "n": 79,
+            "sd": 115.376,
+            "se": 12.981,
+            "t": -1.94
           }
         },
         "outcomes": {
           "gap": 12,
           "open_at_end": 1,
-          "stop": 51,
-          "take": 21
+          "stop": 55,
+          "take": 24
         },
-        "take_rate": 0.2917,
-        "trades": 85,
-        "z_vs_baseline": -0.75
+        "take_rate": 0.3038,
+        "trades": 92,
+        "z_vs_baseline": -0.56
       },
       "snapshots": 6069,
-      "span_hours": 64.7,
+      "span_hours": 65.0,
       "thin_book_share": 0.0
     }
   },
@@ -5752,64 +5744,64 @@
   "drift": {
     "15m": {
       "basis_to_forward": {
-        "n": 18937,
-        "slope": 0.19314,
-        "t": 16.85
+        "n": 18823,
+        "slope": 0.18002,
+        "t": 15.67
       },
       "signal_forward_bps": {
         "ci95": [
-          1.774,
-          5.173
+          1.701,
+          5.333
         ],
-        "mean": 3.474,
-        "n": 4042,
-        "sd": 55.127,
-        "se": 0.867,
-        "t": 4.01
+        "mean": 3.517,
+        "n": 4041,
+        "sd": 58.893,
+        "se": 0.926,
+        "t": 3.8
       }
     },
     "5m": {
       "basis_to_forward": {
-        "n": 16724,
-        "slope": 0.01139,
-        "t": 1.2
+        "n": 16824,
+        "slope": 0.0059,
+        "t": 0.54
       },
       "signal_forward_bps": {
         "ci95": [
-          0.819,
-          2.24
+          0.828,
+          2.313
         ],
-        "mean": 1.53,
-        "n": 9086,
-        "sd": 34.569,
-        "se": 0.363,
-        "t": 4.22
+        "mean": 1.571,
+        "n": 9140,
+        "sd": 36.224,
+        "se": 0.379,
+        "t": 4.15
       }
     },
     "60m": {
       "basis_to_forward": {
-        "n": 3456,
-        "slope": 0.47973,
-        "t": 8.55
+        "n": 3457,
+        "slope": 0.4421,
+        "t": 7.3
       },
       "signal_forward_bps": {
         "ci95": [
-          -2.014,
-          10.228
+          -1.905,
+          11.052
         ],
-        "mean": 4.107,
-        "n": 1264,
-        "sd": 111.031,
-        "se": 3.123,
-        "t": 1.32
+        "mean": 4.573,
+        "n": 1268,
+        "sd": 117.697,
+        "se": 3.305,
+        "t": 1.38
       }
     }
   },
   "flagged": [
-    "drift/5m/signal_forward: t=4.22, mean=1.53, n=9086",
-    "drift/15m/signal_forward: t=4.01, mean=3.474, n=4042",
-    "drift/15m/basis_slope: t=16.85, mean=0.19314, n=18937",
-    "drift/60m/basis_slope: t=8.55, mean=0.47973, n=3456"
+    "drift/5m/signal_forward: t=4.15, mean=1.571, n=9140",
+    "drift/15m/signal_forward: t=3.8, mean=3.517, n=4041",
+    "drift/15m/basis_slope: t=15.67, mean=0.18002, n=18823",
+    "drift/60m/basis_slope: t=7.3, mean=0.4421, n=3457"
   ],
   "instruments": 89,
   "interpretation": "Descriptive and in-sample over a few days of archived snapshots, without latency, sizing limits or funding. Many cells are read at once, so only |t| >= 3 is flagged and a flag is a lead to test on new data, not evidence of an edge. Net results already include measured spread/book slippage and the stated taker fees.",
@@ -5818,97 +5810,97 @@
       "baseline_take_rate": 0.3333,
       "gross_bps": {
         "ci95": [
-          -30.71,
-          -16.853
+          -28.754,
+          -14.909
         ],
-        "mean": -23.781,
-        "n": 963,
-        "sd": 109.692,
-        "se": 3.535,
-        "t": -6.73
+        "mean": -21.831,
+        "n": 1018,
+        "sd": 112.689,
+        "se": 3.532,
+        "t": -6.18
       },
-      "mean_slippage_bps": 12.83,
+      "mean_slippage_bps": 10.1,
       "net_bps_by_fee_bps": {
         "4": {
           "ci95": [
-            -58.012,
-            -31.204
+            -49.567,
+            -30.298
           ],
-          "mean": -44.608,
-          "n": 963,
-          "sd": 212.228,
-          "se": 6.839,
-          "t": -6.52
+          "mean": -39.932,
+          "n": 1018,
+          "sd": 156.831,
+          "se": 4.915,
+          "t": -8.12
         },
         "5": {
           "ci95": [
-            -60.012,
-            -33.204
+            -51.567,
+            -32.298
           ],
-          "mean": -46.608,
-          "n": 963,
-          "sd": 212.228,
-          "se": 6.839,
-          "t": -6.82
+          "mean": -41.932,
+          "n": 1018,
+          "sd": 156.831,
+          "se": 4.915,
+          "t": -8.53
         }
       },
       "outcomes": {
-        "gap": 278,
-        "open_at_end": 17,
-        "stop": 715,
-        "take": 248
+        "gap": 277,
+        "open_at_end": 22,
+        "stop": 745,
+        "take": 273
       },
-      "take_rate": 0.2575,
-      "trades": 1258,
-      "z_vs_baseline": -4.99
+      "take_rate": 0.2682,
+      "trades": 1317,
+      "z_vs_baseline": -4.41
     },
     "momentum": {
       "baseline_take_rate": 0.3333,
       "gross_bps": {
         "ci95": [
-          -1.777,
-          13.942
+          -2.216,
+          13.208
         ],
-        "mean": 6.082,
-        "n": 921,
-        "sd": 121.697,
-        "se": 4.01,
-        "t": 1.52
+        "mean": 5.496,
+        "n": 981,
+        "sd": 123.236,
+        "se": 3.935,
+        "t": 1.4
       },
-      "mean_slippage_bps": 14.44,
+      "mean_slippage_bps": 8.13,
       "net_bps_by_fee_bps": {
         "4": {
           "ci95": [
-            -31.806,
-            -0.914
+            -19.731,
+            -1.535
           ],
-          "mean": -16.36,
-          "n": 921,
-          "sd": 239.157,
-          "se": 7.88,
-          "t": -2.08
+          "mean": -10.633,
+          "n": 981,
+          "sd": 145.391,
+          "se": 4.642,
+          "t": -2.29
         },
         "5": {
           "ci95": [
-            -33.806,
-            -2.914
+            -21.731,
+            -3.535
           ],
-          "mean": -18.36,
-          "n": 921,
-          "sd": 239.157,
-          "se": 7.88,
-          "t": -2.33
+          "mean": -12.633,
+          "n": 981,
+          "sd": 145.391,
+          "se": 4.642,
+          "t": -2.72
         }
       },
       "outcomes": {
-        "gap": 279,
-        "open_at_end": 18,
-        "stop": 581,
-        "take": 340
+        "gap": 277,
+        "open_at_end": 22,
+        "stop": 622,
+        "take": 359
       },
-      "take_rate": 0.3692,
-      "trades": 1218,
-      "z_vs_baseline": 2.31
+      "take_rate": 0.366,
+      "trades": 1280,
+      "z_vs_baseline": 2.17
     }
   },
   "status": "ok",

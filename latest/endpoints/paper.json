@@ -17,7 +17,7 @@
       "entry_fill_completion_counts": {
         "filled": 1
       },
-      "events_examined": 15,
+      "events_examined": 16,
       "execution": "none",
       "market_quality_assessment_count": 2,
       "market_quality_reason_counts": {
@@ -31,12 +31,13 @@
       "partial_entry_fill_count": 0,
       "research_only": true,
       "skip_reason_counts": {
+        "portfolio_drawdown_circuit_breaker_latched": 1,
         "slippage_makes_entry_price_invalid": 1,
         "spread_too_wide": 1
       },
-      "skipped_candidates": 2,
+      "skipped_candidates": 3,
       "skipped_candidates_with_diagnostics": 2,
-      "skipped_candidates_without_diagnostics": 0,
+      "skipped_candidates_without_diagnostics": 1,
       "window": "last_100_state_events"
     },
     "losing_trades": 3,
@@ -973,12 +974,27 @@
         "shares": 2.043012072219,
         "timestamp": "2026-12-18T19:31:25.666634+00:00",
         "token_id": "26930844951471612827925270830087046333229637930899178134435055616497220846773"
+      },
+      {
+        "event_type": "candidate_signal",
+        "execution": "simulated_only",
+        "market_id": "0x7ad403c3508f8e3912940fd1a913f227591145ca0614074208e0b962d5fcc422",
+        "observed_price": 0.132,
+        "outcome": "Yes",
+        "paper_action": "skipped",
+        "previous_observed_price": 0.0845,
+        "price_delta": 0.0475,
+        "question": "Will JD Vance win the 2028 US Presidential Election?",
+        "rule": "positive_observed_price_change",
+        "skip_reason": "portfolio_drawdown_circuit_breaker_latched",
+        "timestamp": "2027-01-01T16:00:56.588027+00:00",
+        "token_id": "16040015440196279900485035793550429453516625694844857319147506590755961451627"
       }
     ],
     "schema_version": 1,
     "starting_cash": 100.0,
     "total_fees": 0.04423,
-    "updated_at": "2027-01-01T11:10:33.983770+00:00",
+    "updated_at": "2027-01-01T16:42:10.539029+00:00",
     "winning_trades": 1
   },
   "status": 200

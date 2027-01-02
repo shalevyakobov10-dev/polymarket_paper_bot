@@ -25,16 +25,16 @@
         "t": -1.07
       },
       "later": {
-        "days": 10,
+        "days": 11,
         "net_bps": {
           "ci95": [
-            -52.66,
-            32.079
+            -47.724,
+            29.013
           ],
-          "mean": -10.291,
-          "n": 10,
-          "sd": 68.359,
-          "se": 21.617,
+          "mean": -9.355,
+          "n": 11,
+          "sd": 64.925,
+          "se": 19.576,
           "t": -0.48
         },
         "trades": 2
@@ -80,19 +80,19 @@
         "t": -2.39
       },
       "later": {
-        "days": 10,
+        "days": 11,
         "net_bps": {
           "ci95": [
-            -18.047,
-            -1.222
+            -14.995,
+            2.263
           ],
-          "mean": -9.635,
-          "n": 10,
-          "sd": 13.573,
-          "se": 4.292,
-          "t": -2.24
+          "mean": -6.366,
+          "n": 11,
+          "sd": 14.601,
+          "se": 4.402,
+          "t": -1.45
         },
-        "trades": 14
+        "trades": 16
       },
       "name": "all 8 pairs",
       "net_bps": {
@@ -217,7 +217,7 @@
       "funding_bps": 3.7,
       "gross_bps": -27.0,
       "hours": 48.5,
-      "largest_move_bps": 105.2,
+      "largest_move_bps": 111.3,
       "missing_settlements": 0,
       "net_bps": -55.3,
       "pair": "WTIOIL/BRENTOIL",

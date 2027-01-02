@@ -1,12 +1,12 @@
 {
   "agreement": {
     "max_abs_diff_bps": 292.405,
-    "median_abs_diff_bps": 1.466,
-    "n": 23141,
-    "p95_abs_diff_bps": 13.346
+    "median_abs_diff_bps": 1.473,
+    "n": 23506,
+    "p95_abs_diff_bps": 13.375
   },
   "complete": 89,
-  "days": 241.5,
+  "days": 241.8,
   "failures": [],
   "first": "2026-05-05T09:00:00+00:00",
   "instruments": 89,
@@ -42,10 +42,10 @@
       "symbol": "DEEPSEEK-USD"
     }
   ],
-  "last": "2027-01-01T22:00:00+00:00",
+  "last": "2027-01-02T03:00:00+00:00",
   "not_reached": 0,
-  "rows": 276033,
-  "rows_added": 534,
+  "rows": 276478,
+  "rows_added": 445,
   "rows_skipped": 0,
   "settled_instruments": 0,
   "status": "ok",
